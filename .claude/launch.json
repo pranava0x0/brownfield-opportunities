@@ -4,7 +4,7 @@
     {
       "name": "dashboard",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["-y", "http-server", "$HOME/Documents/Projects/Brownfield Opportunities/docs", "-p", "8765", "-c-1", "--silent"],
+      "runtimeArgs": ["-y", "http-server", "$HOME/Projects/Brownfield Opportunities/docs", "-p", "8765", "-c-1", "--silent"],
       "port": 8765
     }
   ]
