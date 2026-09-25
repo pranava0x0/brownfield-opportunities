@@ -3,15 +3,10 @@
   "configurations": [
     {
       "name": "dashboard",
-      "runtimeExecutable": "npx",
+      "runtimeExecutable": "/Library/Developer/CommandLineTools/usr/bin/python3",
       "runtimeArgs": [
-        "-y",
-        "http-server",
-        "$HOME/Projects/Brownfield Opportunities/docs",
-        "-p",
-        "8765",
-        "-c-1",
-        "--silent"
+        "$HOME/Projects/Brownfield Opportunities/scripts/serve.py",
+        "8765"
       ],
       "port": 8765
     }
