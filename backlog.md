@@ -319,6 +319,8 @@ Rules the routine follows:
 | 94 | queued | CA7210020759 | Riverbank Army Ammunition Plant | CA | Riverbank Army Ammunition Plant (Riverbank, CA); check shipped 163 acres against the plant footprint and the industrial reuse of the transferred land | — | — |
 | 95 | queued | TX7213821831 | Lone Star Army Ammunition Plant | TX | Lone Star Army Ammunition Plant (Texarkana, TX); check shipped 17 acres against the ~15,500-acre installation and current redevelopment of the land | — | — |
 | 96 | queued | MO5210021288 | Weldon Spring Former Army Ordnance Works | MO | Weldon Spring Former Army Ordnance Works (St. Charles County, MO); check shipped 3,839 acres and cleanup or reuse status | — | — |
+| 17 | done 2026-11-30 | ACRES-240696 | Bessemer Campus Expansion Site | AL | 1.2 mi from Project Marvel (QTS confirmed Jul 2026); rezonings and utility filings likely | 2026-11-30 | 2026-12-30 |
+| 16 | done 2026-11-30 | SC1890008989 | Savannah River Site (USDOE) | SC | AI/energy lease selection (Amentum, Jul 2026); no lease signed yet | 2026-11-30 | 2027-02-28 |
 | 85 | done 2026-11-26 | AL6210020008 | Alabama Army Ammunition Plant | AL | Alabama Army Ammunition Plant (Childersburg, AL); check shipped 8,912 acres, NPL status and industrial reuse of the transferred land | 2026-11-26 | 2027-02-24 |
 | 84 | done 2026-11-26 | MN7213820908 | New Brighton/Arden Hills/Tcaap (USARMY) | MN | Former Twin Cities Army Ammunition Plant (Arden Hills, MN); check shipped 6,915 acres and Rice Creek Commons redevelopment status | 2026-11-26 | 2027-02-24 |
 | 83 | done 2026-11-25 | NYD980763841 | Hudson River Pcbs | NY | Hudson River PCBs (NY): 88,234 acres is a river corridor; EPA extent, 2026 five-year review and upper-river dredging decisions | 2026-11-25 | 2027-02-23 |
@@ -370,8 +372,6 @@ Rules the routine follows:
 | 48 | done 2026-10-31 | IA7213820445 | Iowa Army Ammunition Plant | IA | Army ammunition plant on the NPL; shipped 19,690 acres to check | 2026-10-31 | 2027-01-29 |
 | 4 | done 2026-10-30 | ACRES-157082 | Colstrip City Shop | MT | 0.7 mi from Colstrip; NorthWestern data-center agreements (Sabey/Atlas deals are Butte-area, not Colstrip) | 2026-10-30 | 2027-01-28 |
 | 46 | done 2026-10-29 | CA8170024261 | Barstow Marine Corps Logistics Base | CA | DoD federal-facility NPL site (Barstow MCLB); shipped 25,106 acres to check | 2026-10-29 | 2027-01-27 |
-| 16 | done 2026-10-29 | SC1890008989 | Savannah River Site (USDOE) | SC | AI/energy lease selection (Amentum, Jul 2026); no lease signed yet | 2026-10-29 | 2026-11-28 |
-| 17 | done 2026-10-28 | ACRES-240696 | Bessemer Campus Expansion Site | AL | 1.2 mi from Project Marvel (QTS confirmed Jul 2026); rezonings and utility filings likely | 2026-10-28 | 2026-11-27 |
 | 15 | done 2026-10-28 | KY8890008982 | Paducah Gaseous Diffusion Plant (USDOE) | KY | DOE picked it for an AI computing campus (Jul 2026); Kentucky PSC approval pending | 2026-10-28 | 2027-01-26 |
 | 44 | done 2026-10-21 | TN0210020582 | Milan Army Ammunition Plant | TN | DoD federal-facility NPL site; shipped 24,823 acres to check | 2026-10-21 | 2027-01-19 |
 | 47 | done 2026-10-20 | IL8143609487 | Sangamo Electric Dump/Crab Orchard National Wildlife Refuge (USDOI) | IL | Federal-facility NPL site on a national wildlife refuge; shipped 23,154 acres to check | 2026-10-20 | 2027-01-18 |
@@ -459,6 +459,7 @@ Rules the routine follows:
 - 2026-11-24 · Loring AFB, Longhorn AAP · 2 developments (Loring data center, LD 307 veto) · acreage: Longhorn EPA page 8,416 vs boundary layer 8,343.7; Loring confirmed (~9,000) · 3 citation corrections · 0 comments · PR new
 - 2026-11-25 · Madison County Mines, Hudson River PCBs · 1 development (NY DOH fish advice, Apr 2026) · acreage explained by EPA boundary layer for both · 4 checker corrections (Hudson settlement party, sampling, date, PCBs) · Longhorn comment not changed (DENIX shows dossier figures) · PR #56 open 1 day
 - 2026-11-26 · TCAAP (MN), Alabama AAP (AL) · 3 developments (Childersburg data-center zoning Ordinance #1156, 486-acre land agreement in principle, resident remarks) · AL acreage: EPA profile 5,170 ac vs boundary layer 8,912 ac; MN boundary 6,915 ac includes off-site areas vs 427-ac redevelopment · 5 citation corrections · 0 comments · PR #56 open 2 days
+- 2026-11-30 · ACRES-240696, SC1890008989 · 1 development (QTS Bessemer land clearing 2026-11-18) · 1 field difference (SRS DOE 198,046 vs EPA boundary 234,032 ac) · 3 checker corrections · 1 comment fixed (Hudson striped bass advice limits) · PR #56
 
 ## 7. Decisions needed from Pranava
 
