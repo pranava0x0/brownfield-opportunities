@@ -308,8 +308,6 @@ Rules the routine follows:
 
 | # | Status | Site id | Name | St | Why queued | Last researched | Next due |
 |---|---|---|---|---|---|---|---|
-| 86 | queued | NE2213820234 | Cornhusker Army Ammunition Plant | NE | Cornhusker Army Ammunition Plant (Grand Island, NE); check shipped 7,318 acres, groundwater cleanup and land reuse | — | — |
-| 87 | queued | MA2170022022 | South Weymouth Naval Air Station | MA | South Weymouth NAS (MA): closed BRAC base redeveloped as Union Point; check transfer status, developer plans and 1,444 shipped acres | — | — |
 | 88 | queued | RI6170022036 | Davisville Naval Construction Battalion Center | RI | Davisville NCBC (RI): closed Seabee base at Quonset Business Park; check reuse, offshore-wind port activity and 1,346 shipped acres | — | — |
 | 89 | queued | CA6170023208 | El Toro Marine Corps Air Station | CA | El Toro MCAS: Great Park reuse; check remaining Navy parcels, transfers, Five-Year Review | — | — |
 | 90 | queued | CA4570024527 | March Air Force Base | CA | March Air Force Base: former base with March JPA reuse and warehouse development; shipped 8,180 acres to check | — | — |
@@ -319,6 +317,11 @@ Rules the routine follows:
 | 94 | queued | CA7210020759 | Riverbank Army Ammunition Plant | CA | Riverbank Army Ammunition Plant (Riverbank, CA); check shipped 163 acres against the plant footprint and the industrial reuse of the transferred land | — | — |
 | 95 | queued | TX7213821831 | Lone Star Army Ammunition Plant | TX | Lone Star Army Ammunition Plant (Texarkana, TX); check shipped 17 acres against the ~15,500-acre installation and current redevelopment of the land | — | — |
 | 96 | queued | MO5210021288 | Weldon Spring Former Army Ordnance Works | MO | Weldon Spring Former Army Ordnance Works (St. Charles County, MO); check shipped 3,839 acres and cleanup or reuse status | — | — |
+| 97 | queued | GA1570024330 | Robins Air Force Base (Landfill #4/Sludge Lagoon) | GA | Robins AFB (GA): AF data-center lease (RFLP) and nuclear-siting candidate; check lease status and 6,621 shipped acres | — | — |
+| 98 | queued | NJ3210020704 | Picatinny Arsenal (USARMY) | NJ | Picatinny Arsenal (NJ): active Army installation; check cleanup status, any land release and 6,638 shipped acres | — | — |
+| 99 | queued | VA6210020321 | Fort Eustis (Us Army) | VA | Fort Eustis (VA): check cleanup milestones, any energy or lease projects and 7,940 shipped acres | — | — |
+| 87 | done 2026-12-01 | MA2170022022 | South Weymouth Naval Air Station | MA | South Weymouth NAS (MA): closed BRAC base redeveloped as Union Point; check transfer status, developer plans and 1,444 shipped acres | 2026-12-01 | 2027-03-01 |
+| 86 | done 2026-12-01 | NE2213820234 | Cornhusker Army Ammunition Plant | NE | Cornhusker Army Ammunition Plant (Grand Island, NE); check shipped 7,318 acres, groundwater cleanup and land reuse | 2026-12-01 | 2027-03-01 |
 | 17 | done 2026-11-30 | ACRES-240696 | Bessemer Campus Expansion Site | AL | 1.2 mi from Project Marvel (QTS confirmed Jul 2026); rezonings and utility filings likely | 2026-11-30 | 2026-12-30 |
 | 16 | done 2026-11-30 | SC1890008989 | Savannah River Site (USDOE) | SC | AI/energy lease selection (Amentum, Jul 2026); no lease signed yet | 2026-11-30 | 2027-02-28 |
 | 85 | done 2026-11-26 | AL6210020008 | Alabama Army Ammunition Plant | AL | Alabama Army Ammunition Plant (Childersburg, AL); check shipped 8,912 acres, NPL status and industrial reuse of the transferred land | 2026-11-26 | 2027-02-24 |
@@ -460,6 +463,7 @@ Rules the routine follows:
 - 2026-11-25 · Madison County Mines, Hudson River PCBs · 1 development (NY DOH fish advice, Apr 2026) · acreage explained by EPA boundary layer for both · 4 checker corrections (Hudson settlement party, sampling, date, PCBs) · Longhorn comment not changed (DENIX shows dossier figures) · PR #56 open 1 day
 - 2026-11-26 · TCAAP (MN), Alabama AAP (AL) · 3 developments (Childersburg data-center zoning Ordinance #1156, 486-acre land agreement in principle, resident remarks) · AL acreage: EPA profile 5,170 ac vs boundary layer 8,912 ac; MN boundary 6,915 ac includes off-site areas vs 427-ac redevelopment · 5 citation corrections · 0 comments · PR #56 open 2 days
 - 2026-11-30 · ACRES-240696, SC1890008989 · 1 development (QTS Bessemer land clearing 2026-11-18) · 1 field difference (SRS DOE 198,046 vs EPA boundary 234,032 ac) · 3 checker corrections · 1 comment fixed (Hudson striped bass advice limits) · PR #56
+- 2026-12-01 · Cornhusker AAP, South Weymouth NAS · 2 developments (2026-05-18 groundwater ROD amendment 2; 2026-06 Brookfield/NED JV land purchase) · 1 field difference (Cornhusker EPA 12,042 ac vs 7,318.9 ac boundary polygon) · checker: 4 corrections (land-use wording, 1,300-of-1,400 ac control, closing-date non-conflict, MA acreage now cited to EPA boundary layer) · 0 comments · new PR
 
 ## 7. Decisions needed from Pranava
 
