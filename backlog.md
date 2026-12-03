@@ -308,8 +308,6 @@ Rules the routine follows:
 
 | # | Status | Site id | Name | St | Why queued | Last researched | Next due |
 |---|---|---|---|---|---|---|---|
-| 89 | queued | CA6170023208 | El Toro Marine Corps Air Station | CA | El Toro MCAS: Great Park reuse; check remaining Navy parcels, transfers, Five-Year Review | — | — |
-| 90 | queued | CA4570024527 | March Air Force Base | CA | March Air Force Base: former base with March JPA reuse and warehouse development; shipped 8,180 acres to check | — | — |
 | 91 | queued | WA9571924647 | Fairchild Air Force Base (4 Waste Areas) | WA | Fairchild Air Force Base: active base, PFAS groundwater action; shipped 9,336 acres to check | — | — |
 | 92 | queued | NJ7170023744 | Naval Air Engineering Center | NJ | Naval Air Engineering Center (Lakehurst): part of Joint Base McGuire-Dix-Lakehurst, an AF AI data-center lease site; shipped 7,385 acres to check | — | — |
 | 93 | queued | MOD981126899 | Big River Mine Tailings/St. Joe Minerals Corp. | MO | Big River Mine Tailings (MO): shipped 281,697 acres is 86% of Ste. Genevieve County; EPA extent and current OU status | — | — |
@@ -319,6 +317,10 @@ Rules the routine follows:
 | 97 | queued | GA1570024330 | Robins Air Force Base (Landfill #4/Sludge Lagoon) | GA | Robins AFB (GA): AF data-center lease (RFLP) and nuclear-siting candidate; check lease status and 6,621 shipped acres | — | — |
 | 98 | queued | NJ3210020704 | Picatinny Arsenal (USARMY) | NJ | Picatinny Arsenal (NJ): active Army installation; check cleanup status, any land release and 6,638 shipped acres | — | — |
 | 99 | queued | VA6210020321 | Fort Eustis (Us Army) | VA | Fort Eustis (VA): check cleanup milestones, any energy or lease projects and 7,940 shipped acres | — | — |
+| 100 | queued | UT0571724350 | Hill Air Force Base | UT | Hill AFB: active base on Final NPL; check cleanup milestones, Falcon Hill enhanced-use lease development, shipped 6,450 acres | — | — |
+| 101 | queued | WY5571924179 | F.E. Warren Air Force Base | WY | F.E. Warren AFB: Sentinel ICBM construction and cleanup status; shipped 5,873 acres to check | — | — |
+| 90 | done 2026-12-03 | CA4570024527 | March Air Force Base | CA | March Air Force Base: former base with March JPA reuse and warehouse development; shipped 8,180 acres to check | 2026-12-03 | 2027-03-03 |
+| 89 | done 2026-12-03 | CA6170023208 | El Toro Marine Corps Air Station | CA | El Toro MCAS: Great Park reuse; check remaining Navy parcels, transfers, Five-Year Review | 2026-12-03 | 2027-03-03 |
 | 88 | done 2026-12-02 | RI6170022036 | Davisville Naval Construction Battalion Center | RI | Davisville NCBC (RI): closed Seabee base at Quonset Business Park; check reuse, offshore-wind port activity and 1,346 shipped acres | 2026-12-02 | 2027-03-02 |
 | 10 | done 2026-12-02 | AK6210022426 | Fort Wainwright | AK | Army Janus microreactor finalist (no vendor yet); shipped 919,896 acres | 2026-12-02 | 2027-03-02 |
 | 87 | done 2026-12-01 | MA2170022022 | South Weymouth Naval Air Station | MA | South Weymouth NAS (MA): closed BRAC base redeveloped as Union Point; check transfer status, developer plans and 1,444 shipped acres | 2026-12-01 | 2027-03-01 |
@@ -465,6 +467,7 @@ Rules the routine follows:
 - 2026-11-30 · ACRES-240696, SC1890008989 · 1 development (QTS Bessemer land clearing 2026-11-18) · 1 field difference (SRS DOE 198,046 vs EPA boundary 234,032 ac) · 3 checker corrections · 1 comment fixed (Hudson striped bass advice limits) · PR #56
 - 2026-12-01 · Cornhusker AAP, South Weymouth NAS · 2 developments (2026-05-18 groundwater ROD amendment 2; 2026-06 Brookfield/NED JV land purchase) · 1 field difference (Cornhusker EPA 12,042 ac vs 7,318.9 ac boundary polygon) · checker: 4 corrections (land-use wording, 1,300-of-1,400 ac control, closing-date non-conflict, MA acreage now cited to EPA boundary layer) · 0 comments · new PR
 - 2026-12-02 · AK6210022426, RI6170022036 · 1 development (Davisville RAB meeting 2026-06-24); Wainwright no_new_developments · 2 field differences (Davisville acreage 1,346.3 boundary layer vs 1,290 EPA reuse page vs ~900 adaptation profile; Wainwright acreage known boundary artifact) · 1 correction (Davisville federal-facility note re-sourced to EPA reuse page) · 0 comments · PR #57 open 1 day
+- 2026-12-03 · El Toro MCAS, March AFB · 0 developments · 2 acreage differences (EPA 4,712/4,700 vs 4,277.5; EPA 7,123 vs 8,180) · 1 correction (unsupported 'different boundaries' cause removed) · 0 comments · PR #57
 
 ## 7. Decisions needed from Pranava
 
