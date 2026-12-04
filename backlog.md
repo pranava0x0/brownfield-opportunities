@@ -317,6 +317,9 @@ Rules the routine follows:
 | 99 | queued | VA6210020321 | Fort Eustis (Us Army) | VA | Fort Eustis (VA): check cleanup milestones, any energy or lease projects and 7,940 shipped acres | — | — |
 | 100 | queued | UT0571724350 | Hill Air Force Base | UT | Hill AFB: active base on Final NPL; check cleanup milestones, Falcon Hill enhanced-use lease development, shipped 6,450 acres | — | — |
 | 101 | queued | WY5571924179 | F.E. Warren Air Force Base | WY | F.E. Warren AFB: Sentinel ICBM construction and cleanup status; shipped 5,873 acres to check | — | — |
+| 102 | queued | NJ0570024018 | Mcguire Air Force Base #1 | NJ | McGuire AFB #1: other half of JBMDL, an AF AI data-center lease base; check lease status and 3,423 acres shown | — | — |
+| 103 | queued | CA2570024453 | George Air Force Base | CA | George AFB: closed base redeveloped as Southern California Logistics Airport; check reuse projects and 5,269 acres shown | — | — |
+| 104 | queued | NY4571924451 | Griffiss Air Force Base (11 Areas) | NY | Griffiss AFB: closed base now Griffiss Business and Technology Park; check recent tenants, cleanup status and 3,587 acres shown | — | — |
 | 92 | done 2026-12-04 | NJ7170023744 | Naval Air Engineering Center | NJ | Naval Air Engineering Center (Lakehurst): part of Joint Base McGuire-Dix-Lakehurst, an AF AI data-center lease site; shipped 7,385 acres to check | 2026-12-04 | 2027-03-04 |
 | 91 | done 2026-12-04 | WA9571924647 | Fairchild Air Force Base (4 Waste Areas) | WA | Fairchild Air Force Base: active base, PFAS groundwater action; shipped 9,336 acres to check | 2026-12-04 | 2027-03-04 |
 | 90 | done 2026-12-03 | CA4570024527 | March Air Force Base | CA | March Air Force Base: former base with March JPA reuse and warehouse development; shipped 8,180 acres to check | 2026-12-03 | 2027-03-03 |
