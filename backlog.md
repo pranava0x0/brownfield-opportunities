@@ -308,8 +308,6 @@ Rules the routine follows:
 
 | # | Status | Site id | Name | St | Why queued | Last researched | Next due |
 |---|---|---|---|---|---|---|---|
-| 93 | queued | MOD981126899 | Big River Mine Tailings/St. Joe Minerals Corp. | MO | Big River Mine Tailings (MO): shipped 281,697 acres is 86% of Ste. Genevieve County; EPA extent and current OU status | — | — |
-| 94 | queued | CA7210020759 | Riverbank Army Ammunition Plant | CA | Riverbank Army Ammunition Plant (Riverbank, CA); check shipped 163 acres against the plant footprint and the industrial reuse of the transferred land | — | — |
 | 95 | queued | TX7213821831 | Lone Star Army Ammunition Plant | TX | Lone Star Army Ammunition Plant (Texarkana, TX); check shipped 17 acres against the ~15,500-acre installation and current redevelopment of the land | — | — |
 | 96 | queued | MO5210021288 | Weldon Spring Former Army Ordnance Works | MO | Weldon Spring Former Army Ordnance Works (St. Charles County, MO); check shipped 3,839 acres and cleanup or reuse status | — | — |
 | 97 | queued | GA1570024330 | Robins Air Force Base (Landfill #4/Sludge Lagoon) | GA | Robins AFB (GA): AF data-center lease (RFLP) and nuclear-siting candidate; check lease status and 6,621 shipped acres | — | — |
@@ -320,6 +318,8 @@ Rules the routine follows:
 | 102 | queued | NJ0570024018 | Mcguire Air Force Base #1 | NJ | McGuire AFB #1: other half of JBMDL, an AF AI data-center lease base; check lease status and 3,423 acres shown | — | — |
 | 103 | queued | CA2570024453 | George Air Force Base | CA | George AFB: closed base redeveloped as Southern California Logistics Airport; check reuse projects and 5,269 acres shown | — | — |
 | 104 | queued | NY4571924451 | Griffiss Air Force Base (11 Areas) | NY | Griffiss AFB: closed base now Griffiss Business and Technology Park; check recent tenants, cleanup status and 3,587 acres shown | — | — |
+| 94 | done 2026-12-05 | CA7210020759 | Riverbank Army Ammunition Plant | CA | Riverbank Army Ammunition Plant (Riverbank, CA); check shipped 163 acres against the plant footprint and the industrial reuse of the transferred land | 2026-12-05 | 2027-03-05 |
+| 93 | done 2026-12-05 | MOD981126899 | Big River Mine Tailings/St. Joe Minerals Corp. | MO | Big River Mine Tailings (MO): shipped 281,697 acres is 86% of Ste. Genevieve County; EPA extent and current OU status | 2026-12-05 | 2027-03-05 |
 | 92 | done 2026-12-04 | NJ7170023744 | Naval Air Engineering Center | NJ | Naval Air Engineering Center (Lakehurst): part of Joint Base McGuire-Dix-Lakehurst, an AF AI data-center lease site; shipped 7,385 acres to check | 2026-12-04 | 2027-03-04 |
 | 91 | done 2026-12-04 | WA9571924647 | Fairchild Air Force Base (4 Waste Areas) | WA | Fairchild Air Force Base: active base, PFAS groundwater action; shipped 9,336 acres to check | 2026-12-04 | 2027-03-04 |
 | 90 | done 2026-12-03 | CA4570024527 | March Air Force Base | CA | March Air Force Base: former base with March JPA reuse and warehouse development; shipped 8,180 acres to check | 2026-12-03 | 2027-03-03 |
@@ -472,6 +472,7 @@ Rules the routine follows:
 - 2026-12-02 · AK6210022426, RI6170022036 · 1 development (Davisville RAB meeting 2026-06-24); Wainwright no_new_developments · 2 field differences (Davisville acreage 1,346.3 boundary layer vs 1,290 EPA reuse page vs ~900 adaptation profile; Wainwright acreage known boundary artifact) · 1 correction (Davisville federal-facility note re-sourced to EPA reuse page) · 0 comments · PR #57 open 1 day
 - 2026-12-03 · El Toro MCAS, March AFB · 0 developments · 2 acreage differences (EPA 4,712/4,700 vs 4,277.5; EPA 7,123 vs 8,180) · 1 correction (unsupported 'different boundaries' cause removed) · 0 comments · PR #57
 - 2026-12-04 · Fairchild AFB, NAEC Lakehurst · 2 developments (Fairchild PFAS RI event Apr 2026; Lakehurst 6th FYR protectiveness letter Aug 2026) · acreage differs at both (Fairchild polygon 9,336 vs EPA 4,300 ac; Lakehurst 7,385 vs 7,382) · 6 citation-check corrections (airport-well bulletin and Feb 10 notice dropped as not Fairchild; letter conclusion added; solicitation number/timing removed; NJ NPL confirmed) · 0 comments · PR #57 3 days old
+- 2026-12-05 · Big River Mine Tailings MO, Riverbank AAP CA · 1 development (Riverbank 40-yr lease 2026-03) · 2 acreage differences (Big River EPA 110 sq mi vs 440 sq mi boundary layer; Riverbank 173/175 ac vs 163 ac polygon) · 7 checker corrections · 0 comments · no PR open
 
 ## 7. Decisions needed from Pranava
 
