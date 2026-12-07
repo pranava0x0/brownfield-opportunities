@@ -308,8 +308,6 @@ Rules the routine follows:
 
 | # | Status | Site id | Name | St | Why queued | Last researched | Next due |
 |---|---|---|---|---|---|---|---|
-| 97 | queued | GA1570024330 | Robins Air Force Base (Landfill #4/Sludge Lagoon) | GA | Robins AFB (GA): AF data-center lease (RFLP) and nuclear-siting candidate; check lease status and 6,621 shipped acres | — | — |
-| 98 | queued | NJ3210020704 | Picatinny Arsenal (USARMY) | NJ | Picatinny Arsenal (NJ): active Army installation; check cleanup status, any land release and 6,638 shipped acres | — | — |
 | 99 | queued | VA6210020321 | Fort Eustis (Us Army) | VA | Fort Eustis (VA): check cleanup milestones, any energy or lease projects and 7,940 shipped acres | — | — |
 | 100 | queued | UT0571724350 | Hill Air Force Base | UT | Hill AFB: active base on Final NPL; check cleanup milestones, Falcon Hill enhanced-use lease development, shipped 6,450 acres | — | — |
 | 101 | queued | WY5571924179 | F.E. Warren Air Force Base | WY | F.E. Warren AFB: Sentinel ICBM construction and cleanup status; shipped 5,873 acres to check | — | — |
@@ -319,6 +317,10 @@ Rules the routine follows:
 | 105 | queued | CA8570024143 | Mather Air Force Base (Ac&W Disposal Site) | CA | Mather AFB AC&W Disposal Site (Sacramento County, CA); closed 1993 base, check shipped 5,694 acres against the NPL unit and current reuse of the former base | — | — |
 | 106 | queued | NJ9690510020 | Federal Aviation Administration Technical Center (USDOT) | NJ | FAA Technical Center (Atlantic County, NJ); check shipped 5,396 acres, cleanup status and any energy or research-park projects | — | — |
 | 107 | queued | NJ0170022172 | Naval Weapons Station Earle (Site A) | NJ | Naval Weapons Station Earle Site A (Monmouth County, NJ); check shipped 11,178 acres against the NPL unit and cleanup status | — | — |
+| 108 | queued | VA8170024170 | Naval Weapons Station - Yorktown | VA | Naval Weapons Station Yorktown (VA): largest unresearched active federal NPL site; check cleanup status, any land release and 10,333 shipped acres | — | — |
+| 109 | queued | SD2571924644 | Ellsworth Air Force Base | SD | Ellsworth AFB (SD): B-21 basing expansion; check cleanup status, energy or land-use projects and 5,247 shipped acres | — | — |
+| 98 | done 2026-12-07 | NJ3210020704 | Picatinny Arsenal (USARMY) | NJ | Picatinny Arsenal (NJ): active Army installation; check cleanup status, any land release and 6,638 shipped acres | 2026-12-07 | 2027-03-07 |
+| 97 | done 2026-12-07 | GA1570024330 | Robins Air Force Base (Landfill #4/Sludge Lagoon) | GA | Robins AFB (GA): AF data-center lease (RFLP) and nuclear-siting candidate; check lease status and 6,621 shipped acres | 2026-12-07 | 2027-03-07 |
 | 96 | done 2026-12-06 | MO5210021288 | Weldon Spring Former Army Ordnance Works | MO | Weldon Spring Former Army Ordnance Works (St. Charles County, MO); check shipped 3,839 acres and cleanup or reuse status | 2026-12-06 | 2027-03-06 |
 | 95 | done 2026-12-06 | TX7213821831 | Lone Star Army Ammunition Plant | TX | Lone Star Army Ammunition Plant (Texarkana, TX); check shipped 17 acres against the ~15,500-acre installation and current redevelopment of the land | 2026-12-06 | 2027-03-06 |
 | 94 | done 2026-12-05 | CA7210020759 | Riverbank Army Ammunition Plant | CA | Riverbank Army Ammunition Plant (Riverbank, CA); check shipped 163 acres against the plant footprint and the industrial reuse of the transferred land | 2026-12-05 | 2027-03-05 |
@@ -477,6 +479,7 @@ Rules the routine follows:
 - 2026-12-04 · Fairchild AFB, NAEC Lakehurst · 2 developments (Fairchild PFAS RI event Apr 2026; Lakehurst 6th FYR protectiveness letter Aug 2026) · acreage differs at both (Fairchild polygon 9,336 vs EPA 4,300 ac; Lakehurst 7,385 vs 7,382) · 6 citation-check corrections (airport-well bulletin and Feb 10 notice dropped as not Fairchild; letter conclusion added; solicitation number/timing removed; NJ NPL confirmed) · 0 comments · PR #57 3 days old
 - 2026-12-05 · Big River Mine Tailings MO, Riverbank AAP CA · 1 development (Riverbank 40-yr lease 2026-03) · 2 acreage differences (Big River EPA 110 sq mi vs 440 sq mi boundary layer; Riverbank 173/175 ac vs 163 ac polygon) · 7 checker corrections · 0 comments · no PR open
 - 2026-12-06 · Lone Star AAP, Weldon Spring Ordnance Works · 3 developments (EnergyX lithium demo commissioned 2026-03-26; EnergyX/Wildcat 330-ac proposal 2026-06-23; Weldon Spring 5th FYR 2026-04-07) · 0 field differences in shipped values (Lone Star NPL deletion claim unconfirmed, queued as open question) · 6 citation-check corrections · 0 comments · PR #58 open
+- 2026-12-07 · Robins AFB, Picatinny Arsenal · 3 EPA documents (Robins FYR determination letter 2026-06; Picatinny Site 53 ROD approval 2026-03, 7th FYR deferral 2026-08) · acreage differs for both (installation 8,800 / 6,500 ac; Picatinny EPA page 5,900 ac vs boundary layer) · 1 correction (dropped unsupported 'sixth' FYR ordinal) · 0 comments · PR #58 open 2 days
 
 ## 7. Decisions needed from Pranava
 
