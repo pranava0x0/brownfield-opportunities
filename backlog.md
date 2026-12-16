@@ -308,7 +308,6 @@ Rules the routine follows:
 
 | # | Status | Site id | Name | St | Why queued | Last researched | Next due |
 |---|---|---|---|---|---|---|---|
-| 107 | queued | NJ0170022172 | Naval Weapons Station Earle (Site A) | NJ | Naval Weapons Station Earle Site A (Monmouth County, NJ); check shipped 11,178 acres against the NPL unit and cleanup status | — | — |
 | 108 | queued | VA8170024170 | Naval Weapons Station - Yorktown | VA | Naval Weapons Station Yorktown (VA): largest unresearched active federal NPL site; check cleanup status, any land release and 10,333 shipped acres | — | — |
 | 109 | queued | SD2571924644 | Ellsworth Air Force Base | SD | Ellsworth AFB (SD): B-21 basing expansion; check cleanup status, energy or land-use projects and 5,247 shipped acres | — | — |
 | 110 | queued | UT9210020922 | Ogden Defense Depot (DLA) | UT | Ogden Defense Depot: former DLA depot, now Business Depot Ogden; check reuse, transfer and cleanup status, shipped 1,106 acres | — | — |
@@ -319,6 +318,8 @@ Rules the routine follows:
 | 115 | queued | MI5570024278 | Wurtsmith Air Force Base | MI | Wurtsmith AFB (Oscoda, MI); closed 1993 base, check shipped 4,762 acres, PFAS cleanup milestones and airport-area reuse | — | — |
 | 116 | queued | VA8800010763 | Nasa Wallops Flight Facility | VA | NASA Wallops Flight Facility (Accomack County, VA); check shipped 6,581 acres, cleanup status and spaceport or energy projects | — | — |
 | 117 | queued | WA4170090001 | Port Hadlock Detachment (USNAVY) | WA | Port Hadlock Detachment, Indian Island (Jefferson County, WA); check shipped 6,195 acres against the NPL unit and cleanup status | — | — |
+| 107 | done 2026-12-16 | NJ0170022172 | Naval Weapons Station Earle (Site A) | NJ | Naval Weapons Station Earle Site A (Monmouth County, NJ); check shipped 11,178 acres against the NPL unit and cleanup status | 2026-12-16 | 2027-03-16 |
+| 67 | done 2026-12-16 | KSD980741862 | Cherokee County | KS | Cherokee County KS (Tar Creek-area mining): shipped 99,524 ac; check boundary vs EPA/KDHE and redevelopment | 2026-12-16 | 2027-01-15 |
 | 106 | done 2026-12-15 | NJ9690510020 | Federal Aviation Administration Technical Center (USDOT) | NJ | FAA Technical Center (Atlantic County, NJ); check shipped 5,396 acres, cleanup status and any energy or research-park projects | 2026-12-15 | 2027-01-14 |
 | 105 | done 2026-12-15 | CA8570024143 | Mather Air Force Base (Ac&W Disposal Site) | CA | Mather AFB AC&W Disposal Site (Sacramento County, CA); closed 1993 base, check shipped 5,694 acres against the NPL unit and current reuse of the former base | 2026-12-15 | 2027-03-15 |
 | 104 | done 2026-12-14 | NY4571924451 | Griffiss Air Force Base (11 Areas) | NY | Griffiss AFB: closed base now Griffiss Business and Technology Park; check recent tenants, cleanup status and 3,587 acres shown | 2026-12-14 | 2027-03-14 |
@@ -371,7 +372,6 @@ Rules the routine follows:
 | 32 | done 2026-11-18 | CA2890090002 | Lawrence Livermore Natl Lab (Site 300) (USDOE) | CA | DOE federal-facility NPL site; 6,810 acres to check against DOE. EPA says 11 sq mi (about 7,040 ac) vs shipped 6,809.7 | 2026-11-18 | 2027-02-16 |
 | 69 | done 2026-11-17 | NY0213820830 | Seneca Army Depot | NY | Seneca Army Depot: closed depot with county IDA reuse; shipped 9,783 acres to check | 2026-11-17 | 2027-02-15 |
 | 68 | done 2026-11-16 | CA7170024528 | Concord Naval Weapons Station | CA | Concord Naval Weapons Station: closed base with City of Concord reuse plan; shipped 10,932 acres to check (EPA/city sources, not Navy) | 2026-11-16 | 2027-02-14 |
-| 67 | done 2026-11-16 | KSD980741862 | Cherokee County | KS | Cherokee County KS (Tar Creek-area mining): shipped 99,524 ac; check boundary vs EPA/KDHE and redevelopment | 2026-11-16 | 2026-12-16 |
 | 66 | done 2026-11-15 | MD2210020036 | Aberdeen Proving Ground (Edgewood Area) | MD | Aberdeen Proving Ground (Edgewood Area): shipped 11,247 acres to check; any 2026 cleanup or reuse milestone | 2026-11-15 | 2027-02-13 |
 | 30 | done 2026-11-15 | NY7890008975 | Brookhaven National Laboratory (USDOE) | NY | DOE federal-facility NPL site; Long Island energy and land-use activity | 2026-11-15 | 2027-02-13 |
 | 65 | done 2026-11-14 | HI7210090026 | Schofield Barracks (USARMY) | HI | Schofield Barracks (HI): federal-facility NPL site; shipped 11,814 acres to check | 2026-11-14 | 2027-02-12 |
@@ -496,6 +496,7 @@ Rules the routine follows:
 - 2026-12-13 · Fort Ord (CA7210020676) re-review, George AFB (CA2570024453) · 1 development (Fort Ord: Dec 2026 annual cleanup report notice); George AFB none in window · field notes: Fort Ord 27,744.5 shown vs EPA profile 27,827 and boundary layer ~27,882; George AFB 5,268.6 shown vs boundary layer ~5,292 and EPA 5,347-acre base; George NPL status unverifiable (EPA page HTTP 500) · citation check: 2 corrections (Fort Ord deletion note reworded: Cumulis shows only the 2020 proposal; George location shipped_value narrowed, county not stated) · 0 comments · PR #60 open 3 days
 - 2026-12-14 · Griffiss AFB (NY4571924451), Atlantic Fleet Weapons Training Area (PRN000204694) re-review · 2 developments (Griffiss: Jan 2026 Oneida County Building 101 expressions of interest; Vieques: 2026-11-18 RAB and community site visit) · field notes: Griffiss acreage 3,586.5 (EPA boundary GIS_AREA) vs 3,552 stated by EPA · citation check: 2 corrections (unsupported 'NPL boundary for 11 areas' clause replaced with boundary-layer note; 'site update' dropped); Vieques summary rebuilt from NAVFAC page read via browser pane · 0 comments · no PR open
 - 2026-12-15 · Mather AFB, FAA Technical Center · 2 developments (Mather tradeport proposal, FAA JLL facilities contract) · 1 field difference (FAA city field holds county name) · 3 citation-check corrections · 0 comments · PR #61 open 1 day
+- 2026-12-16 · Cherokee County KS, NWS Earle NJ · 0 developments · acreage differs on both (EPA fact sheet/profile vs boundary polygon) · checker: Earle acreage note amended with boundary-layer figures · 0 comments · PR #61 open 2 days
 
 ## 7. Decisions needed from Pranava
 
