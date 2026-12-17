@@ -308,8 +308,6 @@ Rules the routine follows:
 
 | # | Status | Site id | Name | St | Why queued | Last researched | Next due |
 |---|---|---|---|---|---|---|---|
-| 108 | queued | VA8170024170 | Naval Weapons Station - Yorktown | VA | Naval Weapons Station Yorktown (VA): largest unresearched active federal NPL site; check cleanup status, any land release and 10,333 shipped acres | — | — |
-| 109 | queued | SD2571924644 | Ellsworth Air Force Base | SD | Ellsworth AFB (SD): B-21 basing expansion; check cleanup status, energy or land-use projects and 5,247 shipped acres | — | — |
 | 110 | queued | UT9210020922 | Ogden Defense Depot (DLA) | UT | Ogden Defense Depot: former DLA depot, now Business Depot Ogden; check reuse, transfer and cleanup status, shipped 1,106 acres | — | — |
 | 111 | queued | UT3890090035 | Monticello Mill Tailings (USDOE) | UT | Monticello Mill Tailings (DOE): uranium mill site; check DOE LM status, reuse and shipped 1,653 acres | — | — |
 | 112 | queued | NJ2210020275 | Fort Dix (Landfill Site) | NJ | Fort Dix (Landfill Site): third part of Joint Base McGuire-Dix-Lakehurst, an AF AI data-center lease base; check lease status and 822.9 acres shown | — | — |
@@ -318,6 +316,10 @@ Rules the routine follows:
 | 115 | queued | MI5570024278 | Wurtsmith Air Force Base | MI | Wurtsmith AFB (Oscoda, MI); closed 1993 base, check shipped 4,762 acres, PFAS cleanup milestones and airport-area reuse | — | — |
 | 116 | queued | VA8800010763 | Nasa Wallops Flight Facility | VA | NASA Wallops Flight Facility (Accomack County, VA); check shipped 6,581 acres, cleanup status and spaceport or energy projects | — | — |
 | 117 | queued | WA4170090001 | Port Hadlock Detachment (USNAVY) | WA | Port Hadlock Detachment, Indian Island (Jefferson County, WA); check shipped 6,195 acres against the NPL unit and cleanup status | — | — |
+| 118 | queued | VA3170024605 | Nws Yorktown - Cheatham Annex | VA | Cheatham Annex (VA): Navy proposed plan for AOC 6 out for comment Jul-Aug 2026; check whether a ROD followed | — | — |
+| 119 | queued | VA2800005033 | Langley Air Force Base/Nasa Langley Research Center | VA | Langley AFB/NASA Langley (VA): large active federal NPL site near Yorktown; check cleanup status, land or energy projects and 3,945 shipped acres | — | — |
+| 109 | done 2026-12-17 | SD2571924644 | Ellsworth Air Force Base | SD | Ellsworth AFB (SD): B-21 basing expansion; check cleanup status, energy or land-use projects and 5,247 shipped acres | 2026-12-17 | 2027-03-17 |
+| 108 | done 2026-12-17 | VA8170024170 | Naval Weapons Station - Yorktown | VA | Naval Weapons Station Yorktown (VA): largest unresearched active federal NPL site; check cleanup status, any land release and 10,333 shipped acres | 2026-12-17 | 2027-01-16 |
 | 107 | done 2026-12-16 | NJ0170022172 | Naval Weapons Station Earle (Site A) | NJ | Naval Weapons Station Earle Site A (Monmouth County, NJ); check shipped 11,178 acres against the NPL unit and cleanup status | 2026-12-16 | 2027-03-16 |
 | 67 | done 2026-12-16 | KSD980741862 | Cherokee County | KS | Cherokee County KS (Tar Creek-area mining): shipped 99,524 ac; check boundary vs EPA/KDHE and redevelopment | 2026-12-16 | 2027-01-15 |
 | 106 | done 2026-12-15 | NJ9690510020 | Federal Aviation Administration Technical Center (USDOT) | NJ | FAA Technical Center (Atlantic County, NJ); check shipped 5,396 acres, cleanup status and any energy or research-park projects | 2026-12-15 | 2027-01-14 |
@@ -497,6 +499,7 @@ Rules the routine follows:
 - 2026-12-14 · Griffiss AFB (NY4571924451), Atlantic Fleet Weapons Training Area (PRN000204694) re-review · 2 developments (Griffiss: Jan 2026 Oneida County Building 101 expressions of interest; Vieques: 2026-11-18 RAB and community site visit) · field notes: Griffiss acreage 3,586.5 (EPA boundary GIS_AREA) vs 3,552 stated by EPA · citation check: 2 corrections (unsupported 'NPL boundary for 11 areas' clause replaced with boundary-layer note; 'site update' dropped); Vieques summary rebuilt from NAVFAC page read via browser pane · 0 comments · no PR open
 - 2026-12-15 · Mather AFB, FAA Technical Center · 2 developments (Mather tradeport proposal, FAA JLL facilities contract) · 1 field difference (FAA city field holds county name) · 3 citation-check corrections · 0 comments · PR #61 open 1 day
 - 2026-12-16 · Cherokee County KS, NWS Earle NJ · 0 developments · acreage differs on both (EPA fact sheet/profile vs boundary polygon) · checker: Earle acreage note amended with boundary-layer figures · 0 comments · PR #61 open 2 days
+- 2026-12-17 · Naval Weapons Station Yorktown, Ellsworth AFB · 3 developments (Yorktown SMR/data-center plan, magazine modernization; Ellsworth PFAS town hall) · 2 field differences (Yorktown county, Ellsworth acreage) · 1 correction (owner note removed) · 0 comments · PR #61 open 3 days
 
 ## 7. Decisions needed from Pranava
 
