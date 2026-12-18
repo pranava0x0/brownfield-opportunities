@@ -308,7 +308,6 @@ Rules the routine follows:
 
 | # | Status | Site id | Name | St | Why queued | Last researched | Next due |
 |---|---|---|---|---|---|---|---|
-| 110 | queued | UT9210020922 | Ogden Defense Depot (DLA) | UT | Ogden Defense Depot: former DLA depot, now Business Depot Ogden; check reuse, transfer and cleanup status, shipped 1,106 acres | — | — |
 | 111 | queued | UT3890090035 | Monticello Mill Tailings (USDOE) | UT | Monticello Mill Tailings (DOE): uranium mill site; check DOE LM status, reuse and shipped 1,653 acres | — | — |
 | 112 | queued | NJ2210020275 | Fort Dix (Landfill Site) | NJ | Fort Dix (Landfill Site): third part of Joint Base McGuire-Dix-Lakehurst, an AF AI data-center lease base; check lease status and 822.9 acres shown | — | — |
 | 113 | queued | MD0120508940 | Beltsville Agricultural Research Center (USDA) | MD | Beltsville Agricultural Research Center: large USDA federal facility on Final NPL; check cleanup status, land transfers and the 6,448 acres shown | — | — |
@@ -318,6 +317,10 @@ Rules the routine follows:
 | 117 | queued | WA4170090001 | Port Hadlock Detachment (USNAVY) | WA | Port Hadlock Detachment, Indian Island (Jefferson County, WA); check shipped 6,195 acres against the NPL unit and cleanup status | — | — |
 | 118 | queued | VA3170024605 | Nws Yorktown - Cheatham Annex | VA | Cheatham Annex (VA): Navy proposed plan for AOC 6 out for comment Jul-Aug 2026; check whether a ROD followed | — | — |
 | 119 | queued | VA2800005033 | Langley Air Force Base/Nasa Langley Research Center | VA | Langley AFB/NASA Langley (VA): large active federal NPL site near Yorktown; check cleanup status, land or energy projects and 3,945 shipped acres | — | — |
+| 120 | queued | NH7570024847 | Pease Air Force Base | NH | Pease AFB: closed base, now Pease International Tradeport; check reuse, PFAS cleanup and transfer status, shipped 4,199 acres | — | — |
+| 121 | queued | AZ7570028582 | Williams Air Force Base | AZ | Williams AFB: closed base, now Phoenix-Mesa Gateway Airport; check reuse and cleanup status, shipped 4,025 acres | — | — |
+| 110 | done 2026-12-18 | UT9210020922 | Ogden Defense Depot (DLA) | UT | Ogden Defense Depot: former DLA depot, now Business Depot Ogden; check reuse, transfer and cleanup status, shipped 1,106 acres | 2026-12-18 | 2027-03-18 |
+| 41 | done 2026-12-18 | AK1570028646 | Eielson Air Force Base | AK | DoD federal-facility NPL site; shipped 24,760 acres; Eielson microreactor commitment; 2026-10-19: 2026-10-19 pass: EPA Cumulis gives 19,780 ac (shipped 24,760.4); 2026 Air Force microreactor fact sheet, PFAS open house and Alaska DEC pages returned 403; the Oklo notice of intent (reported 2025-06) predates the window | 2026-12-18 | 2027-01-17 |
 | 109 | done 2026-12-17 | SD2571924644 | Ellsworth Air Force Base | SD | Ellsworth AFB (SD): B-21 basing expansion; check cleanup status, energy or land-use projects and 5,247 shipped acres | 2026-12-17 | 2027-03-17 |
 | 108 | done 2026-12-17 | VA8170024170 | Naval Weapons Station - Yorktown | VA | Naval Weapons Station Yorktown (VA): largest unresearched active federal NPL site; check cleanup status, any land release and 10,333 shipped acres | 2026-12-17 | 2027-01-16 |
 | 107 | done 2026-12-16 | NJ0170022172 | Naval Weapons Station Earle (Site A) | NJ | Naval Weapons Station Earle Site A (Monmouth County, NJ); check shipped 11,178 acres against the NPL unit and cleanup status | 2026-12-16 | 2027-03-16 |
@@ -370,7 +373,6 @@ Rules the routine follows:
 | 72 | done 2026-11-20 | MA7210025154 | Fort Devens | MA | Fort Devens: federal NPL under MassDevelopment reuse; shipped 9,264 acres and current projects to check | 2026-11-20 | 2027-02-18 |
 | 71 | done 2026-11-19 | IL7213820460 | Joliet Army Ammunition Plant (Manufacturing Area) | IL | Joliet AAP manufacturing area: federal NPL with industrial reuse; shipped 8,945 acres and redevelopment status to check | 2026-11-19 | 2027-02-17 |
 | 70 | done 2026-11-19 | ID3572124557 | Mountain Home Air Force Base | ID | Mountain Home Air Force Base: federal-facility NPL site; shipped 10,834 acres to check; 2026-11-17: EPA profile, base press releases and AF PFAS snapshot unreadable (403/scans); window not fully searched | 2026-11-19 | 2027-02-17 |
-| 41 | done 2026-11-18 | AK1570028646 | Eielson Air Force Base | AK | DoD federal-facility NPL site; shipped 24,760 acres; Eielson microreactor commitment; 2026-10-19: 2026-10-19 pass: EPA Cumulis gives 19,780 ac (shipped 24,760.4); 2026 Air Force microreactor fact sheet, PFAS open house and Alaska DEC pages returned 403; the Oklo notice of intent (reported 2025-06) predates the window | 2026-11-18 | 2026-12-18 |
 | 32 | done 2026-11-18 | CA2890090002 | Lawrence Livermore Natl Lab (Site 300) (USDOE) | CA | DOE federal-facility NPL site; 6,810 acres to check against DOE. EPA says 11 sq mi (about 7,040 ac) vs shipped 6,809.7 | 2026-11-18 | 2027-02-16 |
 | 69 | done 2026-11-17 | NY0213820830 | Seneca Army Depot | NY | Seneca Army Depot: closed depot with county IDA reuse; shipped 9,783 acres to check | 2026-11-17 | 2027-02-15 |
 | 68 | done 2026-11-16 | CA7170024528 | Concord Naval Weapons Station | CA | Concord Naval Weapons Station: closed base with City of Concord reuse plan; shipped 10,932 acres to check (EPA/city sources, not Navy) | 2026-11-16 | 2027-02-14 |
@@ -500,6 +502,7 @@ Rules the routine follows:
 - 2026-12-15 · Mather AFB, FAA Technical Center · 2 developments (Mather tradeport proposal, FAA JLL facilities contract) · 1 field difference (FAA city field holds county name) · 3 citation-check corrections · 0 comments · PR #61 open 1 day
 - 2026-12-16 · Cherokee County KS, NWS Earle NJ · 0 developments · acreage differs on both (EPA fact sheet/profile vs boundary polygon) · checker: Earle acreage note amended with boundary-layer figures · 0 comments · PR #61 open 2 days
 - 2026-12-17 · Naval Weapons Station Yorktown, Ellsworth AFB · 3 developments (Yorktown SMR/data-center plan, magazine modernization; Ellsworth PFAS town hall) · 2 field differences (Yorktown county, Ellsworth acreage) · 1 correction (owner note removed) · 0 comments · PR #61 open 3 days
+- 2026-12-18 · Ogden Defense Depot (UT9210020922), Eielson AFB (AK1570028646) · 1 development (Business Depot Ogden 98% occupancy report 2026-03) · Eielson acreage gap explained: shipped 24,760 = EPA boundary features 19,922 + 4,786 (off-base PFAS plume) + 52 · citation check: 3 corrections (Ogden lease counterparty and 1997 deeding unsupported) · review comments: none · PR #61 open, 4 days old
 
 ## 7. Decisions needed from Pranava
 
