@@ -308,8 +308,6 @@ Rules the routine follows:
 
 | # | Status | Site id | Name | St | Why queued | Last researched | Next due |
 |---|---|---|---|---|---|---|---|
-| 114 | retry | WA5170027291 | Bangor Naval Submarine Base | WA | Bangor Naval Submarine Base: active Navy base on Final NPL; check cleanup milestones and the 7,294 acres shown; 2026-12-20: Navy NAVFAC pages (sixth five-year review, PFAS) return HTTP 403 to automated fetches; no development verifiable | — | — |
-| 115 | queued | MI5570024278 | Wurtsmith Air Force Base | MI | Wurtsmith AFB (Oscoda, MI); closed 1993 base, check shipped 4,762 acres, PFAS cleanup milestones and airport-area reuse | — | — |
 | 116 | queued | VA8800010763 | Nasa Wallops Flight Facility | VA | NASA Wallops Flight Facility (Accomack County, VA); check shipped 6,581 acres, cleanup status and spaceport or energy projects | — | — |
 | 117 | queued | WA4170090001 | Port Hadlock Detachment (USNAVY) | WA | Port Hadlock Detachment, Indian Island (Jefferson County, WA); check shipped 6,195 acres against the NPL unit and cleanup status | — | — |
 | 118 | queued | VA3170024605 | Nws Yorktown - Cheatham Annex | VA | Cheatham Annex (VA): Navy proposed plan for AOC 6 out for comment Jul-Aug 2026; check whether a ROD followed | — | — |
@@ -319,6 +317,11 @@ Rules the routine follows:
 | 122 | queued | UTD980667208 | Monticello Radioactively Contaminated Properties | UT | Monticello Radioactively Contaminated Properties: vicinity-property companion to the DOE mill site; check deletion status, reuse and shown acreage | — | — |
 | 123 | queued | MD0570024000 | Andrews Air Force Base | MD | Andrews Air Force Base: active Joint Base on Final NPL; check cleanup milestones, PFAS and the 4,390 acres shown | — | — |
 | 124 | queued | OK1571724391 | Tinker Air Force Base (Soldier Creek/Building 3001) | OK | Tinker Air Force Base: active base on Final NPL near Oklahoma City; check cleanup milestones, land use changes and the 3,902 acres shown | — | — |
+| 125 | queued | WA7170027265 | Bangor Ordnance Disposal (USNAVY) | WA | Bangor Ordnance Disposal (OU 1, Site A), NPL-listed separately from the submarine base; check 15.5 acres and groundwater treatment status | — | — |
+| 126 | queued | FUDS-E05MI0025 | Kincheloe Air Force Base | MI | Former Kincheloe AFB (Chippewa County, MI), another closed Michigan air base; check 7,757 acres and airport or industrial reuse | — | — |
+| 127 | queued | FUDS-E05MI0113 | Camp Grayling Natl Guard | MI | Camp Grayling (MI), named with Wurtsmith in the senators' 2026 PFAS delay release; check cleanup timeline and land use | — | — |
+| 115 | done 2026-12-21 | MI5570024278 | Wurtsmith Air Force Base | MI | Wurtsmith AFB (Oscoda, MI); closed 1993 base, check shipped 4,762 acres, PFAS cleanup milestones and airport-area reuse | 2026-12-21 | 2027-03-21 |
+| 114 | done 2026-12-21 | WA5170027291 | Bangor Naval Submarine Base | WA | Bangor Naval Submarine Base: active Navy base on Final NPL; check cleanup milestones and the 7,294 acres shown; 2026-12-20: Navy NAVFAC pages (sixth five-year review, PFAS) return HTTP 403 to automated fetches; no development verifiable | 2026-12-21 | 2027-03-21 |
 | 113 | done 2026-12-20 | MD0120508940 | Beltsville Agricultural Research Center (USDA) | MD | Beltsville Agricultural Research Center: large USDA federal facility on Final NPL; check cleanup status, land transfers and the 6,448 acres shown | 2026-12-20 | 2027-01-19 |
 | 112 | done 2026-12-19 | NJ2210020275 | Fort Dix (Landfill Site) | NJ | Fort Dix (Landfill Site): third part of Joint Base McGuire-Dix-Lakehurst, an AF AI data-center lease base; check lease status and 822.9 acres shown | 2026-12-19 | 2027-03-19 |
 | 111 | done 2026-12-19 | UT3890090035 | Monticello Mill Tailings (USDOE) | UT | Monticello Mill Tailings (DOE): uranium mill site; check DOE LM status, reuse and shipped 1,653 acres | 2026-12-19 | 2027-03-19 |
@@ -508,6 +511,7 @@ Rules the routine follows:
 - 2026-12-18 · Ogden Defense Depot (UT9210020922), Eielson AFB (AK1570028646) · 1 development (Business Depot Ogden 98% occupancy report 2026-03) · Eielson acreage gap explained: shipped 24,760 = EPA boundary features 19,922 + 4,786 (off-base PFAS plume) + 52 · citation check: 3 corrections (Ogden lease counterparty and 1997 deeding unsupported) · review comments: none · PR #61 open, 4 days old
 - 2026-12-19 · Monticello Mill Tailings, Fort Dix Landfill · 1 development (DOE 2027 five-year review notice) · 1 field difference (Fort Dix 822.9 ac boundary vs ~126 ac landfill in 2012 deletion notice) · 2 citation-check corrections (JBMDL link, NPL deletion confirmed) · 0 comments · new PR
 - 2026-12-20 · Beltsville (done), Bangor (retry: Navy pages 403) · 4 developments (closure litigation) · 1 acreage difference (EPA profile 6,500 vs boundary 6,448.4) · 3 checker corrections · 0 comments · PR #62 open 1 day
+- 2026-12-21 · Bangor Naval Submarine Base (retry resolved), Wurtsmith AFB · 3 developments (Navy draft EA for Columbia-class homeporting; Senate letter on PFAS delays; airport taxiway use) · Bangor 7,293.7 vs 7,000 acres, Wurtsmith 4,761.9 vs 5,221-5,223 acres, Wurtsmith zip 54961 vs 48750 · 8 corrections from the citation check · 0 comments · PR #62 open 2 days
 
 ## 7. Decisions needed from Pranava
 
