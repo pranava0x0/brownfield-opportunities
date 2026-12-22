@@ -308,7 +308,6 @@ Rules the routine follows:
 
 | # | Status | Site id | Name | St | Why queued | Last researched | Next due |
 |---|---|---|---|---|---|---|---|
-| 116 | queued | VA8800010763 | Nasa Wallops Flight Facility | VA | NASA Wallops Flight Facility (Accomack County, VA); check shipped 6,581 acres, cleanup status and spaceport or energy projects | — | — |
 | 117 | queued | WA4170090001 | Port Hadlock Detachment (USNAVY) | WA | Port Hadlock Detachment, Indian Island (Jefferson County, WA); check shipped 6,195 acres against the NPL unit and cleanup status | — | — |
 | 118 | queued | VA3170024605 | Nws Yorktown - Cheatham Annex | VA | Cheatham Annex (VA): Navy proposed plan for AOC 6 out for comment Jul-Aug 2026; check whether a ROD followed | — | — |
 | 119 | queued | VA2800005033 | Langley Air Force Base/Nasa Langley Research Center | VA | Langley AFB/NASA Langley (VA): large active federal NPL site near Yorktown; check cleanup status, land or energy projects and 3,945 shipped acres | — | — |
@@ -320,6 +319,8 @@ Rules the routine follows:
 | 125 | queued | WA7170027265 | Bangor Ordnance Disposal (USNAVY) | WA | Bangor Ordnance Disposal (OU 1, Site A), NPL-listed separately from the submarine base; check 15.5 acres and groundwater treatment status | — | — |
 | 126 | queued | FUDS-E05MI0025 | Kincheloe Air Force Base | MI | Former Kincheloe AFB (Chippewa County, MI), another closed Michigan air base; check 7,757 acres and airport or industrial reuse | — | — |
 | 127 | queued | FUDS-E05MI0113 | Camp Grayling Natl Guard | MI | Camp Grayling (MI), named with Wurtsmith in the senators' 2026 PFAS delay release; check cleanup timeline and land use | — | — |
+| 116 | done 2026-12-22 | VA8800010763 | Nasa Wallops Flight Facility | VA | NASA Wallops Flight Facility (Accomack County, VA); check shipped 6,581 acres, cleanup status and spaceport or energy projects | 2026-12-22 | 2027-01-21 |
+| 77 | done 2026-12-22 | CA1170090087 | Hunters Point Naval Shipyard | CA | Hunters Point Naval Shipyard: Parcel transfers and retesting controversy; check acreage, transfer status, developer plans | 2026-12-22 | 2027-01-21 |
 | 115 | done 2026-12-21 | MI5570024278 | Wurtsmith Air Force Base | MI | Wurtsmith AFB (Oscoda, MI); closed 1993 base, check shipped 4,762 acres, PFAS cleanup milestones and airport-area reuse | 2026-12-21 | 2027-03-21 |
 | 114 | done 2026-12-21 | WA5170027291 | Bangor Naval Submarine Base | WA | Bangor Naval Submarine Base: active Navy base on Final NPL; check cleanup milestones and the 7,294 acres shown; 2026-12-20: Navy NAVFAC pages (sixth five-year review, PFAS) return HTTP 403 to automated fetches; no development verifiable | 2026-12-21 | 2027-03-21 |
 | 113 | done 2026-12-20 | MD0120508940 | Beltsville Agricultural Research Center (USDA) | MD | Beltsville Agricultural Research Center: large USDA federal facility on Final NPL; check cleanup status, land transfers and the 6,448 acres shown | 2026-12-20 | 2027-01-19 |
@@ -371,7 +372,6 @@ Rules the routine follows:
 | 80 | done 2026-11-24 | ME9570024522 | Loring Air Force Base | ME | Loring Air Force Base: closed base with Loring Development Authority reuse; shipped 8,596 acres to check | 2026-11-24 | 2027-02-22 |
 | 79 | done 2026-11-23 | CA5570024575 | Travis Air Force Base | CA | Travis AFB: active base on NPL; check cleanup milestones, PFAS actions, any energy/land lease | 2026-11-23 | 2027-02-21 |
 | 78 | done 2026-11-23 | CA2170023236 | Alameda Naval Air Station | CA | Alameda NAS: Alameda Point reuse; check transferred parcels, development phases, NPL status | 2026-11-23 | 2027-02-21 |
-| 77 | done 2026-11-22 | CA1170090087 | Hunters Point Naval Shipyard | CA | Hunters Point Naval Shipyard: Parcel transfers and retesting controversy; check acreage, transfer status, developer plans | 2026-11-22 | 2026-12-22 |
 | 76 | done 2026-11-22 | ME8170022018 | Brunswick Naval Air Station | ME | Brunswick Naval Air Station (ME): closed BRAC base under redevelopment (Brunswick Landing); shipped 3,134 acres to check; reuse and PFAS milestones | 2026-11-22 | 2027-02-20 |
 | 75 | done 2026-11-21 | HI4170090076 | Pearl Harbor Naval Complex | HI | Pearl Harbor Naval Complex (HI): Oahu Navy NPL site near Schofield; shipped 8,541 acres to check; Red Hill fuel and cleanup milestones | 2026-11-21 | 2027-02-19 |
 | 74 | done 2026-11-21 | SCD003354412 | Sangamo Weston, Inc./Twelve-Mile Creek/Lake Hartwell Pcb Contamination | SC | Shipped acreage flagged as a boundary artifact; check EPA-stated extent and 2026 cleanup or reuse milestones | 2026-11-21 | 2027-02-19 |
@@ -512,6 +512,7 @@ Rules the routine follows:
 - 2026-12-19 · Monticello Mill Tailings, Fort Dix Landfill · 1 development (DOE 2027 five-year review notice) · 1 field difference (Fort Dix 822.9 ac boundary vs ~126 ac landfill in 2012 deletion notice) · 2 citation-check corrections (JBMDL link, NPL deletion confirmed) · 0 comments · new PR
 - 2026-12-20 · Beltsville (done), Bangor (retry: Navy pages 403) · 4 developments (closure litigation) · 1 acreage difference (EPA profile 6,500 vs boundary 6,448.4) · 3 checker corrections · 0 comments · PR #62 open 1 day
 - 2026-12-21 · Bangor Naval Submarine Base (retry resolved), Wurtsmith AFB · 3 developments (Navy draft EA for Columbia-class homeporting; Senate letter on PFAS delays; airport taxiway use) · Bangor 7,293.7 vs 7,000 acres, Wurtsmith 4,761.9 vs 5,221-5,223 acres, Wurtsmith zip 54961 vs 48750 · 8 corrections from the citation check · 0 comments · PR #62 open 2 days
+- 2026-12-22 · Hunters Point Naval Shipyard, NASA Wallops Flight Facility · 4 developments (Wallops shoreline EA/FONSI, CIP update, VSA funding); none new at Hunters Point · 1 field difference (HP acreage 867.8 vs 866) · 3 checker corrections (HP NPL note, launch item removed, dates) · 0 comments · PR #62 day 3
 
 ## 7. Decisions needed from Pranava
 
