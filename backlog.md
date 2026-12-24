@@ -308,7 +308,6 @@ Rules the routine follows:
 
 | # | Status | Site id | Name | St | Why queued | Last researched | Next due |
 |---|---|---|---|---|---|---|---|
-| 119 | queued | VA2800005033 | Langley Air Force Base/Nasa Langley Research Center | VA | Langley AFB/NASA Langley (VA): large active federal NPL site near Yorktown; check cleanup status, land or energy projects and 3,945 shipped acres | — | — |
 | 120 | queued | NH7570024847 | Pease Air Force Base | NH | Pease AFB: closed base, now Pease International Tradeport; check reuse, PFAS cleanup and transfer status, shipped 4,199 acres | — | — |
 | 121 | queued | AZ7570028582 | Williams Air Force Base | AZ | Williams AFB: closed base, now Phoenix-Mesa Gateway Airport; check reuse and cleanup status, shipped 4,025 acres | — | — |
 | 122 | queued | UTD980667208 | Monticello Radioactively Contaminated Properties | UT | Monticello Radioactively Contaminated Properties: vicinity-property companion to the DOE mill site; check deletion status, reuse and shown acreage | — | — |
@@ -318,6 +317,10 @@ Rules the routine follows:
 | 126 | queued | FUDS-E05MI0025 | Kincheloe Air Force Base | MI | Former Kincheloe AFB (Chippewa County, MI), another closed Michigan air base; check 7,757 acres and airport or industrial reuse | — | — |
 | 127 | queued | FUDS-E05MI0113 | Camp Grayling Natl Guard | MI | Camp Grayling (MI), named with Wurtsmith in the senators' 2026 PFAS delay release; check cleanup timeline and land use | — | — |
 | 128 | queued | WA5170090059 | Naval Air Station, Whidbey Island (Ault Field) | WA | NAS Whidbey Island Ault Field (WA): check cleanup status, PFAS work and shipped acreage against EPA's profile | — | — |
+| 129 | queued | MO3213890012 | Lake City Army Ammunition Plant (Northwest Lagoon) | MO | Lake City AAP (MO): active Army ammunition plant on the Final NPL; check cleanup status, expansion or energy projects and 3,867 shipped acres (named for one lagoon) | — | — |
+| 130 | queued | MD7170024536 | Patuxent River Naval Air Station | MD | Patuxent River NAS (MD): large active Navy NPL site; check cleanup status, PFAS work, land or energy projects and 6,243 shipped acres | — | — |
+| 119 | done 2026-12-24 | VA2800005033 | Langley Air Force Base/Nasa Langley Research Center | VA | Langley AFB/NASA Langley (VA): large active federal NPL site near Yorktown; check cleanup status, land or energy projects and 3,945 shipped acres | 2026-12-24 | 2027-03-24 |
+| 18 | done 2026-12-24 | OKD980629844 | Tar Creek (Ottawa County) | OK | Pilot. Shipped acreage (310,173 ac) is county-sized; DEQ says 25,600 ac | 2026-12-24 | 2027-01-23 |
 | 118 | done 2026-12-23 | VA3170024605 | Nws Yorktown - Cheatham Annex | VA | Cheatham Annex (VA): Navy proposed plan for AOC 6 out for comment Jul-Aug 2026; check whether a ROD followed | 2026-12-23 | 2027-03-23 |
 | 117 | done 2026-12-23 | WA4170090001 | Port Hadlock Detachment (USNAVY) | WA | Port Hadlock Detachment, Indian Island (Jefferson County, WA); check shipped 6,195 acres against the NPL unit and cleanup status | 2026-12-23 | 2027-03-23 |
 | 116 | done 2026-12-22 | VA8800010763 | Nasa Wallops Flight Facility | VA | NASA Wallops Flight Facility (Accomack County, VA); check shipped 6,581 acres, cleanup status and spaceport or energy projects | 2026-12-22 | 2027-01-21 |
@@ -435,7 +438,6 @@ Rules the routine follows:
 | 3 | done 2026-09-30 | ACRES-140164 | Springdale Boat Ramp and Parking Lot | PA | 0.2 mi from the Cheswick data-center site | 2026-09-30 | 2026-12-29 |
 | 1 | done 2026-09-29 | ID4890008952 | Idaho National Engineering Laboratory (USDOE) | ID | AI-infrastructure land offer and DOME reactor tests; shipped 1.08M acres needs a check | 2026-09-29 | 2026-12-28 |
 | 2 | done 2026-09-29 | TN1890090003 | Oak Ridge Reservation (USDOE) | TN | Reindustrialization and AI/nuclear projects nearby (Clinch River permit pending) | 2026-09-29 | 2026-12-28 |
-| 18 | done 2026-09-25 | OKD980629844 | Tar Creek (Ottawa County) | OK | Pilot. Shipped acreage (310,173 ac) is county-sized; DEQ says 25,600 ac | 2026-09-25 | 2026-12-24 |
 
 ### Run log
 - 2026-09-25 · pilot run in session · Tar Creek (OKD980629844) · 3 developments · 2 field differences (acreage, coordinates) · not pushed: no GitHub credentials on this machine
@@ -515,6 +517,7 @@ Rules the routine follows:
 - 2026-12-21 · Bangor Naval Submarine Base (retry resolved), Wurtsmith AFB · 3 developments (Navy draft EA for Columbia-class homeporting; Senate letter on PFAS delays; airport taxiway use) · Bangor 7,293.7 vs 7,000 acres, Wurtsmith 4,761.9 vs 5,221-5,223 acres, Wurtsmith zip 54961 vs 48750 · 8 corrections from the citation check · 0 comments · PR #62 open 2 days
 - 2026-12-22 · Hunters Point Naval Shipyard, NASA Wallops Flight Facility · 4 developments (Wallops shoreline EA/FONSI, CIP update, VSA funding); none new at Hunters Point · 1 field difference (HP acreage 867.8 vs 866) · 3 checker corrections (HP NPL note, launch item removed, dates) · 0 comments · PR #62 day 3
 - 2026-12-23 · Port Hadlock Detachment, Cheatham Annex · 1 development (AOC 6 soil proposed plan) · 2 acreage differences (Port Hadlock boundary 6,195 vs 2,700 ac; Cheatham boundary 2,335 vs 2,634 ac) · 6 citation-check corrections · 0 comments · no open PR
+- 2026-12-24 · Tar Creek (OKD980629844), Langley AFB/NASA Langley (VA2800005033) · 2 developments (Oct 2026 Tar Creek conference; May 2026 NASA PFAS site inspection) · 2 field differences (Tar Creek acreage, coordinates; carried forward) · 5 citation-check corrections (Langley acreage now confirmed 3,152+787 ac; open-house wording; DEQ boundary note; unsourced claims removed) · 0 comments · PR #63 open 1 day
 
 ## 7. Decisions needed from Pranava
 
