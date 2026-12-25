@@ -403,14 +403,20 @@ def main() -> int:
                 results[slug] = (records, label, cls.source_url)
         if not results or args.fetch_only:
             return rc
+        if getattr(args, "combined", False):
+            if rc:
+                log.error("combined refresh incomplete; preserving sites.json and changes.md")
+                return rc
+            # Read the prior combined inventory for the diff; mirroring the
+            # canonical source first would discard both it and its baseline.
+            _write_combined(results, pretty=args.pretty)
+            return rc
         # Mirror the canonical Superfund file → sites.json for fast first paint.
         canonical_src = OUTPUT_DIR / f"{CANONICAL_SLUG}.json"
         if canonical_src.exists():
             DEFAULT_OUTPUT.write_text(canonical_src.read_text())
             log.info("mirrored   %s → %s (canonical fast-path)",
                      canonical_src.name, DEFAULT_OUTPUT.name)
-        if getattr(args, "combined", False):
-            _write_combined(results, pretty=args.pretty)
         return rc
 
     rc, _, _ = _run_one(args.source, args, use_cache=use_cache)
