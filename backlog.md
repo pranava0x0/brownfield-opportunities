@@ -317,6 +317,8 @@ Rules the routine follows:
 | 128 | queued | WA5170090059 | Naval Air Station, Whidbey Island (Ault Field) | WA | NAS Whidbey Island Ault Field (WA): check cleanup status, PFAS work and shipped acreage against EPA's profile | — | — |
 | 129 | queued | MO3213890012 | Lake City Army Ammunition Plant (Northwest Lagoon) | MO | Lake City AAP (MO): active Army ammunition plant on the Final NPL; check cleanup status, expansion or energy projects and 3,867 shipped acres (named for one lagoon) | — | — |
 | 130 | queued | MD7170024536 | Patuxent River Naval Air Station | MD | Patuxent River NAS (MD): large active Navy NPL site; check cleanup status, PFAS work, land or energy projects and 6,243 shipped acres | — | — |
+| 131 | queued | NY4571924774 | Plattsburgh Air Force Base | NY | Closed Air Force base Superfund site; check reuse, cleanup milestones and transfer status | — | — |
+| 132 | queued | CA4570024345 | Norton Air Force Base (Lndfll #2) | CA | Closed Air Force base Superfund site; check reuse, cleanup milestones and transfer status | — | — |
 | 121 | done 2026-12-25 | AZ7570028582 | Williams Air Force Base | AZ | Williams AFB: closed base, now Phoenix-Mesa Gateway Airport; check reuse and cleanup status, shipped 4,025 acres | 2026-12-25 | 2027-03-25 |
 | 120 | done 2026-12-25 | NH7570024847 | Pease Air Force Base | NH | Pease AFB: closed base, now Pease International Tradeport; check reuse, PFAS cleanup and transfer status, shipped 4,199 acres | 2026-12-25 | 2027-01-24 |
 | 119 | done 2026-12-24 | VA2800005033 | Langley Air Force Base/Nasa Langley Research Center | VA | Langley AFB/NASA Langley (VA): large active federal NPL site near Yorktown; check cleanup status, land or energy projects and 3,945 shipped acres | 2026-12-24 | 2027-03-24 |
