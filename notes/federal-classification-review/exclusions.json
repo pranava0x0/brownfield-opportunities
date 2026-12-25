@@ -1,0 +1,71 @@
+{
+  "removed_dossiers": [],
+  "removed_developments": [],
+  "replaced_validation_notes": [
+    {
+      "id": "AK8570028649",
+      "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator.",
+      "prior_note_retained_in": "field-diffs.json"
+    },
+    {
+      "id": "CA2170023533",
+      "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator.",
+      "prior_note_retained_in": "field-diffs.json"
+    },
+    {
+      "id": "CA2890090002",
+      "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator.",
+      "prior_note_retained_in": "field-diffs.json"
+    },
+    {
+      "id": "CA7210020676",
+      "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator.",
+      "prior_note_retained_in": "field-diffs.json"
+    },
+    {
+      "id": "CA7210020759",
+      "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator.",
+      "prior_note_retained_in": "field-diffs.json"
+    },
+    {
+      "id": "IL0210090049",
+      "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator.",
+      "prior_note_retained_in": "field-diffs.json"
+    },
+    {
+      "id": "LA0213820533",
+      "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator.",
+      "prior_note_retained_in": "field-diffs.json"
+    },
+    {
+      "id": "MD0120508940",
+      "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator.",
+      "prior_note_retained_in": "field-diffs.json"
+    },
+    {
+      "id": "MD2210020036",
+      "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator.",
+      "prior_note_retained_in": "field-diffs.json"
+    },
+    {
+      "id": "MD9210020567",
+      "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator.",
+      "prior_note_retained_in": "field-diffs.json"
+    },
+    {
+      "id": "NH7570024847",
+      "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator.",
+      "prior_note_retained_in": "field-diffs.json"
+    },
+    {
+      "id": "NY7890008975",
+      "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator.",
+      "prior_note_retained_in": "field-diffs.json"
+    },
+    {
+      "id": "WA1890090078",
+      "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator.",
+      "prior_note_retained_in": "field-diffs.json"
+    }
+  ]
+}

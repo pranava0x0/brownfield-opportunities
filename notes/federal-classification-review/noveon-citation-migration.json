@@ -1,0 +1,29 @@
+{
+  "url": "https://noveon.co/noveon-magnetics-celebrates-grand-opening-of-manufacturing-facility/",
+  "status": 200,
+  "sha256": "81e1e13cdb20f564a1218cf0afbc136ea48df1f0963c3eb418a9b20e2495f064",
+  "checked_at": "2026-12-25T20:59:09Z",
+  "old_url": "https://noveon.co/noveongrandopening",
+  "reason": "Publisher moved article; old URL returns 404, replacement linked from official resources page returns 200 and retains both cited quotes.",
+  "seed_changes": [
+    {
+      "file": "data/validation/manufacturing/research/minerals2.json",
+      "before_sha256": "1ff1312986df9e7c8ef1ada35b8a13bdfeb38f6f975adef993cb180ce3492bc5",
+      "after_sha256": "39c217fd232dee8e65f70ee8a21643897c7ee8f69dbcb895de629fa4f91d7ebc"
+    },
+    {
+      "file": "data/validation/manufacturing/verdicts/minerals2.json",
+      "before_sha256": "fc93ae16088adedb8904734fb439ea98e9fbadecd713472c01392dc31351c0c6",
+      "after_sha256": "b71c3428e1b437835bcb09ca377b2f1581c769549d5ce4c48b02e04a306357d4"
+    },
+    {
+      "file": "data/validation/manufacturing/adjudicated.json",
+      "before_sha256": "956dc66520ffa757b08c14dd031a569a1f2a820af6251835d788b54e786980bd",
+      "after_sha256": "ad1fab3cd838df015d7dfeed3e45485b23fb2ea5027b9213a9d75edd336ec650"
+    }
+  ],
+  "catalog_before_sha256": "94720e9348d0dee01597ba25ddb41b220eba74422feae2b87e3ffce950fadb4c",
+  "catalog_after_sha256": "d20cd805427cc1f2d278ebd71858ebe1de749edb11860fcd1fe831c55baf9492",
+  "claims_changed": false,
+  "dates_changed": false
+}

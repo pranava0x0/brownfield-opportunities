@@ -98,3 +98,16 @@ def test_nullout_limit_is_relative_to_the_fields_prior_coverage():
     prior = [{"id": str(i), "state": "OH"} for i in range(1000)]
     now = [{"id": str(i), "state": None if i < 5 else "OH"} for i in range(1000)]
     assert refresh.excessive_nullouts(prior, now) == {}  # 0.5% of a fully populated field
+
+
+def test_federal_classification_nullout_preserves_prior_payload(tmp_path, monkeypatch):
+    path = tmp_path / 'enrichment.json'
+    _prior(path, 100)
+    prior = json.loads(path.read_text())
+    for row in prior['sites']:
+        row.update(federal_facility='Federal Facility', federal_facility_code='Y')
+    before = json.dumps(prior)
+    path.write_text(before)
+    rc, records, _ = _run(tmp_path, monkeypatch, 100)
+    assert rc == 1 and records is None
+    assert path.read_text() == before

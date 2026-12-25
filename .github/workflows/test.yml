@@ -5,6 +5,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # GITHUB_TOKEN data commits do not trigger push workflows. Check main
+  # after refresh completion; run the tests even if the refresh failed.
+  # Skipping every job could otherwise make an untested run look green.
+  workflow_run:
+    workflows: ["Refresh site data"]
+    types: [completed]
+    branches: [main]
 
 jobs:
   unit:

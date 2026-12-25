@@ -8,7 +8,7 @@ on:
       limit:
         description: "Number of top sites by acreage"
         required: false
-        default: "100"
+        default: ""
 
 permissions:
   contents: write
@@ -23,14 +23,25 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements.txt
       - name: Refresh
+        env:
+          REFRESH_LIMIT: ${{ inputs.limit }}
         run: |
-          # --all runs every connector. sites.json stays Superfund-only for
-          # fast first paint; the frontend lazy-loads epa-acres.json on demand.
-          if [[ -n "${{ inputs.limit }}" ]]; then
-            python refresh.py --all --no-cache --limit "${{ inputs.limit }}"
-          else
-            python refresh.py --all --no-cache
+          # These optional sources require credentials or metered AI. Retain
+          # their published data and explicitly report them as excluded.
+          args=(--all --no-cache --docs-limit 0 --exclude-source ai-summary --exclude-source census-workforce --report data/refresh-status.json)
+          if [[ -n "$REFRESH_LIMIT" ]]; then
+            [[ "$REFRESH_LIMIT" =~ ^[1-9][0-9]*$ ]] || { echo "limit must be a positive integer"; exit 2; }
+            args+=(--limit "$REFRESH_LIMIT")
           fi
+          python refresh.py "${args[@]}"
+      - name: Retain source status even when a fetch fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: refresh-source-status
+          path: data/refresh-status.json
+          if-no-files-found: warn
+          retention-days: 30
       - name: Build commit message from diff
         id: msg
         run: |
@@ -41,6 +52,8 @@ jobs:
             echo "summary=refresh" >> "$GITHUB_OUTPUT"
           fi
       - name: Commit refreshed JSON if changed
+        env:
+          REFRESH_SUMMARY: ${{ steps.msg.outputs.summary }}
         run: |
           # Only commit when the canonical data file actually changed; the
           # changes.md timestamp churns even on no-op runs and we don't want
@@ -49,7 +62,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add docs/data data/changes.md
-            git commit -m "data: refresh Superfund — ${{ steps.msg.outputs.summary }}"
+            git commit -m "data: refresh Superfund — $REFRESH_SUMMARY"
             git push
           else
             echo "No data changes."
