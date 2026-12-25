@@ -164,15 +164,29 @@ class Connector(ABC):
             return json.loads(path.read_text())
 
         log.info("fetching   %s", path.name)
-        time.sleep(REQUEST_DELAY_S)
-        resp = requests.get(
-            url,
-            params=params,
-            headers={"User-Agent": USER_AGENT},
-            timeout=REQUEST_TIMEOUT_S,
-        )
-        resp.raise_for_status()
-        data = resp.json()
+        transient = {429, 500, 502, 503, 504}
+        for attempt in range(3):
+            time.sleep(REQUEST_DELAY_S if attempt == 0 else 10 * 2 ** (attempt - 1))
+            try:
+                resp = requests.get(
+                    url, params=params, headers={"User-Agent": USER_AGENT},
+                    timeout=REQUEST_TIMEOUT_S,
+                )
+                if resp.status_code in transient and attempt < 2:
+                    log.warning("temporary HTTP error %s; retrying", resp.status_code)
+                    continue
+                resp.raise_for_status()
+                data = resp.json()
+            except (requests.ConnectionError, requests.Timeout):
+                if attempt == 2:
+                    raise
+                log.warning("temporary connection failure; retrying")
+                continue
+            error = data.get("error") if isinstance(data, dict) else None
+            if isinstance(error, dict) and error.get("code") in transient and attempt < 2:
+                log.warning("temporary ArcGIS service error; retrying")
+                continue
+            break
         if isinstance(data, dict) and "error" in data:
             raise RuntimeError(f"API error from {url}: {data['error']}")
         path.write_text(json.dumps(data))

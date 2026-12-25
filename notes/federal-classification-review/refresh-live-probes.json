@@ -1,0 +1,25 @@
+{
+  "checked_at": "2026-12-25T20:53:05Z",
+  "probes": [
+    {
+      "url": "https://www3.epa.gov/hudson?id=0202229",
+      "failure_type": "SSLError"
+    },
+    {
+      "url": "https://www.eia.gov/electricity/data/eia860m/xls/august_generator2026.xlsx",
+      "http_status": 403
+    },
+    {
+      "url": "https://services3.arcgis.com/dNDFv7tc3OwOgyit/arcgis/rest/services/RTO_Regions/FeatureServer/0/query?where=1%3D1&returnCountOnly=true&f=json",
+      "http_status": 200,
+      "api_error_code": 499,
+      "count": null
+    },
+    {
+      "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer/9/query?where=1%3D1&returnCountOnly=true&f=json",
+      "http_status": 200,
+      "api_error_code": null,
+      "count": 110783
+    }
+  ]
+}
