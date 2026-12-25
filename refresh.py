@@ -39,7 +39,8 @@ SHRINK_FLOOR = 0.9
 # records is refused unless --allow-nullouts is passed. EPA's 2026-10-17
 # republish of the NPL layer blanked STATE_CODE on 84 of 1,908 sites; the count
 # check could not see it because the record count was unchanged.
-NULLOUT_FIELDS = ("name", "state", "city", "county", "lat", "lon", "profile_url", "npl_status_code")
+NULLOUT_FIELDS = ("name", "state", "city", "county", "lat", "lon", "profile_url", "npl_status_code",
+                  "federal_facility", "federal_facility_code")
 NULLOUT_LIMIT = 0.01
 CHANGES_PATH = ROOT / "data" / "changes.md"
 
