@@ -1,0 +1,233 @@
+[
+  {
+    "id": "AK8570028649",
+    "before": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "unverifiable",
+      "note": "The Air Force offering JBER land for lease is consistent with federal ownership but does not confirm the Superfund record's federal-facility flag.",
+      "source_url": "https://www.executivegov.com/articles/air-force-ai-data-centers-alaska"
+    },
+    "after": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "confirmed",
+      "note": "EPA's boundary-layer record for this EPA ID reports FEDERAL_FACILITY_DETER_CODE=Y, whose coded-value domain is Federal Facility. This is the EPA Superfund classification, not a claim about current ownership, operator, or reuse.",
+      "source_url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FAC_Superfund_Site_Boundaries_EPA_Public/FeatureServer/0/query?where=EPA_ID+IN+%28%27AK6210022426%27%2C%27AK8570028649%27%2C%27AL3210020027%27%2C%27CA1170090087%27%2C%27CA2170023236%27%2C%27CA2170023533%27%2C%27CA2890090002%27%2C%27CA7210020676%27%2C%27CA7210020759%27%2C%27IL0210090049%27%2C%27LA0213820533%27%2C%27MD0120508940%27%2C%27MD2210020036%27%2C%27MD9210020567%27%2C%27MI5570024278%27%2C%27NH7570024847%27%2C%27NJ7170023744%27%2C%27NJ9690510020%27%2C%27NY7890008975%27%2C%27RI6170022036%27%2C%27UT3890090035%27%2C%27UT9210020922%27%2C%27VA8800010763%27%2C%27WA1890090078%27%2C%27WA5170027291%27%2C%27WA9571924647%27%29&outFields=EPA_ID%2CSITE_NAME%2CFEDERAL_FACILITY_DETER_CODE%2CNPL_STATUS_CODE%2CLAST_CHANGE_DATE%2CORIGINAL_CREATION_DATE&returnGeometry=false&f=json"
+    },
+    "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator."
+  },
+  {
+    "id": "CA2170023533",
+    "before": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "unverifiable",
+      "note": "EPA site profile describes the site as a Marine Corps base but does not use the term 'federal facility'.",
+      "source_url": "https://cumulis.epa.gov/supercpad/cursites/csitinfo.cfm?id=0902732"
+    },
+    "after": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "confirmed",
+      "note": "EPA's boundary-layer record for this EPA ID reports FEDERAL_FACILITY_DETER_CODE=Y, whose coded-value domain is Federal Facility. This is the EPA Superfund classification, not a claim about current ownership, operator, or reuse.",
+      "source_url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FAC_Superfund_Site_Boundaries_EPA_Public/FeatureServer/0/query?where=EPA_ID+IN+%28%27AK6210022426%27%2C%27AK8570028649%27%2C%27AL3210020027%27%2C%27CA1170090087%27%2C%27CA2170023236%27%2C%27CA2170023533%27%2C%27CA2890090002%27%2C%27CA7210020676%27%2C%27CA7210020759%27%2C%27IL0210090049%27%2C%27LA0213820533%27%2C%27MD0120508940%27%2C%27MD2210020036%27%2C%27MD9210020567%27%2C%27MI5570024278%27%2C%27NH7570024847%27%2C%27NJ7170023744%27%2C%27NJ9690510020%27%2C%27NY7890008975%27%2C%27RI6170022036%27%2C%27UT3890090035%27%2C%27UT9210020922%27%2C%27VA8800010763%27%2C%27WA1890090078%27%2C%27WA5170027291%27%2C%27WA9571924647%27%29&outFields=EPA_ID%2CSITE_NAME%2CFEDERAL_FACILITY_DETER_CODE%2CNPL_STATUS_CODE%2CLAST_CHANGE_DATE%2CORIGINAL_CREATION_DATE&returnGeometry=false&f=json"
+    },
+    "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator."
+  },
+  {
+    "id": "CA2890090002",
+    "before": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility (USDOE)",
+      "finding": "confirmed",
+      "note": "EPA's profile says the site is 'operated by Lawrence Livermore National Security, LLC (LLNL), for the U.S. Department of Energy (USDOE)'.",
+      "source_url": "https://cumulis.epa.gov/supercpad/cursites/csitinfo.cfm?id=0902742"
+    },
+    "after": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "confirmed",
+      "note": "EPA's boundary-layer record for this EPA ID reports FEDERAL_FACILITY_DETER_CODE=Y, whose coded-value domain is Federal Facility. This is the EPA Superfund classification, not a claim about current ownership, operator, or reuse.",
+      "source_url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FAC_Superfund_Site_Boundaries_EPA_Public/FeatureServer/0/query?where=EPA_ID+IN+%28%27AK6210022426%27%2C%27AK8570028649%27%2C%27AL3210020027%27%2C%27CA1170090087%27%2C%27CA2170023236%27%2C%27CA2170023533%27%2C%27CA2890090002%27%2C%27CA7210020676%27%2C%27CA7210020759%27%2C%27IL0210090049%27%2C%27LA0213820533%27%2C%27MD0120508940%27%2C%27MD2210020036%27%2C%27MD9210020567%27%2C%27MI5570024278%27%2C%27NH7570024847%27%2C%27NJ7170023744%27%2C%27NJ9690510020%27%2C%27NY7890008975%27%2C%27RI6170022036%27%2C%27UT3890090035%27%2C%27UT9210020922%27%2C%27VA8800010763%27%2C%27WA1890090078%27%2C%27WA5170027291%27%2C%27WA9571924647%27%29&outFields=EPA_ID%2CSITE_NAME%2CFEDERAL_FACILITY_DETER_CODE%2CNPL_STATUS_CODE%2CLAST_CHANGE_DATE%2CORIGINAL_CREATION_DATE&returnGeometry=false&f=json"
+    },
+    "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator."
+  },
+  {
+    "id": "CA7210020676",
+    "before": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "unverifiable",
+      "note": "The Cumulis profile describes a former U.S. Army base and gives no federal facility designation field.",
+      "source_url": "https://cumulis.epa.gov/supercpad/cursites/csitinfo.cfm?id=0902783"
+    },
+    "after": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "confirmed",
+      "note": "EPA's boundary-layer record for this EPA ID reports FEDERAL_FACILITY_DETER_CODE=Y, whose coded-value domain is Federal Facility. This is the EPA Superfund classification, not a claim about current ownership, operator, or reuse.",
+      "source_url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FAC_Superfund_Site_Boundaries_EPA_Public/FeatureServer/0/query?where=EPA_ID+IN+%28%27AK6210022426%27%2C%27AK8570028649%27%2C%27AL3210020027%27%2C%27CA1170090087%27%2C%27CA2170023236%27%2C%27CA2170023533%27%2C%27CA2890090002%27%2C%27CA7210020676%27%2C%27CA7210020759%27%2C%27IL0210090049%27%2C%27LA0213820533%27%2C%27MD0120508940%27%2C%27MD2210020036%27%2C%27MD9210020567%27%2C%27MI5570024278%27%2C%27NH7570024847%27%2C%27NJ7170023744%27%2C%27NJ9690510020%27%2C%27NY7890008975%27%2C%27RI6170022036%27%2C%27UT3890090035%27%2C%27UT9210020922%27%2C%27VA8800010763%27%2C%27WA1890090078%27%2C%27WA5170027291%27%2C%27WA9571924647%27%29&outFields=EPA_ID%2CSITE_NAME%2CFEDERAL_FACILITY_DETER_CODE%2CNPL_STATUS_CODE%2CLAST_CHANGE_DATE%2CORIGINAL_CREATION_DATE&returnGeometry=false&f=json"
+    },
+    "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator."
+  },
+  {
+    "id": "CA7210020759",
+    "before": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "unverifiable",
+      "note": "The City's Local Redevelopment Authority page says the site 'is transitioning from federal to local ownership and private operation' but gives no date for that change."
+    },
+    "after": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "confirmed",
+      "note": "EPA's boundary-layer record for this EPA ID reports FEDERAL_FACILITY_DETER_CODE=Y, whose coded-value domain is Federal Facility. This is the EPA Superfund classification, not a claim about current ownership, operator, or reuse.",
+      "source_url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FAC_Superfund_Site_Boundaries_EPA_Public/FeatureServer/0/query?where=EPA_ID+IN+%28%27AK6210022426%27%2C%27AK8570028649%27%2C%27AL3210020027%27%2C%27CA1170090087%27%2C%27CA2170023236%27%2C%27CA2170023533%27%2C%27CA2890090002%27%2C%27CA7210020676%27%2C%27CA7210020759%27%2C%27IL0210090049%27%2C%27LA0213820533%27%2C%27MD0120508940%27%2C%27MD2210020036%27%2C%27MD9210020567%27%2C%27MI5570024278%27%2C%27NH7570024847%27%2C%27NJ7170023744%27%2C%27NJ9690510020%27%2C%27NY7890008975%27%2C%27RI6170022036%27%2C%27UT3890090035%27%2C%27UT9210020922%27%2C%27VA8800010763%27%2C%27WA1890090078%27%2C%27WA5170027291%27%2C%27WA9571924647%27%29&outFields=EPA_ID%2CSITE_NAME%2CFEDERAL_FACILITY_DETER_CODE%2CNPL_STATUS_CODE%2CLAST_CHANGE_DATE%2CORIGINAL_CREATION_DATE&returnGeometry=false&f=json"
+    },
+    "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator."
+  },
+  {
+    "id": "IL0210090049",
+    "before": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "unverifiable",
+      "note": "Planned reuse includes a federal grassland and a county landfill. No opened source states the current owner of the LAP area."
+    },
+    "after": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "confirmed",
+      "note": "EPA's boundary-layer record for this EPA ID reports FEDERAL_FACILITY_DETER_CODE=Y, whose coded-value domain is Federal Facility. This is the EPA Superfund classification, not a claim about current ownership, operator, or reuse.",
+      "source_url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FAC_Superfund_Site_Boundaries_EPA_Public/FeatureServer/0/query?where=EPA_ID+IN+%28%27AK6210022426%27%2C%27AK8570028649%27%2C%27AL3210020027%27%2C%27CA1170090087%27%2C%27CA2170023236%27%2C%27CA2170023533%27%2C%27CA2890090002%27%2C%27CA7210020676%27%2C%27CA7210020759%27%2C%27IL0210090049%27%2C%27LA0213820533%27%2C%27MD0120508940%27%2C%27MD2210020036%27%2C%27MD9210020567%27%2C%27MI5570024278%27%2C%27NH7570024847%27%2C%27NJ7170023744%27%2C%27NJ9690510020%27%2C%27NY7890008975%27%2C%27RI6170022036%27%2C%27UT3890090035%27%2C%27UT9210020922%27%2C%27VA8800010763%27%2C%27WA1890090078%27%2C%27WA5170027291%27%2C%27WA9571924647%27%29&outFields=EPA_ID%2CSITE_NAME%2CFEDERAL_FACILITY_DETER_CODE%2CNPL_STATUS_CODE%2CLAST_CHANGE_DATE%2CORIGINAL_CREATION_DATE&returnGeometry=false&f=json"
+    },
+    "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator."
+  },
+  {
+    "id": "LA0213820533",
+    "before": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "unverifiable",
+      "note": "The EPA profile names the Army National Guard as the party due to submit the Seventh Five-Year Review. Wikipedia describes the site as a Louisiana Army National Guard training center. Neither source states the federal-facility designation itself.",
+      "source_url": "https://en.wikipedia.org/wiki/Louisiana_Army_Ammunition_Plant"
+    },
+    "after": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "confirmed",
+      "note": "EPA's boundary-layer record for this EPA ID reports FEDERAL_FACILITY_DETER_CODE=Y, whose coded-value domain is Federal Facility. This is the EPA Superfund classification, not a claim about current ownership, operator, or reuse.",
+      "source_url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FAC_Superfund_Site_Boundaries_EPA_Public/FeatureServer/0/query?where=EPA_ID+IN+%28%27AK6210022426%27%2C%27AK8570028649%27%2C%27AL3210020027%27%2C%27CA1170090087%27%2C%27CA2170023236%27%2C%27CA2170023533%27%2C%27CA2890090002%27%2C%27CA7210020676%27%2C%27CA7210020759%27%2C%27IL0210090049%27%2C%27LA0213820533%27%2C%27MD0120508940%27%2C%27MD2210020036%27%2C%27MD9210020567%27%2C%27MI5570024278%27%2C%27NH7570024847%27%2C%27NJ7170023744%27%2C%27NJ9690510020%27%2C%27NY7890008975%27%2C%27RI6170022036%27%2C%27UT3890090035%27%2C%27UT9210020922%27%2C%27VA8800010763%27%2C%27WA1890090078%27%2C%27WA5170027291%27%2C%27WA9571924647%27%29&outFields=EPA_ID%2CSITE_NAME%2CFEDERAL_FACILITY_DETER_CODE%2CNPL_STATUS_CODE%2CLAST_CHANGE_DATE%2CORIGINAL_CREATION_DATE&returnGeometry=false&f=json"
+    },
+    "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator."
+  },
+  {
+    "id": "MD0120508940",
+    "before": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility (owner/lead: USDA)",
+      "finding": "confirmed",
+      "note": "EPA's site profile says 'The U.S. Department of Agriculture (USDA) has the lead role for cleaning up the Beltsville Agricultural Research Center (BARC) site. EPA's role is to ensure the USDA conducts work in accordance with CERCLA regulations, guidance and policy.'",
+      "source_url": "https://cumulis.epa.gov/supercpad/cursites/csitinfo.cfm?id=0300415"
+    },
+    "after": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "confirmed",
+      "note": "EPA's boundary-layer record for this EPA ID reports FEDERAL_FACILITY_DETER_CODE=Y, whose coded-value domain is Federal Facility. This is the EPA Superfund classification, not a claim about current ownership, operator, or reuse.",
+      "source_url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FAC_Superfund_Site_Boundaries_EPA_Public/FeatureServer/0/query?where=EPA_ID+IN+%28%27AK6210022426%27%2C%27AK8570028649%27%2C%27AL3210020027%27%2C%27CA1170090087%27%2C%27CA2170023236%27%2C%27CA2170023533%27%2C%27CA2890090002%27%2C%27CA7210020676%27%2C%27CA7210020759%27%2C%27IL0210090049%27%2C%27LA0213820533%27%2C%27MD0120508940%27%2C%27MD2210020036%27%2C%27MD9210020567%27%2C%27MI5570024278%27%2C%27NH7570024847%27%2C%27NJ7170023744%27%2C%27NJ9690510020%27%2C%27NY7890008975%27%2C%27RI6170022036%27%2C%27UT3890090035%27%2C%27UT9210020922%27%2C%27VA8800010763%27%2C%27WA1890090078%27%2C%27WA5170027291%27%2C%27WA9571924647%27%29&outFields=EPA_ID%2CSITE_NAME%2CFEDERAL_FACILITY_DETER_CODE%2CNPL_STATUS_CODE%2CLAST_CHANGE_DATE%2CORIGINAL_CREATION_DATE&returnGeometry=false&f=json"
+    },
+    "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator."
+  },
+  {
+    "id": "MD2210020036",
+    "before": {
+      "field": "federal_facility (owner)",
+      "shipped_value": "Federal Facility",
+      "finding": "unverifiable",
+      "note": "The EPA site profile opened for this check does not state the owner or operator.",
+      "source_url": "https://cumulis.epa.gov/supercpad/cursites/csitinfo.cfm?id=0300421"
+    },
+    "after": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "confirmed",
+      "note": "EPA's boundary-layer record for this EPA ID reports FEDERAL_FACILITY_DETER_CODE=Y, whose coded-value domain is Federal Facility. This is the EPA Superfund classification, not a claim about current ownership, operator, or reuse.",
+      "source_url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FAC_Superfund_Site_Boundaries_EPA_Public/FeatureServer/0/query?where=EPA_ID+IN+%28%27AK6210022426%27%2C%27AK8570028649%27%2C%27AL3210020027%27%2C%27CA1170090087%27%2C%27CA2170023236%27%2C%27CA2170023533%27%2C%27CA2890090002%27%2C%27CA7210020676%27%2C%27CA7210020759%27%2C%27IL0210090049%27%2C%27LA0213820533%27%2C%27MD0120508940%27%2C%27MD2210020036%27%2C%27MD9210020567%27%2C%27MI5570024278%27%2C%27NH7570024847%27%2C%27NJ7170023744%27%2C%27NJ9690510020%27%2C%27NY7890008975%27%2C%27RI6170022036%27%2C%27UT3890090035%27%2C%27UT9210020922%27%2C%27VA8800010763%27%2C%27WA1890090078%27%2C%27WA5170027291%27%2C%27WA9571924647%27%29&outFields=EPA_ID%2CSITE_NAME%2CFEDERAL_FACILITY_DETER_CODE%2CNPL_STATUS_CODE%2CLAST_CHANGE_DATE%2CORIGINAL_CREATION_DATE&returnGeometry=false&f=json"
+    },
+    "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator."
+  },
+  {
+    "id": "MD9210020567",
+    "before": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility (code Y)",
+      "finding": "confirmed",
+      "note": "EPA's profile says the Army has the lead role for cleaning up Fort George G. Meade.",
+      "source_url": "https://cumulis.epa.gov/supercpad/cursites/csitinfo.cfm?id=0300435"
+    },
+    "after": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "confirmed",
+      "note": "EPA's boundary-layer record for this EPA ID reports FEDERAL_FACILITY_DETER_CODE=Y, whose coded-value domain is Federal Facility. This is the EPA Superfund classification, not a claim about current ownership, operator, or reuse.",
+      "source_url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FAC_Superfund_Site_Boundaries_EPA_Public/FeatureServer/0/query?where=EPA_ID+IN+%28%27AK6210022426%27%2C%27AK8570028649%27%2C%27AL3210020027%27%2C%27CA1170090087%27%2C%27CA2170023236%27%2C%27CA2170023533%27%2C%27CA2890090002%27%2C%27CA7210020676%27%2C%27CA7210020759%27%2C%27IL0210090049%27%2C%27LA0213820533%27%2C%27MD0120508940%27%2C%27MD2210020036%27%2C%27MD9210020567%27%2C%27MI5570024278%27%2C%27NH7570024847%27%2C%27NJ7170023744%27%2C%27NJ9690510020%27%2C%27NY7890008975%27%2C%27RI6170022036%27%2C%27UT3890090035%27%2C%27UT9210020922%27%2C%27VA8800010763%27%2C%27WA1890090078%27%2C%27WA5170027291%27%2C%27WA9571924647%27%29&outFields=EPA_ID%2CSITE_NAME%2CFEDERAL_FACILITY_DETER_CODE%2CNPL_STATUS_CODE%2CLAST_CHANGE_DATE%2CORIGINAL_CREATION_DATE&returnGeometry=false&f=json"
+    },
+    "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator."
+  },
+  {
+    "id": "NH7570024847",
+    "before": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "unverifiable",
+      "note": "No opened source states the facility's ownership status."
+    },
+    "after": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "confirmed",
+      "note": "EPA's boundary-layer record for this EPA ID reports FEDERAL_FACILITY_DETER_CODE=Y, whose coded-value domain is Federal Facility. This is the EPA Superfund classification, not a claim about current ownership, operator, or reuse.",
+      "source_url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FAC_Superfund_Site_Boundaries_EPA_Public/FeatureServer/0/query?where=EPA_ID+IN+%28%27AK6210022426%27%2C%27AK8570028649%27%2C%27AL3210020027%27%2C%27CA1170090087%27%2C%27CA2170023236%27%2C%27CA2170023533%27%2C%27CA2890090002%27%2C%27CA7210020676%27%2C%27CA7210020759%27%2C%27IL0210090049%27%2C%27LA0213820533%27%2C%27MD0120508940%27%2C%27MD2210020036%27%2C%27MD9210020567%27%2C%27MI5570024278%27%2C%27NH7570024847%27%2C%27NJ7170023744%27%2C%27NJ9690510020%27%2C%27NY7890008975%27%2C%27RI6170022036%27%2C%27UT3890090035%27%2C%27UT9210020922%27%2C%27VA8800010763%27%2C%27WA1890090078%27%2C%27WA5170027291%27%2C%27WA9571924647%27%29&outFields=EPA_ID%2CSITE_NAME%2CFEDERAL_FACILITY_DETER_CODE%2CNPL_STATUS_CODE%2CLAST_CHANGE_DATE%2CORIGINAL_CREATION_DATE&returnGeometry=false&f=json"
+    },
+    "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator."
+  },
+  {
+    "id": "NY7890008975",
+    "before": {
+      "field": "federal_facility (owner)",
+      "shipped_value": "Federal Facility",
+      "finding": "confirmed",
+      "note": "EPA's site profile says the U.S. Department of Energy owns the site.",
+      "source_url": "https://cumulis.epa.gov/supercpad/cursites/csitinfo.cfm?id=0202841"
+    },
+    "after": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "confirmed",
+      "note": "EPA's boundary-layer record for this EPA ID reports FEDERAL_FACILITY_DETER_CODE=Y, whose coded-value domain is Federal Facility. This is the EPA Superfund classification, not a claim about current ownership, operator, or reuse.",
+      "source_url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FAC_Superfund_Site_Boundaries_EPA_Public/FeatureServer/0/query?where=EPA_ID+IN+%28%27AK6210022426%27%2C%27AK8570028649%27%2C%27AL3210020027%27%2C%27CA1170090087%27%2C%27CA2170023236%27%2C%27CA2170023533%27%2C%27CA2890090002%27%2C%27CA7210020676%27%2C%27CA7210020759%27%2C%27IL0210090049%27%2C%27LA0213820533%27%2C%27MD0120508940%27%2C%27MD2210020036%27%2C%27MD9210020567%27%2C%27MI5570024278%27%2C%27NH7570024847%27%2C%27NJ7170023744%27%2C%27NJ9690510020%27%2C%27NY7890008975%27%2C%27RI6170022036%27%2C%27UT3890090035%27%2C%27UT9210020922%27%2C%27VA8800010763%27%2C%27WA1890090078%27%2C%27WA5170027291%27%2C%27WA9571924647%27%29&outFields=EPA_ID%2CSITE_NAME%2CFEDERAL_FACILITY_DETER_CODE%2CNPL_STATUS_CODE%2CLAST_CHANGE_DATE%2CORIGINAL_CREATION_DATE&returnGeometry=false&f=json"
+    },
+    "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator."
+  },
+  {
+    "id": "WA1890090078",
+    "before": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility (code Y)",
+      "finding": "confirmed",
+      "note": "Ecology's page says Ecology and EPA are working with the 'US Department of Energy' on the cleanup.",
+      "source_url": "https://apps.ecology.wa.gov/cleanupsearch/site/4055"
+    },
+    "after": {
+      "field": "federal_facility",
+      "shipped_value": "Federal Facility",
+      "finding": "confirmed",
+      "note": "EPA's boundary-layer record for this EPA ID reports FEDERAL_FACILITY_DETER_CODE=Y, whose coded-value domain is Federal Facility. This is the EPA Superfund classification, not a claim about current ownership, operator, or reuse.",
+      "source_url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FAC_Superfund_Site_Boundaries_EPA_Public/FeatureServer/0/query?where=EPA_ID+IN+%28%27AK6210022426%27%2C%27AK8570028649%27%2C%27AL3210020027%27%2C%27CA1170090087%27%2C%27CA2170023236%27%2C%27CA2170023533%27%2C%27CA2890090002%27%2C%27CA7210020676%27%2C%27CA7210020759%27%2C%27IL0210090049%27%2C%27LA0213820533%27%2C%27MD0120508940%27%2C%27MD2210020036%27%2C%27MD9210020567%27%2C%27MI5570024278%27%2C%27NH7570024847%27%2C%27NJ7170023744%27%2C%27NJ9690510020%27%2C%27NY7890008975%27%2C%27RI6170022036%27%2C%27UT3890090035%27%2C%27UT9210020922%27%2C%27VA8800010763%27%2C%27WA1890090078%27%2C%27WA5170027291%27%2C%27WA9571924647%27%29&outFields=EPA_ID%2CSITE_NAME%2CFEDERAL_FACILITY_DETER_CODE%2CNPL_STATUS_CODE%2CLAST_CHANGE_DATE%2CORIGINAL_CREATION_DATE&returnGeometry=false&f=json"
+    },
+    "reason": "Use EPA classification evidence; ownership/reuse does not determine this indicator."
+  }
+]

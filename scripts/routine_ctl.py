@@ -68,8 +68,9 @@ def _dossiers(rev: str) -> dict[str, dict]:
 def resolve_merge_conflict(base: str) -> str:
     """The dossier file is one JSON line, so any two edits to it conflict even
     when they touch different sites (PR #44, 2026-10-19). Take main's file and
-    re-add the branch's changed dossiers through site_research.py, which merges
-    by site id. Any other conflicting file is a human decision: abort and say so."""
+    replace the branch's changed dossiers exactly. Ordinary research ingestion
+    unions history, which would undo deliberate deletions in a corrected dossier.
+    Any other conflicting file is a human decision: abort and say so."""
     unmerged = set(git("diff", "--name-only", "--diff-filter=U", cwd=WT).split())
     if unmerged != {DOSSIERS}:
         git("merge", "--abort", check=False, cwd=WT)
@@ -84,17 +85,15 @@ def resolve_merge_conflict(base: str) -> str:
         git("merge", "--abort", check=False, cwd=WT)
         return f"MERGE CONFLICT: main and the branch both changed {both}: aborted; resolve those dossiers deliberately"
     git("checkout", "--theirs", DOSSIERS, cwd=WT)
-    tmp = WT / ".routine-merge"
-    tmp.mkdir(exist_ok=True)
-    files = []
+    # Same-site edits were ruled out above, so these complete branch versions
+    # are authoritative; do not re-ingest them through the history union.
     for d in changed:
-        f = tmp / f"{d['id']}.json"
-        f.write_text(json.dumps(d))
-        files.append(str(f))
-    if files:
-        run(PY, "scripts/site_research.py", "add", *files, cwd=WT)
-    for f in files:
-        Path(f).unlink()
+        main_now[d["id"]] = d
+    if str(MAIN) not in sys.path:
+        sys.path.insert(0, str(MAIN))
+    from scripts.site_research import write_payload
+    write_payload(list(main_now.values()), WT / DOSSIERS)
+    run(PY, "scripts/site_research.py", "validate", cwd=WT)
     git("add", DOSSIERS, cwd=WT)
     git("commit", "-m", "Merge origin/main into routine/site-research (union of dossiers)", cwd=WT)
     return f"merged origin/main; re-added {len(changed)} dossiers over main's file"

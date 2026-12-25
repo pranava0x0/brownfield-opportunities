@@ -1,0 +1,50 @@
+[
+  {
+    "ref": "218e4c6faa42067fd212d17dd5590c8b9b0967b0",
+    "commit": "218e4c6faa42067fd212d17dd5590c8b9b0967b0",
+    "sha256": "8c9010a8f40e7a7f92a0c5c6ede7cd81a06e5ce4de99bd4ce5f236cfe2024c2a",
+    "dossiers": 101,
+    "items": 130,
+    "removed_ids": [],
+    "removed_or_changed_items": []
+  },
+  {
+    "ref": "origin/main",
+    "commit": "aa1ac76d6e97b45b2629bd8e0d49fbaaed68e866",
+    "sha256": "d04f9c289900a47fef2c87656ef14cb76b211799bdda8758853bddf683e5ca72",
+    "dossiers": 116,
+    "items": 151,
+    "removed_ids": [],
+    "removed_or_changed_items": []
+  },
+  {
+    "ref": "origin/routine/site-research",
+    "commit": "ef21aa156a681293ae82362f2a5fc2bb004f642a",
+    "sha256": "13725500cb28e679ca91fddc44a3a2493df6423e0b883fbd3e3b296bda6bcc50",
+    "dossiers": 121,
+    "items": 155,
+    "removed_ids": [],
+    "removed_or_changed_items": []
+  },
+  {
+    "ref": "corrected-local",
+    "sha256": "a7e5a20eb94e8703114bc0304d423154889cba74051e7a91d168c332544c72b8",
+    "dossiers": 121,
+    "items": 155,
+    "changed_validation_ids": [
+      "AK8570028649",
+      "CA2170023533",
+      "CA2890090002",
+      "CA7210020676",
+      "CA7210020759",
+      "IL0210090049",
+      "LA0213820533",
+      "MD0120508940",
+      "MD2210020036",
+      "MD9210020567",
+      "NH7570024847",
+      "NY7890008975",
+      "WA1890090078"
+    ]
+  }
+]

@@ -69,6 +69,9 @@ def test_dossier_conflict_is_resolved_by_union(tmp_path, monkeypatch):
     git("checkout", "-q", "branch", cwd=repo)
     monkeypatch.setattr(routine_ctl, "WT", repo)
     monkeypatch.setattr(routine_ctl, "GIT", "git")
+    from scripts import site_research
+    monkeypatch.setattr(site_research, 'write_payload',
+                        lambda sites, path: path.write_text(json.dumps({'sites': sites})))
     added = []
     real_run = routine_ctl.run
     monkeypatch.setattr(routine_ctl, "run", lambda *c, **k: real_run(*c, **k) if c[0] == "git" else (added.append(c) or ""))
@@ -76,7 +79,8 @@ def test_dossier_conflict_is_resolved_by_union(tmp_path, monkeypatch):
     assert subprocess.run(["git", "-C", str(repo), "merge", "--no-edit", "main"], capture_output=True).returncode
     msg = routine_ctl.resolve_merge_conflict(base)
     assert "re-added 1 dossiers" in msg
-    assert added and added[0][2] == "add" and added[0][3].endswith("B.json")
+    assert added and added[0][2] == "validate"
+    assert {d['id'] for d in json.loads(f.read_text())['sites']} == {'A', 'B', 'C'}
     assert git("status", "--porcelain", cwd=repo) == ""
 
 
@@ -111,3 +115,60 @@ def test_same_site_changed_on_both_sides_is_not_silently_overwritten(tmp_path, m
     assert "MERGE CONFLICT" in msg and "['A']" in msg
     assert json.loads(f.read_text())["sites"][0]["note"] == "branch"
     assert git("status", "--porcelain", cwd=repo) == ""
+
+
+def test_disjoint_merge_preserves_deliberate_item_deletion(tmp_path, monkeypatch):
+    import copy
+    import json
+    import subprocess
+    import sys
+    from tests.test_site_research import _entry, _corpus
+
+    repo = tmp_path / 'repo'
+    repo.mkdir()
+    def git(*args):
+        return subprocess.run(['git', '-C', str(repo), *args], check=True,
+                              capture_output=True, text=True).stdout.strip()
+    git('init', '-q', '-b', 'main')
+    git('config', 'user.email', 'fixture@example.invalid')
+    git('config', 'user.name', 'Fixture')
+    data = _corpus(repo)
+    (repo / 'docs').mkdir()
+    data.rename(repo / 'docs' / 'data')
+    f = repo / routine_ctl.DOSSIERS
+    a = _entry()
+    b = _entry(id='ACRES-1')
+    def write(entries):
+        f.write_text(json.dumps({'schema_version': 1, 'count': len(entries), 'sites': entries}))
+    write([a, b])
+    git('add', '.')
+    git('commit', '-qm', 'base')
+    base = git('rev-parse', 'HEAD')
+    git('checkout', '-qb', 'branch')
+    corrected = copy.deepcopy(a)
+    corrected.update(items=[], no_new_developments=True, next_review='2026-12-24')
+    write([corrected, b])
+    git('commit', '-qam', 'remove unsupported development')
+    git('checkout', '-q', 'main')
+    updated_b = dict(b, summary='A corrected source-backed description of the second site and its reuse history.')
+    write([a, updated_b])
+    git('commit', '-qam', 'correct second site')
+    git('checkout', '-q', 'branch')
+    monkeypatch.setattr(routine_ctl, 'WT', repo)
+    monkeypatch.setattr(routine_ctl, 'GIT', 'git')
+    monkeypatch.setattr(routine_ctl, 'PY', sys.executable)
+    # Route research validation to the fixture corpus, never the live data.
+    real_run = routine_ctl.run
+    def run(*cmd, **kwargs):
+        if cmd[0] == sys.executable:
+            from tests.test_site_research import sr, TODAY
+            assert cmd[2] == 'validate'
+            sr.validate_file(f, f.parent, TODAY)
+            return ''
+        return real_run(*cmd, **kwargs)
+    monkeypatch.setattr(routine_ctl, 'run', run)
+    assert subprocess.run(['git', '-C', str(repo), 'merge', '--no-edit', 'main'], capture_output=True).returncode
+    routine_ctl.resolve_merge_conflict(base)
+    sites = {d['id']: d for d in json.loads(f.read_text())['sites']}
+    assert sites[a['id']]['items'] == []
+    assert sites[b['id']]['summary'] == updated_b['summary']
