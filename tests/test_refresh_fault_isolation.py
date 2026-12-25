@@ -146,3 +146,42 @@ def test_single_source_runs_are_unaffected(monkeypatch):
     with pytest.raises(ConnectionError):
         _drive(monkeypatch, run_one,
                argv=("refresh.py", "--source", "superfund-npl", "--fetch-only"))
+
+@pytest.mark.parametrize('failure', ['raise', 'return'])
+def test_failed_combined_refresh_preserves_published_output(fake_registry, monkeypatch, tmp_path, failure):
+    output = tmp_path / 'sites.json'
+    before = '{"sites": [{"id": "published"}]}'
+    output.write_text(before)
+    (tmp_path / 'superfund-npl.json').write_text('{"sites": []}')
+    monkeypatch.setattr(refresh, 'OUTPUT_DIR', tmp_path)
+    monkeypatch.setattr(refresh, 'DEFAULT_OUTPUT', output)
+    monkeypatch.setattr(refresh, 'CHANGES_PATH', tmp_path / 'changes.md')
+
+    def run_one(slug, args, use_cache, output_override=None):
+        if slug == 'bravo':
+            if failure == 'raise':
+                raise ConnectionError('source unavailable')
+            return 1, None, 'fake'
+        return 0, [{'id': slug, 'name': slug, 'program': 'brownfield',
+                    'lat': 40, 'lon': -80}], 'fake'
+
+    assert _drive(monkeypatch, run_one, ('refresh.py', '--all', '--combined')) == 1
+    assert output.read_text() == before
+    assert not (tmp_path / 'changes.md').exists()
+
+
+def test_combined_diff_reads_prior_combined_not_canonical(fake_registry, monkeypatch, tmp_path):
+    output = tmp_path / 'sites.json'
+    before = '{"sites": [{"id": "prior-combined"}]}'
+    output.write_text(before)
+    (tmp_path / 'superfund-npl.json').write_text('{"sites": []}')
+    monkeypatch.setattr(refresh, 'OUTPUT_DIR', tmp_path)
+    monkeypatch.setattr(refresh, 'DEFAULT_OUTPUT', output)
+    observed = []
+    monkeypatch.setattr(refresh, '_write_combined', lambda *args, **kwargs: observed.append(output.read_text()))
+
+    def run_one(slug, args, use_cache, output_override=None):
+        return 0, [{'id': slug}], 'fake'
+
+    assert _drive(monkeypatch, run_one, ('refresh.py', '--all', '--combined')) == 0
+    assert observed == [before]

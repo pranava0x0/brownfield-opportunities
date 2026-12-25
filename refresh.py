@@ -14,6 +14,7 @@ To add a new source: drop a module in `connectors/`, register it in
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import logging
 import sys
@@ -38,7 +39,8 @@ SHRINK_FLOOR = 0.9
 # records is refused unless --allow-nullouts is passed. EPA's 2026-10-17
 # republish of the NPL layer blanked STATE_CODE on 84 of 1,908 sites; the count
 # check could not see it because the record count was unchanged.
-NULLOUT_FIELDS = ("name", "state", "city", "county", "lat", "lon", "profile_url", "npl_status_code")
+NULLOUT_FIELDS = ("name", "state", "city", "county", "lat", "lon", "profile_url", "npl_status_code",
+                  "federal_facility", "federal_facility_code")
 NULLOUT_LIMIT = 0.01
 CHANGES_PATH = ROOT / "data" / "changes.md"
 
@@ -60,6 +62,9 @@ def _build_parser() -> argparse.ArgumentParser:
                    help=f"Which connector to run (default: {CANONICAL_SLUG}).")
     p.add_argument("--all", action="store_true",
                    help="Run all connectors. Writes per-source files + combined sites.json.")
+    p.add_argument("--exclude-source", action="append", choices=connectors.names(), default=[],
+                   help="With --all: explicitly retain a source's prior output without fetching it.")
+    p.add_argument("--report", type=Path, help="With --all: write per-source status and before/after hashes.")
     p.add_argument("--no-cache", action="store_true", help="Ignore cache; force fresh fetch.")
     p.add_argument("--dry-run", action="store_true", help="Use only cached responses.")
     p.add_argument("--fetch-only", action="store_true", help="Fetch + cache; skip JSON write.")
@@ -342,6 +347,10 @@ def _write_combined(
 def main() -> int:
     parser = _build_parser()
     args = parser.parse_args()
+    if (args.exclude_source or args.report) and not args.all:
+        parser.error("--exclude-source and --report require --all")
+    if args.combined and args.exclude_source:
+        parser.error("--combined requires all sources; exclusions would omit records")
 
     # Pin before any connector opens a socket.
     prefer_ipv4(enabled=not args.allow_ipv6)
@@ -366,6 +375,18 @@ def main() -> int:
         # users who want everything in a single fetch.
         rc = 0
         results: dict[str, tuple[list[dict[str, Any]], str, str]] = {}
+        source_status = []
+        def digest(path: Path) -> str | None:
+            return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
+
+        def report() -> None:
+            if args.report:
+                args.report.parent.mkdir(parents=True, exist_ok=True)
+                args.report.write_text(json.dumps({
+                    "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                    "complete": bool(source_status) and all(r["status"] == "success" for r in source_status),
+                    "sources": source_status,
+                }, indent=2) + "\n")
         # Sort by run_order so enrichment connectors (which read other
         # connectors' per-source JSONs) run after their producers.
         ordered_slugs = sorted(
@@ -373,8 +394,19 @@ def main() -> int:
             key=lambda s: (connectors.get(s).run_order, s),
         )
         for slug in ordered_slugs:
+            path = OUTPUT_DIR / f"{slug}.json"
+            source_status.append({"source": slug, "status": "pending", "before_sha256": digest(path),
+                                  "after_sha256": digest(path)})
+        report()
+        for slug in ordered_slugs:
             cls = connectors.get(slug)
             per_source_path = OUTPUT_DIR / f"{slug}.json"
+            status = next(r for r in source_status if r["source"] == slug)
+            if slug in args.exclude_source:
+                log.warning("[%s] explicitly excluded; retaining its prior payload", slug)
+                status.update(status="excluded", after_sha256=digest(per_source_path))
+                report()
+                continue
             try:
                 sub_rc, records, label = _run_one(
                     slug, args, use_cache=use_cache,
@@ -397,11 +429,24 @@ def main() -> int:
                     "the remaining sources", slug,
                 )
                 rc = 1
+                status.update(status="failed", after_sha256=digest(per_source_path))
+                report()
                 continue
             rc = sub_rc or rc
+            status.update(status="success" if sub_rc == 0 else "failed",
+                          after_sha256=digest(per_source_path))
+            report()
             if records is not None and label is not None:
                 results[slug] = (records, label, cls.source_url)
         if not results or args.fetch_only:
+            return rc
+        if getattr(args, "combined", False):
+            if rc:
+                log.error("combined refresh incomplete; preserving sites.json and changes.md")
+                return rc
+            # Read the prior combined inventory for the diff; mirroring the
+            # canonical source first would discard both it and its baseline.
+            _write_combined(results, pretty=args.pretty)
             return rc
         # Mirror the canonical Superfund file → sites.json for fast first paint.
         canonical_src = OUTPUT_DIR / f"{CANONICAL_SLUG}.json"
@@ -409,8 +454,6 @@ def main() -> int:
             DEFAULT_OUTPUT.write_text(canonical_src.read_text())
             log.info("mirrored   %s → %s (canonical fast-path)",
                      canonical_src.name, DEFAULT_OUTPUT.name)
-        if getattr(args, "combined", False):
-            _write_combined(results, pretty=args.pretty)
         return rc
 
     rc, _, _ = _run_one(args.source, args, use_cache=use_cache)

@@ -193,3 +193,13 @@ def test_an_award_that_ties_between_two_plants_is_attached_to_neither():
     b = {**base, "name": "Albemarle Kings Mountain lithium conversion"}
     assert mc.match_plant([a, b], {**base, "name": "Albemarle Kings Mountain lithium grant"}) is None
     assert mc.match_plant([a, b], {**base, "name": "Albemarle Kings Mountain lithium concentrator grant"}) is a
+
+
+def test_noveon_citation_uses_the_publishers_relocated_article():
+    url = 'https://noveon.co/noveon-magnetics-celebrates-grand-opening-of-manufacturing-facility/'
+    catalog = json.loads((ROOT / 'docs/data/manufacturing-facilities.json').read_text())
+    facility = next(r for r in catalog['sites'] if r['company'] == 'Noveon Magnetics')
+    assert facility['source_url'] == url
+    seed = json.loads((ROOT / 'data/validation/manufacturing/research/minerals2.json').read_text())
+    assert url in json.dumps(seed)
+    assert 'https://noveon.co/noveongrandopening"' not in json.dumps(seed)
