@@ -5,8 +5,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # GITHUB_TOKEN data commits do not trigger push workflows. A successful
-  # refresh completion checks the latest main commit, then Pages follows Tests.
+  # GITHUB_TOKEN data commits do not trigger push workflows. Check main
+  # after refresh completion; run the tests even if the refresh failed.
+  # Skipping every job could otherwise make an untested run look green.
   workflow_run:
     workflows: ["Refresh site data"]
     types: [completed]
@@ -14,7 +15,6 @@ on:
 
 jobs:
   unit:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -33,7 +33,6 @@ jobs:
   # source coordinates, sentinel strings — surface as WARN and are listed in
   # the log without failing the build, because EPA and USACE control them.
   data-integrity:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -46,7 +45,6 @@ jobs:
         run: python3 scripts/validate_data.py --fail-on FAIL
 
   e2e:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
