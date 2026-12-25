@@ -16,7 +16,6 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,7 +28,7 @@ jobs:
         run: |
           # These optional sources require credentials or metered AI. Retain
           # their published data and explicitly report them as excluded.
-          args=(--all --no-cache --exclude-source ai-summary --exclude-source census-workforce --report data/refresh-status.json)
+          args=(--all --no-cache --docs-limit 0 --exclude-source ai-summary --exclude-source census-workforce --report data/refresh-status.json)
           if [[ -n "$REFRESH_LIMIT" ]]; then
             [[ "$REFRESH_LIMIT" =~ ^[1-9][0-9]*$ ]] || { echo "limit must be a positive integer"; exit 2; }
             args+=(--limit "$REFRESH_LIMIT")

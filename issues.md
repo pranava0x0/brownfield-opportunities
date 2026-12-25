@@ -156,3 +156,5 @@ Read-only probes in refresh-live-probes.json confirm EIA 403 and ISO/RTO 499 per
 ### Noveon citation migration found by the release gate
 
 The required citation sweep found https://noveon.co/noveongrandopening returning 404. The same publisher's resources page links to its relocated grand-opening article, which returns 200 and retains both existing quoted statements. Updated the canonical research/verdict/adjudicated input URLs and regenerated the catalog/memo. An exact JSON comparison proved no facts, verification dates, IDs or counts changed. Migration hashes and the publisher response hash are recorded in notes/federal-classification-review/noveon-citation-migration.json. The regression test failed before the repair and passes after it.
+
+The document connector has its own 100-site default cap, separate from the generic limit; the weekly full refresh now explicitly passes `--docs-limit 0` so a successful fetch cannot return only 100 rows over the 1,887-row baseline. It retains GitHub's normal job timeout rather than adding a shorter cap to this full-inventory operation. The shrink guard remains enabled; no source/output truncation override is used.
