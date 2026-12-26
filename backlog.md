@@ -308,8 +308,6 @@ Rules the routine follows:
 
 | # | Status | Site id | Name | St | Why queued | Last researched | Next due |
 |---|---|---|---|---|---|---|---|
-| 122 | queued | UTD980667208 | Monticello Radioactively Contaminated Properties | UT | Monticello Radioactively Contaminated Properties: vicinity-property companion to the DOE mill site; check deletion status, reuse and shown acreage | — | — |
-| 123 | queued | MD0570024000 | Andrews Air Force Base | MD | Andrews Air Force Base: active Joint Base on Final NPL; check cleanup milestones, PFAS and the 4,390 acres shown | — | — |
 | 124 | queued | OK1571724391 | Tinker Air Force Base (Soldier Creek/Building 3001) | OK | Tinker Air Force Base: active base on Final NPL near Oklahoma City; check cleanup milestones, land use changes and the 3,902 acres shown | — | — |
 | 125 | queued | WA7170027265 | Bangor Ordnance Disposal (USNAVY) | WA | Bangor Ordnance Disposal (OU 1, Site A), NPL-listed separately from the submarine base; check 15.5 acres and groundwater treatment status | — | — |
 | 126 | queued | FUDS-E05MI0025 | Kincheloe Air Force Base | MI | Former Kincheloe AFB (Chippewa County, MI), another closed Michigan air base; check 7,757 acres and airport or industrial reuse | — | — |
@@ -319,6 +317,9 @@ Rules the routine follows:
 | 130 | queued | MD7170024536 | Patuxent River Naval Air Station | MD | Patuxent River NAS (MD): large active Navy NPL site; check cleanup status, PFAS work, land or energy projects and 6,243 shipped acres | — | — |
 | 131 | queued | NY4571924774 | Plattsburgh Air Force Base | NY | Closed Air Force base Superfund site; check reuse, cleanup milestones and transfer status | — | — |
 | 132 | queued | CA4570024345 | Norton Air Force Base (Lndfll #2) | CA | Closed Air Force base Superfund site; check reuse, cleanup milestones and transfer status | — | — |
+| 133 | queued | MD9570024803 | Brandywine Drmo | MD | Brandywine DRMO: Andrews-managed NPL site in the same PFAS remedial investigation; check milestones and shown acreage | — | — |
+| 123 | done 2026-12-26 | MD0570024000 | Andrews Air Force Base | MD | Andrews Air Force Base: active Joint Base on Final NPL; check cleanup milestones, PFAS and the 4,390 acres shown | 2026-12-26 | 2027-03-26 |
+| 122 | done 2026-12-26 | UTD980667208 | Monticello Radioactively Contaminated Properties | UT | Monticello Radioactively Contaminated Properties: vicinity-property companion to the DOE mill site; check deletion status, reuse and shown acreage | 2026-12-26 | 2027-03-26 |
 | 121 | done 2026-12-25 | AZ7570028582 | Williams Air Force Base | AZ | Williams AFB: closed base, now Phoenix-Mesa Gateway Airport; check reuse and cleanup status, shipped 4,025 acres | 2026-12-25 | 2027-03-25 |
 | 120 | done 2026-12-25 | NH7570024847 | Pease Air Force Base | NH | Pease AFB: closed base, now Pease International Tradeport; check reuse, PFAS cleanup and transfer status, shipped 4,199 acres | 2026-12-25 | 2027-01-24 |
 | 119 | done 2026-12-24 | VA2800005033 | Langley Air Force Base/Nasa Langley Research Center | VA | Langley AFB/NASA Langley (VA): large active federal NPL site near Yorktown; check cleanup status, land or energy projects and 3,945 shipped acres | 2026-12-24 | 2027-03-24 |
@@ -521,6 +522,7 @@ Rules the routine follows:
 - 2026-12-23 · Port Hadlock Detachment, Cheatham Annex · 1 development (AOC 6 soil proposed plan) · 2 acreage differences (Port Hadlock boundary 6,195 vs 2,700 ac; Cheatham boundary 2,335 vs 2,634 ac) · 6 citation-check corrections · 0 comments · no open PR
 - 2026-12-24 · Tar Creek (OKD980629844), Langley AFB/NASA Langley (VA2800005033) · 2 developments (Oct 2026 Tar Creek conference; May 2026 NASA PFAS site inspection) · 2 field differences (Tar Creek acreage, coordinates; carried forward) · 5 citation-check corrections (Langley acreage now confirmed 3,152+787 ac; open-house wording; DEQ boundary note; unsourced claims removed) · 0 comments · PR #63 open 1 day
 - 2026-12-25 · Pease AFB, Williams AFB · 1 development (Pease: NH delegation presses Air Force on Portsmouth well PFAS treatment, 2026-09) · 3 field differences (Pease EPA description 4,365 vs boundary 4,199 ac; Williams ADEQ 4,043 vs 4,024.5 ac; Williams city Mesa per EPA profile/ADEQ vs shipped Chandler) · 3 citation-check corrections (Williams FYR planned not completed; Mesa/Chandler reconciled by EPA profile; Pease county confirmed via ATSDR) · 0 comments · PR #63 open 2.0 days
+- 2026-12-26 · Monticello Radioactively Contaminated Properties, Andrews AFB · 2 developments · 2 acreage figure differences documented · 4 citation-check corrections · 0 comments · PR opened today
 
 ## 7. Decisions needed from Pranava
 
