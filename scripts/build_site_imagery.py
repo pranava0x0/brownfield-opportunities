@@ -42,7 +42,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
 OUT_DIR = ROOT / "docs" / "img" / "s"
-MANIFEST = ROOT / "docs" / "a" / "imagery.json"
+MANIFEST = ROOT / "docs" / "img" / "index.json"
 CACHE = ROOT / "data" / "cache" / "imagery"
 
 STAC_SEARCH = "https://planetarycomputer.microsoft.com/api/stac/v1/search"

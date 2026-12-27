@@ -1,6 +1,6 @@
 // Run: node --test tests/node/
-// The shipped files in docs/a, read the way the browser reads them.
-// (`node build/atlas.mjs --check` covers whether they are up to date.)
+// The files in docs/a, read the way the browser reads them. They are built, not
+// committed: run `node build/atlas.mjs` first (scripts/check.sh does).
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -36,7 +36,7 @@ test("every site has an index row, a unique id and a detail record that agrees w
     assert.ok(rec, index.id[i]);
     for (const c of [...m.geo.columns, ...m.facts.columns]) {
       const v = sites[i][c.name];
-      assert.deepEqual(rec[c.name] ?? null, v === false ? null : v, `${index.id[i]} ${c.name}`);   // the build leaves "no" out
+      assert.deepEqual(rec[c.name] || rec[c.name] === 0 ? rec[c.name] : null, v === false ? null : v, `${index.id[i]} ${c.name}`);   // the record may leave a "no" out
     }
   }
 });

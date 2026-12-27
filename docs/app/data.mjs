@@ -26,7 +26,7 @@ export const manifest = () => json("manifest.json");
 export const rank = use => json(`rank/${use}.json`);
 export const verdicts = use => bytes(`rank/${use}.bin`);
 export const index = () => json("index.json");
-export const imagery = () => once("imagery", () => fetchOk("imagery.json").then(r => r.json()).catch(() => ({sites: {}})));
+export const imagery = () => once("imagery", () => fetchOk("../img/index.json").then(r => r.json()).catch(() => ({sites: {}})));
 export const detail = id => json(`detail/${shardOf(id)}.json`).then(group => group[id] || null);
 export const geo = () => once("geo", async () => {
   const m = await manifest();

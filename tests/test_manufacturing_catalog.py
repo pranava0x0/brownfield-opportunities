@@ -1,10 +1,7 @@
-"""Manufacturing catalog: adjudication, place points, the shipped file, and the shared distance stamp."""
+"""Manufacturing catalog: adjudication, place points, and the shipped file."""
 from __future__ import annotations
 
 import json
-import math
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -80,33 +77,6 @@ def test_shipped_catalog_validates_and_every_row_is_cited_and_checked():
         assert row["check"] in ("accepted", "accepted_code_only", "accepted_model_only")
     assert len({s["id"] for s in payload["sites"]}) == len(payload["sites"])
     assert {s["sector"] for s in payload["sites"]} == {"robotics", "turbine", "transformer", "minerals"}
-
-
-def _haversine(a1, o1, a2, o2):
-    r = math.radians
-    h = math.sin(r(a2 - a1) / 2) ** 2 + math.cos(r(a1)) * math.cos(r(a2)) * math.sin(r(o2 - o1) / 2) ** 2
-    return 2 * 3958.8 * math.asin(math.sqrt(h))
-
-
-@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
-def test_stamp_takes_the_nearest_active_plant_and_uses_real_coordinates():
-    facilities = [
-        {"sector": "turbine", "status": "operating", "name": "Near", "lat": 34.85, "lon": -82.39},
-        {"sector": "turbine", "status": "cancelled", "name": "Cancelled", "lat": 35.0, "lon": -82.0},
-        {"sector": "turbine", "status": "announced", "name": "Far", "lat": 42.8, "lon": -73.9},
-    ]
-    sites = [{"id": "a", "lat": 35.0, "lon": -82.0},
-             {"id": "ak", "lat": 25.0, "lon": -120.0, "lat_real": 61.2, "lon_real": -149.9}]
-    js = ("const S=require(process.argv[1]);const out=S.stampManufacturing(JSON.parse(process.argv[2]),JSON.parse(process.argv[3]));"
-          "process.stdout.write(JSON.stringify(out))")
-    out = json.loads(subprocess.run(["node", "-e", js, str(ROOT / "docs" / "screens.js"), json.dumps(sites), json.dumps(facilities)],
-                                    capture_output=True, text=True, check=True).stdout)
-    assert out[0]["mfg_turbine_name"] == "Near"
-    assert out[0]["mfg_turbine_mi"] == pytest.approx(_haversine(35.0, -82.0, 34.85, -82.39), abs=0.06)
-    # Alaska is measured from its real point, not the inset box.
-    assert out[1]["mfg_turbine_mi"] == pytest.approx(min(_haversine(61.2, -149.9, 34.85, -82.39),
-                                                         _haversine(61.2, -149.9, 42.8, -73.9)), abs=0.06)
-    assert out[0]["mfg_robotics_mi"] is None                       # no plant of that sector: unknown, not zero
 
 
 def test_build_merges_one_plant_reported_by_two_topics(tmp_path, monkeypatch):

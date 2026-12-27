@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Re-check the links a plain HTTP client could not judge, with a real browser engine.
 
-`audit_tabs.py citations` marks HTTP 403/429/503 as INCONCLUSIVE because bot
-protection answers a script differently from a person. That leaves the very
-links most likely to be stale unjudged: nrc.gov reorganised its site and the
-old COL/ESP/advanced-reactor pages now show "Page not found", but a script only
-ever saw a 403. This loads each one in headless Chromium and reads the page.
+`check_citations.py` cannot judge a 403, 429 or 503: bot protection answers a
+script differently from a person, which leaves the links most likely to be
+stale unjudged. This loads each one in headless Chromium and reads the page.
 
 Verdicts: OK (loaded, title is not an error page), DEAD (HTTP 4xx/5xx for the page, or a
 "not found" title/heading), BLOCKED (still refused: judge by hand), ERROR.
@@ -17,8 +15,8 @@ sandbox cannot start (a root shell in a container), the run stops unless
 --allow-no-sandbox is passed, and the output file records that it was.
 
 Usage:
-  .venv/bin/python scripts/check_links_browser.py                    # INCONCLUSIVE rows of audit-network.json
-  .venv/bin/python scripts/check_links_browser.py --urls URL [URL ...]
+  python3 scripts/check_links_browser.py --urls URL [URL ...]
+  python3 scripts/check_links_browser.py --file urls.txt        # one URL per line
 """
 from __future__ import annotations
 
@@ -32,7 +30,6 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-AUDIT = ROOT / "data" / "validation" / "audit-network.json"
 OUT = ROOT / "data" / "validation" / "browser-links.json"
 NOT_FOUND = re.compile(r"page not found|\\b404\\b|not found|no longer available|has been moved|doesn.t exist", re.I)
 
@@ -90,17 +87,18 @@ def judge(page, url: str) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--urls", nargs="*")
+    ap.add_argument("--file", type=Path, help="a file with one URL per line")
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--allow-no-sandbox", action="store_true",
                     help="run even if Chromium's sandbox cannot start (recorded in the output)")
     args = ap.parse_args()
-    if args.urls:
-        urls = args.urls
-        owners = {}
-    else:
-        rows = [r for r in json.loads(AUDIT.read_text()) if r["check"] == "citations" and r["status"] == "INCONCLUSIVE"]
-        urls = list(dict.fromkeys(r["field"] for r in rows))
-        owners = {r["field"]: r["id"] for r in rows}
+    urls = list(args.urls or [])
+    if args.file:
+        urls += [ln.strip() for ln in args.file.read_text().splitlines() if ln.strip()]
+    if not urls:
+        ap.error("give --urls or --file")
+    urls = list(dict.fromkeys(urls))
+    owners: dict = {}
     out = []
     with sync_playwright() as pw:
         browser, sandboxed = launch(pw, args.allow_no_sandbox)

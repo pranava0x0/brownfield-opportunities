@@ -68,11 +68,11 @@ export const FACT_GROUPS = [
   ]},
   {id: "people", label: "People and work", rows: [
     {label: "People within 10 miles", source: SRC.census, value: s => isNum(s.pop10) ? fmt.big(s.pop10) : null},
-    {label: "Nearest town of 25,000 or more", source: SRC.popPlaces, value: s => s.town && isNum(s.town_mi) && s.town_mi < FAR ? `${s.town}, ${fmt.mi(s.town_mi)}` : null},
+    {label: "Nearest town of 25,000 or more", source: SRC.popPlaces, value: s => s.town && isNum(s.town_mi) && s.town_mi < FAR ? `${s.town}, center ${fmt.mi(s.town_mi)} away` : null},
     {label: "County labor force", source: SRC.qcew,
       value: s => isNum(s.labor) ? `${n0(s.labor)}${isNum(s.jobless) ? `, ${s.jobless.toFixed(1)}% unemployed` : ""}` : null},
     {label: "County manufacturing jobs", source: SRC.qcew,
-      value: s => isNum(s.mfg_jobs) ? `${n0(s.mfg_jobs)}${isNum(s.mfg_wage) ? `, average $${n0(s.mfg_wage)} a week` : ""}` : null},
+      value: s => isNum(s.mfg_jobs) ? `${n0(s.mfg_jobs)}${isNum(s.mfg_wage) ? `, average pay $${n0(s.mfg_wage)} a year` : ""}` : null},
   ]},
 ];
 

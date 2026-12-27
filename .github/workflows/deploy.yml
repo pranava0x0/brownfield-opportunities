@@ -25,17 +25,19 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+# Build and deploy are separate jobs on purpose. In one job, deploy-pages looked
+# for the upload about half a second after it finished, and GitHub sometimes did
+# not list it yet ("No artifacts named github-pages"). Re-running that job adds a
+# second upload, which can fail with "Multiple artifacts". A second job starts
+# seconds later, when the upload is listed.
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_sha == github.sha)
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,9 +45,22 @@ jobs:
           # commit Tests actually validated so a race-y main fast-forward
           # doesn't ship an unverified later commit.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      # docs/a (rankings and site records) is built here, not kept in git.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - run: node build/atlas.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4

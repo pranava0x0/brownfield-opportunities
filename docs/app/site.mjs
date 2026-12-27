@@ -46,7 +46,7 @@ function flags(s) {
     s.fed && ["Federal facility", "Owned or run by a federal agency. Reuse goes through that agency."],
     s.program === "fuds" && ["Former military land", "The Army Corps lists it for possible munitions or other military hazards. Check the Corps project record before any ground work."],
     s.landfill && ["Landfill", "A cap limits foundations and digging. Solar and storage on ballasted mounts are the usual reuse."],
-    s.mine_land && ["Mine land", null],
+    s.mine_land && ["Mining or mineral processing site", "On EPA's abandoned mine lands list, which includes smelters and mills."],
     s.tribal && ["Tribal land or statistical area", "Consultation with the tribe applies."],
     s.protected === true && ["Conservation land", s.protected_name || null],
     s.approx && ["Location approximate", "Distances on this page are measured from a point that may be off by a mile or more."],
@@ -100,7 +100,12 @@ export async function render(root, route, ctx) {
   const has = name => (m.coverage[name] || 0) > 0 || m.geo.columns.some(c => c.name === name);
   const uses = activeUses(has);
   const all = usesForSite(s, uses, s.st || {});
-  all.sort((a, b) => (b.use === route.use) - (a.use === route.use));        // the use you came from leads its group
+  // Fits lead with the use you came from, then by how strong the site's standing is for each use.
+  const share = e => e.standing ? e.standing[2] : 0;
+  const place = e => e.standing && e.standing[0] ? e.standing[0] / Math.max(1, metaCount[e.use]) : 1;
+  const metaCount = Object.fromEntries(m.uses.map(u => [u.key, u.counts.fit]));
+  const tier = e => e.verdict === "fit" ? 0 : e.verdict === "open" ? 1 : 2;
+  all.sort((a, b) => tier(a) - tier(b) || (b.use === route.use) - (a.use === route.use) || share(b) - share(a) || place(a) - place(b));
   const metaOf = Object.fromEntries(m.uses.map(u => [u.key, u]));
   const n = m.engine.main_n;
   const by = v => all.filter(e => e.verdict === v);

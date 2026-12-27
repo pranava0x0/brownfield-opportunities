@@ -225,3 +225,21 @@ test("terminal names do not repeat their city or state", async () => {
   assert.equal(terminalName("West Terminal", "Panama City", "FL"), "West Terminal, Panama City, FL");
   assert.equal(terminalName("Detroit Livernois", "Detroit", "MI"), "Detroit Livernois, MI");
 });
+
+test("cargo docks: freight stays; marinas, mooring, seafood, ferries and unused docks go", async () => {
+  const {isCargoDock} = await import("../build/layers.mjs");
+  const dock = (PURPOSE, COMMODITIES = null, FAC_TYPE = "Dock") => isCargoDock({FAC_TYPE, PURPOSE, COMMODITIES});
+  const COAL = "Coal,Lignite & Coal Coke", SAND = "Sand, Gravel, Stone, Rock, Limestone, Soil, Dredged Material";
+  for (const [p, c] of [["Receipt of alumina."], ["Occasional receipt and ship- ment of general cargo."], ["Mooring barges; and shipment of coal."],
+    ["Receipt of seafood; shipment of grain."], [null, COAL], [null, `${SAND} | ${COAL}`], ["Bulk ferro alloys, scrap metal", COAL], ["Container Terminal."]]) assert.equal(dock(p, c), true, p || c);
+  for (const [p, c] of [["Not used.", COAL], ["Mooring vessels for repair.", COAL], ["Receipt of seafood; and mooring fishing vessels."], ["Landing for passenger-and-vehicular ferry.", COAL],
+    ["Handling supplies for fishing vessels."], ["Bulk ferro alloys, scrap metal"], [null, SAND], [null, "Fish | Unknown or Not Elsewhere Classified"], [null, null]]) assert.equal(dock(p, c), false, p || c);
+  assert.equal(dock("Receipt of coal.", COAL, "Marina"), false);
+});
+
+test("cargo docks: a parent record is not counted on top of its berths", async () => {
+  const {cargoDocks} = await import("../build/layers.mjs");
+  const rec = (id, LOC_DOCK, PARENT_OR_CHILD, PURPOSE) => ({id, LOC_DOCK, PARENT_OR_CHILD, PURPOSE, FAC_TYPE: "Dock", COMMODITIES: "Corn"});
+  const ids = cargoDocks([rec(1, "a", "Parent"), rec(2, "a", "Child", "Shipment of grain."), rec(3, "b", "Parent"), rec(4, "b", "Child", "Not used."), rec(5, "c", "Parent"), rec(6, "a", null)]).map(r => r.id);
+  assert.deepEqual(ids, [2, 5, 6]);
+});

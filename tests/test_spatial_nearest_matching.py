@@ -1,9 +1,10 @@
 """SegmentIndex.nearest_matching agrees with a brute-force scan over the
 segments that satisfy the predicate."""
+import math
 import random
 
 from connectors.infra_proximity import line_threshold_fields
-from connectors.spatial import SegmentIndex
+from connectors.spatial import SEARCH_RADIUS_MI, SegmentIndex
 
 
 def _index(seed: int):
@@ -19,28 +20,36 @@ def _index(seed: int):
     return idx, lines
 
 
+def _segment_mi(lat, lon, a, b):
+    """Point-to-segment distance in the index's own plane (110,540 m per degree of
+    latitude, 111,320 * cos(lat) per degree of longitude), written out here so the
+    check does not call the code it checks."""
+    kx = 111_320 * math.cos(math.radians(lat))
+    ax, ay, bx, by = (a[0] - lon) * kx, (a[1] - lat) * 110_540, (b[0] - lon) * kx, (b[1] - lat) * 110_540
+    dx, dy = bx - ax, by - ay
+    t = max(0.0, min(1.0, -(ax * dx + ay * dy) / (dx * dx + dy * dy)))
+    return math.hypot(ax + t * dx, ay + t * dy) / 1609.344
+
+
 def _brute(lines, lat, lon, test):
-    best = None
-    for path, kv in lines:
-        if not test(kv):
-            continue
-        one = SegmentIndex()
-        one.add_polyline(path)
-        d = one.nearest_distance_mi(lat, lon, max_rings=10_000)
-        if d is not None and (best is None or d < best):
-            best = d
-    return best
+    return min(_segment_mi(lat, lon, *path) for path, kv in lines if test(kv))
 
 
 def test_nearest_matching_matches_brute_force():
     idx, lines = _index(7)
     rng = random.Random(1)
-    for _ in range(40):
+    beyond = 0
+    for _ in range(400):
         lat, lon = rng.uniform(31, 44), rng.uniform(-99, -81)
         hit = idx.nearest_matching(lat, lon, lambda a: a["kv"] is not None and a["kv"] >= 230)
         want = _brute(lines, lat, lon, lambda kv: kv is not None and kv >= 230)
+        if want > SEARCH_RADIUS_MI:   # the index reports nothing past its 100-mile radius
+            assert hit is None
+            beyond += 1
+            continue
         assert hit is not None and abs(hit[0] - want) < 1e-6 * max(1.0, want)
         assert hit[1]["kv"] >= 230
+    assert 0 < beyond < 200   # both branches ran
 
 
 def test_threshold_distance_is_never_nearer_than_the_nearest_line():

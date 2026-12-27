@@ -45,12 +45,12 @@ const G = {
   flood: {id: "flood", label: "Outside the mapped flood zone", kind: "rule", source: SRC.fema,
     note: "FEMA's Special Flood Hazard Area is the 1-in-100-year floodplain. Building there needs elevation or flood-proofing and flood insurance.",
     test: s => { const v = tri(s.sfha); return v === null ? null : !v; },
-    show: s => s.sfha === true ? `in flood zone${s.fz ? " " + s.fz : ""}` : s.sfha === false ? "outside" : "flood map not on record",
+    show: s => s.sfha === true ? `in flood zone${s.fz ? " " + s.fz : ""}` : s.sfha === false ? (s.fz ? `zone ${s.fz}` : "") : "flood map not on record",
     fail: "inside the FEMA flood zone", missing: "flood zone"},
   open: {id: "protected", label: "Not conservation land", kind: "rule", source: SRC.padus, needs: ["protected"],
     note: "Land managed for biodiversity (GAP status 1 or 2) is closed to development.",
     test: s => { const v = tri(s.protected); return v === null ? null : !v; },
-    show: s => s.protected === true ? (s.protected_name || "inside a protected area") : s.protected === false ? "no" : "not checked",
+    show: s => s.protected === true ? (s.protected_name || "inside a protected area") : s.protected === false ? "" : "not checked",
     fail: "inside conservation land", missing: "conservation status"},
   within: (fact, max, label, src, kind = "ours", note, extra = {}) => ({id: fact, label, kind, source: src, note,
     test: s => isNum(s[fact]) ? s[fact] <= max : null, show: s => fmt.mi(s[fact]),
@@ -259,7 +259,7 @@ const factory = (key, label, floor, blurb, sector, extra = {}) => define({key, l
     extra.trade ? F.trade(extra.trade[0], extra.trade[1]) : F.workers(1000, 25000),
     sector
       ? F.near("cluster", `near_${sector}_mi`, "Nearest plant of the same kind", 150, 25, SRC.mfgMemo, {needs: [`near_${sector}_mi`],
-          note: "Announced and operating plants from our cited catalog. A plant nearby means suppliers and trained people."})
+          note: "Announced and operating plants in our catalog. A plant nearby means suppliers and trained people."})
       : F.near("road", "road_mi", "Primary highway", 10, 1, SRC.tiger),
   ],
   unassessed: ["zoning", "water and sewer capacity", "state incentives", POWER_NOTE], ...extra, trade: undefined});

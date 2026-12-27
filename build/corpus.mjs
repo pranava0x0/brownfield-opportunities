@@ -178,12 +178,16 @@ export function toFacts(s) {
   const [band, bandLabel] = bandOf(s);
   const approx = (s.coord_flags || []).some(f => APPROX_POINT.has(f));
   const I = "infra-proximity.json";
+  const cleared = field => Boolean(s._cleared && s._cleared.has(field));
+  // A point outside the United States is a source error. The site is kept out of
+  // the atlas, the same as a site with no coordinates, until its location is fixed.
+  const misplaced = (s.coord_flags || []).includes("outside_us");
   const lineAny = far(s, I, "transmission_mi", s.transmission_mi);
   const f = {
     id: s.id, program: s.program, kind_label: programLabel(s.program),
     name: titleCase(s.name) || s.id,
     city: place(s.city), county: place(s.county), state: s.state || null, address: place(s.address), zip: s.zip || null,
-    lat: s.lat, lon: s.lon, url: s.profile_url || null,
+    lat: misplaced ? null : s.lat, lon: misplaced ? null : s.lon, url: s.profile_url || null,
     conus: s.state ? !NON_CONUS.has(s.state) : null,
     ...L, acres_flag: s.acreage_flag || null, acres_reported: num(s.acreage) ? s.acreage : null,
     open_share: s.open_share, developed_share: s.developed_share, structures: s.structures, homes: s.residential_structures,
@@ -229,8 +233,9 @@ export function toFacts(s) {
     ix_mi: far(s, "internet-exchange.json", "ix_mi", s.ix_mi), ix_name: s.ix_name || null, ix_nets: s.ix_net_count,
     ghi: s.ghi ?? s.solar_ghi, feed_mi: s.nickel_feedstock_mi,
     // money and jurisdiction
-    oz: s.in_opportunity_zone === true, oz2: s.oz2 === true, oz2_rural: s.oz2_rural === true,
-    ec: s.in_energy_community === true, ec_type: s.energy_community_type || null,
+    // A value withdrawn because the site's point moved is unknown, not "no".
+    oz: cleared("in_opportunity_zone") ? null : s.in_opportunity_zone === true, oz2: s.oz2 === true, oz2_rural: s.oz2_rural === true,
+    ec: cleared("in_energy_community") ? null : s.in_energy_community === true, ec_type: s.energy_community_type || null,
     tribal: s.in_aiannha_area === true,
     // cleanup and ownership
     band, band_label: bandLabel, ready: s.ready || null, controls: s.controls || null, control_types: s.control_types || null,

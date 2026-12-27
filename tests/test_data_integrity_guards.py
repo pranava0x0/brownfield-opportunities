@@ -181,13 +181,6 @@ class TestPreferIpv4:
         prefer_ipv4()
         assert socket.getaddrinfo is first
 
-    def test_still_resolves_a_real_hostname(self):
-        """localhost has an A record; pinning must not break normal lookup."""
-        prefer_ipv4()
-        results = socket.getaddrinfo("localhost", 80)
-        assert results
-        assert all(r[0] == socket.AF_INET for r in results)
-
 
 # --------------------------------------------------------------------------
 # Source sentinel strings

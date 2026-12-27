@@ -8,7 +8,7 @@ once, and Python's stock http.server (backlog 5) resets connections under that
 load, which made the e2e suite flaky. tests/e2e/conftest.py uses this server.
 
 SERVE_GZIP=1 compresses text responses the way GitHub Pages does, so load-time
-measurements (scripts/uat_depth.py) reflect what a visitor actually downloads.
+measurements reflect what a visitor actually downloads.
 """
 import functools
 import gzip

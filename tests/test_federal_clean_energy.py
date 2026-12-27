@@ -35,7 +35,7 @@ class TestFederalCleanEnergy(unittest.TestCase):
 
     # The two guessed slugs the v1 draft shipped — both 404'd. Pinned so the
     # regression is impossible to reintroduce silently (URL liveness itself
-    # is checked network-side by scripts/pr_gate.sh step 3).
+    # is checked network-side by scripts/check_citations.py).
     KNOWN_DEAD_URLS = {
         "https://www.energy.gov/em/cleanup-clean-energy",
         "https://www.energy.gov/oced/clean-energy-demonstrations-current-and-former-mine-land",

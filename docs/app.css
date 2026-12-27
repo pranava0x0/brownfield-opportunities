@@ -209,7 +209,10 @@ dl.facts dd a.src:hover { color: var(--ink); }
 .method ol.steps li { counter-increment: s; padding-left: 34px; position: relative; }
 .method ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 500 12px/22px var(--mono); text-align: center; }
 .tablewrap { overflow-x: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: var(--r); }
-table { border-collapse: collapse; width: 100%; font-size: 13.5px; min-width: 560px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+.tablewrap table { min-width: 560px; }
+td { overflow-wrap: anywhere; }
+.method td:first-child { width: 38%; }
 th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
 th { color: var(--ink-3); font-weight: 500; background: var(--card); white-space: nowrap; }
 tr:last-child td { border-bottom: 0; }

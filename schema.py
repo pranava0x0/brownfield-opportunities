@@ -715,6 +715,21 @@ class SiteRecord(BaseModel):
     protected_area_manager: Optional[str] = Field(
         default=None, description="Agency or body managing that unit."
     )
+    dock_mi: Optional[float] = Field(
+        default=None, description="Miles to the nearest dock that moves freight (USACE dock records). Most are barge docks."
+    )
+    dock_name: Optional[str] = Field(
+        default=None, description="That dock's name."
+    )
+    dock_port: Optional[str] = Field(
+        default=None, description="Port the dock record names, when it names one."
+    )
+    dock_depth_ft: Optional[float] = Field(
+        default=None, description="Deepest berth recorded at that dock, feet; absent when not surveyed."
+    )
+    dock_count_5mi: Optional[int] = Field(
+        default=None, description="Freight docks within 5 miles. Absent when none is within 100 miles."
+    )
     pop_center_mi: Optional[float] = Field(
         default=None, description="Miles to the nearest incorporated place of 25,000 or more residents."
     )

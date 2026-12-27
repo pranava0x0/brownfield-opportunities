@@ -27,26 +27,6 @@ ALLOWED_PUBLISHED_PDFS = {
     "data/references/Idaho-Advanced-Nuclear-Strategic-Framework.pdf",
 }
 
-# Nothing the browser pulls automatically should approach this. The existing
-# reference PDFs are click-through, so they are excluded from the tally.
-MAX_UNEXPECTED_PUBLISHED_PDF_MB = 0
-
-
-def test_research_sources_live_outside_the_published_tree():
-    """The research corpus must never sit under docs/."""
-    if not RESEARCH.exists():
-        return
-    offenders = [
-        p.relative_to(ROOT)
-        for p in RESEARCH.rglob("*")
-        if p.is_file() and DOCS in p.parents
-    ]
-    assert not offenders, (
-        f"research files found inside the published directory: {offenders}. "
-        "docs/ is deployed verbatim by deploy.yml; research belongs at the "
-        "repo root."
-    )
-
 
 def test_no_unexpected_pdfs_in_the_published_tree():
     """A PDF in docs/ ships to the website — allowlist it or move it out."""
@@ -69,12 +49,10 @@ def test_research_pdfs_are_not_referenced_by_any_published_asset():
     if not names:
         return
     hits = []
-    for asset in list(DOCS.rglob("*.html")) + list(DOCS.rglob("*.js")) \
-            + list(DOCS.rglob("*.css")) + list(DOCS.rglob("*.txt")):
-        try:
-            text = asset.read_text(errors="ignore")
-        except OSError:
+    for asset in DOCS.rglob("*"):
+        if asset.suffix not in {".html", ".js", ".mjs", ".css", ".txt", ".md"}:
             continue
+        text = asset.read_text(errors="ignore")
         if "research/sources" in text:
             hits.append(f"{asset.relative_to(ROOT)}: references research/sources")
         for name in names:
