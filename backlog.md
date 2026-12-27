@@ -316,6 +316,9 @@ Rules the routine follows:
 | 131 | queued | NY4571924774 | Plattsburgh Air Force Base | NY | Closed Air Force base Superfund site; check reuse, cleanup milestones and transfer status | — | — |
 | 132 | queued | CA4570024345 | Norton Air Force Base (Lndfll #2) | CA | Closed Air Force base Superfund site; check reuse, cleanup milestones and transfer status | — | — |
 | 133 | queued | MD9570024803 | Brandywine Drmo | MD | Brandywine DRMO: Andrews-managed NPL site in the same PFAS remedial investigation; check milestones and shown acreage | — | — |
+| 134 | queued | SC6170022762 | Parris Island Marine Corps Recruit Depot | SC | Parris Island MCRD: active Marine depot on Final NPL; check 7,757 acres shown and cleanup milestones | — | — |
+| 135 | queued | FL9170024567 | Pensacola Naval Air Station | FL | Pensacola NAS: active base on Final NPL; check 5,103 acres shown, five-year review and hurricane-related cleanup changes | — | — |
+| 136 | queued | VA7170024684 | Naval Surface Warfare Center - Dahlgren | VA | NSWC Dahlgren: active Navy base on Final NPL; check 4,304 acres shown and land-use or energy projects | — | — |
 | 125 | done 2026-12-27 | WA7170027265 | Bangor Ordnance Disposal (USNAVY) | WA | Bangor Ordnance Disposal (OU 1, Site A), NPL-listed separately from the submarine base; check 15.5 acres and groundwater treatment status | 2026-12-27 | 2027-03-27 |
 | 124 | done 2026-12-27 | OK1571724391 | Tinker Air Force Base (Soldier Creek/Building 3001) | OK | Tinker Air Force Base: active base on Final NPL near Oklahoma City; check cleanup milestones, land use changes and the 3,902 acres shown | 2026-12-27 | 2027-03-27 |
 | 123 | done 2026-12-26 | MD0570024000 | Andrews Air Force Base | MD | Andrews Air Force Base: active Joint Base on Final NPL; check cleanup milestones, PFAS and the 4,390 acres shown | 2026-12-26 | 2027-03-26 |
