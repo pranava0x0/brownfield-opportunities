@@ -6,7 +6,7 @@
 //   docs/a/rank/<use>.json    funnel, first rows of the ranked and open lists
 //   docs/a/rank/<use>.bin     one byte per site: verdict and the gate that decided it (gzip)
 //   docs/a/index.json         id, name and town of every site, for search and lists
-//   docs/a/detail/<xx>.json   everything on record for the sites in one of 256 groups
+//   docs/a/detail/<xx>.json   everything on record for the sites in one of 1,024 groups
 //
 // Run: node build/atlas.mjs            (writes docs/a)
 //      node build/atlas.mjs --check    (fails if docs/a is out of date)
@@ -213,7 +213,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     }
     const size = name => { const buf = out.get(name); return `${name} ${(buf.length / 1024).toFixed(0)} KB (${(name.endsWith(".bin") ? buf.length : zlib.gzipSync(buf).length) / 1024 | 0} KB on the wire)`; };
     console.log(`${b.n} sites, ${b.manifest.uses.length} uses, ${out.size} files, ${(total / 1e6).toFixed(1)} MB in ${b.ms} ms`);
-    for (const f of ["manifest.json", "geo.bin", "facts.bin", "index.json", "rank/dc.json", "rank/dc.bin", "detail/00.json"]) console.log("  " + size(f));
+    for (const f of ["manifest.json", "geo.bin", "facts.bin", "index.json", "rank/dc.json", "rank/dc.bin", "detail/000.json"]) console.log("  " + size(f));
     for (const u of b.manifest.uses) console.log(`  ${u.key.padEnd(12)} fit ${String(u.counts.fit).padStart(6)}  open ${String(u.counts.open).padStart(6)}  out ${String(u.counts.out).padStart(6)}`);
   }
 }

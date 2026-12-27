@@ -124,4 +124,4 @@ export function morton(x, y) {
 }
 
 // Which of the 256 detail files holds a site.
-export const shardOf = id => { let h = 2166136261; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) & 0xff).toString(16).padStart(2, "0"); };
+export const shardOf = id => { let h = 2166136261; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) & 0x3ff).toString(16).padStart(3, "0"); };

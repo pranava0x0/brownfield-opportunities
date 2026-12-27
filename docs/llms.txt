@@ -21,7 +21,7 @@ A site fails a use when it misses a requirement, is "one fact short" when a requ
 
 - [a/index.json](https://pranava0x0.github.io/brownfield-opportunities/a/index.json): parallel arrays `id`, `n` (name), `c` (city), one entry per site. A site's position is its index `i` everywhere.
 - [a/geo.bin](https://pranava0x0.github.io/brownfield-opportunities/a/geo.bin) and [a/facts.bin](https://pranava0x0.github.io/brownfield-opportunities/a/facts.bin): gzip streams of typed columns, laid out in `manifest.geo.columns` and `manifest.facts.columns` (name, kind, offset, length, and `values` for coded columns). `docs/engine/columns.mjs` in the repository decodes them in about 60 lines. Distances are miles; 9999 means the join searched and found nothing in range; a missing value means not on record.
-- [a/detail/&lt;xx&gt;.json](https://pranava0x0.github.io/brownfield-opportunities/a/detail/00.json): 256 files keyed by a hash of the site id (FNV-1a, low byte, two hex digits; see `shardOf` in `columns.mjs`). Each maps site id to its full record: every fact, `st` (its standing per use as [rank, tied, low share, high share]), `docs` (EPA documents), `echo` (EPA enforcement summary), `research` (dated notes with their sources, where a site has been researched).
+- [a/detail/&lt;xxx&gt;.json](https://pranava0x0.github.io/brownfield-opportunities/a/detail/000.json): 1,024 files keyed by a hash of the site id (FNV-1a, low 10 bits, three hex digits; see `shardOf` in `columns.mjs`). Each maps site id to its full record: every fact, `st` (its standing per use as [rank, tied, low share, high share]), `docs` (EPA documents), `echo` (EPA enforcement summary), `research` (dated notes with their sources, where a site has been researched).
 
 ## Source data
 
