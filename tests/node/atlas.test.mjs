@@ -1,0 +1,74 @@
+// Run: node --test tests/node/
+// The shipped files in docs/a, read the way the browser reads them.
+// (`node build/atlas.mjs --check` covers whether they are up to date.)
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import zlib from "node:zlib";
+import {rankUse, TOP_N, WEIGHTINGS} from "../../docs/engine/engine.mjs";
+import {activeUses} from "../../docs/engine/uses.mjs";
+import {decode, encode, toSites, shardOf} from "../../docs/engine/columns.mjs";
+import {FAR} from "../../docs/engine/engine.mjs";
+
+const A = new URL("../../docs/a/", import.meta.url);
+const json = f => JSON.parse(fs.readFileSync(new URL(f, A), "utf8"));
+const bin = f => new Uint8Array(zlib.gunzipSync(fs.readFileSync(new URL(f, A))));
+const m = json("manifest.json"), index = json("index.json"), n = m.sites;
+const sites = toSites({...decode(bin("geo.bin"), m.geo.columns, n), ...decode(bin("facts.bin"), m.facts.columns, n)}, n);
+const uses = activeUses(f => (m.coverage[f] || 0) > 0 || m.geo.columns.some(c => c.name === f));
+const ranks = Object.fromEntries(m.uses.map(u => [u.key, json(`rank/${u.key}.json`)]));
+
+test("columns: every kind survives a round trip, and none-in-range stays apart from not-on-record", () => {
+  const rows = [{x_mi: 0.4, y_kv: 34.5, z_mw: 12, pop10: 7e6, lat: 64.12345, r: 1.5, ok: true, st: "OH"},
+    {x_mi: FAR, y_kv: 0, z_mw: 0, pop10: 0, lat: -14.3, r: 0, ok: false, st: "PA"},
+    {x_mi: null, y_kv: null, z_mw: null, pop10: null, lat: null, r: null, ok: null, st: null}];
+  const cols = [["x_mi", "d10"], ["y_kv", "n10"], ["z_mw", "u16"], ["pop10", "u32"], ["lat", "i32"], ["r", "f32"], ["ok", "b8"]].map(([name, kind]) => ({name, kind}));
+  const e = encode(rows, [...cols, {name: "st", kind: "e8", values: ["OH", "PA"]}]);
+  assert.deepEqual(toSites(decode(e.bytes, e.columns, 3), 3).map(({i, ...s}) => s), rows);
+});
+
+test("every site has an index row, a unique id and a detail record that agrees with its columns", () => {
+  assert.ok(n > 40000);
+  for (const k of ["id", "n", "c"]) assert.equal(index[k].length, n);
+  assert.equal(new Set(index.id).size, n);
+  for (let i = 0; i < n; i += 997) {
+    const rec = json(`detail/${shardOf(index.id[i])}.json`)[index.id[i]];
+    assert.ok(rec, index.id[i]);
+    for (const c of [...m.geo.columns, ...m.facts.columns]) {
+      const v = sites[i][c.name];
+      assert.deepEqual(rec[c.name] ?? null, v === false ? null : v, `${index.id[i]} ${c.name}`);   // the build leaves "no" out
+    }
+  }
+});
+
+test("every gate passes some sites and fails some, and the funnel adds up", () => {
+  for (const [key, r] of Object.entries(ranks)) {
+    const c = r.counts;
+    assert.equal(c.fit + c.open + c.out, c.scope, key);
+    assert.ok(c.fit > 0, `${key}: no site fits`);
+    for (const g of r.funnel.slice(1)) {
+      assert.ok(g.left > 0, `${key}/${g.id} rules out every site`);
+      assert.ok(g.failed > 0, `${key}/${g.id} rules out nothing`);
+    }
+  }
+});
+
+test("at-least never exceeds at-most, and listed sites were not ruled out", () => {
+  for (const [key, r] of Object.entries(ranks)) {
+    const verdict = bin(`rank/${key}.bin`);
+    assert.equal(verdict.length, n);
+    for (const x of r.fit) { x.w.forEach((w, q) => assert.ok(w <= x.h[q], `${key} ${x.id}`)); assert.equal(verdict[x.i] & 3, 1); }
+    for (const x of r.open) assert.equal(verdict[x.i] & 3, 2, `${key} ${x.id}`);
+  }
+});
+
+test("ranking the downloaded columns gives the published list", () => {
+  assert.equal(uses.length, m.uses.length);
+  assert.deepEqual([m.engine.weightings, m.engine.top_n], [WEIGHTINGS, TOP_N]);
+  const tiebreak = (a, b) => ((b.band ?? 0) - (a.band ?? 0)) || (a.i - b.i);
+  for (const key of ["dc", "port", "nickel"]) {
+    const got = rankUse(sites, uses.find(u => u.key === key), {tiebreak}), want = ranks[key];
+    assert.deepEqual(got.counts, want.counts, key);
+    assert.deepEqual(got.fit.slice(0, want.fit.length).map(x => [index.id[x.i], x.rank]), want.fit.map(x => [x.id, x.r]), key);
+  }
+});

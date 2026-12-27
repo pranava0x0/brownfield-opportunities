@@ -1,0 +1,96 @@
+// Run: node --test tests/node/
+// build/corpus.mjs on a five-site fixture: what fills a field, what clears it,
+// and when "nothing recorded" means unknown rather than "none in range".
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "corpus-"));
+process.env.ATLAS_DATA_DIR = dir;                 // read when corpus.mjs is first imported
+test.after(() => fs.rmSync(dir, {recursive: true, force: true}));
+
+const put = (name, body) => fs.writeFileSync(path.join(dir, name), JSON.stringify({generated_at: "2026-01-01", ...body}));
+const near = {lat: 40, lon: -80};
+const FIXTURE = {
+  "sites.json": [{id: "SF1", program: "superfund", name: "OLD WORKS (USDOE)", state: "PA", ...near, acreage: 120}],
+  "epa-acres.json": [
+    {id: "ACRES-1", program: "brownfield", name: "Mill", state: "PA", ...near},
+    {id: "ACRES-2", program: "brownfield", name: "Shared point", state: "PA", ...near},
+    {id: "SF1", program: "brownfield", name: "Repeated id", state: "OH", lat: 1, lon: 1}],
+  "dod-fuds.json": [{id: "FUDS-1", program: "fuds", name: "Range", state: "PA", ...near, acreage: 9e6, acreage_flag: "county_outline"}],
+  "dod-brac.json": [{id: "BRAC-1", program: "brac", name: "Moved base", state: "PA", ...near, acreage: 0}],
+  "infra-proximity.json": [
+    {id: "SF1", program: "superfund", transmission_mi: 0.4, transmission_kv: 69, transmission_115kv_mi: 3.1},
+    {id: "ACRES-1", program: "brownfield"},       // checked, nothing within 100 miles
+    {id: "BRAC-1", program: "brac", transmission_mi: 2, rail_mi: 1}],
+  "epa-redev.json": [{id: "SF1", program: "superfund", lat: 10, lon: 10, acreage: 11e6, in_reuse: "No"}],
+  "parcel-owner.json": [{id: "ACRES-2", parcel_acreage: 22}, {id: "FUDS-1", parcel_acreage: 40}, {id: "ACRES-1", parcel_acreage: 0}],
+  "coord-quality.json": [{id: "ACRES-2", coord_flags: ["shared_point"]}],
+  "retired-industrial.json": [],
+};
+const EMPTY = ["water-proximity", "port-proximity", "eia-retired-plants", "planned-retirements-proximity", "fema-nri", "opportunity-zone",
+  "ira-energy-community", "iso-rto", "tribal-areas", "acreage-flags"];
+for (const [name, sites] of Object.entries(FIXTURE)) put(name, {sites});
+for (const name of EMPTY) put(`${name}.json`, {sites: []});
+put("coal-plants.json", {plants: [{id: "EIA-1", name: "Plant", state: "PA", ...near, status: "retired", coal_mw: 900, retire_year: 2020}]});
+put("manufacturing-facilities.json", {sites: [
+  {sector: "turbine", status: "cancelled", lat: 40, lon: -80},
+  {sector: "turbine", status: "operating", lat: 41, lon: -80},
+  {sector: "minerals", status: "paused", lat: 40, lon: -80}]});
+put("evidence-invalidations.json", {by_id: {"BRAC-1": {invalidate: true, clear_fields: ["transmission_mi"], restore_core_fields: {}}}});
+
+const {loadCorpus, titleCase} = await import("../../build/corpus.mjs");
+const {USES} = await import("../../docs/engine/uses.mjs");
+const {factsUsed, FAR} = await import("../../docs/engine/engine.mjs");
+const {sites} = loadCorpus();
+const at = Object.fromEntries(sites.map(s => [s.id, s]));
+
+test("the program record wins: an enrichment file only fills empty fields, and a repeated id keeps the first record", () => {
+  assert.equal(sites.filter(s => s.id === "SF1").length, 1);
+  assert.deepEqual([at.SF1.lat, at.SF1.lon, at.SF1.acres, at.SF1.state], [40, -80, 120, "PA"]);
+  assert.equal(at.SF1.in_reuse, false, "an empty field is filled");
+});
+
+test("three kinds of missing distance: checked and none in range, never checked, withdrawn after the point moved", () => {
+  assert.equal(at["ACRES-1"].line_mi, FAR);
+  assert.equal(at["ACRES-2"].line_mi, null);
+  assert.equal(at["BRAC-1"].line_mi, null, "a withdrawn value must not read as none in range");
+  assert.equal(at["BRAC-1"].line115_mi, null);
+  assert.equal(at["BRAC-1"].rail_mi, 1, "only the named fields are withdrawn");
+  assert.equal(at.SF1.line230_mi, FAR);
+});
+
+test("area: a flagged boundary and a zero are not areas, and a parcel under a shared point is nobody's parcel", () => {
+  assert.deepEqual([at["FUDS-1"].acres, at["FUDS-1"].acres_src], [40, "county parcel"]);
+  assert.equal(at["BRAC-1"].acres, null);
+  assert.equal(at["ACRES-1"].acres, null);
+  assert.equal(at["ACRES-2"].acres, null);
+});
+
+test("nearest plant of a sector ignores cancelled and paused projects", () => {
+  assert.ok(Math.abs(at.SF1.near_turbine_mi - 69.1) < 0.2, `${at.SF1.near_turbine_mi}`);
+  assert.equal(at.SF1.near_minerals_mi ?? null, null);
+});
+
+test("a missing required input stops the build", () => {
+  const from = path.join(dir, "fema-nri.json"), to = from + ".away";
+  fs.renameSync(from, to);
+  try { assert.throws(() => loadCorpus(), /fema-nri\.json/); } finally { fs.renameSync(to, from); }
+});
+
+// activeUses() drops a gate whose fact is nowhere in the corpus, so a
+// misspelled fact name would remove the gate without an error.
+test("every fact a use reads is a field the corpus defines", () => {
+  const defined = new Set(["i", ...Object.keys(at.SF1), "near_robotics_mi", "near_transformer_mi", "near_minerals_mi"]);
+  for (const u of USES) for (const f of factsUsed(u)) assert.ok(defined.has(f), `${u.key} reads "${f}", which build/corpus.mjs never sets`);
+});
+
+test("source names in capitals keep their initialisms", () => {
+  assert.equal(titleCase("SAVANNAH RIVER SITE (USDOE)"), "Savannah River Site (USDOE)");
+  assert.equal(titleCase("FOX RIVER NRDA/PCB RELEASES"), "Fox River NRDA/PCB Releases");
+  assert.equal(titleCase("35TH AVENUE"), "35th Avenue");
+  assert.equal(titleCase("Already Mixed iron"), "Already Mixed iron");
+  assert.equal(titleCase("  "), null);
+});

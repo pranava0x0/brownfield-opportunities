@@ -276,11 +276,23 @@ def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
 
     ids = list(args.id)
+    area: dict[str, float] = {}
     if args.ids_file:
-        ids += [ln.strip() for ln in args.ids_file.read_text().splitlines() if ln.strip()]
+        # One id per line, optionally followed by a tab and the site's area in
+        # acres (the atlas build's figure, which sizes the frame).
+        for ln in args.ids_file.read_text().splitlines():
+            if not ln.strip():
+                continue
+            site_id, _, acres = ln.strip().partition("\t")
+            ids.append(site_id)
+            if acres:
+                area[site_id] = float(acres)
     if not ids:
         ap.error("give --id or --ids-file")
     sites = load_sites()
+    for site_id, acres in area.items():
+        if site_id in sites:
+            sites[site_id]["acres"] = acres
     unknown = [i for i in ids if i not in sites]
     if unknown:
         log.error("unknown or unlocated ids: %s", ", ".join(unknown[:10]))

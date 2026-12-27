@@ -1,0 +1,209 @@
+// Run: node --test tests/node/
+import test from "node:test";
+import assert from "node:assert/strict";
+import {rankUse, evaluate, valueOf, weightings, factorOf, usesForSite, factsUsed, FAR, WEIGHTINGS} from "../../docs/engine/engine.mjs";
+import {USES, USE_BY_KEY, activeUses, fmt} from "../../docs/engine/uses.mjs";
+import {SRC} from "../../docs/engine/sources.mjs";
+
+const use3 = {
+  key: "t", label: "Test", gates: [{id: "g", label: "Gate", test: s => s.ok == null ? null : s.ok}],
+  factors: [
+    {id: "a", label: "A", zero: 0, full: 1, value: s => s.a},
+    {id: "b", label: "B", zero: 0, full: 1, value: s => s.b},
+    {id: "c", label: "C", zero: 0, full: 1, value: s => s.c},
+  ],
+};
+const mk = (id, a, b, c, ok = true) => ({id, a, b, c, ok});
+const rand = seed => { let t = seed; return () => { t = (t * 1664525 + 1013904223) >>> 0; return t / 4294967296; }; };
+function randomSites(n, seed, missing = 0.15) {
+  const r = rand(seed);
+  const v = () => r() < missing ? null : Math.round(r() * 20) / 20;
+  return Array.from({length: n}, (_, i) => mk("s" + String(i).padStart(4, "0"), v(), v(), v(), r() < 0.1 ? false : r() < 0.1 ? null : true));
+}
+
+test("valueOf: linear, reversed, log, clamped, missing", () => {
+  assert.equal(valueOf(5, {zero: 0, full: 10}), 0.5);
+  assert.equal(valueOf(2.5, {zero: 10, full: 0}), 0.75);
+  assert.equal(valueOf(-3, {zero: 0, full: 10}), 0);
+  assert.equal(valueOf(99, {zero: 0, full: 10}), 1);
+  assert.equal(valueOf(null, {zero: 0, full: 10}), null);
+  assert.equal(valueOf(NaN, {zero: 0, full: 10}), null);
+  assert.equal(valueOf(FAR, {zero: 10, full: 1, scale: "log"}), 0);
+  const mid = valueOf(1, {zero: 10, full: 0.1, scale: "log", eps: 0});
+  assert.ok(Math.abs(mid - 0.5) < 1e-9, "1 mile is halfway between 0.1 and 10 on a log scale");
+});
+
+test("weightings: each sums to one, same call gives the same numbers, order is honoured", () => {
+  const W = weightings(4);
+  assert.equal(W.length, WEIGHTINGS * 4);
+  for (let t = 0; t < WEIGHTINGS; t++) {
+    let s = 0;
+    for (let j = 0; j < 4; j++) { assert.ok(W[t * 4 + j] >= 0); s += W[t * 4 + j]; }
+    assert.ok(Math.abs(s - 1) < 1e-9);
+  }
+  assert.deepEqual(Array.from(weightings(4, {seed: 5}).slice(0, 8)), Array.from(weightings(4, {seed: 5}).slice(0, 8)));
+  const O = weightings(3, {order: [[2], [0]]});
+  for (let t = 0; t < WEIGHTINGS; t++) {
+    assert.ok(O[t * 3 + 2] >= O[t * 3] && O[t * 3] >= O[t * 3 + 1], "factor 2 first, then 0, unnamed factor 1 last");
+  }
+  // Uniform on the simplex: each factor's mean weight is 1/k.
+  let m0 = 0; for (let t = 0; t < WEIGHTINGS; t++) m0 += W[t * 4];
+  assert.ok(Math.abs(m0 / WEIGHTINGS - 0.25) < 0.02);
+});
+
+test("factorOf: needs-both takes the smaller part, either-works the larger, missing parts widen the pair", () => {
+  const both = {id: "x", label: "X", combine: "min", parts: [{id: "p", label: "P", zero: 0, full: 1, value: s => s.p}, {id: "q", label: "Q", zero: 0, full: 1, value: s => s.q}]};
+  const either = {...both, combine: "max"};
+  assert.deepEqual([factorOf({p: 0.8, q: 0.3}, both).lo, factorOf({p: 0.8, q: 0.3}, both).hi], [0.3, 0.3]);
+  assert.deepEqual([factorOf({p: 0.8, q: null}, both).lo, factorOf({p: 0.8, q: null}, both).hi], [0, 0.8]);
+  assert.deepEqual([factorOf({p: 0.8, q: null}, either).lo, factorOf({p: 0.8, q: null}, either).hi], [0.8, 1]);
+  assert.equal(factorOf({p: 0.8, q: 0.3}, both).limiting.id, "q");
+  assert.equal(factorOf({p: 0.8, q: 0.3}, either).limiting.id, "p");
+  assert.deepEqual(factorOf({p: null, q: null}, both).missing, ["P", "Q"]);
+});
+
+test("gates: a fail removes the site, an unknown sends it to the open list, never to the ranked list", () => {
+  const sites = [mk("a", 1, 1, 1, true), mk("b", 1, 1, 1, false), mk("c", 1, 1, 1, null)];
+  const r = rankUse(sites, use3);
+  assert.deepEqual(r.counts, {scope: 3, fit: 1, open: 1, out: 1});
+  assert.deepEqual(r.fit.map(x => sites[x.i].id), ["a"]);
+  assert.deepEqual(r.open.map(x => sites[x.i].id), ["c"]);
+  assert.deepEqual(Array.from(r.verdict), [1, 3, 2]);
+  assert.equal(r.funnel[1].failed, 1);
+  assert.equal(r.funnel[1].unknown, 1);
+});
+
+test("the spec's worked example: A and C split on the weighting, D is one fact from the top, E can never pass B", () => {
+  const sites = [mk("A", 1.0, 0.2, 0.6), mk("B", 0.6, 0.6, 0.6), mk("C", 0.3, 1.0, 0.5), mk("D", 0.9, 0.5, null), mk("E", 0.5, 0.5, 0.5)];
+  const r = rankUse(sites, use3, {topN: [2], mainN: 2, count: 4000});
+  const by = Object.fromEntries(r.fit.map(x => [sites[x.i].id, x]));
+  assert.equal(by.E.worst[0], 0); assert.equal(by.E.best[0], 0);
+  assert.ok(by.D.worst[0] < 0.1 && by.D.best[0] > 0.9, `D ${by.D.worst[0]}..${by.D.best[0]}`);
+  assert.ok(Math.abs(by.A.worst[0] - 0.49) < 0.05, `A worst ${by.A.worst[0]}`);
+  assert.ok(Math.abs(by.C.worst[0] - 0.45) < 0.05, `C worst ${by.C.worst[0]}`);
+  assert.ok(by.B.worst[0] < 0.2 && by.B.best[0] > 0.6, `B ${by.B.worst[0]}..${by.B.best[0]}`);
+});
+
+test("invariants on random data: at-least never exceeds at-most, and a site no worse on every factor never ranks below", () => {
+  const sites = randomSites(600, 11);
+  const r = rankUse(sites, use3, {topN: [10, 25], mainN: 25});
+  for (const x of r.fit) for (let q = 0; q < 2; q++) assert.ok(x.worst[q] <= x.best[q] + 1e-12);
+  let checked = 0;
+  for (const a of r.fit) for (const b of r.fit) {
+    if (a === b) continue;
+    if (a.lo.every((v, c) => v >= b.lo[c]) && a.hi.every((v, c) => v >= b.hi[c])) {
+      checked++;
+      for (let q = 0; q < 2; q++) { assert.ok(a.worst[q] >= b.worst[q]); assert.ok(a.best[q] >= b.best[q]); }
+    }
+  }
+  assert.ok(checked > 1000, `only ${checked} dominating pairs checked`);
+});
+
+test("the order of the input file changes nothing", () => {
+  const sites = randomSites(400, 3);
+  const a = rankUse(sites, use3);
+  const shuffled = sites.slice().reverse();
+  const b = rankUse(shuffled, use3);
+  assert.deepEqual(a.fit.map(x => [sites[x.i].id, x.rank, x.tied, x.worst, x.best]), b.fit.map(x => [shuffled[x.i].id, x.rank, x.tied, x.worst, x.best]));
+  assert.deepEqual(a.open.map(x => sites[x.i].id), b.open.map(x => shuffled[x.i].id));
+});
+
+test("adding a site that is worse on everything raises nobody's share", () => {
+  const sites = randomSites(300, 9, 0);
+  const before = rankUse(sites, use3, {topN: [20], mainN: 20});
+  const after = rankUse([...sites, mk("zz-worst", 0, 0, 0)], use3, {topN: [20], mainN: 20});
+  const b = Object.fromEntries(before.fit.map(x => [sites[x.i].id, x.worst[0]]));
+  for (const x of after.fit) { const id = [...sites, {id: "zz-worst"}][x.i].id; if (id !== "zz-worst") assert.equal(x.worst[0], b[id]); }
+});
+
+test("sites equal on every factor share a rank; all sites at the ceiling are joint first", () => {
+  const sites = [...Array.from({length: 80}, (_, i) => mk("top" + i, 1, 1, 1)), ...randomSites(200, 5, 0).map(s => ({...s, ok: true, a: s.a * 0.9}))];
+  const r = rankUse(sites, use3);
+  const tops = r.fit.filter(x => sites[x.i].id.startsWith("top"));
+  for (const x of tops) { assert.equal(x.rank, 1); assert.equal(x.tied, 80); assert.equal(x.worst[1], 1); }
+});
+
+test("fewer candidates than N: everyone is in the top N", () => {
+  const r = rankUse(randomSites(12, 2, 0).map(s => ({...s, ok: true})), use3);
+  for (const x of r.fit) assert.equal(x.worst[1], 1);
+});
+
+test("empty input and a use with no passing site", () => {
+  assert.equal(rankUse([], use3).fit.length, 0);
+  const r = rankUse([mk("a", 1, 1, 1, false)], use3);
+  assert.deepEqual(r.counts, {scope: 1, fit: 0, open: 0, out: 1});
+});
+
+test("reverse lookup: fits first by weakest factor, then open, then ruled out", () => {
+  const strong = {...use3, key: "strong", factors: use3.factors.slice(0, 1)};
+  const weak = {...use3, key: "weak", factors: use3.factors.slice(1, 2)};
+  const blocked = {...use3, key: "blocked", gates: [{id: "g", label: "Never", test: () => false}]};
+  const open = {...use3, key: "open", gates: [{id: "g", label: "Unknown", test: () => null}]};
+  const out = usesForSite({id: "x", a: 0.9, b: 0.2, c: 0.5, ok: true}, [blocked, open, weak, strong]);
+  assert.deepEqual(out.map(o => o.use), ["strong", "weak", "open", "blocked"]);
+  assert.equal(out[1].weakest.id, "b");
+  assert.equal(out[3].blocker.id, "g");
+});
+
+// ---- the shipped use definitions -------------------------------------------------
+test("every use: unique key, known group, at most five factors, sourced levels", () => {
+  const keys = new Set();
+  for (const u of USES) {
+    assert.ok(!keys.has(u.key), u.key); keys.add(u.key);
+    assert.ok(["energy", "data", "industry", "community"].includes(u.group), u.key);
+    assert.ok(u.factors.length >= 1 && u.factors.length <= 5, `${u.key} has ${u.factors.length} factors`);
+    assert.ok(u.blurb && u.blurb.length > 40);
+    for (const g of u.gates) {
+      assert.ok(["rule", "ours"].includes(g.kind), `${u.key}/${g.id} kind`);
+      assert.ok(g.source && g.source.url && g.source.title, `${u.key}/${g.id} source`);
+      assert.ok(typeof g.fail === "string" && typeof g.missing === "string", `${u.key}/${g.id} wording`);
+    }
+    for (const f of u.factors) for (const p of f.parts || [f]) {
+      assert.ok(["rule", "ours"].includes(p.kind), `${u.key}/${f.id}/${p.id} kind`);
+      assert.ok(p.source && p.source.url, `${u.key}/${f.id}/${p.id} source`);
+      assert.ok(typeof p.zero === "number" && typeof p.full === "number" && p.zero !== p.full, `${u.key}/${p.id} levels`);
+      if (p.scale === "log") assert.ok(p.zero > 0 && p.full > 0, `${u.key}/${p.id} log levels must be positive`);
+    }
+  }
+  for (const s of Object.values(SRC)) assert.ok(/^https:\/\//.test(s.url), s.url);
+});
+
+test("a use never reads cleanup status or incentives", () => {
+  const banned = ["band", "band_label", "ready", "controls", "oz", "oz2", "ec", "ec_type", "in_reuse", "npl", "rau"];
+  for (const u of USES) for (const f of factsUsed(u)) assert.ok(!banned.includes(f), `${u.key} reads ${f}`);
+});
+
+test("activeUses drops gates and parts whose facts are nowhere in the corpus and says so", () => {
+  const none = activeUses(() => false);
+  const dc = none.find(u => u.key === "dc");
+  assert.ok(!dc.gates.some(g => g.id === "protected"));
+  assert.ok(!dc.factors.some(f => f.id === "network"));
+  assert.ok(dc.unassessed.includes("not conservation land") && dc.unassessed.includes("internet exchange"));
+  const all = activeUses(() => true).find(u => u.key === "dc");
+  assert.equal(all.gates.length, USE_BY_KEY.dc.gates.length);
+  const logistics = none.find(u => u.key === "logistics");
+  assert.equal(logistics.factors.find(f => f.id === "rail").parts.length, 1, "the rail factor keeps its measured part");
+});
+
+test("line gate: the nearest qualifying line counts, not the voltage of the nearest line", () => {
+  const dc = USE_BY_KEY.dc, gate = dc.gates.find(g => g.id === "line");
+  assert.equal(gate.test({line_mi: 0.4, line_kv: 69, line115_mi: 3.1}), true);
+  assert.equal(gate.test({line_mi: 0.4, line_kv: 69, line115_mi: 12}), false);
+  assert.equal(gate.test({line_mi: 0.4, line_kv: 69, line115_mi: 12, line_unk_mi: 2}), null, "an unreported-voltage line inside the radius keeps it open");
+  assert.equal(gate.test({line_mi: FAR, line115_mi: FAR}), false);
+  assert.equal(gate.test({}), null);
+  assert.equal(gate.test({line_mi: 30, line115_mi: 30, sub_mi: 1, sub_kv: 138}), true, "a 138 kV substation a mile away proves a line the layer lacks");
+  assert.equal(gate.test({line_mi: 30, line115_mi: 30, sub_mi: 1, sub_kv: 34.5}), false, "a distribution substation does not");
+});
+
+test("housing treats road and rail as noise: farther is better", () => {
+  const quiet = USE_BY_KEY.housing.factors.find(f => f.id === "quiet");
+  assert.ok(factorOf({road_mi: 1, rail_mi: 2}, quiet).lo > factorOf({road_mi: 0, rail_mi: 0.1}, quiet).lo);
+});
+
+test("formatting: no bare numbers, FAR reads as none in range", () => {
+  assert.equal(fmt.mi(FAR), "none in range");
+  assert.equal(fmt.mi(0.01), "adjacent");
+  assert.equal(fmt.mi(null), "not on record");
+  assert.equal(fmt.ac(1234.4), "1,234 acres");
+});

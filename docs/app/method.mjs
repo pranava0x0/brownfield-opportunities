@@ -1,0 +1,87 @@
+// How the atlas works. Every threshold on this page is read from the same
+// definitions the ranking runs on, so the page cannot drift from the code.
+import {h, mount, num} from "./ui.mjs";
+import {findHash} from "./main.mjs";
+
+const REPO = "https://github.com/pranava0x0/brownfield-opportunities";
+const ext = (url, text) => h("a", {href: url, target: "_blank", rel: "noopener"}, text);
+const tag = kind => kind === "rule" ? h("span.tag.rule", {title: "Set by an agency rule or published program criterion"}, "agency rule")
+  : h("span.tag", {title: "Our judgment, with the reasoning and source beside it"}, "our threshold");
+const range = p => p.zero == null ? "" : `${num(p.zero)} counts for nothing, ${num(p.full)} or ${p.full > p.zero ? "more" : "less"} counts in full`;
+
+const FILES = {"sites.json": "EPA Superfund sites", "epa-acres.json": "EPA brownfield grant properties", "dod-fuds.json": "Army Corps former defense sites",
+  "dod-brac.json": "Closed military bases", "coal-plants.json": "EIA coal plants, closed or closing", "retired-industrial.json": "EPA greenhouse-gas reporters that stopped reporting",
+  "infra-proximity.json": "Lines, substations, pipelines, rail, highways, flood zones", "water-proximity.json": "USGS streamgages", "port-proximity.json": "Ports and shipyards",
+  "parcel-owner.json": "State parcel layers (11 states)", "eia-retired-plants.json": "EIA closed power plants", "planned-retirements-proximity.json": "EIA plants due to close",
+  "fema-nri.json": "FEMA National Risk Index", "opportunity-zone.json": "Opportunity Zones, 2018", "opportunity-zone-2.json": "Opportunity Zones, 2027",
+  "ira-energy-community.json": "Energy communities", "tribal-areas.json": "Census tribal areas", "coord-quality.json": "Location checks",
+  "land-size.json": "EPA RE-Powering site sizes and landfill flags", "cleanup-status.json": "EPA Cleanups in My Community", "county-workforce.json": "BLS county employment and wages",
+  "land-cover.json": "Land cover and building footprints", "rail-network.json": "Rail network and owners", "freight-access.json": "Rail-truck terminals, interstates, cargo airports",
+  "internet-exchange.json": "Internet exchanges", "protected-land.json": "Protected areas", "population.json": "Census population", "site-research.json": "Per-site research notes",
+  "epa-superfund-docs.json": "EPA Superfund documents", "epa-echo.json": "EPA enforcement records", "acreage-flags.json": "Boundary checks"};
+
+function useBlock(u) {
+  return h("details.use", h("summary", h("b", u.label), h("span.muted", ` ${num(u.counts.fit)} fit · ${num(u.counts.open)} one fact short`)),
+    h("p", u.blurb, " ", h("a", {href: findHash({use: u.key})}, "See the list")),
+    h("h4", "Must have"),
+    h("table", h("tbody", u.gates.map(g => h("tr", h("td", g.label, " ", tag(g.kind)), h("td", g.note || "", " ", g.source ? ext(g.source.url, g.source.title) : null))))),
+    h("h4", "Ranked on"),
+    h("table", h("tbody", u.factors.flatMap(f => f.parts.map((p, k) => h("tr",
+      h("td", k === 0 ? h("b", f.label) : null, f.parts.length > 1 ? h("div.small", p.label) : null, k === 0 && f.why ? h("div.small.muted", f.why) : null),
+      h("td", range(p), p.scale === "log" ? ", on a ratio scale" : "", p.note ? `. ${p.note}` : "", " ", tag(p.kind), " ", p.source ? ext(p.source.url, p.source.title) : null)))))),
+    u.unassessed.length ? h("p.small.muted", `Not checked: ${u.unassessed.join("; ")}`) : null);
+}
+
+export async function render(root, route, ctx) {
+  const m = ctx.manifest;
+  const e = m.engine;
+  const group = key => m.uses.filter(u => u.group === key);
+  mount(root, h("article.method",
+    h("h1", "How the atlas works"),
+    h("p.lede", `The atlas takes ${num(m.sites)} places where industry or the military left land behind, and asks of each one what could be built there. This page gives every rule it applies.`),
+
+    h("h2", "What is in it"),
+    h("table", h("tbody", m.programs.map(p => h("tr", h("td", p.label), h("td.num", num(p.sites)))))),
+    h("p", "A site is a point and, where the source gives one, an area. Most brownfield grant properties are small lots in towns. Superfund sites and former defense sites can run to thousands of acres. Coal plants and closed industrial plants are included because their grid connections, rail spurs and water intakes are already built."),
+
+    h("h2", "How a use is checked"),
+    h("p", "Each use has a short list of things it must have, such as enough land or a transmission line within reach. A site that fails one is ruled out, and the page says which. A site that passes all of them fits. A site where a required fact is not on record is listed apart as one fact short, with the fact named. Missing data never counts as a pass."),
+    h("p", "Sites that fit are then compared on two to five factors, such as distance to a substation. Each factor runs from 0 to 1 between a level that counts for nothing and a level that counts in full. Where a factor needs two things at once, the worse one sets its value."),
+
+    h("h2", "How sites are ranked"),
+    h("p", `There is no single right way to weigh land against power against rail, so the atlas does not pick one. It ranks the sites ${num(e.weightings)} times, each time with a different set of weights, and reports how often a site lands in the top ${e.main_n}. A site in the top ${e.main_n} under 95% of weightings is a strong candidate however you weigh the factors. One at 20% depends on a particular view of what matters.`),
+    h("p", "When a site is missing a fact used in a factor, two shares are shown. The lower one assumes the missing fact is as bad as possible, the higher one that it is as good as possible. Sites are ordered by the lower share. Sites that tie on every measure share a rank."),
+    h("p", "You can put one factor first. The weightings are then limited to those where that factor counts most. Choosing a state ranks only that state's sites, and the cut-off becomes the top 5% of its candidates, with a floor of 10."),
+    h("p", "Cleanup status and tax incentives are shown on every site but are not part of any ranking. A site's physical fit should not move because a program changed."),
+
+    h("h2", "Cleanup status"),
+    h("table", h("tbody",
+      [[6, "The agency reports the site ready for its expected use and records no limits on that use."],
+        [5, "Ready for use, with recorded limits such as a ban on wells or on housing."],
+        [4, "Ready for use. Whether limits apply is not reported."],
+        [3, "The Army Corps found no cleanup project to carry out at a former defense site."],
+        [2, "The remedy is built. The agency has not yet reported the site ready for reuse."],
+        [1, "Cleanup is still under way or has not started."],
+        [0, "The agency does not report a status. This is most brownfield grant properties."]].map(([b, t]) => h("tr", h("td", h("b", m.bands[b])), h("td", t))))),
+    h("p", "“Not reported ready” is not the same as “not ready”. EPA's brownfield records mark a site ready only when a grantee files that update, and many never do."),
+
+    h("h2", "What it cannot tell you"),
+    h("ul",
+      h("li", "Whether the grid has spare capacity. Distance to a line is measured; room on the line is not published anywhere."),
+      h("li", "Who owns the land or whether it is for sale, outside eleven states with public parcel records."),
+      h("li", "How much of a large site is usable. Where land cover data exists the atlas counts only open ground, and says so."),
+      h("li", "What contamination remains, what cleanup would cost, or who is liable."),
+      h("li", "Fiber routes. No public map of them exists, so distance to an internet exchange stands in."),
+      h("li", "Zoning, local opposition, and state siting law.")),
+    h("p", "Distances are straight lines from the site's recorded point. For about one site in twelve the point is known to be rough, and the site page says so."),
+
+    h("h2", "Every use and its thresholds"),
+    m.groups.map(g => [h("h3", g.label), group(g.key).map(useBlock)]),
+
+    h("h2", "Sources and dates"),
+    h("table", h("thead", h("tr", h("th", "Data"), h("th", "Compiled"))),
+      h("tbody", Object.entries(m.sources).filter(([f]) => FILES[f]).map(([f, d]) => h("tr", h("td", FILES[f]), h("td.num", String(d).slice(0, 10)))))),
+    h("p", "Aerial photographs are from the USDA National Agriculture Imagery Program, taken in summer every two to three years. The base map is OpenStreetMap data served by OpenFreeMap."),
+    h("p", "The code, the data files and the tests are public: ", ext(REPO, "github.com/pranava0x0/brownfield-opportunities"), ". The data files are described for programs in ", h("a", {href: "llms.txt"}, "llms.txt"), "."),
+    h("p.small.muted", `Built ${m.generated_at}. Ranking version ${m.version || ""}.`)));
+}

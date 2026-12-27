@@ -1,0 +1,167 @@
+// One site: the aerial, where cleanup stands, what could be built here and why,
+// then every fact with its source.
+import * as data from "./data.mjs";
+import {h, mount, icon, num, shareText, ordinal, lower} from "./ui.mjs";
+import {findHash, siteHash} from "./main.mjs";
+import {meter, STATES} from "./find.mjs";
+import {usesForSite} from "../engine/engine.mjs";
+import {activeUses} from "../engine/uses.mjs";
+import {FACT_GROUPS, MONEY} from "../engine/facts.mjs";
+
+const TODAY = new Date().toISOString().slice(0, 10);
+const year = d => (d || "").slice(0, 4);
+const src = s => s && s.url ? h("a.src", {href: s.url, target: "_blank", rel: "noopener", title: `Source: ${s.title}`, "aria-label": `Source: ${s.title}`}, icon("link", 13)) : null;
+const ext = (url, text) => h("a", {href: url, target: "_blank", rel: "noopener"}, text);
+const VERDICT = {fit: ["check", "fit", "Fits"], open: ["question", "open", "One fact short"], out: ["x", "out", "Ruled out"]};
+const mark = v => h("span.v", {class: VERDICT[v][1], title: VERDICT[v][2]}, icon(VERDICT[v][0], 14));
+
+function hero(s, chip) {
+  const fig = h("figure.hero");
+  const cap = h("figcaption");
+  const img = h("img", {alt: `Aerial photograph of ${s.name}`, width: 560, height: 350, decoding: "async"});
+  const none = text => { img.remove(); cap.remove(); fig.append(h("p.nophoto", text)); };
+  img.addEventListener("error", () => none("No aerial photograph could be loaded for this location."));
+  if (chip && !chip.none) {
+    const file = data.chipPath(s.id);
+    const show = early => { img.src = `${file}${early ? ".0" : ""}.avif`; cap.textContent = `USDA aerial, ${year(early ? chip.d0 : chip.d)}`; };
+    show(false);
+    fig.append(img, cap);
+    if (chip.d0 && year(chip.d0) !== year(chip.d)) {
+      const btn = early => h("button", {type: "button", "aria-pressed": String(!early), onclick: e => {
+        show(early); e.currentTarget.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget)));
+      }}, year(early ? chip.d0 : chip.d));
+      fig.append(h(".years", {role: "group", "aria-label": "Year of photograph"}, btn(true), btn(false)));
+    }
+  } else if (data.naipCovers(s.state)) {
+    img.src = data.naipUrl(s.lat, s.lon, s.land ?? s.acres, 560, 350);
+    cap.textContent = "USDA aerial, most recent";
+    fig.append(img, cap);
+  } else fig.append(h("p.nophoto", "The USDA aerial survey does not cover this location."));
+  return fig;
+}
+
+function flags(s) {
+  return [
+    s.in_reuse && ["In use today", "EPA reports the site is already in reuse. A new project would share or replace what is there."],
+    s.fed && ["Federal facility", "Owned or run by a federal agency. Reuse goes through that agency."],
+    s.program === "fuds" && ["Former military land", "The Army Corps lists it for possible munitions or other military hazards. Check the Corps project record before any ground work."],
+    s.landfill && ["Landfill", "A cap limits foundations and digging. Solar and storage on ballasted mounts are the usual reuse."],
+    s.mine_land && ["Mine land", null],
+    s.tribal && ["Tribal land or statistical area", "Consultation with the tribe applies."],
+    s.protected === true && ["Conservation land", s.protected_name || null],
+    s.approx && ["Location approximate", "Distances on this page are measured from a point that may be off by a mile or more."],
+    s.acres_flag && ["Recorded boundary is not a parcel", `The source boundary covers ${s.acres_reported ? num(s.acres_reported) + " acres" : "a wide area"}, such as a river or a county, so it is not used as the site's area.`],
+  ].filter(Boolean);
+}
+
+function useRow(e, meta, s, route, n) {
+  const st = e.standing;
+  let why, stand = null;
+  if (e.verdict === "fit") {
+    why = e.weakest ? `Weakest point: ${lower(e.weakest.label)}${e.weakest.limiting?.text ? ` (${e.weakest.limiting.text})` : ""}` : "";
+    stand = st ? h("span.stand", h("b", `${st[1] > 1 ? "Joint " : ""}${ordinal(st[0])} of ${num(meta.counts.fit)}`), h("br"), shareText(st[2], st[3], n)) : null;
+  } else if (e.verdict === "open") {
+    why = `Needs ${e.gates.filter(g => g.status === "unknown").map(g => g.missing).join(" and ")}`;
+    stand = st && st[3] > 0 ? h("span.stand", `could rank in the top ${n}`) : null;
+  } else why = e.gates.filter(g => g.status === "fail").map(g => g.fail).join("; ").replace(/^./, c => c.toUpperCase());
+  const gates = h("ul.gates", e.gates.map((g, k) => h("li",
+    h("span.v", {class: g.status === "pass" ? "fit" : g.status === "fail" ? "out" : "open"}, icon(g.status === "pass" ? "check" : g.status === "fail" ? "x" : "question", 13)),
+    h("span", g.label, " ", h("span.t", g.text || (g.status === "unknown" ? "not on record" : "")), src(meta.gates[k]?.source)))));
+  const bars = e.verdict === "out" ? null : h(".bars", e.factors.map(f => h(".bar", h("span.lab", f.label), meter(f.lo, f.hi),
+    h("span.txt", f.parts.map(p => `${f.parts.length > 1 ? p.label + ": " : ""}${p.text || "not on record"}`).join(" · ")))));
+  return h("details", {open: route.use === e.use},
+    h("summary", mark(e.verdict), h("span", h("b", e.label), h("br"), h("span.why", why)), stand),
+    h(".inner", gates, bars,
+      h("a.small", {href: findHash({use: e.use, state: s.state})}, `Compare with other ${STATES[s.state] || ""} sites for this use`)));
+}
+
+function near(s, g, names) {
+  const R = 3958.8, rad = Math.PI / 180, out = [];
+  const dLat = 30 / 69, dLon = dLat / Math.cos(s.lat * rad);
+  for (let i = 0; i < g.lat.length; i++) {
+    if (i === s.i || Math.abs(g.lat[i] - s.lat) > dLat || Math.abs(g.lon[i] - s.lon) > dLon) continue;
+    const a = Math.sin((g.lat[i] - s.lat) * rad / 2) ** 2 + Math.cos(s.lat * rad) * Math.cos(g.lat[i] * rad) * Math.sin((g.lon[i] - s.lon) * rad / 2) ** 2;
+    out.push([2 * R * Math.asin(Math.sqrt(a)), i]);
+  }
+  return out.sort((a, b) => a[0] - b[0]).slice(0, 6).map(([d, i]) => h("a", {href: siteHash(names.id[i])},
+    h("span", names.n[i]), h("span.num", d < 0.1 ? "next door" : `${d.toFixed(1)} mi`)));
+}
+
+export async function render(root, route, ctx) {
+  const m = ctx.manifest;
+  mount(root, h(".skel", {style: {height: "30px", width: "60%", marginTop: 0}}), h(".skel", {style: {height: "280px"}}), h(".skel"));
+  let s, chips;
+  try { [s, chips] = await Promise.all([data.detail(route.id), data.imagery()]); }
+  catch (err) { console.error(err); mount(root, h("h1", "This site did not load"), h("p.lede", "Check the connection and try again."), h("a.more", {href: "#/"}, "Back to the list")); return; }
+  if (ctx.stale()) return;
+  if (!s) { mount(root, h("h1", "No site with that id"), h("p.lede", `Nothing in the atlas is filed under “${route.id}”. Search by name or town above.`), h("a.more", {href: "#/"}, "Back to the list")); return; }
+
+  const program = m.programs.find(p => p.key === s.program);
+  const has = name => (m.coverage[name] || 0) > 0 || m.geo.columns.some(c => c.name === name);
+  const uses = activeUses(has);
+  const all = usesForSite(s, uses, s.st || {});
+  const metaOf = Object.fromEntries(m.uses.map(u => [u.key, u]));
+  const n = m.engine.main_n;
+  const by = v => all.filter(e => e.verdict === v);
+  const fit = by("fit"), open = by("open"), out = by("out");
+  const backUse = route.use && metaOf[route.use] ? route.use : null;
+  const row = e => useRow(e, metaOf[e.use], s, route, n);
+  const fl = flags(s);
+  const money = MONEY.filter(r => r.test(s) && (!r.until || r.until >= TODAY));
+
+  const factSections = FACT_GROUPS.map(g => {
+    const rows = g.rows.map(r => { const v = r.value(s); return v == null ? null : [r, v]; }).filter(Boolean);
+    return rows.length ? h("section", h("h2", g.label), h("dl.facts", rows.map(([r, v]) => [h("dt", r.label), h("dd", v, src(typeof r.source === "function" ? r.source(s) : r.source))]))) : null;
+  });
+
+  const e = s.echo, rs = s.research;
+  const records = [
+    s.url ? h("div", ext(s.url, `${program?.agency || "Agency"} page for this site`)) : null,
+    ...(s.docs || []).slice(0, 8).map(d => h("div", ext(d.u, d.t), h("small", [d.d, d.p ? `${d.p} pages` : null].filter(Boolean).join(" · ")))),
+    e ? h("div", ext(e.dfr_url, "EPA enforcement and compliance record"), h("small",
+      [e.current_compliance, e.inspections_5yr != null ? `${e.inspections_5yr} inspections in five years` : null,
+        e.formal_actions_5yr ? `${e.formal_actions_5yr} formal actions` : null, e.penalties_5yr_usd ? `$${num(e.penalties_5yr_usd)} in penalties` : null].filter(Boolean).join(" · "))) : null,
+  ].filter(Boolean);
+
+  mount(root,
+    h("a.back", {href: backUse ? findHash({use: backUse}) : "#/"}, icon("back"), backUse ? metaOf[backUse].label : "All sites"),
+    h("h1", s.name),
+    h("p.where", [[s.city, s.county ? `${s.county} County` : null, STATES[s.state] || s.state].filter(Boolean).join(", "), program?.label].filter(Boolean).join(" · ")),
+    hero(s, chips.sites?.[s.id]),
+    h(".status",
+      h("div", h("strong", m.bands[s.band]), s.band_label && s.band_label !== m.bands[s.band] ? h("span.muted", ` · ${s.band_label}`) : null),
+      s.control_types ? h("div.small", `Use controls on record: ${[].concat(s.control_types).join(", ").toLowerCase()}`) : null,
+      fl.map(([label, note]) => h("div.small", h("b", label), note ? `. ${note}` : null))),
+
+    h("section", h("h2", "What could go here"),
+      h("p.small.muted", `${fit.length} of ${all.length} uses fit on the facts on record${open.length ? `, ${open.length} more are one fact short` : ""}.`),
+      fit.length || open.length ? h(".fits", fit.map(row), open.map(row)) : h("p.empty", "No use fits on the facts on record. The reasons are below."),
+      out.length ? h("details.ruled", h("summary", `${out.length} uses ruled out, and why`), h(".fits", out.map(row))) : null),
+
+    money.length ? h("section", h("h2", "Incentives tied to this location"),
+      h("dl.facts", money.map(r => [h("dt", r.label(s)), h("dd", r.note, src(r.source))])),
+      h("p.small.muted", "Location is only one test. Each program has its own rules on who can claim it and for what.")) : null,
+
+    factSections,
+
+    rs ? h("section", h("h2", "Recent findings"),
+      h("p", rs.summary),
+      (rs.items || []).length ? h(".doclist", rs.items.slice(0, 6).map(it => h("div", it.url ? ext(it.url, it.title || it.headline || it.kind) : (it.title || it.kind), h("small", [it.date, it.kind, it.publisher].filter(Boolean).join(" · "))))) : null,
+      h("p.small.muted", `Researched ${rs.researched_at}. `, (rs.summary_sources || []).slice(0, 3).map((x, k) => [k ? ", " : "Sources: ", ext(x.url, x.publisher || x.title)]))) : null,
+
+    records.length ? h("section", h("h2", "Records"), h(".doclist", records)) : null,
+
+    h("section", h("h2", "Before you rely on this"),
+      h("p.small", "This is a first screen from public records. It does not show who is liable for contamination, what a buyer would owe, or whether the land is for sale. A buyer keeps federal liability protection only by completing an all appropriate inquiries assessment before taking title. ",
+        ext("https://www.epa.gov/brownfields/brownfields-all-appropriate-inquiries", "EPA on all appropriate inquiries"))),
+
+    h("section", h("h2", "Nearby sites"), h(".near", {id: "near"}, h(".skel", {style: {height: "120px"}}))));
+
+  ctx.map.show({kind: "site", id: s.id, lat: s.lat, lon: s.lon, acres: s.land ?? s.acres, state: s.state, use: backUse});
+  Promise.all([data.geo(), data.index()]).then(([g, names]) => {
+    const el = root.querySelector("#near");
+    if (!el || ctx.stale()) return;
+    const rows = near(s, g, names);
+    mount(el, rows.length ? rows : h("p.small.muted", "No other site within 30 miles."));
+  }).catch(console.error);
+}
