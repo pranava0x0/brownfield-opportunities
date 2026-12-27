@@ -83,60 +83,65 @@ ANCHORS: list[dict] = [
         "state": "MI", "lat": 46.484, "lon": -87.898, "coord_precision": "site",
         "status": "Operating; selected for Tamarack processing September 10, 2026",
         "note": "Talon selected its existing Humboldt Mill for Tamarack processing on September 10, 2026. Future Tamarack processing remains dependent on project development; existing plant proximity does not establish available toll-processing capacity.",
-        "verified_at": "2026-09-12",
+        "verified_at": "2026-12-27",
         "source_url": "https://talonmetals.com/talon-metals-selects-humboldt-mill-as-the-processing-location-for-tamarack-project/",
     },
     {
         "id": "NIA-tamarack", "name": "Tamarack nickel-copper project",
         "kind": "feedstock_mine", "state": "MN", "locality": "Tamarack city",
         "coord_precision": "locality",
-        "status": "Environmental review; scoping comment period Jul–Sep 2026",
-        "note": "The most advanced US nickel sulfide deposit in permitting. "
-                "Talon holds a Tesla agreement for 75,000 t of concentrate.",
+        "status": "Environmental review; scoping comments closed Sep 14, 2026, EIS not yet drafted",
+        "note": "A US nickel sulfide project in state environmental review. Talon signed a conditional 2022 agreement to supply Tesla 75,000 t of nickel in concentrate, with a January 2026 production target that has passed. Talon now plans to process the ore at Humboldt Mill in Michigan.",
         "source_url": "https://www.dnr.state.mn.us/input/environmentalreview/tamarack-nickel-project.html",
     },
     {
         "id": "NIA-madison-mine", "name": "Madison Mine (US Strategic Metals)",
         "kind": "feedstock_mine", "state": "MO", "lat": 37.560, "lon": -90.294,
         "coord_precision": "site",
-        "status": "Operating; hydrometallurgical facility near completion",
-        "note": "1,800-acre cobalt-nickel-copper site 90 miles south of "
-                "St. Louis, producing concentrate since 2019 with a "
-                "hydrometallurgical facility near completion.",
-        "source_url": "https://www.prnewswire.com/news-releases/missouri-cobalt-nears-completion-of-key-facility-advancing-its-leadership-goal-in-domestic-battery-grade-cobalt-and-nickel-301323342.html",
+        "status": "Not confirmed operating; dewatering permit under state review (December 2026)",
+        "note": "Former lead mine and Superfund site near Fredericktown where US Strategic Metals plans to recover cobalt and nickel from mine waste. A 2021 company release said its hydrometallurgical facility was near completion; no source confirms it has been commissioned. The company faces an EPA Clean Water Act lawsuit.",
+        "source_url": "https://www.stlpr.org/health-science-environment/2026-12-24/mining-company-seeks-permit-in-fredericktown-to-drain-historic-lead-mine-amid-environmental-concerns",
     },
     {
         "id": "NIA-warren-union", "name": "Warren/Union nickel deposit (Exiro)",
         "kind": "feedstock_mine", "state": "ME", "lat": 44.191, "lon": -69.245,
         "coord_precision": "site",
-        "status": "Exploration, apparently stalled since 2023; organised local opposition",
+        "status": "Exploration stalled; Union and Warren restricted industrial metal mining in June 2024",
         "note": "Nickel-copper-cobalt sulfide around Crawford Pond. No public "
                 "grade or tonnage. Maine's Chapter 200 rules constrain the "
                 "mine but explicitly do not reach a refinery.",
-        "source_url": "https://www.bangordailynews.com/2023/02/27/midcoast/exiro-mining-warren-union/",
+        "source_url": "https://www.bangordailynews.com/2024/06/13/midcoast/midcoast-environment/union-warren-mining-restrictions-exiro-xoasq1i29i/",
+        "verified_at": "2026-09-08",
     },
     # --- Feedstock: recycled ------------------------------------------------
     {
         "id": "NIA-rev-nickel", "name": "REV Nickel (Revex Technologies)",
         "kind": "feedstock_recycled", "state": "MI", "locality": "Ishpeming city",
         "coord_precision": "locality",
-        "status": "Awarded; $398M project",
-        "note": "Reprocesses Eagle Mine tailings and spent lithium-ion "
-                "batteries into nickel concentrate. $145M DOE grant plus $50M "
-                "from Michigan — the state has already co-funded nickel "
-                "processing in Marquette County.",
+        "status": "DOE award of up to $145M announced; final agreement not confirmed",
+        "note": "Proposes to reprocess Eagle Mine tailings and spent lithium-ion batteries into nickel concentrate. DOE announced up to $145M; a further $50M from Michigan was still being finalized as of March 2025.",
         "source_url": "https://www.uppermichiganssource.com/2025/03/10/revex-technologies-receives-145m-grant-production-critical-minerals/",
+        "verified_at": "2026-09-08",
     },
     # --- Refineries: planned ------------------------------------------------
     {
-        "id": "NIA-westwin-lawton", "name": "Westwin Elements nickel refinery",
+        "id": "NIA-westwin-lawton", "name": "Westwin Elements demonstration plant, Lawton",
         "kind": "refinery_planned", "state": "OK", "locality": "Lawton city",
         "coord_precision": "locality",
-        "status": "Pilot operating; Phase 1 target 18,000 t/yr by 2028",
-        "note": "The most advanced dedicated US nickel refinery. 480-acre "
-                "tract in a rail industrial park — the landlocked, rail-fed "
-                "counterpart to the port-fed model.",
-        "source_url": "https://www.fastmarkets.com/insights/first-us-nickel-refinery-westwin-elements-enters-1-4-billion-offtake-agreements-with-traxys/",
+        "status": "Demonstration plant (20 t/yr); commercial Phase 1 moved to Natchez, MS",
+        "note": "Nickel carbonyl demonstration plant. On October 5, 2026 Westwin chose Natchez, Mississippi for its commercial refinery, which had earlier been planned for Lawton.",
+        "source_url": "https://www.westwinelements.com/media-coverage/westwinelementsselectsnatchezmsforclass1nickelrefinery",
+    },
+    {
+        "id": "NIA-westwin-natchez", "name": "Westwin Elements nickel refinery, Natchez",
+        "kind": "refinery_planned", "state": "MS", "locality": "Natchez city",
+        "coord_precision": "locality",
+        "status": "Announced October 2026; construction not started; 2029 target",
+        "note": "Planned $502M Class 1 nickel refinery at the Belwood Industrial "
+                "Site beside Natchez's inland port on the Mississippi River. "
+                "Phase 1 targets 18,000 t/yr, subject to financing, permitting "
+                "and engineering.",
+        "source_url": "https://www.westwinelements.com/media-coverage/westwinelementsselectsnatchezmsforclass1nickelrefinery",
     },
     {
         "id": "NIA-beulah-bmpf", "name": "Talon Battery Minerals Processing Facility",
@@ -144,8 +149,7 @@ ANCHORS: list[dict] = [
         "coord_precision": "locality",
         "status": "Not advancing construction (Talon decision September 10, 2026)",
         "proximity_eligible": False,
-        "note": "Talon discontinued advancement of the proposed Beulah processing facility after selecting its existing Humboldt Mill in Michigan. Retained as historical project context, not a forthcoming refinery.",
-        "verified_at": "2026-09-12",
+        "note": "Talon discontinued advancement of the proposed Beulah processing facility after selecting its existing Humboldt Mill in Michigan. Its US$114.8M DOE funding agreement had supported Beulah; Talon said on September 10, 2026 it was working with DOE on the award's future. Retained as historical project context, not a forthcoming refinery.",
         "source_url": "https://talonmetals.com/talon-metals-selects-humboldt-mill-as-the-processing-location-for-tamarack-project/",
     },
     # --- Refinery: historic, and the reuse precedent ------------------------
@@ -153,45 +157,37 @@ ANCHORS: list[dict] = [
         "id": "NIA-port-nickel", "name": "Port Nickel (former AMAX Metals Recovery)",
         "kind": "refinery_historic", "state": "LA", "lat": 29.858, "lon": -89.963,
         "coord_precision": "site",
-        "status": "387-acre tract for sale or lease, listed as of 2026-07-19",
-        "note": "Built by Freeport Sulphur to refine Moa Bay ore and run as a "
-                "nickel-cobalt refinery from 1958 to 2000. Deep-water "
-                "Mississippi dock, Norfolk Southern on an active on-site spur "
-                "with reciprocal switching, Foreign Trade Zone, in the Gulf "
-                "Coast sulfuric-acid supply region.",
+        "status": "387-acre tract for sale ($29.9M) or lease, listing updated 2026-12-03",
+        "note": "Built 1957-58 by a Freeport Sulphur subsidiary to refine Moa Bay ore; closed in 1959. AMAX refined nickel and cobalt here from 1974 to 1985, then processed spent refinery catalysts, recovering nickel among other metals, until 2000. The current Louisiana site listing shows a Mississippi River dock, Norfolk Southern on an active on-site spur with reciprocal switching, and Foreign Trade Zone status.",
         "source_url": "https://www.epa.gov/system/files/documents/2025-05/amax-metals-ready-for-reuse-determination.pdf",
     },
     # --- Demand -------------------------------------------------------------
     {
         "id": "NIA-nas-ghent", "name": "North American Stainless, Ghent",
         "kind": "demand_stainless", "state": "KY", "locality": "Ghent city",
-        "coord_precision": "locality", "status": "Operating; expanding",
-        "note": "The largest integrated US stainless producer, on a 1,400-acre "
-                "Ohio River site. Stainless is the majority of world nickel "
-                "demand, though this mill runs heavily on scrap.",
-        "source_url": "https://www.ky71alliance.com/news-center/p/item/48606/north-american-stainlesss-kentucky-operation-to-grow-with-expansion-and-job-opportunities",
+        "coord_precision": "locality", "status": "Operating; $244M expansion announced 2023",
+        "note": "Kentucky calls it the largest fully integrated US stainless producer, on 1,600 acres in Carroll County beside the Ohio River. Stainless is the majority of world nickel demand, though this mill runs heavily on scrap.",
+        "source_url": "https://newkentuckyhome.ky.gov/Newsroom/NewsPage/012623_NAS",
     },
     {
         "id": "NIA-ultium-spring-hill", "name": "Ultium Cells, Spring Hill",
         "kind": "demand_battery", "state": "TN", "locality": "Spring Hill city",
-        "coord_precision": "locality", "status": "Existing cells plus LFP conversion; nickel demand volume unverified",
-        "note": "GM says Spring Hill will add LFP alongside existing cells, with commercial LFP production targeted for late 2027. Retained as mixed-chemistry context; not all battery output requires nickel and available nickel offtake is unverified.",
-        "verified_at": "2026-09-12",
-        "source_url": "https://news.gm.com/home.detail.html/Pages/news/us/en/2025/jul/0714-Ultium-Cells-upgrade-Tennessee-plant-low-cost-EV-battery-cell-production.html",
+        "coord_precision": "locality", "status": "LFP storage cells plus continuing high-nickel cells; LMR retooling announced",
+        "note": "GM says Spring Hill will keep making high-nickel batteries while the plant adds LFP storage cells and retools for lithium manganese-rich cells. Nickel purchase volume is unverified.",
+        "source_url": "https://www.manufacturingdive.com/news/caterpillar-ultium-cells-1b-facility-investments-avio-usa-genentech/831996/",
     },
     {
         "id": "NIA-ultium-warren", "name": "Ultium Cells, Warren",
         "kind": "demand_battery", "state": "OH", "locality": "Warren city",
-        "coord_precision": "locality", "status": "Operating",
+        "coord_precision": "locality", "status": "Operating; restarted August 2026 after a seven-month shutdown",
         "note": "The Ohio Valley anchor of the same corridor.",
-        "source_url": "https://news.gm.com/home.detail.html/Pages/news/us/en/2025/jul/0714-Ultium-Cells-upgrade-Tennessee-plant-low-cost-EV-battery-cell-production.html",
+        "source_url": "https://www.manufacturingdive.com/news/caterpillar-ultium-cells-1b-facility-investments-avio-usa-genentech/831996/",
     },
     {
         "id": "NIA-blueoval-glendale", "name": "Ford Energy Systems, Glendale (former BlueOval SK)",
         "kind": "demand_battery", "state": "KY", "locality": "Elizabethtown city",
         "coord_precision": "locality", "status": "Retooling for LFP stationary storage; production planned late 2027",
         "nickel_demand_eligible": False,
-        "verified_at": "2026-09-12",
         "note": "Ford reports EV battery production ended in December 2025 and the Kentucky plant is converting to lithium iron phosphate (LFP) storage batteries. LFP does not establish nickel demand; retained as manufacturing context, excluded from nickel-demand distance. The Elizabethtown Census point is about 10 miles from Glendale, not the factory footprint.",
         "source_url": "https://www.fordenergy.com/newsroom/kentucky-gigafactory",
     },
@@ -200,10 +196,8 @@ ANCHORS: list[dict] = [
         "id": "NIA-acid-mulberry", "name": "Central Florida phosphate acid complex",
         "kind": "reagent_acid", "state": "FL", "locality": "Mulberry city",
         "coord_precision": "locality", "status": "Operating",
-        "note": "Bulk sulfuric acid in the US comes mainly from the Florida "
-                "and Louisiana phosphate-fertilizer complexes. A hydromet "
-                "refinery either buys acid here or burns sulfur on site.",
-        "source_url": "https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-sulfur.pdf",
+        "note": "Mosaic's Florida phosphate plants, including New Wales in Polk County, make sulfuric acid from molten sulfur, primarily for their own use. A hydromet refinery would need merchant acid or its own sulfur burner.",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1285785/000128578526000017/mos-20251231.htm",
     },
     {
         "id": "NIA-acid-garfield", "name": "Kennecott Garfield smelter acid plant",
@@ -211,19 +205,18 @@ ANCHORS: list[dict] = [
         "coord_precision": "locality", "status": "Operating",
         "note": "One of two operating US copper smelters; its acid plant is a "
                 "byproduct sulfuric acid source.",
-        "source_url": "https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-sulfur.pdf",
+        "source_url": "https://www.riotinto.com/-/media/content/documents/products/copper/rt-copper-sulfuric-acid",
     },
     {
         "id": "NIA-acid-miami-az", "name": "Freeport-McMoRan Miami smelter acid plant",
         "kind": "reagent_acid", "state": "AZ", "locality": "Miami town",
         "coord_precision": "locality", "status": "Operating",
-        "note": "The other operating US copper smelter, and the other "
-                "byproduct acid source in the West.",
-        "source_url": "https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-sulfur.pdf",
+        "note": "The other operating US copper smelter. Its byproduct acid is Freeport's largest source for its own North American leaching, so merchant supply is unverified.",
+        "source_url": "https://fcx.com/operations/north-america",
     },
 ]
 
-VERIFIED_AT = "2026-09-08"
+VERIFIED_AT = "2026-12-27"
 
 
 def _load_gazetteer() -> dict[tuple[str, str], tuple[float, float]]:

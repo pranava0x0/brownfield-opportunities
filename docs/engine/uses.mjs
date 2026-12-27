@@ -85,6 +85,15 @@ const F = {
   workers: (zero, full, extra = {}) => ({id: "workers", label: "Manufacturing jobs in the county", zero, full, scale: "log", kind: "ours", source: SRC.qcew, needs: ["mfg_jobs"],
     note: "Private-sector manufacturing employment, a sign that the skills and suppliers are already nearby.",
     value: s => s.mfg_jobs, show: s => fmt.int(s.mfg_jobs), ...extra}),
+  // Workers in the trade itself, or a large manufacturing base: whichever is stronger.
+  // BLS withholds a county's count when it would reveal a single employer, so a
+  // missing trade count is unknown, not zero.
+  trade: (label, trades, extra = {}) => ({id: "workers", label, combine: "max",
+    why: "People already doing this work in the county, or a large manufacturing workforce to hire from. The stronger of the two counts.",
+    parts: [...trades.map(([fact, name, full = 5000]) => ({id: fact, label: name, zero: 100, full, scale: "log", kind: "ours", source: SRC.qcew, needs: [fact],
+      value: s => s[fact], show: s => isNum(s[fact]) ? `${n0(s[fact])} jobs` : "not published"})),
+      {id: "mfg", label: "All manufacturing", zero: 1000, full: 25000, scale: "log", kind: "ours", source: SRC.qcew, needs: ["mfg_jobs"],
+        value: s => s.mfg_jobs, show: s => isNum(s.mfg_jobs) ? `${n0(s.mfg_jobs)} jobs` : "not on record"}], ...extra}),
   sun: (extra = {}) => ({id: "sun", label: "Sunlight", zero: 3.5, full: 5.5, kind: "ours", source: SRC.nsrdb, needs: ["ghi"],
     note: "Average daily global horizontal irradiance. 3.5 kWh/m² is the Pacific Northwest coast; 5.5 is the desert Southwest.",
     value: s => s.ghi, show: s => isNum(s.ghi) ? `${s.ghi.toFixed(1)} kWh/m² a day` : "not on record", ...extra}),
@@ -247,18 +256,21 @@ const factory = (key, label, floor, blurb, sector, extra = {}) => define({key, l
     F.land(floor, floor * 4, SRC.mfgMemo),
     F.grid(115, [5, 0.5], [5, 0.5]),
     F.near("rail", "rail_mi", "Rail line", 5, 0.25, SRC.narn),
-    F.workers(1000, 25000),
+    extra.trade ? F.trade(extra.trade[0], extra.trade[1]) : F.workers(1000, 25000),
     sector
       ? F.near("cluster", `near_${sector}_mi`, "Nearest plant of the same kind", 150, 25, SRC.mfgMemo, {needs: [`near_${sector}_mi`],
           note: "Announced and operating plants from our cited catalog. A plant nearby means suppliers and trained people."})
       : F.near("road", "road_mi", "Primary highway", 10, 1, SRC.tiger),
   ],
-  unassessed: ["zoning", "water and sewer capacity", "state incentives", POWER_NOTE], ...extra});
+  unassessed: ["zoning", "water and sewer capacity", "state incentives", POWER_NOTE], ...extra, trade: undefined});
 
 factory("mfg", "Advanced manufacturing", 40, "A plant of 500,000 square feet or more: batteries, semiconductors, vehicles, machinery. Transmission power, rail, and a county that already makes things.", null);
-factory("transformer", "Transformer and grid equipment plant", 40, "Power transformers and switchgear, in short supply nationwide. Heavy units leave by rail.", "transformer");
-factory("turbine", "Gas turbine and generator plant", 50, "Turbines, generators and their large castings. Needs heavy rail or water access for finished units.", "turbine");
-factory("robotics", "Robotics and automation plant", 20, "Assembly of robots, drones and automated equipment: lighter loads and a smaller lot than process industry.", "robotics");
+factory("transformer", "Transformer and grid equipment plant", 40, "Power transformers and switchgear, in short supply nationwide. Heavy units leave by rail.", "transformer",
+  {trade: ["Electrical equipment workers", [["electrical_jobs", "Electrical equipment makers", 3000]]]});
+factory("turbine", "Gas turbine and generator plant", 50, "Turbines, generators and their large castings. Needs heavy rail or water access for finished units.", "turbine",
+  {trade: ["Machinery workers", [["machinery_jobs", "Machinery makers"]]]});
+factory("robotics", "Robotics and automation plant", 20, "Assembly of robots, drones and automated equipment: lighter loads and a smaller lot than process industry.", "robotics",
+  {trade: ["Machinery and electronics workers", [["machinery_jobs", "Machinery makers"], ["electronics_jobs", "Electronics makers"]]]});
 
 define({key: "minerals", label: "Critical minerals processing", group: "industry", fullAcres: 400,
   blurb: "Refining, separation and battery-material plants. Process water, rail for bulk feed and reagents, and transmission power.",
@@ -281,8 +293,13 @@ define({key: "nickel", label: "Nickel refinery", group: "industry", fullAcres: 6
       parts: [P.near("port", "port_mi", "Port", 50, 5, SRC.ports), P.near("source", "feed_mi", "Domestic feed source", 300, 50, SRC.nickelMemo)]},
     F.near("rail", "rail_mi", "Rail line", 5, 0.25, SRC.narn),
     F.grid(115, [5, 0.5], [5, 0.5]),
+    F.trade("Chemical and metals workers", [["chem_jobs", "Chemical plants"], ["metal_jobs", "Primary metals"]],
+      {note: "Electra names a workforce in established chemical processing regions as a siting criterion."}),
   ],
-  unassessed: ["sulfuric acid supply", "air and wastewater permits", "workforce", POWER_NOTE]});
+  unassessed: ["sulfuric acid supply: large plants burn sulfur on site, so distance to a merchant acid plant is a cost, not a siting test",
+    "air and wastewater permits", "low-flow water availability",
+    "smelting: no nickel smelter operates in the United States, none has a published site footprint to set a land test from, and a furnace pairs with a captive mine and its own power",
+    POWER_NOTE]});
 
 define({key: "port", label: "Port and marine industry", group: "industry", fullAcres: 200,
   blurb: "Fabrication yards, offshore-energy staging, shipbuilding suppliers and bulk terminals on land near a working port.",

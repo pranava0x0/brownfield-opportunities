@@ -26,6 +26,7 @@ function compute(args) {
 }
 
 // ---- pieces ----------------------------------------------------------------------------------
+export const factorBar = (label, lo, hi, text) => h(".bar", meter(lo, hi), h("span", h("span.lab", label), text ? h("span.txt", ` · ${text}`) : null));
 export function meter(lo, hi) {
   return h(".meter", {role: "img", "aria-label": hi > lo ? `between ${Math.round(lo * 100)} and ${Math.round(hi * 100)} of 100` : `${Math.round(lo * 100)} of 100`},
     hi > lo ? h("i.maybe", {style: {width: `${hi * 100}%`}}) : null, h("i", {style: {width: `${lo * 100}%`}}));
@@ -52,7 +53,7 @@ export function siteCard(row, {use, factors, programs, bands, n, chips, open}) {
       h("h3", row.n),
       h("p.where", [row.p, programs[row.g]].filter(Boolean).join(" · ")),
       share,
-      h(".bars", factors.map((f, k) => h(".bar", h("span.lab", f.label), meter(row.f[k][0], row.f[k][1]), h("span.txt", {title: row.f[k][2]}, row.f[k][2])))),
+      h(".bars", factors.map((f, k) => factorBar(f.label, row.f[k][0], row.f[k][1], row.f[k][2]))),
       (row.b > 0 || row.x.length) ? h(".chips",
         row.b > 0 ? h("span.chip", {class: row.b >= 4 ? "ready" : null}, bands[row.b]) : null,
         row.x.map(x => h("span.chip", {class: x === "in use" || x === "location approximate" ? "warn" : null}, x))) : null));
@@ -78,7 +79,7 @@ export async function render(root, route, ctx) {
   const m = ctx.manifest;
   const use = m.uses.find(u => u.key === route.use);
   const programs = Object.fromEntries(m.programs.map(p => [p.key, p.label]));
-  const view = {state: route.state && STATES[route.state] ? route.state : null, first: use.factors.some(f => f.id === route.first) ? route.first : null, tab: route.tab, shown: PAGE};
+  const view = {only: route.only, state: route.state && STATES[route.state] ? route.state : null, first: use.factors.some(f => f.id === route.first) ? route.first : null, tab: route.tab, shown: PAGE};
   const results = h("div", {"aria-live": "polite"});
 
   const groupBtn = g => h("button", {type: "button", "aria-pressed": String(g.key === use.group), onclick: () => {
@@ -98,11 +99,11 @@ export async function render(root, route, ctx) {
 
   const paint = async () => {
     const turn = paint.turn = (paint.turn || 0) + 1;
-    const custom = view.state || view.first;
+    const custom = view.state || view.first || view.only;
     if (custom) mount(results, h(".skel"), h("p.small.muted", {style: {marginTop: "10px"}}, "Ranking in your browser")); else if (!results.firstChild) mount(results, h(".skel"), h(".skel"));
     let r, chips, names = null;
     try {
-      [r, chips] = await Promise.all([custom ? compute({use: use.key, state: view.state, first: view.first}) : data.rank(use.key), data.imagery()]);
+      [r, chips] = await Promise.all([custom ? compute({use: use.key, state: view.state, first: view.first, only: view.only}) : data.rank(use.key), data.imagery()]);
       if (custom) names = await data.index();
     } catch (err) {
       console.error(err);
@@ -128,6 +129,10 @@ export async function render(root, route, ctx) {
     const firstSel = use.factors.length > 1 ? h("select", {"aria-label": "Which factor counts most", onchange: e => setView({first: e.target.value || null})},
       h("option", {value: ""}, "No factor favored"),
       use.factors.map(f => h("option", {value: f.id, selected: f.id === view.first}, `${f.label} counts most`))) : null;
+    const readySel = h("select", {"aria-label": "Which sites", onchange: e => setView({only: e.target.value || null})},
+      h("option", {value: ""}, "All sites"),
+      h("option", {value: "ready", selected: view.only === "ready"}, "Reported ready for reuse"),
+      h("option", {value: "open", selected: view.only === "open"}, "Not in use, not a federal facility"));
     const tab = (key, label, count) => h("button", {type: "button", role: "tab", "aria-selected": String(view.tab === key), onclick: () => setView({tab: key})}, label, " ", h("span.num", num(count)));
 
     const cardCtx = {use: use.key, factors: use.factors, programs, bands: m.bands, n, chips, open: view.tab === "open"};
@@ -148,9 +153,9 @@ export async function render(root, route, ctx) {
         h("span", h("i.key.out"), `${num(r.counts.out)} ruled out`)),
       h(".controls",
         h(".tabs", {role: "tablist"}, tab("fit", "Ranked", r.counts.fit), tab("open", "One fact short", r.counts.open)),
-        stateSel, firstSel),
+        stateSel, readySel, firstSel),
       view.tab === "fit" && rows.length ? h("p.note",
-        `Each site is ranked under ${num(m.engine.weightings)} different weightings of the ${use.factors.length === 1 ? "factor" : `${use.factors.length} factors`} below. The percentage is how often it lands in the top ${n}${view.state ? ` of ${num(r.counts.fit)} in ${STATES[view.state]}` : ""}. `,
+        `Each site is ranked under ${num(m.engine.weightings)} different weightings of the ${use.factors.length === 1 ? "factor" : `${use.factors.length} factors`} below. The percentage is how often it lands in the top ${n}${view.state || view.only ? ` of the ${num(r.counts.fit)} shown` : ""}. `,
         h("a", {href: "#/method"}, "How this works")) : null,
       rows.length ? list : h("p.empty", emptyText),
       more,

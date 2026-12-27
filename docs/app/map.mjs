@@ -48,6 +48,8 @@ function addLayers() {
       "circle-stroke-color": open, "circle-stroke-width": r(0.7, 1.4, 2), "circle-stroke-opacity": ["interpolate", ["linear"], ["zoom"], 3, 0.55, 7, 1]}});
   map.addLayer({id: "fit", type: "circle", source: "sites", filter: ["==", ["get", "v"], 1],
     paint: {"circle-radius": ["interpolate", ["linear"], ["zoom"], 3, ["case", top, 3.8, 2.6], 8, ["case", top, 6.5, 4.6], 14, ["case", top, 11, 8]], "circle-color": fit, "circle-stroke-color": paper, "circle-stroke-width": r(0.6, 1, 1.5)}});
+  map.addLayer({id: "plain", type: "circle", source: "sites", filter: ["==", ["get", "v"], 4],
+    paint: {"circle-radius": r(1.2, 2.8, 6), "circle-color": tone("--ink-3"), "circle-opacity": 0.75, "circle-stroke-color": paper, "circle-stroke-width": r(0, 0.6, 1.2)}});
   map.addSource("focus", {type: "geojson", data: {type: "FeatureCollection", features: []}});
   map.addLayer({id: "focus-halo", type: "circle", source: "focus", paint: {"circle-radius": 15, "circle-color": "transparent", "circle-stroke-color": paper, "circle-stroke-width": 5}});
   map.addLayer({id: "focus", type: "circle", source: "focus", paint: {"circle-radius": 15, "circle-color": "transparent", "circle-stroke-color": ink, "circle-stroke-width": 2.5}});
@@ -64,7 +66,7 @@ async function start() {
   addLayers();
   document.getElementById("maphint").hidden = true;
   document.getElementById("mapctl").hidden = false;
-  for (const layer of ["fit", "open", "out"]) {
+  for (const layer of ["fit", "open", "out", "plain"]) {
     map.on("click", layer, e => openPopup(e.features[0].properties.i));
     map.on("mouseenter", layer, () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", layer, () => { map.getCanvas().style.cursor = ""; });
@@ -92,12 +94,12 @@ async function openPopup(i) {
   popup = new Popup({closeButton: false, offset: 10, maxWidth: "280px"}).setLngLat([geo.lon[i], geo.lat[i]]).setDOMContent(node).addTo(map);
 }
 
-function features(verdict) {
+function features(verdict) {                       // no verdicts: every site as a plain dot
   const out = [], n = geo.lat.length;
   for (let i = 0; i < n; i++) {
-    const v = verdict[i] & 3;
+    const v = verdict ? verdict[i] & 3 : 4;
     if (!v) continue;
-    out.push({type: "Feature", geometry: {type: "Point", coordinates: [geo.lon[i], geo.lat[i]]}, properties: {i, v, t: verdict[i] >> 7}});
+    out.push({type: "Feature", geometry: {type: "Point", coordinates: [geo.lon[i], geo.lat[i]]}, properties: {i, v, t: verdict ? verdict[i] >> 7 : 0}});
   }
   return {type: "FeatureCollection", features: out};
 }
@@ -116,6 +118,7 @@ async function showUse(want) {
   if (shown !== want) return;
   const fc = features(verdict);
   map.getSource("sites").setData(fc);
+  painted = want.verdict ? null : want.use;
   map.getSource("focus").setData({type: "FeatureCollection", features: []});
   legend(want);
   popup?.remove();
@@ -126,7 +129,28 @@ async function showUse(want) {
   } else if (want.reset !== false) map.fitBounds(US, {padding: 24, duration: 600});
 }
 
+// On a site page the dots show the use you came from, or every site as a plain dot.
+let painted = null;
+async function paintFor(want) {
+  const key = want.use || "plain";
+  if (painted === key) return;
+  const el = document.getElementById("legend");
+  if (want.use) {
+    const [verdict, m] = await Promise.all([data.verdicts(want.use), data.manifest()]);
+    if (shown !== want) return;
+    const u = m.uses.find(x => x.key === want.use);
+    map.getSource("sites").setData(features(verdict));
+    legend({label: u.label, counts: u.counts});
+  } else {
+    map.getSource("sites").setData(features(null));
+    el.hidden = false;
+    mount(el, h("li", h("i.key.out"), "Other sites in the atlas"));
+  }
+  painted = key;
+}
+
 function showSite(want) {
+  paintFor(want).catch(console.error);
   map.getSource("focus").setData({type: "FeatureCollection", features: [{type: "Feature", geometry: {type: "Point", coordinates: [want.lon, want.lat]}, properties: {}}]});
   popup?.remove();
   const metres = data.frameMetres(want.acres);
@@ -138,11 +162,10 @@ function showSite(want) {
 export const api = {
   async show(want) {
     shown = want;
-    if (!map) await (starting = starting || start());
+    await (starting = starting || start());            // also waits when a second call arrives mid-load
     if (shown !== want) return;
     map.resize();
     if (want.kind === "site") {
-      if (!map.getSource("sites")._data?.features?.length && want.use) { /* points arrive with the next list */ }
       showSite(want);
     } else await showUse(want);
   },
@@ -151,6 +174,6 @@ export const api = {
     if (!map) return;
     const keep = shown;
     map.setStyle(await baseStyle());
-    map.once("styledata", () => { addLayers(); if (keep) { shown = null; api.show({...keep, reset: false}); } });
+    map.once("styledata", () => { addLayers(); painted = null; if (keep) { shown = null; api.show({...keep, reset: false}); } });
   },
 };

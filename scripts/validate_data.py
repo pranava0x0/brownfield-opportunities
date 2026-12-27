@@ -76,6 +76,13 @@ ENRICHMENT_FILES = [
     "port-proximity.json",
     "water-proximity.json",
     "nickel-anchor-proximity.json",
+    "rail-network.json",
+    "freight-access.json",
+    "internet-exchange.json",
+    "protected-land.json",
+    "population.json",
+    "county-workforce.json",
+    "power-price.json",
 ]
 
 # Overlay files: NOT SiteRecords, own shapes, validated separately.
@@ -104,6 +111,7 @@ OVERLAY_FILES = [
     "site-research.json",
     "local-records.json",
     "local-news.json",
+    "overlay-facts.json",
 ]
 
 STATES = set(
@@ -142,12 +150,19 @@ DISTANCE_FIELDS = [
     "transmission_115kv_mi",
     "transmission_230kv_mi",
     "transmission_unknown_kv_mi",
+    "rail_net_mi",
+    "class1_rail_mi",
+    "interstate_mi",
 ]
 # Distance fields with their own (smaller) search radius, set by their own
 # connector rather than infra-proximity.
 RADIUS_CAPPED_FIELDS = {
     "retired_plant_mi": 5.0,
     "planned_retirement_mi": 5.0,
+    "intermodal_mi": 300.0,
+    "cargo_airport_mi": 300.0,
+    "ix_mi": 300.0,
+    "pop_center_mi": 300.0,
 }
 
 # Continental US plus the territory boxes we legitimately carry.
@@ -1754,6 +1769,7 @@ OVERLAY_SCHEMA_FILES = {
     "streamgages.json": ("Streamgage", "sites"),
     "nickel-anchors.json": ("NickelAnchor", "sites"),
     "manufacturing-facilities.json": ("ManufacturingFacility", "sites"),
+    "overlay-facts.json": ("OverlayFacts", "sites"),
 }
 
 # Curated overlays whose every row must carry the provenance pair

@@ -17,10 +17,11 @@ export function parseRoute(hash = location.hash) {
   const q = new URLSearchParams(query);
   if (parts[0] === "site" && parts[1]) return {view: "site", id: parts.slice(1).join("/"), use: q.get("for")};
   if (parts[0] === "method") return {view: "method"};
-  return {view: "find", use: parts[0] === "find" ? parts[1] || null : null, state: q.get("state"), first: q.get("first"), tab: q.get("tab") === "open" ? "open" : "fit"};
+  return {view: "find", use: parts[0] === "find" ? parts[1] || null : null, state: q.get("state"), first: q.get("first"), only: ["ready", "open"].includes(q.get("only")) ? q.get("only") : null, tab: q.get("tab") === "open" ? "open" : "fit"};
 }
-export function findHash({use, state, first, tab}) {
+export function findHash({use, state, first, tab, only}) {
   const q = new URLSearchParams();
+  if (only) q.set("only", only);
   if (state) q.set("state", state);
   if (first) q.set("first", first);
   if (tab === "open") q.set("tab", "open");

@@ -43,11 +43,17 @@ export const FACT_GROUPS = [
   ]},
   {id: "move", label: "Transport", rows: [
     {label: "Rail line", source: SRC.narn, value: s => { const v = mi("rail_mi", 100)(s); return v && s.rail_owner ? `${v} (${s.rail_owner})` : v; }},
-    {label: "Rail-truck terminal", source: SRC.intermodal, value: s => isNum(s.ramp_mi) ? `${fmt.mi(s.ramp_mi)}${s.ramp_name ? `, ${s.ramp_name}` : ""}` : null},
+    {label: "Major (Class I) railroad", source: SRC.narn, value: s => isNum(s.rail1_mi) && isNum(s.rail_mi) && s.rail1_mi > s.rail_mi + 0.1 ? mi("rail1_mi", 100)(s) : null},
+    {label: "Rail-truck terminal", source: SRC.intermodal,
+      value: s => !isNum(s.ramp_mi) ? null : s.ramp_mi >= FAR ? "none within 300 mi" : `${fmt.mi(s.ramp_mi)}${s.ramp_name ? `, ${s.ramp_name}` : ""}`},
+    {label: "Interstate", source: SRC.nhfn, value: mi("hwy_mi", 100)},
     {label: "Primary highway", source: SRC.tiger, value: mi("road_mi", 100)},
+    {label: "Cargo airport", source: {title: "FAA cargo airports, 2025 landed weight", url: "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger"},
+      value: s => isNum(s.airport_mi) && s.airport_mi < FAR ? `${fmt.mi(s.airport_mi)}${s.airport_name ? `, ${s.airport_name}` : ""}` : null},
     {label: "Port", source: SRC.ports,
       value: s => !isNum(s.port_mi) ? null : s.port_mi >= FAR ? "none within 75 mi" : `${fmt.mi(s.port_mi)}${s.port_name ? `, ${s.port_name}` : ""}`},
-    {label: "Internet exchange", source: SRC.peeringdb, value: s => isNum(s.ix_mi) ? `${fmt.mi(s.ix_mi)}${s.ix_name ? `, ${s.ix_name}` : ""}` : null},
+    {label: "Internet exchange", source: SRC.peeringdb, value: s => !isNum(s.ix_mi) ? null : s.ix_mi >= FAR ? "none within 300 mi"
+        : `About ${Math.round(s.ix_mi)} mi${s.ix_name ? `, ${s.ix_name}` : ""}${isNum(s.ix_nets) ? ` (${n0(s.ix_nets)} networks)` : ""}`},
   ]},
   {id: "water", label: "Water and hazards", rows: [
     {label: "River gage with 100 cfs or more", source: SRC.usgs,
@@ -62,7 +68,7 @@ export const FACT_GROUPS = [
   ]},
   {id: "people", label: "People and work", rows: [
     {label: "People within 10 miles", source: SRC.census, value: s => isNum(s.pop10) ? fmt.big(s.pop10) : null},
-    {label: "Nearest town of 25,000 or more", source: SRC.popPlaces, value: s => s.town && isNum(s.town_mi) ? `${s.town}, ${fmt.mi(s.town_mi)}` : null},
+    {label: "Nearest town of 25,000 or more", source: SRC.popPlaces, value: s => s.town && isNum(s.town_mi) && s.town_mi < FAR ? `${s.town}, ${fmt.mi(s.town_mi)}` : null},
     {label: "County labor force", source: SRC.qcew,
       value: s => isNum(s.labor) ? `${n0(s.labor)}${isNum(s.jobless) ? `, ${s.jobless.toFixed(1)}% unemployed` : ""}` : null},
     {label: "County manufacturing jobs", source: SRC.qcew,

@@ -86,7 +86,7 @@ h3 { font-size: 15px; font-weight: 620; }
 .lede { color: var(--ink-2); margin-top: 10px; max-width: 54ch; text-wrap: pretty; }
 .muted { color: var(--ink-3); }
 .small { font-size: 13px; }
-section + section, .block + .block { margin-top: 32px; }
+section + section, .block + .block, .pane > section { margin-top: 32px; }
 
 /* ---- use picker ----------------------------------------------------------------- */
 .groups { display: flex; gap: 6px; margin-top: 22px; overflow-x: auto; scrollbar-width: none; margin-inline: -28px; padding-inline: 28px; }
@@ -135,9 +135,10 @@ section + section, .block + .block { margin-top: 32px; }
 .cardrow .share { margin-top: 8px; font-size: 13.5px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .cardrow .share b { font-weight: 600; }
 .bars { margin-top: 8px; display: grid; gap: 5px; }
-.bar { display: grid; grid-template-columns: 92px 64px 1fr; gap: 10px; align-items: center; font-size: 13px; }
-.bar .lab { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bar .txt { color: var(--ink-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; font-size: 13px; line-height: 1.4; }
+.bar .meter { margin-top: 6px; }
+.bar .lab { color: var(--ink); }
+.bar .txt { color: var(--ink-2); }
 .meter { height: 6px; border-radius: 3px; background: var(--line); position: relative; overflow: hidden; }
 .meter i { position: absolute; inset: 0 auto 0 0; background: var(--ink); border-radius: 3px; }
 .meter i.maybe { background: repeating-linear-gradient(135deg, var(--ink-3) 0 2px, transparent 2px 4px); }
@@ -161,6 +162,8 @@ section + section, .block + .block { margin-top: 32px; }
 .hero .years { position: absolute; right: 8px; bottom: 8px; display: flex; background: rgb(15 17 19 / 0.72); border-radius: 6px; overflow: hidden; }
 .hero .years button { color: #cfcdc7; font: 500 12px/1 var(--mono); padding: 6px 9px; }
 .hero .years button[aria-pressed="true"] { background: #f2f0ea; color: #15171a; }
+.hero.empty { aspect-ratio: auto; }
+.hero.empty .nophoto { position: static; padding: 18px; }
 .hero .nophoto { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-3); font-size: 13.5px; padding: 20px; text-align: center; }
 .sitehead { margin-top: 18px; }
 .sitehead .where { color: var(--ink-2); margin-top: 6px; }
@@ -199,7 +202,8 @@ dl.facts dd a.src:hover { color: var(--ink); }
 
 /* ---- method page --------------------------------------------------------------------------- */
 .method h2 { margin-top: 34px; }
-.method p, .method li { color: var(--ink-2); max-width: 70ch; }
+.method p, .method li { color: var(--ink-2); }
+.method > * { max-width: 74ch; }
 .method p { margin-top: 10px; }
 .method ol.steps { counter-reset: s; margin-top: 12px; display: grid; gap: 10px; }
 .method ol.steps li { counter-increment: s; padding-left: 34px; position: relative; }
@@ -248,7 +252,6 @@ details.use > div { padding-bottom: 18px; }
 @media (max-width: 560px) {
   .top nav a.opt { display: none; }
   .cardrow { grid-template-columns: 96px 1fr; gap: 12px; }
-  .bar { grid-template-columns: 78px 44px 1fr; gap: 8px; }
   .uses { grid-template-columns: 1fr 1fr; }
   dl.facts { grid-template-columns: 1fr; }
   dl.facts dt { border-bottom: 0; padding-bottom: 0; font-size: 13px; }

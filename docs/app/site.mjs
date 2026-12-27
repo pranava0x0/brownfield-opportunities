@@ -3,7 +3,7 @@
 import * as data from "./data.mjs";
 import {h, mount, icon, num, shareText, ordinal, lower} from "./ui.mjs";
 import {findHash, siteHash} from "./main.mjs";
-import {meter, STATES} from "./find.mjs";
+import {factorBar, STATES} from "./find.mjs";
 import {usesForSite} from "../engine/engine.mjs";
 import {activeUses} from "../engine/uses.mjs";
 import {FACT_GROUPS, MONEY} from "../engine/facts.mjs";
@@ -19,7 +19,7 @@ function hero(s, chip) {
   const fig = h("figure.hero");
   const cap = h("figcaption");
   const img = h("img", {alt: `Aerial photograph of ${s.name}`, width: 560, height: 350, decoding: "async"});
-  const none = text => { img.remove(); cap.remove(); fig.append(h("p.nophoto", text)); };
+  const none = text => { img.remove(); cap.remove(); fig.querySelector(".years")?.remove(); fig.classList.add("empty"); fig.append(h("p.nophoto", text)); };
   img.addEventListener("error", () => none("No aerial photograph could be loaded for this location."));
   if (chip && !chip.none) {
     const file = data.chipPath(s.id);
@@ -36,7 +36,7 @@ function hero(s, chip) {
     img.src = data.naipUrl(s.lat, s.lon, s.land ?? s.acres, 560, 350);
     cap.textContent = "USDA aerial, most recent";
     fig.append(img, cap);
-  } else fig.append(h("p.nophoto", "The USDA aerial survey does not cover this location."));
+  } else none("The USDA aerial survey does not cover this location.");
   return fig;
 }
 
@@ -59,7 +59,7 @@ function useRow(e, meta, s, route, n) {
   let why, stand = null;
   if (e.verdict === "fit") {
     why = e.weakest ? `Weakest point: ${lower(e.weakest.label)}${e.weakest.limiting?.text ? ` (${e.weakest.limiting.text})` : ""}` : "";
-    stand = st ? h("span.stand", h("b", `${st[1] > 1 ? "Joint " : ""}${ordinal(st[0])} of ${num(meta.counts.fit)}`), h("br"), shareText(st[2], st[3], n)) : null;
+    stand = st ? h("span.stand", h("b", `${st[1] > 1 ? "Joint " : ""}${ordinal(st[0])} of ${num(meta.counts.fit)}`), st[3] > 0 ? [h("br"), shareText(st[2], st[3], n)] : null) : null;
   } else if (e.verdict === "open") {
     why = `Needs ${e.gates.filter(g => g.status === "unknown").map(g => g.missing).join(" and ")}`;
     stand = st && st[3] > 0 ? h("span.stand", `could rank in the top ${n}`) : null;
@@ -67,8 +67,8 @@ function useRow(e, meta, s, route, n) {
   const gates = h("ul.gates", e.gates.map((g, k) => h("li",
     h("span.v", {class: g.status === "pass" ? "fit" : g.status === "fail" ? "out" : "open"}, icon(g.status === "pass" ? "check" : g.status === "fail" ? "x" : "question", 13)),
     h("span", g.label, " ", h("span.t", g.text || (g.status === "unknown" ? "not on record" : "")), src(meta.gates[k]?.source)))));
-  const bars = e.verdict === "out" ? null : h(".bars", e.factors.map(f => h(".bar", h("span.lab", f.label), meter(f.lo, f.hi),
-    h("span.txt", f.parts.map(p => `${f.parts.length > 1 ? p.label + ": " : ""}${p.text || "not on record"}`).join(" · ")))));
+  const bars = e.verdict === "out" ? null : h(".bars", e.factors.map(f => factorBar(f.label, f.lo, f.hi,
+    f.parts.map(p => `${f.parts.length > 1 ? lower(p.label) + " " : ""}${p.text || "not on record"}`).join("; "))));
   return h("details", {open: route.use === e.use},
     h("summary", mark(e.verdict), h("span", h("b", e.label), h("br"), h("span.why", why)), stand),
     h(".inner", gates, bars,
@@ -100,6 +100,7 @@ export async function render(root, route, ctx) {
   const has = name => (m.coverage[name] || 0) > 0 || m.geo.columns.some(c => c.name === name);
   const uses = activeUses(has);
   const all = usesForSite(s, uses, s.st || {});
+  all.sort((a, b) => (b.use === route.use) - (a.use === route.use));        // the use you came from leads its group
   const metaOf = Object.fromEntries(m.uses.map(u => [u.key, u]));
   const n = m.engine.main_n;
   const by = v => all.filter(e => e.verdict === v);
@@ -126,7 +127,7 @@ export async function render(root, route, ctx) {
   mount(root,
     h("a.back", {href: backUse ? findHash({use: backUse}) : "#/"}, icon("back"), backUse ? metaOf[backUse].label : "All sites"),
     h("h1", s.name),
-    h("p.where", [[s.city, s.county ? `${s.county} County` : null, STATES[s.state] || s.state].filter(Boolean).join(", "), program?.label].filter(Boolean).join(" · ")),
+    h("p.where", [[s.city, s.county && s.county !== s.city ? `${s.county} County` : null, STATES[s.state] || s.state].filter(Boolean).join(", "), program?.label].filter(Boolean).join(" · ")),
     hero(s, chips.sites?.[s.id]),
     h(".status",
       h("div", h("strong", m.bands[s.band]), s.band_label && s.band_label !== m.bands[s.band] ? h("span.muted", ` · ${s.band_label}`) : null),

@@ -18,16 +18,19 @@ const r2 = v => Math.round(v * 100) / 100;
 const flags = s => [s.in_reuse && "in use", s.fed && "federal facility", s.landfill && "landfill", s.approx && "location approximate"].filter(Boolean);
 
 self.onmessage = async e => {
-  const {job, use, state, first, rows = 200} = e.data;
+  const {job, use, state, first, only, rows = 200} = e.data;
   try {
     const {sites, uses} = await (loaded = loaded || load());
     const u = uses.find(x => x.key === use);
     if (!u) throw new Error(`unknown use ${use}`);
-    const pool = state ? sites.filter(s => s.state === state) : sites;
+    // "ready" keeps bands 3 and up: no cleanup project identified, or reported ready for reuse.
+    // "open" drops sites EPA reports in use and federal facilities, which are seldom on the market.
+    const keep = only === "ready" ? s => s.band >= 3 : only === "open" ? s => !s.in_reuse && !s.fed : null;
+    const pool = state || keep ? sites.filter(s => (!state || s.state === state) && (!keep || keep(s))) : sites;
     const base = {tiebreak, order: first ? [[first]] : null};
     let opts = base;
-    if (state) {                                   // inside one state the cut-off is 5% of the candidates, at least 10
-      const n = Math.max(10, Math.ceil(rankUse(pool, u, {...base, count: 1}).counts.fit * 0.05));
+    if (state || keep) {                          // in a subset the cut-off is 5% of the candidates, between 10 and 50
+      const n = Math.min(MAIN_N, Math.max(10, Math.ceil(rankUse(pool, u, {...base, count: 1}).counts.fit * 0.05)));
       opts = {...base, topN: [n], mainN: n};
     }
     const r = rankUse(pool, u, opts);

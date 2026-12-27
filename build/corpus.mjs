@@ -109,6 +109,7 @@ function landOf(s) {
   const approx = (s.coord_flags || []).some(f => APPROX_POINT.has(f));
   let acres = null, src = null;
   if (num(s.acreage) && s.acreage > 0 && !s.acreage_flag) [acres, src] = [s.acreage, "program record"];
+  else if (s.acreage_flag === "water_or_plume") acres = null;      // a plume or waterway: no source's area is a property
   else if (num(s.epa_acres) && s.epa_acres > 0 && !s.epa_acres_flag) [acres, src] = [s.epa_acres, "EPA RE-Powering 2022"];
   else if (num(s.parcel_acreage) && s.parcel_acreage > 0 && !approx) [acres, src] = [s.parcel_acreage, "county parcel"];
   let land = acres, basis = acres == null ? null : "record";
@@ -165,7 +166,12 @@ const FAR = 9999;
 // A distance absent from a join that covered the site means "searched, nothing
 // in range". Absent because the join never saw the site, or because the value
 // was withdrawn after a coordinate change, stays unknown.
-const far = (s, file, field, v) => num(v) ? v : (s._joined && s._joined.has(file) && !(s._cleared && s._cleared.has(field)) ? FAR : null);
+// A join writes a row for every site it checked and leaves the distance off when
+// nothing is in range. So a missing distance on a checked site means "none in range".
+const far = (s, file, field, v) => num(v) ? v
+  : (((s._joined && s._joined.has(file)) || (s._checked && s._checked.has(field))) && !(s._cleared && s._cleared.has(field)) ? FAR : null);
+const OVERLAY_CHECKED = ["transmission_mi", "transmission_69kv_mi", "transmission_115kv_mi", "transmission_230kv_mi", "rail_mi", "highway_mi",
+  "gas_pipeline_mi", "power_plant_mi", "rail_net_mi", "class1_rail_mi", "intermodal_mi", "interstate_mi", "cargo_airport_mi", "ix_mi", "pop_center_mi"];
 
 export function toFacts(s) {
   const L = landOf(s);
@@ -196,13 +202,16 @@ export function toFacts(s) {
     plants_checked: !(s._cleared && s._cleared.has("retired_plant_mi")) && s.lat != null ? true : null,
     gas_mi: far(s, I, "gas_pipeline_mi", s.gas_pipeline_mi),
     // transport
-    rail_mi: far(s, I, "rail_mi", s.rail_mi), road_mi: far(s, I, "highway_mi", s.highway_mi),
-    hwy_mi: num(s.interstate_mi) ? s.interstate_mi : far(s, I, "highway_mi", s.highway_mi),
-    rail1_mi: s.class1_rail_mi, rail_owner: s.class1_rail_owner || s.rail_owner || null,
-    ramp_mi: s.intermodal_mi, ramp_name: s.intermodal_name || null,
+    // Rail in use (FRA network) where that join ran; the older Census line layer otherwise.
+    rail_mi: far(s, "rail-network.json", "rail_net_mi", s.rail_net_mi) ?? far(s, I, "rail_mi", s.rail_mi),
+    road_mi: far(s, I, "highway_mi", s.highway_mi),
+    hwy_mi: far(s, "freight-access.json", "interstate_mi", s.interstate_mi) ?? far(s, I, "highway_mi", s.highway_mi),
+    rail1_mi: far(s, "rail-network.json", "class1_rail_mi", s.class1_rail_mi),
+    rail_owner: (num(s.rail_net_mi) && num(s.class1_rail_mi) && s.class1_rail_mi <= s.rail_net_mi + 0.1 ? s.class1_rail_owner : s.rail_owner) || null,
+    ramp_mi: far(s, "freight-access.json", "intermodal_mi", s.intermodal_mi), ramp_name: s.intermodal_name || null,
     port_mi: far(s, "port-proximity.json", "port_mi", s.port_mi), port_name: s.port_name || null,
     yard_mi: far(s, "port-proximity.json", "shipyard_mi", s.shipyard_mi), yard_name: s.shipyard_name || null,
-    airport_mi: s.cargo_airport_mi, airport_name: s.cargo_airport_name || null,
+    airport_mi: far(s, "freight-access.json", "cargo_airport_mi", s.cargo_airport_mi), airport_name: s.cargo_airport_name || null,
     // water
     gage_mi: s.water_gage_mi, flow_cfs: s.water_flow_cfs, gage_name: s.water_gage_name || null,
     river_mi: far(s, "water-proximity.json", "water_100cfs_gage_mi", s.water_100cfs_gage_mi), river_cfs: s.water_100cfs_flow_cfs,
@@ -211,10 +220,13 @@ export function toFacts(s) {
     nri: s.nri_risk_score, fire: RATING[s.nri_wildfire_rating] ?? null, drought: RATING[s.nri_drought_rating] ?? null,
     protected: typeof s.in_protected_area === "boolean" ? s.in_protected_area : null, protected_name: s.protected_area_name || null,
     // people and work
-    pop10: s.pop_10mi, popd: s.pop_density_sqmi, town: s.pop_center_name || null, town_mi: s.pop_center_mi,
+    pop10: s.pop_10mi, popd: s.pop_density_sqmi, town: s.pop_center_name || null, town_mi: far(s, "population.json", "pop_center_mi", s.pop_center_mi), town_pop: s.pop_center_pop,
+    chem_jobs: s.county_chem_jobs, metal_jobs: s.county_metal_jobs, fabmetal_jobs: s.county_fabmetal_jobs, machinery_jobs: s.county_machinery_jobs,
+    electronics_jobs: s.county_electronics_jobs, electrical_jobs: s.county_electrical_jobs, vehicle_jobs: s.county_transport_equip_jobs,
+    warehouse_jobs: s.county_warehouse_jobs, truck_jobs: s.county_truck_jobs, hosting_jobs: s.county_datacenter_jobs,
     mfg_jobs: s.county_mfg_jobs, mfg_wage: s.county_mfg_wage, mfg_share: s.county_mfg_share, labor: s.county_labor_force,
     jobless: s.county_unemployment_rate, fips: s.county_fips || null,
-    ix_mi: s.ix_mi, ix_name: s.ix_name || null, ix_nets: s.ix_net_count,
+    ix_mi: far(s, "internet-exchange.json", "ix_mi", s.ix_mi), ix_name: s.ix_name || null, ix_nets: s.ix_net_count,
     ghi: s.ghi ?? s.solar_ghi, feed_mi: s.nickel_feedstock_mi,
     // money and jurisdiction
     oz: s.in_opportunity_zone === true, oz2: s.oz2 === true, oz2_rural: s.oz2_rural === true,
@@ -270,6 +282,7 @@ export function loadCorpus() {
     for (const rec of file.sites || []) {
       const s = byId.get(rec.id);
       if (!s) continue;
+      s._checked = new Set(OVERLAY_CHECKED);
       for (const [k, v] of Object.entries(rec)) if (k !== "id" && k !== "program" && s[k] == null && v != null) s[k] = v;
     }
   }
