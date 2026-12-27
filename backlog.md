@@ -308,8 +308,6 @@ Rules the routine follows:
 
 | # | Status | Site id | Name | St | Why queued | Last researched | Next due |
 |---|---|---|---|---|---|---|---|
-| 124 | queued | OK1571724391 | Tinker Air Force Base (Soldier Creek/Building 3001) | OK | Tinker Air Force Base: active base on Final NPL near Oklahoma City; check cleanup milestones, land use changes and the 3,902 acres shown | — | — |
-| 125 | queued | WA7170027265 | Bangor Ordnance Disposal (USNAVY) | WA | Bangor Ordnance Disposal (OU 1, Site A), NPL-listed separately from the submarine base; check 15.5 acres and groundwater treatment status | — | — |
 | 126 | queued | FUDS-E05MI0025 | Kincheloe Air Force Base | MI | Former Kincheloe AFB (Chippewa County, MI), another closed Michigan air base; check 7,757 acres and airport or industrial reuse | — | — |
 | 127 | queued | FUDS-E05MI0113 | Camp Grayling Natl Guard | MI | Camp Grayling (MI), named with Wurtsmith in the senators' 2026 PFAS delay release; check cleanup timeline and land use | — | — |
 | 128 | queued | WA5170090059 | Naval Air Station, Whidbey Island (Ault Field) | WA | NAS Whidbey Island Ault Field (WA): check cleanup status, PFAS work and shipped acreage against EPA's profile | — | — |
@@ -318,6 +316,8 @@ Rules the routine follows:
 | 131 | queued | NY4571924774 | Plattsburgh Air Force Base | NY | Closed Air Force base Superfund site; check reuse, cleanup milestones and transfer status | — | — |
 | 132 | queued | CA4570024345 | Norton Air Force Base (Lndfll #2) | CA | Closed Air Force base Superfund site; check reuse, cleanup milestones and transfer status | — | — |
 | 133 | queued | MD9570024803 | Brandywine Drmo | MD | Brandywine DRMO: Andrews-managed NPL site in the same PFAS remedial investigation; check milestones and shown acreage | — | — |
+| 125 | done 2026-12-27 | WA7170027265 | Bangor Ordnance Disposal (USNAVY) | WA | Bangor Ordnance Disposal (OU 1, Site A), NPL-listed separately from the submarine base; check 15.5 acres and groundwater treatment status | 2026-12-27 | 2027-03-27 |
+| 124 | done 2026-12-27 | OK1571724391 | Tinker Air Force Base (Soldier Creek/Building 3001) | OK | Tinker Air Force Base: active base on Final NPL near Oklahoma City; check cleanup milestones, land use changes and the 3,902 acres shown | 2026-12-27 | 2027-03-27 |
 | 123 | done 2026-12-26 | MD0570024000 | Andrews Air Force Base | MD | Andrews Air Force Base: active Joint Base on Final NPL; check cleanup milestones, PFAS and the 4,390 acres shown | 2026-12-26 | 2027-03-26 |
 | 122 | done 2026-12-26 | UTD980667208 | Monticello Radioactively Contaminated Properties | UT | Monticello Radioactively Contaminated Properties: vicinity-property companion to the DOE mill site; check deletion status, reuse and shown acreage | 2026-12-26 | 2027-03-26 |
 | 121 | done 2026-12-25 | AZ7570028582 | Williams Air Force Base | AZ | Williams AFB: closed base, now Phoenix-Mesa Gateway Airport; check reuse and cleanup status, shipped 4,025 acres | 2026-12-25 | 2027-03-25 |
@@ -523,6 +523,7 @@ Rules the routine follows:
 - 2026-12-24 · Tar Creek (OKD980629844), Langley AFB/NASA Langley (VA2800005033) · 2 developments (Oct 2026 Tar Creek conference; May 2026 NASA PFAS site inspection) · 2 field differences (Tar Creek acreage, coordinates; carried forward) · 5 citation-check corrections (Langley acreage now confirmed 3,152+787 ac; open-house wording; DEQ boundary note; unsourced claims removed) · 0 comments · PR #63 open 1 day
 - 2026-12-25 · Pease AFB, Williams AFB · 1 development (Pease: NH delegation presses Air Force on Portsmouth well PFAS treatment, 2026-09) · 3 field differences (Pease EPA description 4,365 vs boundary 4,199 ac; Williams ADEQ 4,043 vs 4,024.5 ac; Williams city Mesa per EPA profile/ADEQ vs shipped Chandler) · 3 citation-check corrections (Williams FYR planned not completed; Mesa/Chandler reconciled by EPA profile; Pease county confirmed via ATSDR) · 0 comments · PR #63 open 2.0 days
 - 2026-12-26 · Monticello Radioactively Contaminated Properties, Andrews AFB · 2 developments · 2 acreage figure differences documented · 4 citation-check corrections · 0 comments · PR opened today
+- 2026-12-27 · Tinker AFB, Bangor Ordnance Disposal · 0 developments · acreage differs at both (EPA boundary 3,902/15.5 ac vs EPA page ~5,000 base / 12 ac); five-year review dates updated (2022, 2025) · 6 checker corrections (FYR dates, lead agency, NPL date, county, removed unsourced solicitation question) · 0 comments · PR #65 open 1 day
 
 ## 7. Decisions needed from the owner
 
