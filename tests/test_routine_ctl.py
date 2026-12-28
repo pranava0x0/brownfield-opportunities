@@ -1,4 +1,4 @@
-"""routine_ctl.sync rebuilds a missing worktree from the right base."""
+"""routine_ctl works in the one project folder and never discards research."""
 import importlib.util
 from pathlib import Path
 
@@ -8,39 +8,120 @@ routine_ctl = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(routine_ctl)
 
 
-def _worktree_add_args(monkeypatch, tmp_path, local: str, remote: str) -> list:
-    calls = []
+import subprocess
 
-    def fake_git(*args, cwd=None, check=True):
-        calls.append(args)
-        if args[:2] == ("branch", "--list"):
-            return local
-        if args[:3] == ("branch", "-r", "--list"):
-            return remote
-        return ""
+import pytest
 
-    monkeypatch.setattr(routine_ctl, "git", fake_git)
-    monkeypatch.setattr(routine_ctl, "WT", tmp_path / "missing-worktree")
+BRANCH = routine_ctl.BRANCH
+
+
+def _git(repo: Path, *args: str) -> str:
+    return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True).stdout.strip()
+
+
+@pytest.fixture
+def folder(tmp_path, monkeypatch) -> Path:
+    """A project folder cloned from a bare origin, on main, with one commit."""
+    origin = tmp_path / "origin.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(origin)], check=True)
+    repo = tmp_path / "project"
+    subprocess.run(["git", "clone", "-q", str(origin), str(repo)], check=True, capture_output=True)
+    _git(repo, "config", "user.email", "fixture@example.invalid")
+    _git(repo, "config", "user.name", "Fixture")
+    _git(repo, "checkout", "-q", "-b", "main")
+    (repo / "notes.txt").write_text("base\n")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-qm", "base")
+    _git(repo, "push", "-q", "-u", "origin", "main")
+    monkeypatch.setattr(routine_ctl, "MAIN", repo)
+    monkeypatch.setattr(routine_ctl, "GIT", "git")
     monkeypatch.setattr(routine_ctl, "open_pr", lambda: None)
-    monkeypatch.setattr(routine_ctl.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": 0})())
-    routine_ctl.sync()
-    return next(a for a in calls if a[:2] == ("worktree", "add"))
+    return repo
 
 
-def test_pushed_branch_is_used_when_no_local_branch(monkeypatch, tmp_path):
+def test_sync_switches_the_one_folder_and_done_returns_it(folder):
+    out = routine_ctl.sync()
+    assert _git(folder, "rev-parse", "--abbrev-ref", "HEAD") == BRANCH
+    assert out["action"] == "fast-forwarded to origin/main"
+    assert _git(folder, "worktree", "list").count("\n") == 0, "the routine must not add a worktree"
+    assert _git(folder, "status", "--porcelain") == "", "state files belong inside the git directory"
+    assert routine_ctl.done() == "back on main"
+    assert _git(folder, "rev-parse", "--abbrev-ref", "HEAD") == "main"
+
+
+def test_sync_refuses_a_folder_with_uncommitted_changes(folder):
+    (folder / "notes.txt").write_text("work in progress\n")
+    with pytest.raises(SystemExit, match="uncommitted changes"):
+        routine_ctl.sync()
+    assert _git(folder, "rev-parse", "--abbrev-ref", "HEAD") == "main"
+    assert (folder / "notes.txt").read_text() == "work in progress\n"
+
+
+def test_pushed_branch_is_used_when_no_local_branch(folder):
     # The open PR's commits live on origin/<branch>; starting from main would drop them.
-    args = _worktree_add_args(monkeypatch, tmp_path, local="", remote="origin/routine/site-research")
-    assert args[-1] == "origin/routine/site-research" and "--track" in args
+    _git(folder, "checkout", "-q", "-b", BRANCH)
+    (folder / "research.txt").write_text("pushed research\n")
+    _git(folder, "add", ".")
+    _git(folder, "commit", "-qm", "research")
+    _git(folder, "push", "-q", "origin", BRANCH)
+    pushed = _git(folder, "rev-parse", "HEAD")
+    _git(folder, "checkout", "-q", "main")
+    _git(folder, "branch", "-q", "-D", BRANCH)
+    routine_ctl.sync()
+    assert _git(folder, "rev-parse", "HEAD") == pushed
+    assert _git(folder, "rev-parse", "--abbrev-ref", "HEAD") == BRANCH
 
 
-def test_local_branch_wins(monkeypatch, tmp_path):
-    args = _worktree_add_args(monkeypatch, tmp_path, local="routine/site-research", remote="origin/routine/site-research")
-    assert args[-1] == "routine/site-research" and "-b" not in args
+def test_diverged_research_with_no_pull_request_stops_and_hands_the_folder_back(folder):
+    _git(folder, "checkout", "-q", "-b", BRANCH)
+    (folder / "research.txt").write_text("unmerged research\n")
+    _git(folder, "add", ".")
+    _git(folder, "commit", "-qm", "research")
+    kept = _git(folder, "rev-parse", "HEAD")
+    _git(folder, "checkout", "-q", "main")
+    (folder / "notes.txt").write_text("main moved\n")
+    _git(folder, "commit", "-qam", "main moves")
+    _git(folder, "push", "-q", "origin", "main")
+    with pytest.raises(SystemExit, match="never discard research"):
+        routine_ctl.sync()
+    assert _git(folder, "rev-parse", BRANCH) == kept
+    assert _git(folder, "rev-parse", "--abbrev-ref", "HEAD") == "main"
 
 
-def test_main_when_branch_exists_nowhere(monkeypatch, tmp_path):
-    args = _worktree_add_args(monkeypatch, tmp_path, local="", remote="")
-    assert args[-1] == "origin/main"
+def test_a_clean_legacy_worktree_is_removed_and_a_dirty_one_stops_the_run(folder):
+    old = folder / routine_ctl.LEGACY_WORKTREE
+    _git(folder, "worktree", "add", "-q", "-b", BRANCH, str(old), "main")
+    (old / "notes.txt").write_text("unsaved research\n")
+    with pytest.raises(SystemExit, match="never discard research"):
+        routine_ctl.sync()
+    assert old.exists()
+    _git(old, "checkout", "--", "notes.txt")
+    routine_ctl.sync()
+    assert not old.exists()
+    assert _git(folder, "rev-parse", "--abbrev-ref", "HEAD") == BRANCH
+
+
+def test_sync_stops_when_the_remote_history_was_rewritten(folder, tmp_path):
+    _git(folder, "branch", BRANCH, "main")  # a routine branch that predates the rewrite
+    other = tmp_path / "rewritten"
+    subprocess.run(["git", "init", "-q", "-b", "main", str(other)], check=True)
+    _git(other, "config", "user.email", "fixture@example.invalid")
+    _git(other, "config", "user.name", "Fixture")
+    (other / "notes.txt").write_text("rewritten\n")
+    _git(other, "add", ".")
+    _git(other, "commit", "-qm", "rewritten base")
+    _git(other, "push", "-q", "--force", _git(folder, "remote", "get-url", "origin"), "main")
+    with pytest.raises(SystemExit, match="shares no history"):
+        routine_ctl.sync()
+    assert _git(folder, "rev-parse", "--abbrev-ref", "HEAD") == "main"
+    assert (folder / "notes.txt").read_text() == "base\n"
+
+
+def test_the_clock_is_kept_inside_the_git_directory(folder, capsys):
+    routine_ctl.clock("start")
+    routine_ctl.clock("status")
+    assert "research ok" in capsys.readouterr().out
+    assert _git(folder, "status", "--porcelain") == ""
 
 
 def test_dossier_conflict_is_resolved_by_union(tmp_path, monkeypatch):
@@ -67,7 +148,7 @@ def test_dossier_conflict_is_resolved_by_union(tmp_path, monkeypatch):
     write(["A", "C"])
     git("commit", "-qam", "main", cwd=repo)
     git("checkout", "-q", "branch", cwd=repo)
-    monkeypatch.setattr(routine_ctl, "WT", repo)
+    monkeypatch.setattr(routine_ctl, "MAIN", repo)
     monkeypatch.setattr(routine_ctl, "GIT", "git")
     from scripts import site_research
     monkeypatch.setattr(site_research, 'write_payload',
@@ -107,7 +188,7 @@ def test_same_site_changed_on_both_sides_is_not_silently_overwritten(tmp_path, m
     write("main correction")
     git("commit", "-qam", "main", cwd=repo)
     git("checkout", "-q", "branch", cwd=repo)
-    monkeypatch.setattr(routine_ctl, "WT", repo)
+    monkeypatch.setattr(routine_ctl, "MAIN", repo)
     monkeypatch.setattr(routine_ctl, "GIT", "git")
     base = git("merge-base", "HEAD", "main", cwd=repo)
     assert subprocess.run(["git", "-C", str(repo), "merge", "--no-edit", "main"], capture_output=True).returncode
@@ -154,7 +235,7 @@ def test_disjoint_merge_preserves_deliberate_item_deletion(tmp_path, monkeypatch
     write([a, updated_b])
     git('commit', '-qam', 'correct second site')
     git('checkout', '-q', 'branch')
-    monkeypatch.setattr(routine_ctl, 'WT', repo)
+    monkeypatch.setattr(routine_ctl, 'MAIN', repo)
     monkeypatch.setattr(routine_ctl, 'GIT', 'git')
     monkeypatch.setattr(routine_ctl, 'PY', sys.executable)
     # Route research validation to the fixture corpus, never the live data.

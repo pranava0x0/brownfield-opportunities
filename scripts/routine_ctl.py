@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Deterministic steps of the daily research routine.
 
-  sync                 fetch, make sure the routine worktree exists, and bring
-                       routine/site-research up to date (never discards
-                       unmerged research). Prints JSON: pr, age_days, action.
+  sync                 fetch, switch the project folder to routine/site-research
+                       and bring it up to date (never discards unmerged research,
+                       refuses when the folder has uncommitted changes).
+                       Prints JSON: pr, age_days, action.
+  done                 switch the folder back to the branch it was on before sync.
   comments             list review comments on the open PR that have no reply
                        starting "Fixed in" or "Not changed:".
   reply ID TEXT        reply to review comment ID.
@@ -12,6 +14,11 @@
                        answered, CI is green and local checks pass; --merge then
                        merges with a merge commit.
   clock start|status   start the 25-minute clock / print elapsed minutes and phase.
+
+The routine works in the one project folder. It makes no worktree or second
+clone; `sync` removes the worktree older versions made, once that is clean.
+Its clock and the branch to return to are kept inside the git directory, so
+the folder itself gains no files.
 
 Run from anywhere; paths come from this file's location.
 """
@@ -24,27 +31,38 @@ import sys
 import time
 from pathlib import Path
 
-MAIN = Path(__file__).resolve().parent.parent
-WT = MAIN / ".claude" / "worktrees" / "routine-site-research"
+CODE = Path(__file__).resolve().parent.parent
+MAIN = CODE  # the one project folder; tests point this at a scratch repository
+LEGACY_WORKTREE = Path(".claude") / "worktrees" / "routine-site-research"
 BRANCH = "routine/site-research"
 REPO = "pranava0x0/brownfield-opportunities"
 GIT = "/Library/Developer/CommandLineTools/usr/bin/git"
 GH = str(Path.home() / ".local" / "bin" / "gh")
 PY = str(MAIN / ".venv" / "bin" / "python")
 CLOSEOUT_DAYS = 3
-CLOCK = WT / ".routine-clock"
+CLOCK = "routine-clock"
+PREVIOUS = "routine-previous-branch"
 PHASES = [(14, "research ok"), (18, "no new research: finish checks"), (25, "wrap up now"), (999, "over budget: stop")]
 
 
-def run(*cmd: str, cwd: Path = MAIN, check: bool = True) -> str:
-    out = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+def run(*cmd: str, cwd: Path | None = None, check: bool = True) -> str:
+    out = subprocess.run(cmd, cwd=cwd or MAIN, capture_output=True, text=True)
     if check and out.returncode:
         raise SystemExit(f"$ {' '.join(cmd)}\n{out.stderr.strip()}")
     return out.stdout.strip()
 
 
-def git(*args: str, cwd: Path = WT, check: bool = True) -> str:
-    return run(GIT, "-C", str(cwd), *args, check=check)
+def git(*args: str, cwd: Path | None = None, check: bool = True) -> str:
+    return run(GIT, "-C", str(cwd or MAIN), *args, check=check)
+
+
+def state_file(name: str) -> Path:
+    return Path(git("rev-parse", "--absolute-git-dir")) / name
+
+
+def dirty(cwd: Path | None = None) -> bool:
+    """Uncommitted changes to tracked files. Untracked files do not move with a branch switch."""
+    return bool(git("status", "--porcelain", "--untracked-files=no", cwd=cwd))
 
 
 def open_pr() -> dict | None:
@@ -62,7 +80,7 @@ DOSSIERS = "docs/data/site-research.json"
 
 
 def _dossiers(rev: str) -> dict[str, dict]:
-    return {d["id"]: d for d in json.loads(git("show", f"{rev}:{DOSSIERS}", cwd=WT))["sites"]}
+    return {d["id"]: d for d in json.loads(git("show", f"{rev}:{DOSSIERS}"))["sites"]}
 
 
 def resolve_merge_conflict(base: str) -> str:
@@ -71,9 +89,9 @@ def resolve_merge_conflict(base: str) -> str:
     replace the branch's changed dossiers exactly. Ordinary research ingestion
     unions history, which would undo deliberate deletions in a corrected dossier.
     Any other conflicting file is a human decision: abort and say so."""
-    unmerged = set(git("diff", "--name-only", "--diff-filter=U", cwd=WT).split())
+    unmerged = set(git("diff", "--name-only", "--diff-filter=U").split())
     if unmerged != {DOSSIERS}:
-        git("merge", "--abort", check=False, cwd=WT)
+        git("merge", "--abort", check=False)
         return f"MERGE CONFLICT in {sorted(unmerged)}: aborted; the PR stays conflicting, report it"
     ours, theirs_base = _dossiers("HEAD"), _dossiers(base)
     changed = [d for i, d in ours.items() if d != theirs_base.get(i)]
@@ -82,48 +100,86 @@ def resolve_merge_conflict(base: str) -> str:
     if both:
         # site_research.merge() lets the incoming copy win on equal dates, which would
         # silently revert a same-day correction on main (PR #44 review).
-        git("merge", "--abort", check=False, cwd=WT)
+        git("merge", "--abort", check=False)
         return f"MERGE CONFLICT: main and the branch both changed {both}: aborted; resolve those dossiers deliberately"
-    git("checkout", "--theirs", DOSSIERS, cwd=WT)
+    git("checkout", "--theirs", DOSSIERS)
     # Same-site edits were ruled out above, so these complete branch versions
     # are authoritative; do not re-ingest them through the history union.
     for d in changed:
         main_now[d["id"]] = d
-    if str(MAIN) not in sys.path:
-        sys.path.insert(0, str(MAIN))
+    if str(CODE) not in sys.path:
+        sys.path.insert(0, str(CODE))
     from scripts.site_research import write_payload
-    write_payload(list(main_now.values()), WT / DOSSIERS)
-    run(PY, "scripts/site_research.py", "validate", cwd=WT)
-    git("add", DOSSIERS, cwd=WT)
-    git("commit", "-m", "Merge origin/main into routine/site-research (union of dossiers)", cwd=WT)
+    write_payload(list(main_now.values()), MAIN / DOSSIERS)
+    run(PY, "scripts/site_research.py", "validate")
+    git("add", DOSSIERS)
+    git("commit", "-m", "Merge origin/main into routine/site-research (union of dossiers)")
     return f"merged origin/main; re-added {len(changed)} dossiers over main's file"
 
 
+def retire_legacy_worktree() -> None:
+    """Older versions kept a second copy of the project in a worktree. Remove it
+    once it holds nothing uncommitted; its commits stay on the branch."""
+    old = MAIN / LEGACY_WORKTREE
+    if not old.exists():
+        return
+    if git("status", "--porcelain", cwd=old):
+        raise SystemExit(f"{LEGACY_WORKTREE} has uncommitted changes: stop and report, never discard research")
+    git("worktree", "remove", str(old))
+
+
+def enter_branch() -> None:
+    """Put the project folder on the routine branch and remember where it was."""
+    here = git("rev-parse", "--abbrev-ref", "HEAD")
+    if here == BRANCH:
+        return
+    state_file(PREVIOUS).write_text(git("rev-parse", "HEAD") if here == "HEAD" else here)
+    # Local branch, else the pushed branch (the open PR's commits), else main.
+    if git("branch", "--list", BRANCH):
+        git("checkout", BRANCH)
+    elif git("branch", "-r", "--list", f"origin/{BRANCH}"):
+        git("checkout", "--track", "-b", BRANCH, f"origin/{BRANCH}")
+    else:
+        git("checkout", "--no-track", "-b", BRANCH, "origin/main")
+
+
+def done() -> str:
+    """Return the folder to the branch it was on before sync."""
+    marker = state_file(PREVIOUS)
+    if not marker.exists():
+        return "the folder was already on the routine branch; left as it is"
+    if dirty():
+        raise SystemExit("uncommitted changes on the routine branch: commit them or stop and report")
+    previous = marker.read_text().strip()
+    git("checkout", previous)
+    marker.unlink()
+    return f"back on {previous}"
+
+
 def sync() -> dict:
-    git("fetch", "origin", "--prune", cwd=MAIN)
-    if not WT.exists():
-        # Local branch, else the pushed branch (the open PR's commits), else main.
-        if git("branch", "--list", BRANCH, cwd=MAIN):
-            args = ["worktree", "add", str(WT), BRANCH]
-        elif git("branch", "-r", "--list", f"origin/{BRANCH}", cwd=MAIN):
-            args = ["worktree", "add", "--track", "-b", BRANCH, str(WT), f"origin/{BRANCH}"]
-        else:
-            args = ["worktree", "add", "-b", BRANCH, str(WT), "origin/main"]
-        git(*args, cwd=MAIN)
+    git("fetch", "origin", "--prune")
+    if dirty():
+        raise SystemExit("the project folder has uncommitted changes: stop and report, the routine never moves work in progress")
+    retire_legacy_worktree()
+    enter_branch()
+    if not git("merge-base", "HEAD", "origin/main", check=False):
+        done()
+        raise SystemExit("this folder shares no history with origin/main (the remote was rewritten): "
+                         "stop and report; the folder must be reset to origin first")
     pr = open_pr()
-    git("checkout", BRANCH)
     if pr:
         base = git("merge-base", "HEAD", "origin/main")
-        if subprocess.run([GIT, "-C", str(WT), "merge", "--no-edit", "origin/main"], capture_output=True).returncode:
+        if subprocess.run([GIT, "-C", str(MAIN), "merge", "--no-edit", "origin/main"], capture_output=True).returncode:
             action = resolve_merge_conflict(base)
         else:
             action = "merged origin/main into the PR branch"
-    elif subprocess.run([GIT, "-C", str(WT), "merge", "--ff-only", "origin/main"], capture_output=True).returncode == 0:
+    elif subprocess.run([GIT, "-C", str(MAIN), "merge", "--ff-only", "origin/main"], capture_output=True).returncode == 0:
         action = "fast-forwarded to origin/main"
     elif not git("log", "--oneline", "origin/main..HEAD"):
         git("reset", "--hard", "origin/main")
         action = "reset to origin/main (branch had no unmerged commits)"
     else:
+        done()
         raise SystemExit("branch has commits not in main and no open PR: stop and report, never discard research")
     return {"pr": pr and pr["number"], "age_days": pr and round(age_days(pr), 2), "action": action}
 
@@ -147,7 +203,7 @@ def local_checks() -> list[str]:
     ]
     failed = []
     for c in cmds:
-        if subprocess.run(c, cwd=WT, capture_output=True).returncode:
+        if subprocess.run(c, cwd=MAIN, capture_output=True).returncode:
             failed.append(" ".join(c[1:]))
     return failed
 
@@ -180,10 +236,10 @@ def closeout(merge: bool) -> int:
 
 def clock(action: str) -> None:
     if action == "start":
-        CLOCK.write_text(str(int(time.time())))
+        state_file(CLOCK).write_text(str(int(time.time())))
         print("clock started")
         return
-    minutes = (time.time() - int(CLOCK.read_text())) / 60
+    minutes = (time.time() - int(state_file(CLOCK).read_text())) / 60
     phase = next(p for limit, p in PHASES if minutes < limit)
     print(f"{minutes:.1f} min · {phase}")
 
@@ -207,6 +263,8 @@ def main(argv: list[str]) -> int:
         return 1 if failed else 0
     elif cmd == "closeout":
         return closeout("--merge" in argv)
+    elif cmd == "done":
+        print(done())
     elif cmd == "clock":
         clock(argv[1] if len(argv) > 1 else "status")
     else:
