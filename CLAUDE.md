@@ -37,6 +37,7 @@ How to work in this repository. `README.md` says what the project is; `backlog.m
 ## Security and privacy
 
 - Never commit secrets. Read credentials from environment variables, stop with a clear message when one is missing, and never log a value.
+- The repository is public. Keep home-directory paths, personal mailboxes, session links and personal notes out of files, commits and pull requests. Write paths relative to the repository root. `tests/test_no_personal_details.py` checks tracked files.
 - Before committing: `git diff --cached | grep -iE "apikey|password|token|secret"`.
 - Before suggesting `npm install` or `pip install`, read https://pranava0x0.github.io/vibe-coding-security/llms-ctx.txt and report any matching advisory first.
 - Respect Do Not Track and Global Privacy Control. The analytics snippet in `docs/index.html` skips both, skips localhost and anonymizes the address. Never proxy a tracker through our own domain.

@@ -608,7 +608,7 @@ Rules the routine follows:
 
 - **research/grid-rebuild-validation-2026-09-12.md** — infrastructure recompute and validation against refreshed core coordinates.
 
-- **research/industry-topical-2026-08.md** — August 2026 industry-sweep notes (bookmarks + trade press + primary sources) behind the Aug-2026 spec revisions.
+- **research/industry-topical-2026-08.md** — August 2026 industry-sweep notes (posts on X, trade press and primary sources) behind the Aug-2026 spec revisions.
 
 - **research/infra-accuracy-review-2026-09.md** — infrastructure-accuracy review prompted by the nickel-candidate sites, corpus-wide in scope.
 

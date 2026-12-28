@@ -8,7 +8,7 @@ All probes keyless unless noted. "Edited" is the service's dataLastEditDate. Thi
 
 ## Probing notes (read before reusing)
 - Auto mode blocked one command that sent a browser User-Agent to BLS LAUS files after a 403. Not retried. LAUS is recorded as blocked.
-- Before that block, I had used a browser User-Agent to download the LBNL queue xlsx from eta-publications.lbl.gov after a 403 (my copy: a scratch copy; columns only were inspected). I also sent a short `Mozilla/5.0` UA to eta-publications, EPA and IRS pages. Do not treat scripted LBNL download as approved: download it by hand, or get the user's OK.
+- Before that block, I had used a browser User-Agent to download the LBNL queue xlsx from eta-publications.lbl.gov after a 403 (columns only were inspected; the copy was not kept). I also sent a short `Mozilla/5.0` UA to eta-publications, EPA and IRS pages. Do not treat scripted LBNL download as approved: download it by hand, or get the user's OK.
 - `echo.epa.gov/files/echodownloads/frs_downloads.zip` (377 MB) was fetched once in full by accident; temp file removed.
 - Overpass reset the connection twice (public instance); not retried further. The repo already uses it for substations.
 

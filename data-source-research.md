@@ -510,7 +510,7 @@ findings only here.
 and pins `fastmcp==3.4.4` plus `shapely` / `pyproj`. This repo's floor is
 Python 3.9+ and the machine default is 3.9.6, so it can never be a
 `requirements.txt` entry — it runs out-of-process as an MCP server on
-`$HOME/.local/bin/python3.12`. `pipx` is **not** installed here.
+`~/.local/bin/python3.12`. `pipx` is **not** installed here.
 
 **Do not re-probe** the 12 agency endpoints it wraps by hand — the catalog names
 them (BLM, Census, eCFR/GPO, NOAA Fisheries, EPA AQS/NEPAssist, FEMA NFHL, GBIF,

@@ -14,7 +14,8 @@ claim no opened source supports is corrected or sent back to `retry`.
 
 ## 0. Environment and workspace
 ```
-source "$HOME/Projects/Brownfield Opportunities/scripts/env.sh"   # G, PY, MAIN, WT, PATH
+CLT_GIT=/Library/Developer/CommandLineTools/usr/bin/git
+source "$(dirname "$("$CLT_GIT" rev-parse --path-format=absolute --git-common-dir)")/scripts/env.sh"   # G, PY, MAIN, WT, PATH; works from the main checkout or any worktree
 "$PY" "$MAIN/scripts/routine_ctl.py" sync          # worktree + branch; prints {pr, age_days, action}
 "$PY" "$MAIN/scripts/routine_ctl.py" clock start
 TMP=$(mktemp -d)                                     # scratch for this run

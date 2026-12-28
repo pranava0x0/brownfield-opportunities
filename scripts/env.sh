@@ -1,5 +1,5 @@
 # Source this before running project commands on this Mac:
-#   source "$HOME/Projects/Brownfield Opportunities/scripts/env.sh"
+#   source scripts/env.sh        (from the main checkout)
 # /usr/bin/git and /usr/bin/python3 fail until the Xcode license is accepted,
 # so use the Command Line Tools git and the project venv instead.
 MAIN="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)"
