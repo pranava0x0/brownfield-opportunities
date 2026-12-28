@@ -54,7 +54,7 @@ How to work in this repository. `README.md` says what the project is; `backlog.m
 ## Git
 
 - Before starting: `git fetch origin --prune`, then look at `git log --oneline -5 origin/main`, open pull requests and recent branches. Base work on the newest of these.
-- `origin/main` was force-rewritten on 2026-07-09. If local `main` has diverged, confirm `git diff --stat main origin/main` is empty before resetting to it.
+- `origin/main` was force-rewritten on 2026-07-09 and again on 2026-12-28, when every branch was rewritten to remove personal details. If local `main` has diverged, confirm `git diff --stat main origin/main` is empty before resetting to it.
 - Commit small, focused changes at natural checkpoints. Say what changed and why.
 - Never commit large binaries, downloaded data or keys.
 
