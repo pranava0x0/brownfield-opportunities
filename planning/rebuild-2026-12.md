@@ -96,5 +96,5 @@ Done on 2026-12-28:
 
 Remaining:
 
-- Open-land estimate: 8,464 of 11,580 eligible sites are in `land-cover.json`. `python3 scripts/build_land_cover.py` fetches the rest; every response is cached.
+- Open-land estimate: all 11,577 eligible sites are in `land-cover.json` (11,563 inventory sites and 14 installations). Land cover is missing for 582 of them, mostly in Alaska, Hawaii and the territories, which have building counts only.
 - State power prices: EIA refuses scripted downloads.
