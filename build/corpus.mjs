@@ -14,7 +14,7 @@ export const DATA = process.env.ATLAS_DATA_DIR || path.join(ROOT, "docs", "data"
 const PROGRAM_FILES = ["sites.json", "epa-acres.json", "dod-fuds.json", "dod-brac.json"];
 // Enrichment files joined by site id. Optional ones are skipped when absent.
 const ENRICHMENT = [
-  ["infra-proximity.json", true], ["water-proximity.json", true], ["port-proximity.json", true],
+  ["infra-proximity.json", true], ["water-proximity.json", true], ["water-bodies.json", false], ["low-flow.json", false], ["port-access.json", false], ["port-proximity.json", true],
   ["parcel-owner.json", true], ["eia-retired-plants.json", true], ["planned-retirements-proximity.json", true],
   ["fema-nri.json", true], ["opportunity-zone.json", true], ["ira-energy-community.json", true],
   ["iso-rto.json", true], ["tribal-areas.json", true], ["coord-quality.json", true], ["acreage-flags.json", true],
@@ -105,6 +105,7 @@ const place = s => (typeof s === "string" && s.trim() && !SENTINEL.test(s.trim()
 // ---- land ---------------------------------------------------------------------
 // acres: the best recorded area. land: the part of it that is open, where a
 // land-cover estimate exists; large-site uses read `land`.
+const BROWNFIELD_ACRES_CHECK = 640;
 function landOf(s) {
   const approx = (s.coord_flags || []).some(f => APPROX_POINT.has(f));
   let acres = null, src = null;
@@ -112,11 +113,18 @@ function landOf(s) {
   else if (s.acreage_flag === "water_or_plume") acres = null;      // a plume or waterway: no source's area is a property
   else if (num(s.epa_acres) && s.epa_acres > 0 && !s.epa_acres_flag) [acres, src] = [s.epa_acres, "EPA RE-Powering 2022"];
   else if (num(s.parcel_acreage) && s.parcel_acreage > 0 && !approx) [acres, src] = [s.parcel_acreage, "county parcel"];
+  // EPA's brownfield acreage is typed in by grantees and holds unit errors: a dry cleaner at 13,000 acres,
+  // a city's whole boundary. Past one square mile it needs a county parcel that agrees within a factor of two.
+  let doubt = null;
+  if (s.program === "brownfield" && acres > BROWNFIELD_ACRES_CHECK && src !== "county parcel") {
+    const p = !approx && num(s.parcel_acreage) ? s.parcel_acreage : null;
+    if (!(p && p >= acres / 2 && p <= acres * 2)) { doubt = acres; acres = null; src = null; }
+  }
   let land = acres, basis = acres == null ? null : "record";
   if (acres != null && num(s.open_acres) && num(s.frame_acres) && Math.abs(s.frame_acres - acres) / acres < 0.25) {
     land = Math.min(acres, s.open_acres); basis = "open";
   }
-  return {acres, acres_src: src, land, land_basis: basis};
+  return {acres, acres_src: src, land, land_basis: basis, acres_doubt: doubt};
 }
 
 // ---- cleanup status ---------------------------------------------------------------
@@ -158,7 +166,8 @@ function bandOf(s) {
 }
 
 const KIND_LABEL = {superfund: "Superfund site", brownfield: "Brownfield grant property", fuds: "Former defense site",
-  brac: "Closed military base", coal: "Coal plant", industrial: "Closed industrial plant"};
+  brac: "Closed military base", coal: "Coal plant", industrial: "Closed industrial plant",
+  military: "Military installation offering land", nuclear: "Nuclear plant site", doe: "Department of Energy land unit"};
 export const PROGRAMS = Object.keys(KIND_LABEL);
 export const programLabel = p => KIND_LABEL[p] || p;
 
@@ -171,7 +180,7 @@ const FAR = 9999;
 const far = (s, file, field, v) => num(v) ? v
   : (((s._joined && s._joined.has(file)) || (s._checked && s._checked.has(field))) && !(s._cleared && s._cleared.has(field)) ? FAR : null);
 const OVERLAY_CHECKED = ["transmission_mi", "transmission_69kv_mi", "transmission_115kv_mi", "transmission_230kv_mi", "rail_mi", "highway_mi",
-  "gas_pipeline_mi", "power_plant_mi", "rail_net_mi", "class1_rail_mi", "intermodal_mi", "interstate_mi", "cargo_airport_mi", "ix_mi", "pop_center_mi"];
+  "gas_pipeline_mi", "power_plant_mi", "rail_net_mi", "class1_rail_mi", "intermodal_mi", "interstate_mi", "cargo_airport_mi", "ix_mi", "pop_center_mi", "dock_mi", "deep_dock_mi"];
 
 export function toFacts(s) {
   const L = landOf(s);
@@ -213,12 +222,24 @@ export function toFacts(s) {
     rail1_mi: far(s, "rail-network.json", "class1_rail_mi", s.class1_rail_mi),
     rail_owner: (num(s.rail_net_mi) && num(s.class1_rail_mi) && s.class1_rail_mi <= s.rail_net_mi + 0.1 ? s.class1_rail_owner : s.rail_owner) || null,
     ramp_mi: far(s, "freight-access.json", "intermodal_mi", s.intermodal_mi), ramp_name: s.intermodal_name || null,
+    // Measured to cargo docks, where freight is handled. The principal-port file places a port at the
+    // centre of a large polygon, which was up to ten miles from its terminals.
+    dock_mi: far(s, "port-access.json", "dock_mi", s.dock_mi), dock_name: s.dock_name || null, dock_port: s.dock_port || null,
+    dock_depth: s.dock_depth_ft, dock_n5: s.dock_count_5mi,
+    deep_mi: far(s, "port-access.json", "deep_dock_mi", s.deep_dock_mi), deep_name: s.deep_dock_name || null, deep_depth: s.deep_dock_depth_ft,
     port_mi: far(s, "port-proximity.json", "port_mi", s.port_mi), port_name: s.port_name || null,
     yard_mi: far(s, "port-proximity.json", "shipyard_mi", s.shipyard_mi), yard_name: s.shipyard_name || null,
     airport_mi: far(s, "freight-access.json", "cargo_airport_mi", s.cargo_airport_mi), airport_name: s.cargo_airport_name || null,
     // water
     gage_mi: s.water_gage_mi, flow_cfs: s.water_flow_cfs, gage_name: s.water_gage_name || null,
     river_mi: far(s, "water-proximity.json", "water_100cfs_gage_mi", s.water_100cfs_gage_mi), river_cfs: s.water_100cfs_flow_cfs,
+    // 7Q10: the lowest week of flow expected once in ten years. Published for about a third of gages.
+    river_low_cfs: s.water_100cfs_low_flow_cfs, low_cfs: s.low_flow_cfs,
+    // Lakes of 10 sq km or more, rivers wide enough to be mapped as areas, and tidal water.
+    water_mi: far(s, "water-bodies.json", "water_body_mi", s.water_body_mi), water_kind: s.water_body_kind || null,
+    water_name: s.water_body_name || null, water_sqkm: s.water_body_sqkm,
+    fresh_mi: far(s, "water-bodies.json", "fresh_water_mi", s.fresh_water_mi), fresh_kind: s.fresh_water_kind || null,
+    fresh_name: s.fresh_water_name || null,
     // hazards
     sfha: typeof s.in_sfha === "boolean" ? s.in_sfha : null, fz: s.flood_zone || null,
     nri: s.nri_risk_score, fire: RATING[s.nri_wildfire_rating] ?? null, drought: RATING[s.nri_drought_rating] ?? null,
@@ -243,6 +264,7 @@ export function toFacts(s) {
     in_reuse: typeof s.in_reuse === "string" ? /^yes/i.test(s.in_reuse) : null,
     fed: s.federal_facility_code === "Y" ? true : s.federal_facility_code === "N" ? false : null,
     fuds_elig: s.eligibility || null, fuds_status: s.fuds_status || null, component: s.component || null,
+    notes: s.notes && s.notes.length ? s.notes : null,
     owner: s.current_owner || null, owner_src: s.current_owner_source || null, parcel_id: s.parcel_id || null,
     // plant and industry records
     own_mw: s.coal_mw, plant_status: s.status || null, retire_year: s.retire_year, operator: s.operator || null,
@@ -267,6 +289,31 @@ function overlaySites() {
       _joined: new Set(p.line_mi != null ? ["infra-lines"] : [])});
   }
   for (const r of read("retired-industrial.json").sites) out.push({...r, program: "industrial"});
+  // Three curated sets. Each carries its researched notes to the site page.
+  const note = (label, text, url) => text ? {label, text: String(text), ...(url ? {url} : {})} : null;
+  for (const m of exists("ap1000-sites.json") ? read("ap1000-sites.json").sites : []) out.push({
+    id: `MIL-${m.id}`, program: "military", name: m.name, state: m.state, lat: m.lat, lon: m.lon,
+    acreage: m.developable_acreage, federal_facility_code: "Y", iso_rto: m.iso_rto,
+    notes: [
+      note("Land on offer", m.af_rflp_site ? `Air Force lease solicitation for about ${Math.round(m.af_rflp_acres).toLocaleString("en-US")} acres. ${m.af_rflp_detail || ""}`
+        : m.janus_site ? "On the Army's Janus shortlist of installations for a microreactor. The Army negotiates site use; no parcel is surveyed yet." : null, m.af_rflp_source_url),
+      note("Installation", `${Math.round(m.installation_acreage).toLocaleString("en-US")} acres in all; about ${Math.round(m.developable_acreage).toLocaleString("en-US")} judged developable (${m.developable_basis || "analyst estimate"}).`, m.acreage_source),
+      note("Water", m.water_note, m.water_source_url), note("Water rights", m.water_rights_note, m.water_rights_source_url),
+      note("Siting", m.siting_note), note("Workforce", m.workforce_note, m.workforce_source_url)].filter(Boolean)});
+  for (const n of exists("nuclear-civilian-sites.json") ? read("nuclear-civilian-sites.json").sites : []) out.push({
+    id: `NPP-${n.id}`, program: "nuclear", name: n.name, state: n.state, county: n.county, city: n.city, lat: n.lat, lon: n.lon,
+    current_owner: n.owner_operator, current_owner_source: "Plant operator of record", iso_rto: n.iso_rto,
+    notes: [note("Status", [n.status && n.status.replace(/_/g, " "), n.reactor_type, n.units_planned && n.mwe_per_unit ? `${n.units_planned} unit${n.units_planned > 1 ? "s" : ""} of ${n.mwe_per_unit} MW` : null].filter(Boolean).join(" · ")),
+      note("Notes", n.notes, n.nrc_url)].filter(Boolean)});
+  for (const [file, state] of [["hanford-e2e.json", "WA"], ["srs-e2e.json", "SC"], ["portsmouth-e2e.json", "OH"], ["paducah-e2e.json", "KY"], ["wipp-e2e.json", "NM"]]) {
+    if (!exists(file)) continue;
+    const d = read(file);
+    for (const u of d.parcels) out.push({
+      id: `DOE-${u.id}`, program: "doe", name: `${u.name} (${d.site_label})`, state, lat: u.lat, lon: u.lon,
+      acreage: u.approx_acres, federal_facility_code: "Y", coord_flags: ["low_precision"],
+      notes: [note("Status", u.status, u.source_url), note("Availability", u.availability), note("Land-use plan", u.clup_note),
+        ...(u.facility_fit || []).map(f => note(`Our reading for a ${({data_center: "data center", lwr_pwr: "large reactor", smr: "small reactor", microreactor: "microreactor"})[f.type] || f.type}`, `${f.fit}. ${f.rationale || ""}`))].filter(Boolean)});
+  }
   return out;
 }
 
@@ -291,11 +338,15 @@ export function loadCorpus() {
       for (const [k, v] of Object.entries(rec)) if (k !== "id" && k !== "program" && s[k] == null && v != null) s[k] = v;
     }
   }
-  if (exists("county-workforce.json")) {
-    const byId = new Map(extra.map(s => [s.id, s]));
-    for (const rec of read("county-workforce.json").overlay_sites || []) {
-      const s = byId.get(rec.id);
-      if (s) for (const [k, v] of Object.entries(rec)) if (k !== "id" && s[k] == null && v != null) s[k] = v;
+  // Files that also measured these sites keep them in `overlay_sites`.
+  const extraById = new Map(extra.map(s => [s.id, s]));
+  for (const [f] of ENRICHMENT) {
+    if (!exists(f)) continue;
+    for (const rec of read(f).overlay_sites || []) {
+      const s = extraById.get(rec.id);
+      if (!s) continue;
+      (s._joined = s._joined || new Set()).add(f);
+      for (const [k, v] of Object.entries(rec)) if (k !== "id" && s[k] == null && v != null) s[k] = v;
     }
   }
   const all = [...sites, ...extra];

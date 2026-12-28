@@ -684,3 +684,61 @@ area, Maine 503 of 898, after dropping right-of-way and blank-id polygons
 (Columbiana County's `39029-` polygon is 14,383 acres; Montgomery County `39113-ROW`;
 Maine `Road`). Both layers return those polygons for points that fall in a
 road or on an unparceled remainder.
+
+## §35 — Distance to water, and low flow (probed 2026-12-27)
+
+### 35.1 NHD polygons for distance to water. **WORKS** (built: `scripts/build_water_bodies.py`)
+
+`hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer`, no token, paging and
+`outStatistics` both work, about 50 requests in total.
+
+- **§34.2's two layers cover the lower 48 only.** Layers 7 (Area) and 10
+  (Waterbody) return `count: 0` for envelopes over Alaska, Hawaii and Puerto
+  Rico. Hawaii, PR, VI and the Pacific are layers **8** and **11**; Alaska
+  exists only in the large-scale layers **9** and **12** (numeric `ftype`:
+  445 ocean, 460 river, 390 lake).
+- **Great Lakes: covered.** Layer 10 has Superior, Huron, Erie, Ontario and
+  Michigan as single named polygons (Michigan 57,517 sq km).
+- **Tidal coast: covered.** Layer 7 `FTYPE='SeaOcean'` is 323 polygons and
+  includes San Francisco Bay, Puget Sound and Hampton Roads; the lower
+  tidal rivers continue as `StreamRiver`. No separate shoreline layer is needed.
+- **`AREASQKM>=10` on layer 10 is mostly not lakes.** Of 3,064 features, 1,796
+  are swamp, 84 playa, 7 ice, 33 intermittent lakes and 8 tailings, disposal or
+  evaporation ponds (FCodes 43604-43607). 1,136 are kept.
+- **Layer 7 is mostly not rivers.** Of 17,020 features, 5,387 are flood pools,
+  1,877 foreshore, 856 washes. `StreamRiver` is 6,984, and 2,007 of those are
+  under 0.05 sq km; the builder keeps rivers and canals of 0.5 sq km or more.
+- **Rivers have no names**: 3 of 6,984 `StreamRiver` polygons carry a
+  `GNIS_NAME`. Rivers and coast are split into pieces, so `AREASQKM` is the
+  size of a piece, not of the river.
+- **Layer 8 areas are sometimes near zero** (5.5e-07 on an ocean polygon); the
+  builder measures those from the rings.
+- **No coverage** at Kure, French Frigate Shoals, Baker, Howland, Palmyra, Chuuk
+  or Palau. Those sites are listed as not covered, not as dry.
+
+### 35.2 USGS low flow in bulk: StreamStats GageStats. **WORKS, with two traps** (built: `scripts/build_low_flow.py`)
+
+`https://streamstats.usgs.gov/gagestatsservices/`, no token. Totals are in the
+`x-usgswim-messages` response header.
+
+- `/stations?regressionTypes=M7D10Y&pageCount=50000` → 7,761 USGS stations with
+  a 7Q10 in one request; `M7D10YC` (regulated period) → 256. This filter works.
+- `/statistics?statisticGroups=4&pageCount=20000&page=N` → 149,041 low-flow
+  values in 8 pages. 7Q10 is `regressionTypeID` 92, regulated 1083, both in cfs.
+- **Trap 1: `/statistics` silently ignores every other filter.**
+  `regressionTypes` alone returns the full 1,906,089 rows; `regions` returns the
+  whole low-flow group. Both answer HTTP 200.
+- **Trap 2: its paging is unordered.** One full pass gave 149,041 rows but only
+  146,235 distinct ids. The builder repeats passes at other page sizes until the
+  distinct count equals the server's total (three passes, about 20 requests).
+- `pageCount=50000` or more on `/statistics` returns HTTP 500. `/statistictypes`
+  and the swagger paths are 404; `/regressiontypes`, `/regions` and `/citations`
+  work.
+- **Coverage is partial**: 3,102 of the 8,730 gages in `streamgages.json` have a
+  published 7Q10. A gage may have several from different reports; the builder
+  takes regulated first, then USGS-preferred, then the newest report. Reports
+  range over decades, so the year is kept per gage. One value was dropped for
+  exceeding its gage's mean flow (14315500).
+- NWIS `/stat/` (§34.1) reports daily, monthly and annual statistics, not 7Q10
+  (known from its interface, not re-probed); computing it would need daily values for
+  ~5,600 more gages, one gage at a time. Not attempted.

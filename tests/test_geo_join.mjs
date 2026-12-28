@@ -8,7 +8,7 @@ import path from "node:path";
 import test from "node:test";
 import {ArcGISError, Fetcher} from "../build/fetch.mjs";
 import {PointIndex, SegmentIndex, pointInRings} from "../build/geo.mjs";
-import {buildRecords, factsFor, loadLayer, polygonFacts} from "../build/join.mjs";
+import {buildRecords, factsFor, loadLayer, loadPoints, polygonFacts} from "../build/join.mjs";
 import {LAYERS, OUTPUTS} from "../build/layers.mjs";
 
 const LATITUDES = [25, 40, 48, 64], QUERIES = 2000, R = 3958.7613, RAD = Math.PI / 180;
@@ -230,9 +230,9 @@ test("cargo docks: freight stays; marinas, mooring, seafood, ferries and unused 
   const {isCargoDock} = await import("../build/layers.mjs");
   const dock = (PURPOSE, COMMODITIES = null, FAC_TYPE = "Dock") => isCargoDock({FAC_TYPE, PURPOSE, COMMODITIES});
   const COAL = "Coal,Lignite & Coal Coke", SAND = "Sand, Gravel, Stone, Rock, Limestone, Soil, Dredged Material";
-  for (const [p, c] of [["Receipt of alumina."], ["Occasional receipt and ship- ment of general cargo."], ["Mooring barges; and shipment of coal."],
+  for (const [p, c] of [["Receipt of alumina."], ["Occasional ship- ment of steel."], ["Mooring barges; and shipment of coal."],
     ["Receipt of seafood; shipment of grain."], [null, COAL], [null, `${SAND} | ${COAL}`], ["Bulk ferro alloys, scrap metal", COAL], ["Container Terminal."]]) assert.equal(dock(p, c), true, p || c);
-  for (const [p, c] of [["Not used.", COAL], ["Mooring vessels for repair.", COAL], ["Receipt of seafood; and mooring fishing vessels."], ["Landing for passenger-and-vehicular ferry.", COAL],
+  for (const [p, c] of [["Not used.", COAL], ["Not used; formerly receipt of coal.", COAL], ["Mooring vessels for repair.", COAL], ["Receipt of seafood; and mooring fishing vessels."], ["Landing for passenger-and-vehicular ferry.", COAL],
     ["Handling supplies for fishing vessels."], ["Bulk ferro alloys, scrap metal"], [null, SAND], [null, "Fish | Unknown or Not Elsewhere Classified"], [null, null]]) assert.equal(dock(p, c), false, p || c);
   assert.equal(dock("Receipt of coal.", COAL, "Marina"), false);
 });
@@ -242,4 +242,30 @@ test("cargo docks: a parent record is not counted on top of its berths", async (
   const rec = (id, LOC_DOCK, PARENT_OR_CHILD, PURPOSE) => ({id, LOC_DOCK, PARENT_OR_CHILD, PURPOSE, FAC_TYPE: "Dock", COMMODITIES: "Corn"});
   const ids = cargoDocks([rec(1, "a", "Parent"), rec(2, "a", "Child", "Shipment of grain."), rec(3, "b", "Parent"), rec(4, "b", "Child", "Not used."), rec(5, "c", "Parent"), rec(6, "a", null)]).map(r => r.id);
   assert.deepEqual(ids, [2, 5, 6]);
+});
+
+test("a nuclear plant is not its own nearest power plant, but its neighbours count", async () => {
+  const {LAYERS} = await import("../build/layers.mjs");
+  const {skip} = LAYERS["power-plant"].facts[0];
+  const site = name => ({program: "nuclear", name}), plant = (name, fuel = "nuclear") => ({name, fuel});
+  assert.ok(skip(plant("Donald C Cook"), site("Donald C. Cook"), () => 2));
+  assert.ok(skip(plant("Crane Clean Energy Center"), site("Three Mile Island Unit 1"), () => 0.24));
+  assert.ok(!skip(plant("TalenEnergy Susquehanna"), site("Bell Bend"), () => 1));
+  assert.ok(!skip(plant("Turkey Point", "natural gas"), site("Turkey Point Units 6 & 7"), () => 0.1));
+  assert.ok(!skip(plant("Columbia Generating Station"), {program: "doe", name: "Columbia corridor"}, () => 1));
+});
+
+test("overlay points: ids unique, curated sets carry their prefix", () => {
+  const n = {}; // loadPoints itself throws on a repeated id
+  for (const p of loadPoints("all")) n[p.program] = (n[p.program] || 0) + 1;
+  assert.ok(n.military >= 14 && n.nuclear >= 60 && n.doe >= 26, JSON.stringify(n));
+  for (const p of loadPoints("overlays")) assert.equal(p.id.slice(0, 4), {coal: "EIA-", industry: "GHGR", military: "MIL-", nuclear: "NPP-", doe: "DOE-"}[p.program], p.id);
+});
+
+test("the deep dock is the nearest one of 30 ft or more, not the nearest dock", async () => {
+  const at = (lon, name, depth) => ({lat: 40, lon, attrs: {name, depth}});
+  const layer = {...LAYERS["cargo-dock"], load: async () => ({retrievedAt: "x", features: [at(-90.01, "barge", 12), at(-90.02, "unknown", null), at(-90.1, "ship", 30), at(-90.2, "far", 45)]})};
+  const got = factsFor({id: "s", lat: 40, lon: -90}, layer, await loadLayer(layer, null));
+  assert.equal(got.dock_name, "barge");
+  assert.deepEqual([got.deep_dock_name, got.deep_dock_depth_ft, got.deep_dock_mi], ["ship", 30, 5.3]);
 });

@@ -4,7 +4,7 @@ What could each piece of contaminated or closed industrial land in the United St
 
 **Live:** https://pranava0x0.github.io/brownfield-opportunities/
 
-The atlas holds 47,661 sites: EPA Superfund sites, EPA brownfield grant properties, former defense sites, closed military bases, coal plants that have closed or will, and industrial plants that stopped reporting to EPA. It checks each one against what 20 kinds of project need, from utility solar and data centers to housing and parks, and shows the result with the reason and the source.
+The atlas holds 47,767 sites: EPA Superfund sites, EPA brownfield grant properties, former defense sites, closed military bases, coal plants that have closed or will, industrial plants that stopped reporting to EPA, nuclear plant sites, Energy Department land units and military installations offering land. It checks each one against what 20 kinds of project need, from utility solar and data centers to housing and parks, and shows the result with the reason and the source.
 
 ## How it answers
 

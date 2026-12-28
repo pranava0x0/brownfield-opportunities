@@ -28,7 +28,7 @@ class Server(http.server.ThreadingHTTPServer):
 
 
 GZIP = os.environ.get("SERVE_GZIP") == "1"
-COMPRESSIBLE = {".json", ".js", ".css", ".html", ".svg", ".txt", ".geojson"}
+COMPRESSIBLE = {".json", ".js", ".mjs", ".css", ".html", ".svg", ".txt", ".geojson"}
 _gz_cache: dict = {}
 
 

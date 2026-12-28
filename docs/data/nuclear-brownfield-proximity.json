@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-18T23:24:09.696880+00:00",
+  "generated_at": "2026-12-27T21:32:30.240624+00:00",
   "radius_mi": 50,
   "brownfield_dataset": "docs/data/sites.json (EPA Superfund NPL sites)",
   "records": [
@@ -609,8 +609,8 @@
       "nuclear_site_id": "vc-summer-sc",
       "nuclear_site_name": "V.C. Summer Units 2 & 3",
       "state": "SC",
-      "lat": 34.3997,
-      "lon": -81.3224,
+      "lat": 34.2983,
+      "lon": -81.3153,
       "inl_category": "dark_green",
       "nearby_brownfields": [
         {
@@ -623,31 +623,7 @@
           "program": "superfund",
           "npl_status": "Deleted from the Final NPL",
           "acreage": 1.7,
-          "distance_mi": 26.0
-        },
-        {
-          "id": "SCD980558316",
-          "name": "CAROLAWN, INC.",
-          "city": "FORT LAWN",
-          "state": "SC",
-          "lat": 34.688576,
-          "lon": -80.943201,
-          "program": "superfund",
-          "npl_status": "Currently on the Final NPL",
-          "acreage": 75.7,
-          "distance_mi": 29.4
-        },
-        {
-          "id": "SCD980558050",
-          "name": "TOWNSEND SAW CHAIN CO.",
-          "city": "PONTIAC",
-          "state": "SC",
-          "lat": 34.106002,
-          "lon": -80.834541,
-          "program": "superfund",
-          "npl_status": "Currently on the Final NPL",
-          "acreage": 90.2,
-          "distance_mi": 34.5
+          "distance_mi": 21.1
         },
         {
           "id": "SCD003362217",
@@ -659,7 +635,7 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 10.0,
-          "distance_mi": 36.3
+          "distance_mi": 29.9
         },
         {
           "id": "SCD980558043",
@@ -671,7 +647,19 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 154.5,
-          "distance_mi": 36.4
+          "distance_mi": 30.0
+        },
+        {
+          "id": "SCD980558050",
+          "name": "TOWNSEND SAW CHAIN CO.",
+          "city": "PONTIAC",
+          "state": "SC",
+          "lat": 34.106002,
+          "lon": -80.834541,
+          "program": "superfund",
+          "npl_status": "Currently on the Final NPL",
+          "acreage": 90.2,
+          "distance_mi": 30.5
         },
         {
           "id": "SCD980711394",
@@ -683,19 +671,19 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 2.6,
-          "distance_mi": 37.3
+          "distance_mi": 30.8
         },
         {
-          "id": "SCD991279324",
-          "name": "LEONARD CHEMICAL CO., INC.",
-          "city": "ROCK HILL",
+          "id": "SCD980558316",
+          "name": "CAROLAWN, INC.",
+          "city": "FORT LAWN",
           "state": "SC",
-          "lat": 34.85192,
-          "lon": -80.903868,
+          "lat": 34.688576,
+          "lon": -80.943201,
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
-          "acreage": 4.6,
-          "distance_mi": 39.3
+          "acreage": 75.7,
+          "distance_mi": 34.3
         },
         {
           "id": "SCD000622787",
@@ -707,7 +695,19 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 285.7,
-          "distance_mi": 42.9
+          "distance_mi": 37.1
+        },
+        {
+          "id": "SCD991279324",
+          "name": "LEONARD CHEMICAL CO., INC.",
+          "city": "ROCK HILL",
+          "state": "SC",
+          "lat": 34.85192,
+          "lon": -80.903868,
+          "program": "superfund",
+          "npl_status": "Currently on the Final NPL",
+          "acreage": 4.6,
+          "distance_mi": 44.8
         },
         {
           "id": "SCD980844005",
@@ -719,22 +719,10 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 9.5,
-          "distance_mi": 43.3
-        },
-        {
-          "id": "SCD980558142",
-          "name": "MEDLEY FARM DRUM DUMP",
-          "city": "GAFFNEY",
-          "state": "SC",
-          "lat": 34.981333,
-          "lon": -81.666438,
-          "program": "superfund",
-          "npl_status": "Currently on the Final NPL",
-          "acreage": 56.8,
-          "distance_mi": 44.7
+          "distance_mi": 49.5
         }
       ],
-      "nearby_count": 10
+      "nearby_count": 9
     },
     {
       "nuclear_site_id": "turkey-point-fl",
@@ -1251,8 +1239,8 @@
       "nuclear_site_id": "harris-nc",
       "nuclear_site_name": "Shearon Harris",
       "state": "NC",
-      "lat": 35.6311,
-      "lon": -79.0994,
+      "lat": 35.6334,
+      "lon": -78.9556,
       "inl_category": "light_green",
       "nearby_brownfields": [
         {
@@ -1265,7 +1253,7 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 52.0,
-          "distance_mi": 20.8
+          "distance_mi": 16.1
         },
         {
           "id": "NCD980557656",
@@ -1277,7 +1265,7 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 1.7,
-          "distance_mi": 24.6
+          "distance_mi": 17.8
         },
         {
           "id": "NCD003202603",
@@ -1289,43 +1277,31 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 9.8,
-          "distance_mi": 26.1
+          "distance_mi": 21.2
         },
         {
-          "id": "NCD980843346",
-          "name": "ABERDEEN PESTICIDE DUMPS",
-          "city": "ABERDEEN",
+          "id": "NCD986172526",
+          "name": "GURLEY PESTICIDE BURIAL",
+          "city": "SELMA",
           "state": "NC",
-          "lat": 35.133125,
-          "lon": -79.42635,
+          "lat": 35.528507,
+          "lon": -78.277927,
           "program": "superfund",
-          "npl_status": "Currently on the Final NPL",
-          "acreage": 56.9,
-          "distance_mi": 39.0
+          "npl_status": "Not on the NPL",
+          "acreage": 102.9,
+          "distance_mi": 38.8
         },
         {
-          "id": "NCD981927502",
-          "name": "GEIGY CHEMICAL CORP. (ABERDEEN PLANT)",
-          "city": "ABERDEEN",
+          "id": "NCD003188844",
+          "name": "CAROLINA TRANSFORMER CO.",
+          "city": "FAYETTEVILLE",
           "state": "NC",
-          "lat": 35.126123,
-          "lon": -79.406932,
+          "lat": 35.063126,
+          "lon": -78.845398,
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
-          "acreage": 2.3,
-          "distance_mi": 39.0
-        },
-        {
-          "id": "NCN000407447",
-          "name": "ABERDEEN CONTAMINATED GROUND WATER",
-          "city": "Aberdeen",
-          "state": "NC",
-          "lat": 35.118917,
-          "lon": -79.410496,
-          "program": "superfund",
-          "npl_status": "Currently on the Final NPL",
-          "acreage": 112.3,
-          "distance_mi": 39.5
+          "acreage": 4.6,
+          "distance_mi": 39.9
         },
         {
           "id": "NCD003188828",
@@ -1340,31 +1316,55 @@
           "distance_mi": 40.1
         },
         {
-          "id": "NCD003188844",
-          "name": "CAROLINA TRANSFORMER CO.",
-          "city": "FAYETTEVILLE",
+          "id": "NCD981927502",
+          "name": "GEIGY CHEMICAL CORP. (ABERDEEN PLANT)",
+          "city": "ABERDEEN",
           "state": "NC",
-          "lat": 35.063126,
-          "lon": -78.845398,
+          "lat": 35.126123,
+          "lon": -79.406932,
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
-          "acreage": 4.6,
-          "distance_mi": 41.8
+          "acreage": 2.3,
+          "distance_mi": 43.3
         },
         {
-          "id": "NCD986172526",
-          "name": "GURLEY PESTICIDE BURIAL",
-          "city": "SELMA",
+          "id": "NCD980843346",
+          "name": "ABERDEEN PESTICIDE DUMPS",
+          "city": "ABERDEEN",
           "state": "NC",
-          "lat": 35.528507,
-          "lon": -78.277927,
+          "lat": 35.133125,
+          "lon": -79.42635,
           "program": "superfund",
-          "npl_status": "Not on the NPL",
-          "acreage": 102.9,
-          "distance_mi": 46.7
+          "npl_status": "Currently on the Final NPL",
+          "acreage": 56.9,
+          "distance_mi": 43.6
+        },
+        {
+          "id": "NCN000407447",
+          "name": "ABERDEEN CONTAMINATED GROUND WATER",
+          "city": "Aberdeen",
+          "state": "NC",
+          "lat": 35.118917,
+          "lon": -79.410496,
+          "program": "superfund",
+          "npl_status": "Currently on the Final NPL",
+          "acreage": 112.3,
+          "distance_mi": 43.8
+        },
+        {
+          "id": "NC0001606250",
+          "name": "CRISTEX DRUM",
+          "city": "OXFORD",
+          "state": "NC",
+          "lat": 36.297329,
+          "lon": -78.60665,
+          "program": "superfund",
+          "npl_status": "Currently on the Final NPL",
+          "acreage": 23.6,
+          "distance_mi": 49.9
         }
       ],
-      "nearby_count": 9
+      "nearby_count": 10
     },
     {
       "nuclear_site_id": "south-texas-tx",
@@ -1405,34 +1405,10 @@
       "nuclear_site_id": "north-anna-va",
       "nuclear_site_name": "North Anna",
       "state": "VA",
-      "lat": 37.953,
-      "lon": -77.7895,
+      "lat": 38.06,
+      "lon": -77.7897,
       "inl_category": "light_green",
       "nearby_brownfields": [
-        {
-          "id": "VAD980539878",
-          "name": "H & H INC., BURN PIT",
-          "city": "FARRINGTON",
-          "state": "VA",
-          "lat": 37.724941,
-          "lon": -77.585463,
-          "program": "superfund",
-          "npl_status": "Currently on the Final NPL",
-          "acreage": 1.5,
-          "distance_mi": 19.3
-        },
-        {
-          "id": "VAD071040752",
-          "name": "RENTOKIL, INC. (VIRGINIA WOOD PRESERVING DIVISION)",
-          "city": "RICHMOND",
-          "state": "VA",
-          "lat": 37.637606,
-          "lon": -77.502968,
-          "program": "superfund",
-          "npl_status": "Currently on the Final NPL",
-          "acreage": 28.8,
-          "distance_mi": 26.8
-        },
         {
           "id": "VAD007972482",
           "name": "L.A. CLARKE & SON",
@@ -1443,7 +1419,19 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 62.9,
-          "distance_mi": 27.6
+          "distance_mi": 23.0
+        },
+        {
+          "id": "VAD980539878",
+          "name": "H & H INC., BURN PIT",
+          "city": "FARRINGTON",
+          "state": "VA",
+          "lat": 37.724941,
+          "lon": -77.585463,
+          "program": "superfund",
+          "npl_status": "Currently on the Final NPL",
+          "acreage": 1.5,
+          "distance_mi": 25.7
         },
         {
           "id": "VAD059165282",
@@ -1455,31 +1443,19 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 23.2,
-          "distance_mi": 37.8
+          "distance_mi": 30.7
         },
         {
-          "id": "VA3971520751",
-          "name": "DEFENSE GENERAL SUPPLY CENTER (DLA)",
-          "city": "CHESTERFIELD COUNTY",
+          "id": "VAD071040752",
+          "name": "RENTOKIL, INC. (VIRGINIA WOOD PRESERVING DIVISION)",
+          "city": "RICHMOND",
           "state": "VA",
-          "lat": 37.424809,
-          "lon": -77.444769,
+          "lat": 37.637606,
+          "lon": -77.502968,
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
-          "acreage": 568.4,
-          "distance_mi": 41.1
-        },
-        {
-          "id": "VAD049957913",
-          "name": "C & R BATTERY CO., INC.",
-          "city": "CHESTERFIELD COUNTY",
-          "state": "VA",
-          "lat": 37.418397,
-          "lon": -77.414778,
-          "program": "superfund",
-          "npl_status": "Deleted from the Final NPL",
-          "acreage": 7.5,
-          "distance_mi": 42.2
+          "acreage": 28.8,
+          "distance_mi": 33.1
         },
         {
           "id": "VA1170024722",
@@ -1491,7 +1467,7 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 58880.5,
-          "distance_mi": 46.4
+          "distance_mi": 39.9
         },
         {
           "id": "VA7170024684",
@@ -1503,19 +1479,43 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 4304.0,
-          "distance_mi": 48.1
+          "distance_mi": 44.6
         },
         {
-          "id": "VAD089027973",
-          "name": "BUCKINGHAM COUNTY LANDFILL",
-          "city": "BUCKINGHAM",
-          "state": "VA",
-          "lat": 37.515763,
-          "lon": -78.515166,
+          "id": "MD7170024684",
+          "name": "INDIAN HEAD NAVAL SURFACE WARFARE CENTER",
+          "city": "INDIAN HEAD",
+          "state": "MD",
+          "lat": 38.571804,
+          "lon": -77.203235,
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
-          "acreage": 17.6,
-          "distance_mi": 49.8
+          "acreage": 3144.2,
+          "distance_mi": 47.6
+        },
+        {
+          "id": "VA3971520751",
+          "name": "DEFENSE GENERAL SUPPLY CENTER (DLA)",
+          "city": "CHESTERFIELD COUNTY",
+          "state": "VA",
+          "lat": 37.424809,
+          "lon": -77.444769,
+          "program": "superfund",
+          "npl_status": "Currently on the Final NPL",
+          "acreage": 568.4,
+          "distance_mi": 47.8
+        },
+        {
+          "id": "VAD049957913",
+          "name": "C & R BATTERY CO., INC.",
+          "city": "CHESTERFIELD COUNTY",
+          "state": "VA",
+          "lat": 37.418397,
+          "lon": -77.414778,
+          "program": "superfund",
+          "npl_status": "Deleted from the Final NPL",
+          "acreage": 7.5,
+          "distance_mi": 48.8
         }
       ],
       "nearby_count": 9
@@ -3931,8 +3931,8 @@
       "nuclear_site_id": "ano-ar",
       "nuclear_site_name": "Arkansas Nuclear One (ANO)",
       "state": "AR",
-      "lat": 35.2267,
-      "lon": -92.9405,
+      "lat": 35.311,
+      "lon": -93.2351,
       "inl_category": "yellow",
       "nearby_brownfields": [
         {
@@ -3945,7 +3945,7 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 37.6,
-          "distance_mi": 20.3
+          "distance_mi": 19.7
         },
         {
           "id": "ARD049658628",
@@ -3957,7 +3957,7 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 125.8,
-          "distance_mi": 26.6
+          "distance_mi": 23.1
         }
       ],
       "nearby_count": 2
@@ -5071,22 +5071,10 @@
       "nuclear_site_id": "lasalle-il",
       "nuclear_site_name": "LaSalle",
       "state": "IL",
-      "lat": 41.2022,
-      "lon": -88.7067,
+      "lat": 41.2455,
+      "lon": -88.6691,
       "inl_category": "red",
       "nearby_brownfields": [
-        {
-          "id": "ILD005468616",
-          "name": "OTTAWA TOWNSHIP FLAT GLASS SITE",
-          "city": "NAPLATE",
-          "state": "IL",
-          "lat": 41.329826,
-          "lon": -88.87014,
-          "program": "superfund",
-          "npl_status": "Not on the NPL",
-          "acreage": 441.1,
-          "distance_mi": 12.2
-        },
         {
           "id": "ILD980606750",
           "name": "OTTAWA RADIATION AREAS",
@@ -5097,7 +5085,19 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 59.8,
-          "distance_mi": 12.4
+          "distance_mi": 11.3
+        },
+        {
+          "id": "ILD005468616",
+          "name": "OTTAWA TOWNSHIP FLAT GLASS SITE",
+          "city": "NAPLATE",
+          "state": "IL",
+          "lat": 41.329826,
+          "lon": -88.87014,
+          "program": "superfund",
+          "npl_status": "Not on the NPL",
+          "acreage": 441.1,
+          "distance_mi": 12.0
         },
         {
           "id": "IL0000064782",
@@ -5109,7 +5109,7 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 1755.7,
-          "distance_mi": 22.4
+          "distance_mi": 23.2
         },
         {
           "id": "ILD980794333",
@@ -5121,7 +5121,7 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 6.2,
-          "distance_mi": 22.9
+          "distance_mi": 23.5
         },
         {
           "id": "IL7213820460",
@@ -5133,7 +5133,7 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 8944.9,
-          "distance_mi": 31.2
+          "distance_mi": 28.3
         },
         {
           "id": "ILD002994259",
@@ -5145,19 +5145,7 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 475.1,
-          "distance_mi": 32.1
-        },
-        {
-          "id": "ILD062340641",
-          "name": "DEPUE/NEW JERSEY ZINC/MOBIL CHEMICAL CORP.",
-          "city": "DEPUE",
-          "state": "IL",
-          "lat": 41.325953,
-          "lon": -89.306774,
-          "program": "superfund",
-          "npl_status": "Currently on the Final NPL",
-          "acreage": 4556.6,
-          "distance_mi": 32.3
+          "distance_mi": 28.9
         },
         {
           "id": "IL0210090049",
@@ -5169,10 +5157,46 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 14452.2,
-          "distance_mi": 34.9
+          "distance_mi": 32.2
+        },
+        {
+          "id": "ILD062340641",
+          "name": "DEPUE/NEW JERSEY ZINC/MOBIL CHEMICAL CORP.",
+          "city": "DEPUE",
+          "state": "IL",
+          "lat": 41.325953,
+          "lon": -89.306774,
+          "program": "superfund",
+          "npl_status": "Currently on the Final NPL",
+          "acreage": 4556.6,
+          "distance_mi": 33.6
+        },
+        {
+          "id": "ILD980823991",
+          "name": "KERR-MCGEE (KRESS CREEK/WEST BRANCH OF DUPAGE RIVER)",
+          "city": "DUPAGE COUNTY",
+          "state": "IL",
+          "lat": 41.828737,
+          "lon": -88.190608,
+          "program": "superfund",
+          "npl_status": "Deleted from the Final NPL",
+          "acreage": 104.0,
+          "distance_mi": 47.3
+        },
+        {
+          "id": "ILD980606305",
+          "name": "DUPAGE COUNTY LANDFILL/BLACKWELL FOREST PRESERVE",
+          "city": "WARRENVILLE",
+          "state": "IL",
+          "lat": 41.832301,
+          "lon": -88.178818,
+          "program": "superfund",
+          "npl_status": "Deleted from the Final NPL",
+          "acreage": 40.7,
+          "distance_mi": 47.8
         }
       ],
-      "nearby_count": 8
+      "nearby_count": 10
     },
     {
       "nuclear_site_id": "braidwood-il",
@@ -5310,33 +5334,9 @@
       "nuclear_site_name": "Dresden",
       "state": "IL",
       "lat": 41.39,
-      "lon": -88.0833,
+      "lon": -88.27,
       "inl_category": "red",
       "nearby_brownfields": [
-        {
-          "id": "IL0210090049",
-          "name": "JOLIET ARMY AMMUNITION PLANT (LOAD-ASSEMBLY-PACKING AREA)",
-          "city": "JOLIET",
-          "state": "IL",
-          "lat": 41.365125,
-          "lon": -88.070225,
-          "program": "superfund",
-          "npl_status": "Currently on the Final NPL",
-          "acreage": 14452.2,
-          "distance_mi": 1.8
-        },
-        {
-          "id": "IL7213820460",
-          "name": "JOLIET ARMY AMMUNITION PLANT (MANUFACTURING AREA)",
-          "city": "JOLIET",
-          "state": "IL",
-          "lat": 41.37638,
-          "lon": -88.152012,
-          "program": "superfund",
-          "npl_status": "Currently on the Final NPL",
-          "acreage": 8944.9,
-          "distance_mi": 3.7
-        },
         {
           "id": "ILD002994259",
           "name": "AMOCO CHEMICALS (JOLIET LANDFILL)",
@@ -5350,6 +5350,30 @@
           "distance_mi": 6.0
         },
         {
+          "id": "IL7213820460",
+          "name": "JOLIET ARMY AMMUNITION PLANT (MANUFACTURING AREA)",
+          "city": "JOLIET",
+          "state": "IL",
+          "lat": 41.37638,
+          "lon": -88.152012,
+          "program": "superfund",
+          "npl_status": "Currently on the Final NPL",
+          "acreage": 8944.9,
+          "distance_mi": 6.2
+        },
+        {
+          "id": "IL0210090049",
+          "name": "JOLIET ARMY AMMUNITION PLANT (LOAD-ASSEMBLY-PACKING AREA)",
+          "city": "JOLIET",
+          "state": "IL",
+          "lat": 41.365125,
+          "lon": -88.070225,
+          "program": "superfund",
+          "npl_status": "Currently on the Final NPL",
+          "acreage": 14452.2,
+          "distance_mi": 10.5
+        },
+        {
           "id": "ILD005451711",
           "name": "LENZ OIL SERVICE, INC.",
           "city": "LEMONT",
@@ -5359,7 +5383,19 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 8.4,
-          "distance_mi": 23.1
+          "distance_mi": 27.7
+        },
+        {
+          "id": "ILD980606750",
+          "name": "OTTAWA RADIATION AREAS",
+          "city": "OTTAWA",
+          "state": "IL",
+          "lat": 41.355117,
+          "lon": -88.83185,
+          "program": "superfund",
+          "npl_status": "Currently on the Final NPL",
+          "acreage": 59.8,
+          "distance_mi": 29.2
         },
         {
           "id": "ILN000508246",
@@ -5371,7 +5407,7 @@
           "program": "superfund",
           "npl_status": "Not on the NPL",
           "acreage": 1462.3,
-          "distance_mi": 27.4
+          "distance_mi": 29.8
         },
         {
           "id": "ILD980823991",
@@ -5383,7 +5419,7 @@
           "program": "superfund",
           "npl_status": "Deleted from the Final NPL",
           "acreage": 104.0,
-          "distance_mi": 30.8
+          "distance_mi": 30.6
         },
         {
           "id": "ILD980606305",
@@ -5395,7 +5431,19 @@
           "program": "superfund",
           "npl_status": "Deleted from the Final NPL",
           "acreage": 40.7,
-          "distance_mi": 31.0
+          "distance_mi": 30.9
+        },
+        {
+          "id": "ILD005468616",
+          "name": "OTTAWA TOWNSHIP FLAT GLASS SITE",
+          "city": "NAPLATE",
+          "state": "IL",
+          "lat": 41.329826,
+          "lon": -88.87014,
+          "program": "superfund",
+          "npl_status": "Not on the NPL",
+          "acreage": 441.1,
+          "distance_mi": 31.4
         },
         {
           "id": "ILD980824031",
@@ -5407,31 +5455,7 @@
           "program": "superfund",
           "npl_status": "Deleted from the Final NPL",
           "acreage": 34.5,
-          "distance_mi": 32.9
-        },
-        {
-          "id": "ILD980792303",
-          "name": "CROSS BROTHERS PAIL RECYCLING (PEMBROKE)",
-          "city": "PEMBROKE TOWNSHIP",
-          "state": "IL",
-          "lat": 41.092213,
-          "lon": -87.586984,
-          "program": "superfund",
-          "npl_status": "Currently on the Final NPL",
-          "acreage": 112.3,
-          "distance_mi": 33.0
-        },
-        {
-          "id": "ILD099213498",
-          "name": "ESTECH GENERAL CHEMICAL COMPANY",
-          "city": "CALUMET CITY",
-          "state": "IL",
-          "lat": 41.628863,
-          "lon": -87.529451,
-          "program": "superfund",
-          "npl_status": "Currently on the Final NPL",
-          "acreage": 59.1,
-          "distance_mi": 33.1
+          "distance_mi": 32.6
         }
       ],
       "nearby_count": 10
@@ -6210,7 +6234,7 @@
     }
   ],
   "source_metadata": {
-    "nuclear_catalog_generated_at": "2026-10-18",
+    "nuclear_catalog_generated_at": "2026-12-27",
     "brownfield_generated_at": "2026-09-25T15:37:06Z",
     "method": "Straight-line great-circle distance to current Superfund reference coordinates; no facility or parcel identity implied."
   }

@@ -75,4 +75,21 @@ Commit and push at the end of each stage.
 
 ## Status
 
-- 2026-12-27: plan written; research agents running; NAIP source verified.
+As of 2026-12-27.
+
+Done:
+
+- Engine: 20 uses in four groups, with a source on every threshold. Sites are ranked under 1,000 weightings with low and high bounds.
+- Data build: 47,659 mapped sites from six programs, including closed coal and industrial plants, written to `docs/a/`.
+- Views: the finder, the site page, the map and the method page, in light and dark. State and priority re-ranking runs in the browser.
+- New joins: site size, solar resource and cleanup status from EPA; rail owner, Interstates, rail-truck terminals and cargo airports; internet exchanges; conservation land; population; county jobs and pay; the 2027 Opportunity Zones.
+- Imagery: aerial photographs for 373 sites. Other sites load a live NAIP frame where NAIP has coverage.
+- The old frontend is removed. `scripts/check.sh` is the local gate and CI runs the same steps.
+
+Remaining:
+
+- Open-land estimate from land cover, so buildings, water and wetland are not counted as usable land. In progress.
+- Water bodies and low flow. In progress.
+- Distance to cargo docks in place of port centers. In progress.
+- DOE land units, military installations and nuclear plant sites as part of the corpus.
+- Total size of the site detail files.

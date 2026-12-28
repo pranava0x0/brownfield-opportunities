@@ -79,6 +79,8 @@ ENRICHMENT_FILES = [
     "rail-network.json",
     "freight-access.json",
     "port-access.json",
+    "water-bodies.json",
+    "low-flow.json",
     "internet-exchange.json",
     "protected-land.json",
     "population.json",
@@ -155,6 +157,7 @@ DISTANCE_FIELDS = [
     "class1_rail_mi",
     "interstate_mi",
     "dock_mi",
+    "deep_dock_mi",
 ]
 # Distance fields with their own (smaller) search radius, set by their own
 # connector rather than infra-proximity.

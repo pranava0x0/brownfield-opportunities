@@ -30,7 +30,16 @@ const round1 = v => Math.round(v * 10) / 10;
 export function loadPoints(which) {
   const read = f => JSON.parse(fs.readFileSync(path.join(DATA, f), "utf8"));
   const corpus = () => ["sites.json", "epa-acres.json", "dod-fuds.json", "dod-brac.json"].flatMap(f => read(f).sites);
-  const overlays = () => [...read("coal-plants.json").plants.map(s => ({...s, program: "coal"})), ...read("retired-industrial.json").sites.map(s => ({...s, program: "industry"}))];
+  const DOE = {hanford: "WA", srs: "SC", portsmouth: "OH", paducah: "KY", wipp: "NM"};
+  // Curated files: the file's own id behind a prefix that names the set.
+  const curated = (rows, program, prefix, state) => rows.filter(s => validCoord(s.lat, s.lon)).map(s => ({id: `${prefix}-${s.id}`, program, name: s.name, state: s.state || state, lat: s.lat, lon: s.lon}));
+  const overlays = () => [
+    ...read("coal-plants.json").plants.map(s => ({...s, program: "coal"})),
+    ...read("retired-industrial.json").sites.map(s => ({...s, program: "industry"})),
+    ...curated(read("ap1000-sites.json").sites, "military", "MIL"),
+    ...curated(read("nuclear-civilian-sites.json").sites, "nuclear", "NPP"),
+    ...Object.entries(DOE).flatMap(([f, state]) => curated(read(`${f}-e2e.json`).parcels, "doe", "DOE", state)),
+  ];
   const points = {corpus, overlays, all: () => [...corpus(), ...overlays()]}[which]?.();
   if (!points) throw new Error(`--points must be corpus, overlays or all, not "${which}"`);
   const ids = new Set(points.map(p => p.id));

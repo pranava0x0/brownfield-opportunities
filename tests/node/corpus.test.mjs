@@ -18,7 +18,9 @@ const FIXTURE = {
   "epa-acres.json": [
     {id: "ACRES-1", program: "brownfield", name: "Mill", state: "PA", ...near},
     {id: "ACRES-2", program: "brownfield", name: "Shared point", state: "PA", ...near},
-    {id: "SF1", program: "brownfield", name: "Repeated id", state: "OH", lat: 1, lon: 1}],
+    {id: "SF1", program: "brownfield", name: "Repeated id", state: "OH", lat: 1, lon: 1},
+    {id: "ACRES-9", program: "brownfield", name: "Dry cleaner", state: "PA", ...near, acreage: 13000},
+    {id: "ACRES-8", program: "brownfield", name: "Airfield", state: "PA", ...near, acreage: 900}],
   "dod-fuds.json": [{id: "FUDS-1", program: "fuds", name: "Range", state: "PA", ...near, acreage: 9e6, acreage_flag: "county_outline"}],
   "dod-brac.json": [{id: "BRAC-1", program: "brac", name: "Moved base", state: "PA", ...near, acreage: 0}],
   "infra-proximity.json": [
@@ -26,7 +28,7 @@ const FIXTURE = {
     {id: "ACRES-1", program: "brownfield"},       // checked, nothing within 100 miles
     {id: "BRAC-1", program: "brac", transmission_mi: 2, rail_mi: 1}],
   "epa-redev.json": [{id: "SF1", program: "superfund", lat: 10, lon: 10, acreage: 11e6, in_reuse: "No"}],
-  "parcel-owner.json": [{id: "ACRES-2", parcel_acreage: 22}, {id: "FUDS-1", parcel_acreage: 40}, {id: "ACRES-1", parcel_acreage: 0}],
+  "parcel-owner.json": [{id: "ACRES-2", parcel_acreage: 22}, {id: "FUDS-1", parcel_acreage: 40}, {id: "ACRES-1", parcel_acreage: 0}, {id: "ACRES-8", parcel_acreage: 1100}],
   "coord-quality.json": [{id: "ACRES-2", coord_flags: ["shared_point"]}],
   "retired-industrial.json": [],
 };
@@ -39,6 +41,11 @@ put("manufacturing-facilities.json", {sites: [
   {sector: "turbine", status: "cancelled", lat: 40, lon: -80},
   {sector: "turbine", status: "operating", lat: 41, lon: -80},
   {sector: "minerals", status: "paused", lat: 40, lon: -80}]});
+put("ap1000-sites.json", {sites: [{id: "fort-x", name: "Fort X", state: "PA", ...near, installation_acreage: 90000, developable_acreage: 4000,
+  janus_site: true, af_rflp_site: false, water_note: "River at the gate."}]});
+put("nuclear-civilian-sites.json", {sites: [{id: "plant-y", name: "Plant Y", state: "PA", ...near, status: "operating", owner_operator: "Utility", notes: "Two units."}]});
+put("hanford-e2e.json", {site_label: "Hanford", parcels: [{id: "unit-z", name: "Unit Z", ...near, approx_acres: 700, status: "Cleanup finished.",
+  facility_fit: [{type: "smr", fit: "conditional", rationale: "Needs a land transfer."}]}]});
 put("evidence-invalidations.json", {by_id: {"BRAC-1": {invalidate: true, clear_fields: ["transmission_mi"], restore_core_fields: {}}}});
 
 const {loadCorpus, titleCase} = await import("../../build/corpus.mjs");
@@ -93,4 +100,18 @@ test("source names in capitals keep their initialisms", () => {
   assert.equal(titleCase("35TH AVENUE"), "35th Avenue");
   assert.equal(titleCase("Already Mixed iron"), "Already Mixed iron");
   assert.equal(titleCase("  "), null);
+});
+
+test("curated sets join as sites of their own kind and carry their notes", () => {
+  const mil = at["MIL-fort-x"], npp = at["NPP-plant-y"], doe = at["DOE-unit-z"];
+  assert.equal(mil.program, "military"); assert.equal(mil.land, 4000); assert.equal(mil.fed, true);
+  assert.ok(mil.notes.some(n => n.label === "Land on offer" && /Janus/.test(n.text)));
+  assert.equal(npp.program, "nuclear"); assert.equal(npp.land, null); assert.equal(npp.owner, "Utility");
+  assert.equal(doe.program, "doe"); assert.equal(doe.state, "WA"); assert.equal(doe.land, 700); assert.equal(doe.approx, true);
+  assert.ok(doe.notes.some(n => /small reactor/.test(n.label) && /conditional/.test(n.text)));
+});
+
+test("a brownfield over one square mile needs a parcel that agrees", () => {
+  assert.equal(at["ACRES-9"].land, null); assert.equal(at["ACRES-9"].acres_doubt, 13000);
+  assert.equal(at["ACRES-8"].land, 900);
 });

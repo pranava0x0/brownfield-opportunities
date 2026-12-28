@@ -117,6 +117,24 @@ export function build() {
       unassessed: u.unassessed});
   }
 
+  // The six nearest other sites within 30 miles, so a site page needs no national file.
+  const nearby = (() => {
+    const R = 3958.8, rad = Math.PI / 180, CELL = 0.5, grid = new Map();
+    const key = (a, b) => a * 4096 + b, cell = v => Math.floor(v / CELL) + 1024;
+    for (const s of full) { const k = key(cell(s.lat), cell(s.lon)); (grid.get(k) || grid.set(k, []).get(k)).push(s); }
+    return s => {
+      const out = [], reach = Math.ceil(30 / 69 / Math.cos(Math.min(72, Math.abs(s.lat)) * rad) / CELL);
+      for (let a = cell(s.lat) - 1; a <= cell(s.lat) + 1; a++) for (let b = cell(s.lon) - reach; b <= cell(s.lon) + reach; b++)
+        for (const o of grid.get(key(a, b)) || []) {
+          if (o === s) continue;
+          const h = Math.sin((o.lat - s.lat) * rad / 2) ** 2 + Math.cos(s.lat * rad) * Math.cos(o.lat * rad) * Math.sin((o.lon - s.lon) * rad / 2) ** 2;
+          const d = 2 * R * Math.asin(Math.sqrt(h));
+          if (d <= 30) out.push([d, o]);
+        }
+      return out.sort((x, y) => x[0] - y[0] || x[1].i - y[1].i).slice(0, 6).map(([d, o]) => [o.id, o.name, Math.round(d * 10) / 10]);
+    };
+  })();
+
   // Per-site detail: every fact on record, standings, and the cited extras.
   const extras = loadExtras();
   const columnNames = new Set(factCols.map(c => c.name));
@@ -132,6 +150,8 @@ export function build() {
       rec[k] = v;
     }
     if (Object.keys(standing[s.i]).length) rec.st = standing[s.i];
+    const near = nearby(s);
+    if (near.length) rec.near = near;
     for (const [k, map] of Object.entries(extras)) if (map.has(s.id)) rec[k] = map.get(s.id);
     (shards[shardOf(s.id)] = shards[shardOf(s.id)] || {})[s.id] = rec;
   }

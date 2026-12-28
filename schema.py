@@ -727,6 +727,31 @@ class SiteRecord(BaseModel):
     dock_depth_ft: Optional[float] = Field(
         default=None, description="Deepest berth recorded at that dock, feet; absent when not surveyed."
     )
+    water_body_mi: Optional[float] = Field(
+        default=None, description="Miles to the nearest lake of 10 sq km or more, mapped wide river or tidal water; absent beyond 50 miles."
+    )
+    water_body_name: Optional[str] = Field(default=None, description="Its name, where the source gives one.")
+    water_body_kind: Optional[str] = Field(default=None, description="lake, reservoir, river, canal or coast.")
+    water_body_sqkm: Optional[float] = Field(default=None, description="Area of the matched polygon, sq km.")
+    fresh_water_mi: Optional[float] = Field(
+        default=None, description="The same distance with tidal water left out."
+    )
+    fresh_water_name: Optional[str] = Field(default=None, description="Its name, where the source gives one.")
+    fresh_water_kind: Optional[str] = Field(default=None, description="lake, reservoir, river or canal.")
+    low_flow_gage_id: Optional[str] = Field(default=None, description="USGS id of the site's nearest streamgage.")
+    low_flow_cfs: Optional[float] = Field(
+        default=None, description="Published 7Q10 low flow at that gage, cfs. Absent means unpublished, never zero."
+    )
+    low_flow_stat: Optional[str] = Field(default=None, description="The statistic, normally 7Q10.")
+    water_100cfs_gage_id: Optional[str] = Field(default=None, description="USGS id of the nearest gage with mean flow of 100 cfs or more.")
+    water_100cfs_low_flow_cfs: Optional[float] = Field(default=None, description="Published 7Q10 low flow at that gage, cfs.")
+    deep_dock_mi: Optional[float] = Field(
+        default=None, description="Miles to the nearest freight dock recorded at 30 ft deep or more."
+    )
+    deep_dock_name: Optional[str] = Field(default=None, description="That dock's name.")
+    deep_dock_depth_ft: Optional[float] = Field(
+        default=None, description="Deepest berth recorded at that dock, feet."
+    )
     dock_count_5mi: Optional[int] = Field(
         default=None, description="Freight docks within 5 miles. Absent when none is within 100 miles."
     )
@@ -782,10 +807,11 @@ class Payload(BaseModel):
 
 
 class OverlayFacts(SiteRecord):
-    """One coal plant or retired industrial site in docs/data/overlay-facts.json.
+    """One site outside the brownfield inventory in docs/data/overlay-facts.json:
+    a coal plant, closed industrial plant, military base, nuclear site or DOE land unit.
     Same field names as the site inventory, so one loader reads both."""
 
-    program: Literal["coal", "industry"]
+    program: Literal["coal", "industry", "military", "nuclear", "doe"]
 
 
 class CoalConversionAsset(BaseModel):

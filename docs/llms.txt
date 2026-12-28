@@ -1,6 +1,6 @@
 # Brownfield Opportunities
 
-> 47,661 U.S. cleanup sites, closed industrial plants and retiring coal plants, each checked against the land, power, transport, water and workforce needs of 20 kinds of project. Open data, static files, no API key.
+> 47,767 U.S. cleanup sites, closed industrial plants and retiring coal plants, each checked against the land, power, transport, water and workforce needs of 20 kinds of project. Open data, static files, no API key.
 
 Site: https://pranava0x0.github.io/brownfield-opportunities/
 Code: https://github.com/pranava0x0/brownfield-opportunities
@@ -21,17 +21,17 @@ A site fails a use when it misses a requirement, is "one fact short" when a requ
 
 - [a/index.json](https://pranava0x0.github.io/brownfield-opportunities/a/index.json): parallel arrays `id`, `n` (name), `c` (city), one entry per site. A site's position is its index `i` everywhere.
 - [a/geo.bin](https://pranava0x0.github.io/brownfield-opportunities/a/geo.bin) and [a/facts.bin](https://pranava0x0.github.io/brownfield-opportunities/a/facts.bin): gzip streams of typed columns, laid out in `manifest.geo.columns` and `manifest.facts.columns` (name, kind, offset, length, and `values` for coded columns). `docs/engine/columns.mjs` in the repository decodes them in about 60 lines. Distances are miles; 9999 means the join searched and found nothing in range; a missing value means not on record.
-- [a/detail/&lt;xxx&gt;.json](https://pranava0x0.github.io/brownfield-opportunities/a/detail/000.json): 1,024 files keyed by a hash of the site id (FNV-1a, low 10 bits, three hex digits; see `shardOf` in `columns.mjs`). Each maps site id to its full record: every fact, `st` (its standing per use as [rank, tied, low share, high share]), `docs` (EPA documents), `echo` (EPA enforcement summary), `research` (dated notes with their sources, where a site has been researched).
+- [a/detail/&lt;xxx&gt;.json](https://pranava0x0.github.io/brownfield-opportunities/a/detail/000.json): 1,024 files keyed by a hash of the site id (FNV-1a, low 10 bits, three hex digits; see `shardOf` in `columns.mjs`). Each maps site id to its full record: every fact, `st` (its standing per use as [rank, tied, low share, high share]), `near` (up to six other sites within 30 miles as [id, name, miles]), `docs` (EPA documents), `echo` (EPA enforcement summary), `research` (dated notes with their sources, where a site has been researched).
 
 ## Source data
 
 Inputs to the build, one JSON file each, under [data/](https://pranava0x0.github.io/brownfield-opportunities/data/sites.json). Each has `generated_at`, a `source` and a list of records keyed by site `id`.
 
-- Inventories: `sites.json` (Superfund), `epa-acres.json` (brownfield grant properties), `dod-fuds.json` (former defense sites), `dod-brac.json` (closed bases), `coal-plants.json`, `retired-industrial.json`.
+- Inventories: `sites.json` (Superfund), `epa-acres.json` (brownfield grant properties), `dod-fuds.json` (former defense sites), `dod-brac.json` (closed bases), `coal-plants.json`, `retired-industrial.json`. Curated sets that also appear as sites: `ap1000-sites.json` (14 military installations offering land, ids `MIL-`), `nuclear-civilian-sites.json` (68 nuclear plant sites, `NPP-`), and the Energy Department land units in `hanford-e2e.json`, `srs-e2e.json`, `portsmouth-e2e.json`, `paducah-e2e.json`, `wipp-e2e.json` (`DOE-`).
 - Land: `land-size.json` (EPA RE-Powering site sizes, landfill and mine flags, sunlight), `parcel-owner.json` (owner and parcel area in states with public parcel layers), `acreage-flags.json` (boundaries that are not parcels), `protected-land.json`, `coord-quality.json` (rough locations).
 - Power: `infra-proximity.json` (transmission lines by voltage, substations, power plants, gas pipelines, flood zone), `eia-retired-plants.json`, `planned-retirements-proximity.json`, `overlay-facts.json` (the same facts for coal and industrial plants).
-- Transport: `rail-network.json`, `freight-access.json` (rail-truck terminals, Interstates, cargo airports), `port-proximity.json`, `internet-exchange.json` (Packet Clearing House directory, CC BY-NC-SA 4.0).
-- Water and hazards: `water-proximity.json` (USGS streamgages and mean flow), `fema-nri.json`.
+- Transport: `rail-network.json`, `freight-access.json` (rail-truck terminals, Interstates, cargo airports), `port-access.json` (cargo docks and docks with 30 ft of water), `port-proximity.json` (shipyards), `internet-exchange.json` (Packet Clearing House directory, CC BY-NC-SA 4.0).
+- Water and hazards: `water-proximity.json` (USGS streamgages and mean flow), `low-flow.json` (published 7Q10 low flow, about a third of gages), `water-bodies.json` (distance to lakes of 10 sq km or more, wide rivers and tidal water), `fema-nri.json`.
 - People and work: `population.json` (Census 2020 residents within 10 miles), `county-workforce.json` (BLS county jobs by industry; a missing industry count means BLS withheld it).
 - Status and money: `cleanup-status.json` (EPA ready-for-reuse and use-control flags), `opportunity-zone.json`, `opportunity-zone-2.json` (2027 map), `ira-energy-community.json`, `tribal-areas.json`.
 - Records: `epa-superfund-docs.json`, `epa-echo.json`, `site-research.json`.

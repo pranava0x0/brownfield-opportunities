@@ -50,6 +50,7 @@ function flags(s) {
     s.tribal && ["Tribal land or statistical area", "Consultation with the tribe applies."],
     s.protected === true && ["Conservation land", s.protected_name || null],
     s.approx && ["Location approximate", "Distances on this page are measured from a point that may be off by a mile or more."],
+    s.acres_doubt && ["Recorded size is not used", `EPA's record gives ${num(s.acres_doubt)} acres. Grantees type these figures in and some are wrong by a factor of thousands, so a brownfield over one square mile counts only when a county parcel agrees.`],
     s.acres_flag && ["Recorded boundary is not a parcel", `The source boundary covers ${s.acres_reported ? num(s.acres_reported) + " acres" : "a wide area"}, such as a river or a county, so it is not used as the site's area.`],
   ].filter(Boolean);
 }
@@ -75,17 +76,8 @@ function useRow(e, meta, s, route, n) {
       h("a.small", {href: findHash({use: e.use, state: s.state})}, `Compare with other ${STATES[s.state] || ""} sites for this use`)));
 }
 
-function near(s, g, names) {
-  const R = 3958.8, rad = Math.PI / 180, out = [];
-  const dLat = 30 / 69, dLon = dLat / Math.cos(s.lat * rad);
-  for (let i = 0; i < g.lat.length; i++) {
-    if (i === s.i || Math.abs(g.lat[i] - s.lat) > dLat || Math.abs(g.lon[i] - s.lon) > dLon) continue;
-    const a = Math.sin((g.lat[i] - s.lat) * rad / 2) ** 2 + Math.cos(s.lat * rad) * Math.cos(g.lat[i] * rad) * Math.sin((g.lon[i] - s.lon) * rad / 2) ** 2;
-    out.push([2 * R * Math.asin(Math.sqrt(a)), i]);
-  }
-  return out.sort((a, b) => a[0] - b[0]).slice(0, 6).map(([d, i]) => h("a", {href: siteHash(names.id[i])},
-    h("span", names.n[i]), h("span.num", d < 0.1 ? "next door" : `${d.toFixed(1)} mi`)));
-}
+const near = s => (s.near || []).map(([id, name, d]) => h("a", {href: siteHash(id)},
+  h("span", name), h("span.num", d < 0.1 ? "next door" : `${d.toFixed(1)} mi`)));
 
 export async function render(root, route, ctx) {
   const m = ctx.manifest;
@@ -148,6 +140,9 @@ export async function render(root, route, ctx) {
       h("dl.facts", money.map(r => [h("dt", r.label(s)), h("dd", r.note, src(r.source))])),
       h("p.small.muted", "Location is only one test. Each program has its own rules on who can claim it and for what.")) : null,
 
+    (s.notes || []).length ? h("section", h("h2", "What is known about this site"),
+      h(".notes", s.notes.map(n => h("div", h("h3", n.label), h("p", n.text, n.url ? [" ", ext(n.url, "Source")] : null))))) : null,
+
     factSections,
 
     rs ? h("section", h("h2", "Recent findings"),
@@ -161,13 +156,7 @@ export async function render(root, route, ctx) {
       h("p.small", "This is a first screen from public records. It does not show who is liable for contamination, what a buyer would owe, or whether the land is for sale. A buyer keeps federal liability protection only by completing an all appropriate inquiries assessment before taking title. ",
         ext("https://www.epa.gov/brownfields/brownfields-all-appropriate-inquiries", "EPA on all appropriate inquiries"))),
 
-    h("section", h("h2", "Nearby sites"), h(".near", {id: "near"}, h(".skel", {style: {height: "120px"}}))));
+    h("section", h("h2", "Nearby sites"), h(".near", near(s).length ? near(s) : h("p.small.muted", "No other site within 30 miles."))));
 
   ctx.map.show({kind: "site", id: s.id, lat: s.lat, lon: s.lon, acres: s.land ?? s.acres, state: s.state, use: backUse});
-  Promise.all([data.geo(), data.index()]).then(([g, names]) => {
-    const el = root.querySelector("#near");
-    if (!el || ctx.stale()) return;
-    const rows = near(s, g, names);
-    mount(el, rows.length ? rows : h("p.small.muted", "No other site within 30 miles."));
-  }).catch(console.error);
 }

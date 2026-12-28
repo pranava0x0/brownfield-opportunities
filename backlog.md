@@ -2,73 +2,62 @@
 
 This is the single planning doc for the project. `issues.md` stays the bug log (defects only — file new bugs there, not here). Full history through 2026-09-25 is archived verbatim at `planning/archive/backlog-2026-04-to-2026-09-25.md`; four superseded plan docs (JTBD UX, mobile UX, the 2026-07-26 siting review, the unified-rankings/PWR-siting plan) moved to `planning/archive/` alongside it — their still-open ideas are folded into this file.
 
-Priorities: **high** = next, **med** = soon, **low** = nice-to-have. Last updated 2026-10-18.
+Priorities: **high** = next, **med** = soon, **low** = nice-to-have. Last updated 2026-12-27.
 
-## 1. Where things stand (2026-09-25)
+## 1. Where things stand (2026-12-27)
 
-**Tabs (8, in order, since 2026-10-18):** Screens (default: data center, solar farm, port industry, nickel refinery; ranked by cited checks), Map, Table, Retired industry, Coal plants (all EIA-860M coal retirements), Nuclear (installations by reactor class, civilian sites by NRC status, microreactor catalog), DOE Sites, Data & methods. Every ranking comes from `docs/screens.js`; `node scripts/screen.js explain <id>` reproduces it.
+The site was rebuilt in December 2026. The plan and its status are in `planning/rebuild-2026-12.md`; how the repository works now is in `CLAUDE.md`. Items written before the rebuild may name tabs, files or scripts that no longer exist. Check the code before starting one.
 
-**Data freshness** (checked live today via `scripts/check_upstream_freshness.py` where the script covers a source; other rows read `generated_at` directly):
+**Site:** three views (find sites for a use, a site page, method) over 47,659 mapped sites and 20 uses, ranked by `docs/engine/`.
 
-| Dataset | Our date | Upstream signal | Cadence | Status |
-|---|---|---|---|---|
-| superfund-npl / sites.json | 2026-09-25 | upstream edited 2026-10-03 (checked 2026-10-08) | weekly (cron broken) | **Stale — upstream edited after our pull** |
-| epa-acres | 2026-05-12 | frozen "8_30_2021" snapshot, unmoved since 2021-08-31 | annual, blocked | **Blocked — see §5** |
-| dod-fuds | 2026-09-12 | upstream edited 2026-10-07 (checked 2026-10-08) | weekly (cron broken) | **Stale — upstream edited after our pull** |
-| dod-brac | 2026-05-12 | frozen 2021 snapshot | rare | Current (vs. frozen source) |
-| epa-redev | 2026-09-12 | upstream edited 2026-07-24 | weekly (cron broken) | Current |
-| infra-proximity: transmission/gas/power-plant (HIFLD) | not stamped per-layer | 2023-09 / 2025-07 / 2025-07 | ad hoc | **Unknown — metadata gap, see Now #9** |
-| infra-proximity: highway/rail (TIGER), substations (OSM), flood (FEMA NFHL) | — | continuously edited, no single vintage | judgment call | Current by design, no fixed cadence |
-| opportunity-zone | 2026-05-17 | upstream 2026-02-24 | Treasury designations, ~10 yr stable | Current |
-| ira-energy-community | 2026-06-08 | upstream 2025-07 (both layers) | annual DOE update | Current |
-| fema-nri | 2026-06-08 | upstream 2025-12-16 | annual | Current |
-| eia-retired-plants / planned-retirements(-proximity) / ap1000-sites | 2026-09-25 (bumped today) | Aug-2026 EIA-860M workbook | monthly | Current |
-| parcel-owner | 2026-09-09 | 11 states registered, no single upstream date | resumable, ad hoc | Due — more states possible |
-| epa-echo | 2026-06-19 | full refresh running now | resumable | Refreshing |
-| epa-superfund-docs | 2026-08-05 | doc-list refresh running now | resumable | Refreshing |
-| ai-summary | 2026-08-05 | derived from echo/docs/redev/infra | regen after each dependency lands | Due once today's refreshes land |
-| coal-conversions(-proximity) / federal-clean-energy | 2026-08-23 / 2026-08-24 | curated, quarterly re-audit target | quarterly | Due ~2026-11 |
-| hanford/srs/portsmouth/paducah/wipp-e2e (DOE Sites) | 2026-08-25 | curated dossiers, fast-moving | quarterly, flagged high | Due |
-| microreactor-fleet / nuclear-civilian-sites | 2026-08-21 / 2026-07-26 | curated | periodic | Due for a re-check |
-| port-proximity / ports / shipyards | 2026-08-27/28 | NTAD live pull + curated shipyard list | periodic | Current |
-| water-proximity / streamgages | 2026-09-12 | USGS gages, legacy service retiring Q1 2027 | national rebuild ~65 min | Current, migration due — see Next #6 |
-| nickel-anchors(-proximity) / tribal-areas | 2026-09-12 / 2026-08-21 | curated / TIGERweb AIANNHA | quarterly / stable | Current |
-| STATE_DC_INCENTIVES / STATE_DC_REGULATION (frontend constants, not a data file) | incentives 2026-07-26; regulation re-checked 2026-09-25 | 50-state + DC tax/regulatory sweep | quarterly | Incentives **due ~2026-10 — see Now #14** |
+**Data dates** (from each file's `generated_at`; run `scripts/check_upstream_freshness.py` for the upstream side):
 
-**Pipeline and test health:**
+| Dataset | Our date | Cadence | Status |
+|---|---|---|---|
+| superfund-npl / sites.json | 2026-09-25 | weekly (cron failing) | Stale: EPA edited its layer 2026-10-03. A pull must pass the null-out guard, see issues.md 2026-10-19 |
+| dod-fuds | 2026-09-12 | weekly (cron failing) | Stale: USACE edited its layer 2026-10-07 |
+| epa-acres | 2026-05-12 | frozen upstream | Source is an August 2021 snapshot, see Now #4 |
+| dod-brac | 2026-05-12 | frozen upstream | Current |
+| epa-redev, infra-proximity | 2026-09-12 | ad hoc | Per-layer dates missing for three HIFLD layers, see Now #9 |
+| land-size, cleanup-status, opportunity-zone-2 | 2026-12-27 | with EPA RE-Powering releases | Current |
+| rail-network, freight-access, internet-exchange, population, protected-land, county-workforce, overlay-facts | 2026-12-27 | ad hoc | Current |
+| opportunity-zone, ira-energy-community, fema-nri, tribal-areas, coord-quality | 2026-10-18 | annual or slower | Current |
+| eia-retired-plants, planned-retirements, coal-plants | 2026-09-25 to 2026-10-19 | monthly source | August 2026 workbook |
+| parcel-owner | 2026-10-19 | ad hoc | 13 states |
+| water-proximity | 2026-10-19 | ad hoc | Source service retires Q1 2027, see Next #6 |
+| port-proximity | 2026-08-28 | ad hoc | Being replaced by distance to docks, see Now #23 |
+| epa-echo | 2026-06-19 | resumable | Stale, and matches need work, see Now #17 |
+| epa-superfund-docs | 2026-09-25 | resumable | Current |
+| iso-rto | 2026-06-05 | blocked | Source needs a token, see Now #5 |
+| retired-industrial | 2026-07-02 | annual (October) | Due |
+| nickel-anchors | 2026-12-27 | quarterly | Current |
+| manufacturing-facilities | 2026-11-03 | quarterly | Due about 2027-02 |
+| DOE dossiers, microreactor-fleet, nuclear-civilian-sites, coal-conversions | 2026-07 to 2026-10 | quarterly | Due for a re-check; the new site does not show them |
 
-- Weekly GitHub Actions "Refresh site data" cron has failed every run for 17+ consecutive weeks (every week since at least 2026-05-25). Current known triggers: Overpass 429/504 on the substation layer, `iso-rto`'s source now token-walled (ArcGIS 499), `CENSUS_API_KEY` unset in CI, and `ai-summary` with no `ANTHROPIC_API_KEY` in CI — the last one is now correctly refused rather than silently blanking a file, thanks to the empty-write guard landed 2026-09-08 (`853e58c`), which also covers all four producer inventories and 17 enrichment files (357,911 records) against a zero-record write. That guard is what unblocks the `refresh.yml` restructure below.
-
-- Unit tests: **826 passed, 14 failed, 7 skipped** (`.venv/bin/python -m pytest tests/ --ignore=tests/e2e -q`, run today). All 14 failures are the same `FileNotFoundError: node` — this machine has no Node.js on PATH, and `tests/test_evidence_categories.py` shells out to `node -e ...` to exercise `docs/evidence-categories.js` directly. Not a code defect; install Node locally to run that file's tests (CI presumably has it — nothing else in the suite depends on it).
-
-- e2e (Playwright) suite could not run on this machine — browsers aren't installed here.
-
-- Live sample check against the source services (2026-09-25, `scripts/validate_against_sources.py --only attrs infra --sample 24 --seed 925`, 96 sites): 96/96 records match their owning FeatureServer on name, state, coordinates and acreage; 368/384 infrastructure distances re-measured independently match, and the other 16 were skipped by design (stored distances of 26–48 mi need too large a query box). No mismatches. Offline `validate_data.py`: 29 pass, 12 warn (the documented upstream-quality set), 0 fail across 43 checks.
-
-- Refreshes run on 2026-09-25: `superfund-npl` re-pulled (record-identical to 2026-09-12, promoted with today's stamp); EIA-860M moved to the August 2026 workbook with its three products and `ap1000-sites.json` rebuilt; full EPA ECHO and Superfund document-list refreshes started (results land later the same day). `dod-fuds` and `epa-redev` were already current against upstream and were not re-pulled.
+**Pipeline:** the weekly refresh workflow still commits nothing when any requested source fails. See Now #3.
 
 ## 2. Now (next two weeks)
 
-**Prerequisite on this machine (found 2026-09-25):** the Xcode license is not accepted (so `/usr/bin/git` and `/usr/bin/python3` fail), there is no GitHub credential or `gh`, and no Node.js or Playwright browsers. Until fixed, nothing can be pushed, the daily research routine can only commit locally, and the Node-backed unit tests and the e2e suite cannot run here. Fix: `sudo xcodebuild -license accept`, install Homebrew then `gh` + `node`, `gh auth login`, and `.venv/bin/python -m playwright install chromium`.
-
-- **[high] Cut first-load "ready" time on phones (2026-10-31).** UAT under throttling: ready at 26.4 s on the phone profile (budget 12 s) and 11.2 s on the tablet profile (budget 9 s), against 1.7 s on desktop; first paint is fine (LCP 2.5 s phone). Every load pulls 4.1 MB gzipped (39 MB decoded) before the rankings compute: `infra-proximity-core.json` 17 MB decoded, `epa-acres.json` 11 MB, `dod-fuds.json` 4.5 MB, plus 6.1 s of long tasks. Options: rank the first screen from a Superfund-only core and stream the rest; split infra-core by program; precompute per-screen rank files. Measure with `scripts/uat_depth.py`.
+- **[high] Power prices are blocked for scripts.** EIA returns 403 to scripted downloads, so the power-price fact is empty and the uses list it as unassessed. Download https://www.eia.gov/electricity/data/state/avgprice_annual.xlsx in a browser, then run `python3 scripts/build_county_context.py --only power --eia-file PATH`.
+- **[high] Check a distance on the map.** The old `verify.html` drew the lines and substations behind each distance and is gone. Add a layer to the new map that draws the nearest lines and substations for a site from the live sources and shows the stored distance beside them.
+- **[medium] Shrink the site detail files.** They totalled 17.9 MB gzipped when last measured. They are now split into 1,024 files, so one site page loads about 22 KB, but the total still counts against the deploy. Drop fields the site page does not show.
+- **[medium] Re-run aerial chips when rankings change.** `docs/img/index.json` covers 373 sites chosen from an earlier ranking. Write the current top ids to a file and run `python3 scripts/build_site_imagery.py --ids-file FILE`.
+- **[medium] Two builders have weak tests:** `scripts/build_ap1000_sites.py` and `scripts/build_shipyards.py`.
 - **[medium] Manufacturing catalog depth (2026-11-02).** First pass shipped few robotics plants (several announcements give no city: Figure BotQ, Anduril Arsenal-1, Hyundai's US robot plant) and no Siemens Energy Charlotte row (its announcement page would not open). Re-run the robotics and transformer researchers with named targets, and re-check status quarterly: several DOE battery-materials awards were renegotiated or cancelled in 2025.
-- **[medium] A workforce signal for the manufacturing screens.** "Plant of this kind within N mi" is a proxy. County manufacturing employment (Census CBP, no key needed for the CBP API) or labor force (needs `CENSUS_API_KEY`) would replace it with a measured number.
-- **[low] Heavy-haul and test-power checks for transformers and turbines.** Rail within a mile is the only heavy-haul check; Class I vs short line, and barge docks, would separate sites that can ship a 300-ton unit.
 - **[medium] Show the parcel-layer owner next to the USACE ownership category for FUDS.** 8 of 14 FUDS sites in states with a statewide layer show a category ("Private — ...") while the layer names an owner; the join is fill-if-empty so it never reaches the record. `ParcelCheck.status = atlas_is_category` marks them.
 - **[medium] Re-run the verifier on the 125 existing fact verdicts with `source_url` echoed**, so verdict binding stops depending on fact count (`_bind_verdicts`); facts that share a URL still cannot be told apart by URL alone, so also echo the first 40 characters of `quote`.
 - **[medium] Local records: a path into county systems that need a browser session.** The Haiku and Sonnet agents could read EPA, news and some county pages, but recorder and assessor search pages are JavaScript or login shells. A Playwright-driven fetch for the 12 most common county portal vendors would turn "portal listed" into "record read".
-- **[low] Fiber.** No public source publishes backbone routes as geometry, so `verify.html` links the FCC National Broadband Map. A per-site "providers serving the nearest address" lookup against the FCC BDC API would be the closest honest signal (address-level, not route-level).
+- **[low] Fiber.** No public source publishes backbone routes as geometry, so fiber stays unassessed. A per-site "providers serving the nearest address" lookup against the FCC BDC API would be the closest honest signal (address-level, not route-level).
 - **[low] Rail:** Celanese Shelby (NCD003446721) stored 0.1 mi, Census TIGER shows none within 1 mi now. Re-pull the rail layer and compare the other 74 sampled sites.
 - **[low] Four citations remain bot-blocked and unjudged:** edwards.af.mil, arnold.af.mil, bts.gov/ntad, tva.com request-for-transmission-service. Check by hand.
 
-1. ~~**[high]** Choose the landing page and the simplified site card~~ **Done 2026-10-18:** Screens is the default (ranked, method card first); the site panel leads with each screen's checks. Was: (options presented 2026-09-25; see §7). Current Explore opens on 46,759 alphabetical rows, and its first mobile card starts 54% of the way down the screen. The site detail panel runs 4.4 desktop screens with identifiers first and repeats the infrastructure numbers in two sections. Size: M once a direction is picked.
+1. ~~Done 2026-10-18, then replaced by the December rebuild.~~
 
-2. ~~**[high]** Flag Superfund acreage that is really a county outline.~~ **Done 2026-10-18:** `scripts/check_acreage_artifacts.py` writes `acreage-flags.json` (297 flags: county outline, region, river/plume names); screens treat flagged acreage as unknown and the site panel says why. Was: Five NPL sites ship an acreage within 5% of their whole county's area (Tar Creek OK, Madison County Mines MO, Newton County Mine Tailings MO, Southwest Jefferson County Mining MO, Central City/Clear Creek CO), and Harbor Oil (a Portland oil-recycling facility) ships 156,219 acres, 53% of Multnomah County. For these the site point is also the county center, so every infrastructure distance is measured from the wrong place (Tar Creek's point is 10.5 mi from the mining area; Oklahoma DEQ gives 25,600 ac, not 310,173). Add a `validate_data.py` WARN check (acreage ≥ 50% of the containing county), a detail-panel note, and treat those rows' land and distance findings as unassessed. Size: S–M.
+2. ~~Done. The rule now also covers plumes, waterways and study areas (`scripts/check_acreage_artifacts.py`).~~
 
 3. **[high]** Restructure `.github/workflows/refresh.yml` with `continue-on-error` so a partial connector run still commits what it refreshed. The blocking guard (empty-write protection, `853e58c`) is now in place — this is the pipeline fix with the biggest payoff for the least work, and it's been the top carried item since 2026-08-11 (issues.md same date). Add `id` + `continue-on-error: true` to the refresh step, commit step, then a trailing step that fails the job if refresh failed. Still supervised — watch the first restructured run. Size: S.
 
-4. **[high]** Find a current EPA ACRES source. Confirmed today: the "All ACRES Properties 8_30_2021" FeatureServer we pull is a frozen Aug-2021 snapshot and hasn't moved upstream since. 36,003 brownfield records (the largest single program) are five years stale. Search EPA's ArcGIS hub for a newer `All_ACRES_Properties_*` service, or email `helpdesk@acrebs.epa.gov`. Size: S–M.
+4. **[high]** Find a current EPA ACRES source. Confirmed today: the "All ACRES Properties 8_30_2021" FeatureServer we pull is a frozen Aug-2021 snapshot and hasn't moved upstream since. 36,003 brownfield records (the largest single program) are five years stale. Search EPA's ArcGIS hub for a newer `All_ACRES_Properties_*` service, or email `helpdesk@acrebs.epa.gov`. Size: S–M. **2026-12-27:** EPA's "Cleanups in my Community" layer is current and holds 12,069 property ids we lack; see `research/data-sources-2026-12.md`.
 
 5. **[high]** Replace the token-walled `iso-rto` source. `RTO_Regions` on `services3.arcgis.com` now returns 499 at both the query and service root; `docs/data/iso-rto.json` is frozen at 2026-06-05 (still serves fine, only refresh is blocked). One partial candidate probed (`RTO_Regions_and_Hubs_WFL1` — public, but 20 per-RTO layers and no NYISO/ISO-NE) needs more source discovery before it's a drop-in. Size: M. issues.md 2026-08-25.
 
@@ -76,33 +65,30 @@ Priorities: **high** = next, **med** = soon, **low** = nice-to-have. Last update
 
 7. **[med]** Chunk + back off the Overpass substation queries in `infra_proximity.py`. Hitting 429/504 under load; `FLOOD_TRANSIENT_HTTP_CODES` already exists in the same file but isn't applied to this layer. Open since 2026-08-11. Size: S.
 
-8. **[med]** Fix the `ensureNuclearSitesLoaded()` attempt-token race. Two call sites (boot fan-out + tab activation) can race and clear a genuine load failure, flaking `test_nuclear_civilian.py`/`test_evidence_panel.py` roughly 1 run in 2. Deliberately left off the Microreactors branch that found it — the fix is gating the failure-reset on the attempt token, same as the proximity path already does. Size: S. issues.md 2026-08-21.
+8. ~~Moot: the page it was in was removed in the rebuild.~~
 
 9. **[med]** Stamp `source_snapshot_at` in `infra-proximity.json`'s `source_metadata` for the three HIFLD layers (transmission, gas pipelines, power plants). Confirmed today via a live run of `scripts/check_upstream_freshness.py`: all three show no per-layer snapshot date, so the freshness checker can't tell current from stale and defaults to STALE. Likely a metadata gap, not a real data gap — worth confirming either way. Size: S.
 
-10. **[med]** Add a sanity clamp to `epa_redev.py` acreage before the RAU/acreage join becomes unconditional. `MNN000509136` ships 11,014,908 acres (8,114× the NPL value); currently harmless only because `ensureRedevLoaded()` is fill-if-null and Superfund acreage is never null — luck, not design. Size: S. issues.md 2026-08-09.
+10. **[med]** Add a sanity clamp to `epa_redev.py` acreage before the RAU/acreage join becomes unconditional. `MNN000509136` ships 11,014,908 acres (8,114× the NPL value); currently harmless only because `ensureRedevLoaded()` is fill-if-null and Superfund acreage is never null — luck, not design. Size: S. issues.md 2026-08-09. (2026-12-27: the atlas build is also fill-if-empty, so the value stays out.)
 
-11. **[med]** Add an acreage-only registry path to `connectors/parcel_owner.py` for Maine. MEGIS's statewide layer has real acreage (`Shape__Area`, metres, converts cleanly) but no owner field, so it fails the registry's owner-required contract today. Acreage reads "Unknown" for all but 75/898 Maine sites, which matters directly for the Nickel tab's 300-acre land test. Size: S.
+11. ~~Done 2026-10-19: Maine and Ohio give area without an owner.~~
 
 12. **[med]** Wire `scripts/check_upstream_freshness.py` into CI ahead of the real refresh, so a cron run skips or flags stale-source connectors instead of pulling on a blind timer. The script exists and runs clean standalone (verified today, 10 current / 3 stale-flagged / 4 unknown-by-design). Ties directly into item 1. Size: S. Spec 13d.
 
 13. **[low]** Fix the ~38 static summaries that omit acreage for sub-1-acre sites. Formatter bug in `build_static_summary()` (treats 0.1–0.9 ac as falsy), reproduces byte-for-byte on regen. Open since 2026-08-11. Size: S.
 
-14. **[med]** Quarterly `STATE_DC_INCENTIVES` re-audit, due ~2026-10. `STATE_DC_REGULATION` was re-checked 2026-09-25: Vermont removed (S.205 died when the legislature adjourned 2026-05-29; H.727's veto override failed the same day), NY/VA/FL confirmed. Watch list: NY's Responsible Data Center Development Act still awaits the governor; municipal moratoria (for example New Haven's 12-month pause) sit below this table's state-level threshold. Size: M.
+14. ~~Moot: the tax-incentive tables were in the old page and are gone.~~
 
-15. **Done 2026-10-19.** The `brownfield-daily-site-research` task is now a short wrapper that runs `scripts/routine/daily-site-research.md` from origin/main.
+15. ~~Done 2026-10-19: the daily task reads its prompt from origin/main.~~
 16. **[high]** Rebuild `evidence-invalidations.json` after the 2026-10-18 polygon-join rebuilds (FEMA NRI, OZ, IRA, tribal, coord-quality were recomputed at current coordinates, but the manifest still withholds them for the 25 moved sites). Needs the pre-refresh snapshots (`--before-dir`).
 17. **[high]** EPA ECHO joins are not site-level: 22 registry ids are shared by 2+ sites and 399 bound facilities have a different name (e.g. Reynolds Metals bound to a FedEx Ground facility with a penalty). Accept only name+ZIP-consistent matches and show the matched facility name (2026-10-18 audit, A-programs).
 18. **[med]** Curated rows the audit could not settle in this pass: SRS AI-lease tract/acre and coalition claims and Paducah's award citation (cited pages are the 2025 solicitation, not the 2026 award); WIPP "as of Aug 2026" unsupported; Palisades NRC fuel-amendment approval (Oct 2026); Craig DOE 202(c) order end date; Deployable Unity criticality month; reference-campuses Conesville MW (2,005 vs 2,174.8) and Widows Creek citation; shipyards list (three are public Navy yards; Bollinger yards missing).
 19. **[med]** `acres-cleanup.json` holds cooperative-agreement grant status, not site cleanup status; rename the field and the UI label. ACRES itself is a frozen Aug-2021 snapshot: label it on the page until a live source is found (Now #4).
 20. **[med]** FUDS drops 1,301 live properties with null coordinates (118 Eligible); keep them as location-unknown rows. `climate-zone.json` comes from a third-party ArcGIS org, not PNNL: re-source or drop. Montana parcel endpoint returns HTML: disable. `census-workforce` should fail loudly without its key.
-21. **[med]** `scripts/check_citations.py` (deterministic pre-pass before the routine's Sonnet checker: unopened URLs, dead links, numbers missing from the page) and a `site_research.py lint` subcommand (summary asserting a field its own note marks unverifiable; open questions already answered in `epa-superfund-docs.json`). Proposals in the 2026-10-18 history mining.
-22. **[med]** Wire `scripts/pr_gate.sh` and `check_upstream_freshness.py --markdown` into CI; add site-research citations to the gate's liveness step.
-23. **[low]** Port distance is to the port polygon's bounding-box center; some principal-port polygons span 70+ mi. Measure to the polygon edge in `build_ports_overlay.py` / `port_proximity.py`.
-
-- **Slim the startup program files (perf, medium).** Mobile app-ready is bandwidth-bound (3.9 MB gzipped, 19.5 s at 1.6 Mbps). A core file per program with only id, program, name, state, county, city, lat, lon (and acreage) is 0.99 MB for ACRES (now 1.56 MB) and 0.26 MB for FUDS (now 0.55 MB), about 0.85 MB saved, with the rest loading with the site panel like `infra-proximity.json`. Same pattern as `build_infra_core.py`. `profile_url` alone is 75 bytes x 36k ACRES rows and can be rebuilt from the id.
+21. **[med]** `scripts/check_citations.py` (deterministic pre-pass before the routine's Sonnet checker: unopened URLs, dead links, numbers missing from the page) and a `site_research.py lint` subcommand (summary asserting a field its own note marks unverifiable; open questions already answered in `epa-superfund-docs.json`). Proposals in the 2026-10-18 history mining. **2026-12-27:** `scripts/check_citations.py` exists; the `lint` subcommand does not.
+22. **[med]** Wire `check_upstream_freshness.py --markdown` into CI. (The local gate already runs in CI.)
+23. **[med]** Port distance is measured to the center of the port polygon and was off by about 10 miles. In progress 2026-12-27: distance to USACE cargo docks (`cargo-dock` in `build/layers.mjs`).
 - **Local news for the rest of the tab sites (data, medium).** 15 ranked sites were researched (17 facts shipped). The other ~45 queued sites and the overlay rows (coal plants, retired industry) have none yet. Run `local_records.py --work news queue --per-screen 10`, then Haiku researchers and Sonnet verifiers, two at a time.
-- **Show a progressive Screens ranking (perf, low).** Rows currently appear only when every input has loaded. A preview ranking from Superfund plus infrastructure, labeled as partial, would give content at ~3 s on a phone, at the cost of rows moving when the rest lands.
 
 ## 3. Next (this quarter)
 
@@ -123,7 +109,7 @@ Priorities: **high** = next, **med** = soon, **low** = nice-to-have. Last update
 
 7. **[high]** Single-site reuse dossier (Spec 01, Ready, no code started) — one view synthesizing land/control, infrastructure, environmental baseline, prior studies/permits, workforce/community, and delivery path per site.
 
-8. **[high]** Derive the full ~550-plant coal-conversion universe from EIA-860M instead of hand-curating 18 (Spec 04 §7.1) — the highest-ranked open follow-up on the shipped Coal Reinvestment engine.
+8. ~~Done: `docs/data/coal-plants.json` holds the 244 coal plants with 100 MW or more retired or retiring in EIA-860M.~~
 
 9. **[high]** DOE Sites: replace representative points with real parcel polygons where public (Spec 11, H1) — monument boundary, MAPR park unit, NPL operable-unit polygons, EA-1915 conveyance parcels.
 
@@ -131,13 +117,13 @@ Priorities: **high** = next, **med** = soon, **low** = nice-to-have. Last update
 
 11. **[med]** Finish wiring `census-workforce` once `CENSUS_API_KEY` exists (Spec 02) — connector and tests are already built, only the secret is missing.
 
-12. **[med]** EPA RE-Powering 190,000-site screened universe + substation-distance cross-validation (Spec 06, Ready) — roughly a 100x coverage increase from a source already trusted, plus an independent check on `substation_mi`.
+12. **[med]** Partly done 2026-12-27: EPA RE-Powering data now fills site size, solar resource and landfill flags for sites we hold (`scripts/build_epa_land_status.py`). Still open: the sites in it that we do not hold, and checking `substation_mi` against its substation distance (Spec 06).
 
 13. **[med]** ISO interconnection-queue dynamics + automated eCFR regulatory-change tracker (Spec 09, Ready, no code started).
 
 14. **[med]** cumulis schedule-page scrape for Superfund milestones (Construction Complete / SWRAU / Five-Year Review dates) — Tier 2 of the "development readiness" signal taxonomy, still unbuilt.
 
-15. **[med]** ACRES cleanups-layer join (`ACRES_cleanups_*`) for a real cleanup-status signal on brownfields, not just the program label.
+15. ~~Done: `docs/data/cleanup-status.json` feeds the cleanup scale for brownfield properties.~~
 
 16. **[med]** Air-quality/NAAQS nonattainment gate once `EPA_AQS_API_KEY` exists (Spec 12).
 
@@ -149,13 +135,16 @@ Priorities: **high** = next, **med** = soon, **low** = nice-to-have. Last update
 
 20. **[med]** Federal Register API connector for NPL-deletion and BRAC-conveyance signals — an earlier, stronger readiness signal than polling `npl_status_code`.
 
-21. **[low]** Partition or precompute compact evidence payloads if measured mobile first-insight time stays high (Approach C) — current work already defers unused datasets and markers.
+21. ~~Moot: the rebuilt site loads compact files.~~
 
 22. **[low]** File the `nepa-mcp` upstream proposals from Spec 13c: the `load_server_module` re-front PR (our `purge_server_src_namespace` is the shim + test case), the coverage-metadata issue, and the NEPATEC-document-server discussion.
 
 23. **[med]** DOE federal-facility NPL acreages run above DOE's own figures. Daily research found INL ships 1,082,653 ac vs EPA's 890 sq mi (~570,000 ac), Savannah River 234,032 vs ~198,000, Oak Ridge 37,430 vs ~35,000. Likely one cause: the EPA boundary polygons include buffers or overlapping operable units. Compare every federal-facility NPL acreage with the agency-stated figure and add a detail-panel note where the gap exceeds ~15%. Size: S. Dossiers in `site-research.json`.
 24. **[med]** Hanford NPL acreages look like square miles stored as acres. EPA's profiles give the 100-Area as 154 sq mi (shipped 154.3 ac) and the 200-Area as 79 sq mi (shipped 79.8 ac); the 300-Area (53.6 ac) and 1100-Area (0.1 ac) likely share the cause. Check the EPA source field units for these four sites, then convert or flag them in `check_acreage_artifacts.py`. Size: S. Dossiers in `site-research.json`.
 25. **[med]** Superfund polygon-fallback acreage can sit far below EPA's stated site size. Alameda NAS ships 840 ac and Travis AFB 5,212.8 ac, while EPA's boundary layer, which reports `GIS_AREA_UNITS="Miles"` for both, states 2,806 ac and 6,368 ac in its own `SITE_FEATURE_DESCRIPTION`. Survey every `Miles`-unit record and compare the polygon area with any acreage in the description, then decide whether to flag or prefer the stated figure in `check_acreage_artifacts.py`. Size: S. Dossiers in `site-research.json` (2026-11-23).
+26. **[high]** Ownership and for-sale status beyond the 13 parcel states. Owner is known only where a state publishes it, and nothing says whether a site is for sale.
+27. **[med]** Grid capacity proxy: interconnection queue by county or substation. A nearby line says nothing about spare capacity.
+28. **[med]** State parcel layers for Michigan, California, Illinois, Pennsylvania and New York. Earlier probes found no statewide layer in Michigan or Illinois and no owner names in New York's public one, so look for county or regional layers there.
 
 ## 4. Later and ideas
 
@@ -190,10 +179,6 @@ Grouped by theme. Every still-open idea carried forward from the pre-2026-09-25 
 
 - **[low]** Nickel tab: distance to an actual water body, not just to a gage — `water_gage_mi` locates the flow figure, not the shoreline, so a Great Lakes site with no gage nearby reads as nothing in range. NHD small-scale waterbodies (~20k polygons) would fix this cheaply.
 
-- **[low]** Nickel tab: `nickel_acid_mi` (distance to bulk sulfuric acid) is computed by the connector but never rendered anywhere — no detail row, no CSV column, no provenance entry. Either add one or drop the field; a field no surface reads quietly rots.
-
-- **[low]** Workforce by industry, not headcount — Census CBP county employment in NAICS 325 (chemicals) and 331 (primary metal) would make the workforce signal mean what site-selection criteria actually cite. Needs `CENSUS_API_KEY`, same unlock as the Spec 02 connector.
-
 - **[low]** Curated comparable-transactions feed — recent brownfield-to-DC/reactor conversions, manually maintained, the same pattern as `reference-campuses.json`.
 
 ### Siting / evidence surfaces
@@ -223,8 +208,6 @@ Grouped by theme. Every still-open idea carried forward from the pre-2026-09-25 
 
 - **[low]** Named 2026 floating-nuclear pilots (Bluecore Energy at Port of Long Beach, Core Power + Port of Corpus Christi) as map context, once there's enough of a track record to justify a dedicated curated overlay.
 
-- **[low]** Point the shipyard evidence link at the matched yard's own `source_url` instead of a generic MARAD landing page.
-
 - **[low]** Add `port-proximity.json` to `validate_against_sources.py`'s evidence-roster so the link checker actually exercises `port_mi`/`shipyard_mi`.
 
 - **[low]** Watchlist/portfolio (localStorage site-starring, no backend) for BD workflows tracking a candidate shortlist.
@@ -238,28 +221,14 @@ Grouped by theme. Every still-open idea carried forward from the pre-2026-09-25 
 - **[low]** Print/PDF site card for pitch decks.
 
 ### UX / performance
-- **[med]** Header/navigation IA rethink, as its own research + design pass, not a quick tweak. The 11-tab bar reads as three different kinds of thing — corpus views (Map/Table/Explore), curated single-purpose analyses (Retired/Coal/Nuclear/Microreactors/DOE/Maritime/Nickel), and reference (Data & methods) — with no visual grouping between them. Table vs. Explore overlap is unresolved, "back to map" affordances are inconsistent across curated tabs, and Explore's status as the default landing view is worth re-confirming now that curated content has grown this much. See §7.
-
-- **[low/med]** Revisit the JTBD quick-start strip now that its three routes duplicate paths already reachable from Explore/Rankings lens buttons and the Nuclear Siting tab directly — fold into the IA rethink rather than deciding in isolation.
-
-- **[low]** Loading-progress chip during ACRES marker hydration (chunked hydration already killed the freeze; this would help slow mobile connections specifically).
 
 - **[low]** Render actual site-boundary polygons on zoom-in instead of flattened centroid markers — would need the per-fragment geometry kept on disk (currently dropped after the multi-polygon merge).
 
-- **[low]** Portrait-mobile map crop — `fitBounds` over the wider-than-tall `US_BOUNDS` clips the West Coast off-screen on a narrow portrait viewport.
-
-- **[low]** Tile self-hosting (Protomaps or MapTiler free tier) if traffic grows past what the current vector basemap comfortably serves.
+- **[low]** Host the base map tiles ourselves (Protomaps) if traffic outgrows the public OpenFreeMap service.
 
 - **[low]** PWA/offline cache via a service worker for repeat visits.
 
-- **[low]** Pre-compile `prettyPlace`/`prettyName` regexes as module constants instead of inline literals — minor, V8 likely already caches them.
-
-- **[low]** Single-pass KPI-deck computation — merge the four separate `sites` scans in `updateKpiDeck()` into one `reduce()`.
-
 ### Engineering hygiene
-- **[med]** Run `check_writing.py` in CI, not only in `pr_gate.sh` — a PR opened without running the local gate ships banned phrasing unchecked today.
-
-- **[med]** Extend `scripts/select_tests.py` coverage as the suite grows. The impacted-test selector maps changed files to the tests that can observe them and fails open on anything unrecognized; a new test file needs an explicit rule or it only ever runs via the full suite.
 
 - **[low]** Assert `OVERLAY_SCHEMA_FILES.keys() ⊆ OVERLAY_FILES` (and the same for `CURATED_PROVENANCE_FILES`) in `validate_data.py` — a one-line guard that makes the 2026-08-24 half-registration trap structurally impossible instead of just documented.
 
@@ -267,15 +236,15 @@ Grouped by theme. Every still-open idea carried forward from the pre-2026-09-25 
 
 - **[low]** Two AI-slop shapes `check_writing.py` still can't catch: bland unpatterned prose, and one-off awkward jargon. Neither is regex-detectable; if this keeps recurring, the fix is a review checklist or an LLM pass, not more regexes.
 
-- **[low]** Install Node.js on this dev machine so `tests/test_evidence_categories.py` can run locally without the `node` shell-out failing — all 14 local unit-test failures found today are exactly this one environment gap.
-
 ## 5. Blocked, dead ends, and decided-against
 
-- **EPA ACRES acreage — 0/36,003 populated.** The source FeatureServer has no acreage column; the per-property PPF page now redirects to EPA's SSO login. data-source-research.md.
+- **EPA ACRES acreage from ACRES itself.** The layer has no acreage and the property pages need a login. Solved another way on 2026-12-27: EPA RE-Powering Mapper data gives sizes for 32,251 of the 36,003 properties (`docs/data/land-size.json`).
 
-- **DOD FUDS acreage — 66% missing.** Layers 3/7 have polygons but cover cleanup-zone subsets, not the full property; joining them would systematically understate acreage. CLAUDE.md "ACRES + FUDS acreage gaps are dead-ends."
+- **EIA state power prices by script.** 403 to scripted requests. Needs the manual download in section 2.
 
-- **Nationwide parcel owner/acreage data.** No public nationwide parcel dataset exists; commercial-only (Regrid/Landgrid, ~$30k+/yr). Per-state cadastral registration (11 states today) is the only viable free path.
+- **DOD FUDS acreage — 66% missing.** Layers 3/7 have polygons but cover cleanup-zone subsets, not the full property; joining them would systematically understate acreage.
+
+- **Nationwide parcel owner/acreage data.** No public nationwide parcel dataset exists; commercial-only (Regrid/Landgrid, ~$30k+/yr). Per-state cadastral registration (13 states today) is the only viable free path.
 
 - **Electric utility service-territory polygons.** HIFLD's layer went private 2025-08-26; the NASA NCCS mirror 503s, the ArcGIS sharing-API item is inaccessible, and PUDL's GeoParquet alternative needs `pyarrow` (breaks the pure-Python spatial architecture) and is a county-level reconstruction, not true service-area polygons.
 
@@ -287,13 +256,13 @@ Grouped by theme. Every still-open idea carried forward from the pre-2026-09-25 
 
 - **DERA/DERP and USACE FOST deed records.** PDF-only, no central index, scattered across 38+ USACE districts.
 
-- **A single composite 0–100 suitability score.** Decided against and removed 2026-09-12 (PR #36) — replaced by sourced evidence categories. See Appendix A specs 03/05/07 and `docs/specs/spec-infrastructure-scoring-audit-2026-09-12.md`.
+- **A single composite 0–100 suitability score.** Decided against and removed 2026-09-12 (PR #36) — replaced by sourced evidence categories. See Appendix A specs 03/05/07 and `docs/specs/spec-infrastructure-scoring-audit-2026-09-12.md`. The rebuilt engine reports how often a site ranks near the top across 1,000 weightings.
 
 - **Per-site ESA/wetlands/NRHP/air-quality screens over the full corpus.** ~19 hours per layer — the same shape as the flood-backfill trap; refused in `nepa-mcp-integration-spec.md`.
 
 - **Adding `nepa-mcp` to `requirements.txt`.** Needs Python 3.12; this project floors at 3.9. Kept as an isolated `uv`-pinned agent-time tool instead.
 
-- **PAD-US national protected-areas connector.** Deferred after a size/reliability probe; Janus uses bounded 0.1-mile point context with one explicit timeout instead.
+- ~~**PAD-US national protected-areas connector.**~~ Done 2026-12-27 as a join layer: `docs/data/protected-land.json`.
 
 ## 6. Daily site-refresh queue
 
@@ -528,9 +497,9 @@ Rules the routine follows:
 
 - ~~**How research routine commits reach the site.**~~ Decided 2026-10-09: one rolling PR, closed out by the routine after it has been open 3 days (review comments fixed, CI green, merge commit). PR #39 sat open for 10 days with 8 unaddressed review findings, so nothing reached the site.
 
-- **Fewer tabs?** Now 8. The 2026-10-18 Sonnet synthesis recommended 6 by dropping Table (Screens exports CSV) and folding Retired industry into Screens. Kept both for now; decide whether the full-corpus Table still earns a tab. Earlier note — **IA and landing decision.** Is Explore still the right default now that curated tabs have grown to 11? Should the tab bar visually group corpus views (Map/Table/Explore), curated analyses (Retired/Coal/Nuclear/Microreactors/DOE/Maritime/Nickel), and reference (Data & methods) instead of presenting all 11 as peers?
+- ~~**Fewer tabs?**~~ Settled by the rebuild: three views, no tabs.
 
-- **Table vs. Explore overlap.** Both are tabular/list views over the same corpus with separate code paths. Merge, or keep both with clearer differentiation?
+- ~~**Table vs. Explore overlap.**~~ Settled by the rebuild: one ranked list.
 
 - **Auto-commit policy for `refresh.yml`.** Once `continue-on-error` lands (Now #3), should a partially-successful run auto-commit what it refreshed, or should the commit step still require zero connector failures? Who reviews a partial-success commit before it ships?
 
@@ -542,9 +511,11 @@ Rules the routine follows:
 
 - ~~**JTBD quick-start strip.**~~ Removed 2026-10-18 (the screen picker on the default tab replaces it). Was: Keep it, demote it to a first-visit-only prompt, or fold it into the IA rethink above — its three routes now duplicate paths reachable from Explore/Rankings lens buttons and the Nuclear Siting tab directly.
 
-- **Coal Reinvestment universe.** Once the full ~550-plant EIA-860M-derived universe lands (Next #8), should it replace the 18-plant curated catalog outright, or should the curated set stay as a "verified/marquee" layer on top of the derived one?
+- ~~**Coal universe.**~~ Settled: `coal-plants.json` is in the atlas as a program; the 18 curated projects stay as public data.
 
 ## 8. Recently done (since 2026-08-20)
+
+- **2026-12-27** — Site rebuilt from scratch: one engine for 20 uses, a finder, a site page, a new map, a method page, coal and closed industrial plants in the same corpus, new joins (rail, freight, docks, internet exchanges, conservation land, population, county jobs), aerial photographs for 373 sites, one local gate and CI. The old tabs, DOM budget, load-time work and screens ended with it. See `planning/rebuild-2026-12.md`.
 
 - **2026-10-19** — Daily research task switched to the repo prompt `scripts/routine/daily-site-research.md` (read from origin/main each run). PR #43 merged: cited pass/fail screens, per-voltage line and qualifying-gage distances, Ohio/Maine parcel area, required-input load states. `82814d9`.
 
@@ -602,24 +573,30 @@ Rules the routine follows:
 | spec-orsage-siting-criteria.md | ORNL OR-SAGE 10-parameter siting-criteria layer | Superseded | Core deliverable is a score-penalty function against the retired score files. Data-layer idea (hazard/exclusion flags) recast as an evidence-category candidate — §4. |
 | spec-permitting-context-layers.md | Permitting-context layers: coal screens, air-quality gate, precedent surface | Partly done | Coal screens shipped 2026-08-24; air-quality gate blocked on `EPA_AQS_API_KEY` (§2 #6); precedent surface still proposed. |
 | spec-queue-dynamics-and-regulatory-reaudit.md | LBNL interconnection-queue data + automated eCFR regulatory tracker | Ready | No code started; no scoring dependency. §3 #13. |
-| spec-repowering-universe-and-substation-validation.md | EPA RE-Powering 190k-site universe + substation cross-validation | Ready | No code started; no scoring dependency. §3 #12. |
+| spec-repowering-universe-and-substation-validation.md | EPA RE-Powering 190k-site universe + substation cross-validation | Partly done | Site size, solar and landfill joined 2026-12-27. §3 #12. |
 | spec-reuse-dossier-and-nepa-precedent.md | Single-site reuse dossier + industrial-precedent engine | Ready | No code started (`connectors/nepa_precedent.py`, `docs/dossier.js` don't exist). Ranked #1 in the Aug-2026 roadmap. §3 #7. |
 | spec-water-stress-and-cooling-intake.md | WRI Aqueduct + USGS 7Q10 water-stress/cooling-intake layer | Superseded | Scoring mechanism targets the retired score files. Data prerequisites absorbed into the Approach C water pilot — §3 #3. |
 | spec-workforce-socioeconomic-intelligence.md | Census ACS/LEHD workforce + socioeconomic layer | Partly done | `connectors/census_workforce.py` built, registered, and tested; blocked on `CENSUS_API_KEY`. `lehd_commute.py` half not started. §3 #11. |
 
 ## Appendix B — Reference docs
 
-- **design.md** — the visual/interaction design system: tokens, components, responsive rules, editorial conventions.
+- **planning/rebuild-2026-12.md** — the December 2026 rebuild plan and status.
+
+- **research/reuse-engine-spec-2026-12.md** — thresholds and method behind `docs/engine/`.
+
+- **research/data-sources-2026-12.md** — data sources probed for the rebuild.
+
+- **design.md** — visual rules for the rebuilt site.
 
 - **data-source-research.md** — verified API-probe log; read before probing a new federal GIS endpoint or spawning a discovery fan-out.
 
-- **manufacturing-reuse-opportunities.md** — 7-sector manufacturing-reuse analysis behind the Rankings Manufacturing lens.
+- **manufacturing-reuse-opportunities.md** — 7-sector manufacturing-reuse analysis from 2026-07, before the manufacturing uses.
 
 - **nepa-mcp-integration-spec.md** — nepa-mcp 0.1.1 integration scope, approved safe boundaries, six use-case scenarios.
 
 - **ap1000-water-validation.md** — citation-grade water-availability validation for the 14 Nuclear Siting installations.
 
-- **uat.md** — UAT session log; page-specific quirks and the most recent run's findings.
+- **uat.md** — UAT log for the site before the December rebuild.
 
 - **docs/infrastructure-data-guide.md** — what the evidence layers can and cannot establish (grid, fiber, water, land, logistics); no composite score, sites are alphabetical.
 

@@ -3,6 +3,8 @@
 // which say plainly that nothing is on record.
 import {isNum, FAR} from "./engine.mjs";
 import {fmt} from "./uses.mjs";
+// Dock names arrive in capitals.
+const title = t => String(t).toLowerCase().replace(/(^|[\s(/-])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(Llc|Inc|Usa|Us|Ii|Iii)\b/g, m => m.toUpperCase());
 import {SRC} from "./sources.mjs";
 
 const n0 = v => Math.round(v).toLocaleString("en-US");
@@ -14,7 +16,8 @@ export const FACT_GROUPS = [
   {id: "land", label: "Land", rows: [
     {label: "Recorded area", always: true, source: areaSource,
       value: s => isNum(s.acres) ? `${fmt.ac(s.acres)}${s.acres_src ? ` (${s.acres_src})` : ""}`
-        : s.acres_flag ? "The recorded boundary is not a parcel, so its area is set aside" : "Not on record"},
+        : s.acres_flag ? "The recorded boundary is not a parcel, so its area is set aside"
+        : s.acres_doubt ? `${n0(s.acres_doubt)} acres on EPA's record, not used because no parcel confirms it` : "Not on record"},
     {label: "Open land estimate", source: SRC.nlcd,
       value: s => isNum(s.open_share) && isNum(s.land) && s.land_basis === "open"
         ? `${fmt.ac(s.land)} (${Math.round(s.open_share * 100)}% is not built on, water or wetland)` : null},
@@ -50,14 +53,21 @@ export const FACT_GROUPS = [
     {label: "Primary highway", source: SRC.tiger, value: mi("road_mi", 100)},
     {label: "Cargo airport", source: {title: "FAA cargo airports, 2025 landed weight", url: "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger"},
       value: s => isNum(s.airport_mi) && s.airport_mi < FAR ? `${fmt.mi(s.airport_mi)}${s.airport_name ? `, ${s.airport_name}` : ""}` : null},
-    {label: "Port", source: SRC.ports,
-      value: s => !isNum(s.port_mi) ? null : s.port_mi >= FAR ? "none within 75 mi" : `${fmt.mi(s.port_mi)}${s.port_name ? `, ${s.port_name}` : ""}`},
+    {label: "Cargo dock", source: SRC.docks,
+      value: s => !isNum(s.dock_mi) ? null : s.dock_mi >= FAR ? "none within 100 mi"
+        : `${fmt.mi(s.dock_mi)}${s.dock_name ? `, ${title(s.dock_name)}` : ""}${isNum(s.dock_depth) ? `, ${n0(s.dock_depth)} ft deep` : ""}${isNum(s.dock_n5) && s.dock_n5 > 1 ? ` (${n0(s.dock_n5)} within 5 mi)` : ""}`},
+    {label: "Dock with 30 ft or more of water", source: SRC.docks,
+      value: s => !isNum(s.deep_mi) ? null : s.deep_mi >= FAR ? "none within 100 mi" : `${fmt.mi(s.deep_mi)}${s.deep_name ? `, ${title(s.deep_name)}` : ""}`},
     {label: "Internet exchange", source: SRC.peeringdb, value: s => !isNum(s.ix_mi) ? null : s.ix_mi >= FAR ? "none within 300 mi"
         : `About ${Math.round(s.ix_mi)} mi${s.ix_name ? `, ${s.ix_name}` : ""}${isNum(s.ix_nets) ? ` (${n0(s.ix_nets)} networks)` : ""}`},
   ]},
   {id: "water", label: "Water and hazards", rows: [
     {label: "River gage with 100 cfs or more", source: SRC.usgs,
       value: s => !isNum(s.river_mi) ? null : s.river_mi >= FAR ? "none in range" : `${fmt.mi(s.river_mi)}${isNum(s.river_cfs) ? `, mean flow ${n0(s.river_cfs)} cfs` : ""}`},
+    {label: "Low flow at that gage (7Q10)", source: SRC.gagestats,
+      value: s => isNum(s.river_low_cfs) ? `${n0(s.river_low_cfs)} cfs, the lowest week expected once in ten years` : null},
+    {label: "Large lake, wide river or tidal water", source: SRC.nhd,
+      value: s => !isNum(s.water_mi) ? null : s.water_mi >= FAR ? "none within 50 mi" : `${s.water_name || {lake: "Lake", reservoir: "Reservoir", river: "River", canal: "Canal", coast: "Tidal water"}[s.water_kind] || "Water"}, ${s.water_mi < 0.05 ? "at the site" : fmt.mi(s.water_mi)}`},
     {label: "Nearest streamgage", source: SRC.usgs, value: s => isNum(s.gage_mi) && s.gage_name ? `${s.gage_name}, ${fmt.mi(s.gage_mi)}` : null},
     {label: "Flood zone", source: SRC.fema, always: true,
       value: s => s.sfha === true ? `Inside the 1-in-100-year floodplain${s.fz ? ` (zone ${s.fz})` : ""}`

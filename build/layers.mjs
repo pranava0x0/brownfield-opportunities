@@ -30,7 +30,10 @@ const FAA_CARGO = `${FAA_CARGO_PAGE}/ARP-CY2025-all-cargo-airports.xlsx`;
 const PCH = "https://www.pch.net/api/ixp/directory/Active";
 const CENPOP = "https://www2.census.gov/geo/docs/reference/cenpop2020/blkgrp/CenPop2020_Mean_BG.txt";
 
+const DOCKS = "https://services7.arcgis.com/n1YM8pTrFmm7L4hs/arcgis/rest/services/Docks/FeatureServer/0";
+
 const LINE_MI = 100;     // lines: the cap infra-proximity uses
+const DEEP_FT = 30;      // berth depth that takes seagoing ships, not only barges
 const HUB_MI = 300;      // hubs: beyond this the number says nothing useful
 
 const text = v => { const s = String(v ?? "").replace(/\s+/g, " ").trim(); return s && !/^(unknown|not applicable|n\/a|null)$/i.test(s) ? s : null; };
@@ -41,6 +44,10 @@ export const terminalName = (name, city, state) => {
   const has = part => part && name.toLowerCase().includes(part.toLowerCase());
   return [name, has(city) ? "" : city, new RegExp(`\\b${state}\\b`).test(name) ? "" : state].filter(Boolean).join(", ");
 };
+
+// Whether two plant names share a distinctive word: "Donald C Cook" and "Donald C. Cook".
+const words = s => (String(s || "").toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !/^(nuclear|power|plant|station|generat\w+|energy|center|point|units?|facility|site|project|former)$/.test(w));
+const sharesName = (a, b) => words(a).some(w => words(b).includes(w));
 
 // Reporting marks of the Class I railroads and the subsidiaries that still
 // appear under their own mark.
@@ -91,6 +98,16 @@ export const LAYERS = {
     url: FAA_CARGO, load: loadCargoAirports,
     facts: [{maxMi: HUB_MI, write: (mi, a) => ({cargo_airport_mi: mi, cargo_airport_name: a.name})}],
     note: "Airports with more than 100 million lb of all-cargo landed weight in 2025, the FAA definition of a cargo service airport. Distance is to the airport reference point.",
+  },
+
+  "cargo-dock": {
+    title: "Navigation Facilities (Docks), USACE Navigation Data Center via BTS NTAD", kind: "point", url: DOCKS, load: loadDocks,
+    facts: [
+      {maxMi: LINE_MI, write: (mi, a) => ({dock_mi: mi, dock_name: a.name, dock_port: a.port, dock_depth_ft: a.depth})},
+      {maxMi: LINE_MI, accept: a => a.depth >= DEEP_FT, write: (mi, a) => ({deep_dock_mi: mi, deep_dock_name: a.name, deep_dock_depth_ft: a.depth})},
+      {withinMi: 5, nearMi: LINE_MI, weight: () => 1, write: n => ({dock_count_5mi: n})},
+    ],
+    note: "Docks whose recorded purpose is moving freight, or, where no purpose is recorded, that report freight traffic. Marinas, ferry and cruise landings, seafood docks, mooring-only berths and docks marked not used are left out. Most are shallow barge docks, and many descriptions date from the 1990s, so a dock here may be closed or privately held. dock_depth_ft is the deepest berth on the record, absent for about a third of docks; it is a surveyed depth, not a current channel depth. deep_dock_* is the nearest dock recorded at 30 ft or more; docks with no recorded depth cannot count.",
   },
 
   "internet-exchange": {
@@ -146,17 +163,18 @@ export const LAYERS = {
     attrs: a => ({code: a.Plant_Code, name: text(a.Plant_Name), mw: a.Total_MW > 0 ? Math.round(a.Total_MW * 10) / 10 : null, fuel: text(a.PrimSource)}),
     facts: [{
       maxMi: LINE_MI,
-      // A coal plant is not its own neighbour.
-      skip: (a, site, hitMi) => (site.eia_plant_id != null && a.code === site.eia_plant_id) || (a.name && a.name === site.name && hitMi() < 0.3),
+      // A plant is not its own neighbour.
+      skip: (a, site, hitMi) => (site.program === "nuclear" && a.fuel === "nuclear" && (sharesName(a.name, site.name) || hitMi() < 0.25)) || (site.eia_plant_id != null && a.code === site.eia_plant_id) || (a.name && a.name === site.name && hitMi() < 0.3),
       write: (mi, a) => ({power_plant_mi: mi, power_plant_mw: a.mw, power_plant_fuel: a.fuel}),
     }],
-    note: "Operating plants of 1 MW or more. For a coal plant, the plant itself is excluded.",
+    note: "Operating plants of 1 MW or more. For a coal or nuclear plant, the plant itself is excluded.",
   },
 };
 
 const CORPUS_LAYERS = {
   "rail-network": ["rail-net"],
   "freight-access": ["intermodal", "interstate", "cargo-airport"],
+  "port-access": ["cargo-dock"],
   "internet-exchange": ["internet-exchange"],
   "protected-land": ["protected-land"],
   "population": ["pop-center", "block-groups"],
@@ -183,6 +201,43 @@ async function loadCargoAirports({fetcher}) {
   const missing = listed.filter(r => !at.has(r[locid])).map(r => r[locid]);
   if (missing.length) throw new Error(`No coordinates for cargo airports ${missing.join(", ")}`);
   return {retrievedAt, fetched: rows.length, features: listed.map(r => ({lat: at.get(r[locid]).LAT_DECIMAL, lon: at.get(r[locid]).LONG_DECIMAL, attrs: {name: `${r[name]} (${r[locid]})`}}))};
+}
+
+// Commodity codes that do not show a dock handles freight.
+const NOT_FREIGHT = new Set(["", "Units (Ferried Autos, Passengers, Railway Cars)", "Fish", "Marine Shells", "Unknown or Not Elsewhere Classified"]);
+const SAND = "Sand, Gravel, Stone, Rock, Limestone, Soil, Dredged Material";
+const MOVES = /\b(receipt|receiv(e|es|ing)|shipments?|shipping|exports?|imports?|loading|unloading|transfer|container terminal)\b|\bhandl(es|ing)\b.*\b(cargo|containers|logs|steel|bulk|grain|aggregates?)\b/i;
+const NOT_CARGO = /seafood|fish|shrimp|oyster|crab|used oil|bilge|suppl(y|ies)|awaiting|passenger|water barge/i;
+const OTHER_USE = /moor|landing|ferry|fuel|launch|passenger|repair|fish|seafood|marina|pilot|haul|supplies/i;
+
+/** Whether a USACE dock record describes a place that moves freight. */
+export function isCargoDock(a) {
+  if (a.FAC_TYPE !== "Dock") return false;
+  const purpose = String(a.PURPOSE || "").replace(/([a-z])- (?=[a-z])/g, "$1").trim(); // undo line-break hyphens
+  const freight = String(a.COMMODITIES || "").split("|").map(c => c.trim()).filter(c => !NOT_FREIGHT.has(c));
+  if (/^not (currently )?used/i.test(purpose)) return false;
+  if (purpose) return purpose.split(/[;.]/).some(c => MOVES.test(c) && !NOT_CARGO.test(c)) || (freight.length > 0 && !OTHER_USE.test(purpose));
+  return freight.some(c => c !== SAND); // rock alone is often one jetty or levee delivery
+}
+
+/** Cargo docks from all records. A parent record repeats the berths filed under
+ *  its dock code, so the berths speak for it. */
+export function cargoDocks(records) {
+  const berths = new Set(records.filter(a => a.PARENT_OR_CHILD === "Child").map(a => a.LOC_DOCK));
+  return records.filter(a => isCargoDock(a) && !(a.PARENT_OR_CHILD === "Parent" && berths.has(a.LOC_DOCK)));
+}
+
+async function loadDocks({fetcher}) {
+  const layer = {url: DOCKS, where: "1=1", pageSize: 2000, outFields: ["LATITUDE", "LONGITUDE", "LOC_DOCK", "NAV_UNIT_NAME", "FAC_TYPE", "PORT_NAME", "PURPOSE", "COMMODITIES", "DEPTH_MAX", "PARENT_OR_CHILD"]};
+  const info = await fetcher.describe(layer.url, layer.where), records = [];
+  let retrievedAt = null;
+  for await (const page of fetcher.layerPages(layer, info)) {
+    if (!retrievedAt || page.retrievedAt < retrievedAt) retrievedAt = page.retrievedAt;
+    for (const f of page.features) records.push(f.attributes);
+  }
+  const depth = v => { const ft = parseFloat(v); return ft > 0 && ft <= 100 ? ft : null; }; // the file holds a 365
+  return {retrievedAt, fetched: records.length, lastEdit: info.lastEdit, features: cargoDocks(records).map(a => ({lat: a.LATITUDE, lon: a.LONGITUDE,
+    attrs: {name: text(a.NAV_UNIT_NAME)?.replace(/\.$/, ""), port: text(a.PORT_NAME), depth: depth(a.DEPTH_MAX)}}))};
 }
 
 // PCH rows whose published coordinates are wrong. `null` drops a row that names

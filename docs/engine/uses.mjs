@@ -5,7 +5,7 @@
 // source. kind "ours" marks this project's judgment; the note says why.
 // A use never reads cleanup status or incentives: those are shown beside the
 // result, because a buyer can wait for a cleanup but cannot move a rail line.
-import {isNum, FAR} from "./engine.mjs";
+import {isNum, FAR, valueOf} from "./engine.mjs";
 import {SRC} from "./sources.mjs";
 
 // ---- formatting --------------------------------------------------------------
@@ -36,6 +36,10 @@ function lineTest(s, kv, mi) {
   return isNum(d) ? false : (isNum(s.line_mi) && s.line_mi > mi ? false : null);
 }
 const lineShow = (s, kv) => { const d = lineAt(s, kv); return isNum(d) ? `${fmt.mi(d)} to a ${kv} kV or higher line` : "no line distance on record"; };
+
+const waterShow = (s, k) => { const d = s[k + "_mi"];
+  if (!isNum(d)) return "not on record"; if (d >= FAR) return "none within 50 mi";
+  return `${s[k + "_name"] || {lake: "a lake", reservoir: "a reservoir", river: "a river", canal: "a canal", coast: "tidal water"}[s[k + "_kind"]] || "water"}, ${fmt.mi(d)}`; };
 
 // ---- gates ---------------------------------------------------------------------
 const G = {
@@ -192,16 +196,21 @@ define({key: "nuclear", label: "Small modular reactor", group: "energy", fullAcr
     G.open,
   ],
   factors: [
-    {id: "water", label: "Cooling water", combine: "min", parts: [
-      P.near("river", "river_mi", "River gage with 100 cfs or more", 20, 1, SRC.usgs),
-      {id: "flow", label: "Mean flow", zero: 100, full: 3000, scale: "log", kind: "ours", source: SRC.usgs,
-        note: "A long-run mean. A withdrawal permit is written against low flow, which can be ten times smaller.",
-        value: s => s.river_cfs, show: s => isNum(s.river_cfs) ? `${n0(s.river_cfs)} cfs` : "not on record"}]},
+    {id: "water", label: "Cooling water", combine: "max",
+      why: "A large river, a large lake or reservoir, or tidal water. The first U.S. AP1000s take about 1% of their river's average flow.",
+      parts: [
+        {id: "river", label: "River", zero: 0, full: 1, kind: "ours", source: SRC.usgs,
+          note: "The weaker of distance to a gage with 100 cfs or more (none at 20 mi, full at 1 mi) and its mean flow (none at 100 cfs, full at 3,000 cfs). A withdrawal permit is written against low flow, which the site page shows where USGS publishes it.",
+          value: s => { const d = valueOf(s.river_mi, {zero: 20, full: 1, scale: "log"}), q = valueOf(s.river_cfs, {zero: 100, full: 3000, scale: "log"});
+            return d === null ? null : d === 0 ? 0 : q === null ? null : Math.min(d, q); },
+          show: s => !isNum(s.river_mi) ? "not on record" : s.river_mi >= FAR ? "none in range" : `gage ${fmt.mi(s.river_mi)}${isNum(s.river_cfs) ? `, mean flow ${n0(s.river_cfs)} cfs` : ""}`},
+        P.near("lake", "water_mi", "Large lake, wide river or tidal water", 10, 0.5, SRC.nhd, {show: s => waterShow(s, "water")}),
+      ]},
     F.grid(230, [10, 0.5], [10, 0.5]),
     inheritPart,
     F.land(50, 500, SRC.inlC2N),
   ],
-  unassessed: ["earthquake ground motion", "NRC licensing", "low-flow water availability", POWER_NOTE]});
+  unassessed: ["earthquake ground motion", "NRC licensing", "water rights and low flow, which decide whether a withdrawal is permitted", POWER_NOTE]});
 
 // ============================== Data ================================================
 define({key: "dc", label: "Data center campus", group: "data", fullAcres: 500,
@@ -276,41 +285,48 @@ define({key: "minerals", label: "Critical minerals processing", group: "industry
   blurb: "Refining, separation and battery-material plants. Process water, rail for bulk feed and reagents, and transmission power.",
   gates: [G.land(100, SRC.mfgMemo), G.flood, G.line(115, 5, SRC.hifldLines)],
   factors: [
-    F.near("water", "river_mi", "River with 100 cfs or more", 10, 1, SRC.usgs, {note: "Distance to the nearest streamgage reporting that flow, so a riverside site can read a few miles out."}),
+    {id: "water", label: "Process water", combine: "max", why: "Either a river gage reporting 100 cfs or more, or a large lake or wide river nearby.",
+      parts: [P.near("river", "river_mi", "River gage with 100 cfs or more", 10, 1, SRC.usgs,
+          {note: "Distance to the gage, so a riverside site can read a few miles out. Mean flow; low flow is on the site page where USGS publishes it."}),
+        P.near("lake", "fresh_mi", "Large lake or wide river", 5, 0.5, SRC.nhd, {show: s => waterShow(s, "fresh")})]},
     F.near("rail", "rail_mi", "Rail line", 5, 0.25, SRC.narn),
     F.grid(115, [5, 0.5], [5, 0.5]),
     F.land(100, 400, SRC.mfgMemo),
     F.near("cluster", "near_minerals_mi", "Nearest minerals plant", 150, 25, SRC.mfgMemo, {needs: ["near_minerals_mi"]}),
   ],
-  unassessed: ["air and wastewater permits", "low-flow water availability", POWER_NOTE]});
+  unassessed: ["air and wastewater permits", "water rights and low flow, which decide whether a withdrawal is permitted", POWER_NOTE]});
 
 define({key: "nickel", label: "Nickel refinery", group: "industry", fullAcres: 600,
   blurb: "A hydrometallurgical refinery making battery-grade nickel sulfate from imported intermediates, domestic concentrate or recycled battery material.",
   gates: [G.land(300, SRC.nickelMemo, "ours", "The former Port Nickel refinery's core tract is 387 acres."), G.flood, G.line(115, 5, SRC.hifldLines)],
   factors: [
-    F.near("water", "river_mi", "River with 100 cfs or more", 10, 1, SRC.usgs),
+    {id: "water", label: "Process water", combine: "max", why: "Either a river gage reporting 100 cfs or more, or a large lake or wide river nearby.",
+      parts: [P.near("river", "river_mi", "River gage with 100 cfs or more", 10, 1, SRC.usgs,
+          {note: "Distance to the gage, so a riverside site can read a few miles out. Mean flow; low flow is on the site page where USGS publishes it."}),
+        P.near("lake", "fresh_mi", "Large lake or wide river", 5, 0.5, SRC.nhd, {show: s => waterShow(s, "fresh")})]},
     {id: "feed", label: "Feedstock", combine: "max", why: "Feed arrives by ship at a deep-water port or by rail from a domestic mine or recycler.",
-      parts: [P.near("port", "port_mi", "Port", 50, 5, SRC.ports), P.near("source", "feed_mi", "Domestic feed source", 300, 50, SRC.nickelMemo)]},
+      parts: [P.near("port", "deep_mi", "Dock with 30 ft or more of water", 50, 5, SRC.docks), P.near("source", "feed_mi", "Domestic feed source", 300, 50, SRC.nickelMemo)]},
     F.near("rail", "rail_mi", "Rail line", 5, 0.25, SRC.narn),
     F.grid(115, [5, 0.5], [5, 0.5]),
     F.trade("Chemical and metals workers", [["chem_jobs", "Chemical plants"], ["metal_jobs", "Primary metals"]],
       {note: "Electra names a workforce in established chemical processing regions as a siting criterion."}),
   ],
   unassessed: ["sulfuric acid supply: large plants burn sulfur on site, so distance to a merchant acid plant is a cost, not a siting test",
-    "air and wastewater permits", "low-flow water availability",
+    "air and wastewater permits", "water rights and low flow, which decide whether a withdrawal is permitted",
     "smelting: no nickel smelter operates in the United States, none has a published site footprint to set a land test from, and a furnace pairs with a captive mine and its own power",
     POWER_NOTE]});
 
 define({key: "port", label: "Port and marine industry", group: "industry", fullAcres: 200,
   blurb: "Fabrication yards, offshore-energy staging, shipbuilding suppliers and bulk terminals on land near a working port.",
-  gates: [G.within("port_mi", 10, "Principal port within 10 mi", SRC.ports), G.land(20, SRC.ports)],
+  gates: [G.within("dock_mi", 5, "Cargo dock within 5 mi", SRC.docks, "ours", "Measured to the nearest dock that handles freight. Marinas, ferry and cruise berths are left out."), G.land(20, SRC.ports)],
   factors: [
-    F.near("port", "port_mi", "Port", 10, 1, SRC.ports, {note: "Measured to the centre of the port area. Frontage on the channel is not measured."}),
+    F.near("dock", "dock_mi", "Cargo dock", 5, 0.25, SRC.docks),
+    F.near("deep", "deep_mi", "Dock with 30 ft or more of water", 25, 1, SRC.docks, {note: "The deepest surveyed berth at the dock. Most cargo docks are barge docks; seagoing ships need about 30 feet."}),
     F.land(20, 200, SRC.ports),
     F.near("rail", "rail_mi", "Rail line", 5, 0.25, SRC.narn),
     {...P.line(115, 5, 0.5, SRC.hifldLines), id: "grid", label: "115 kV or higher line"},
   ],
-  unassessed: ["waterfront access and channel depth", "storm surge"]});
+  unassessed: ["whether the nearest dock is open, public or for hire: many dock records date from the 1990s", "channel depth today", "storm surge"]});
 
 define({key: "truck", label: "Truck parking and fleet charging", group: "industry", fullAcres: 10,
   blurb: "Overnight truck parking and charging for electric fleets beside a freight highway. Paving is also a cap, which suits sites that cannot be dug.",
