@@ -50,7 +50,8 @@ function flags(s) {
     s.tribal && ["Tribal land or statistical area", "Consultation with the tribe applies."],
     s.protected === true && ["Conservation land", s.protected_name || null],
     s.approx && ["Location approximate", "Distances on this page are measured from a point that may be off by a mile or more."],
-    s.acres_doubt && ["Recorded size is not used", `EPA's record gives ${num(s.acres_doubt)} acres. Grantees type these figures in and some are wrong by a factor of thousands, so a brownfield over one square mile counts only when a county parcel agrees.`],
+    s.acres_homes && ["Recorded boundary is a neighborhood", `The agency's boundary covers ${num(s.acres_doubt)} acres and takes in about ${num(s.acres_homes)} homes. It marks where contamination was found, so its area is not used as a property size.`],
+    s.acres_doubt && !s.acres_homes && ["Recorded size is not used", `EPA's record gives ${num(s.acres_doubt)} acres. Grantees type these figures in and some are wrong by a factor of thousands, so a brownfield over one square mile counts only when a county parcel agrees.`],
     s.acres_flag && ["Recorded boundary is not a parcel", `The source boundary covers ${s.acres_reported ? num(s.acres_reported) + " acres" : "a wide area"}, such as a river or a county, so it is not used as the site's area.`],
   ].filter(Boolean);
 }

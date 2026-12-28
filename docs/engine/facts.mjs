@@ -17,6 +17,7 @@ export const FACT_GROUPS = [
     {label: "Recorded area", always: true, source: areaSource,
       value: s => isNum(s.acres) ? `${fmt.ac(s.acres)}${s.acres_src ? ` (${s.acres_src})` : ""}`
         : s.acres_flag ? "The recorded boundary is not a parcel, so its area is set aside"
+        : s.acres_homes ? `${n0(s.acres_doubt)} acres inside the agency boundary, which takes in about ${n0(s.acres_homes)} homes; not used`
         : s.acres_doubt ? `${n0(s.acres_doubt)} acres on EPA's record, not used because no parcel confirms it` : "Not on record"},
     {label: "Open land estimate", source: SRC.nlcd,
       value: s => isNum(s.open_share) && isNum(s.land) && s.land_basis === "open"

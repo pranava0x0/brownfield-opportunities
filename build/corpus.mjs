@@ -106,6 +106,7 @@ const place = s => (typeof s === "string" && s.trim() && !SENTINEL.test(s.trim()
 // acres: the best recorded area. land: the part of it that is open, where a
 // land-cover estimate exists; large-site uses read `land`.
 const BROWNFIELD_ACRES_CHECK = 640;
+const HOMES_IN_BOUNDARY = 300;
 function landOf(s) {
   const approx = (s.coord_flags || []).some(f => APPROX_POINT.has(f));
   let acres = null, src = null;
@@ -120,11 +121,17 @@ function landOf(s) {
     const p = !approx && num(s.parcel_acreage) ? s.parcel_acreage : null;
     if (!(p && p >= acres / 2 && p <= acres * 2)) { doubt = acres; acres = null; src = null; }
   }
+  // An agency boundary that takes in hundreds of homes marks where contamination was found
+  // (Omaha Lead: 41,000 homes). It is a neighborhood, and no part of its area is one property.
+  let homes = null;
+  if (acres != null && s.frame === "boundary" && num(s.residential_structures) && s.residential_structures >= HOMES_IN_BOUNDARY) {
+    homes = s.residential_structures; doubt = acres; acres = null; src = null;
+  }
   let land = acres, basis = acres == null ? null : "record";
   if (acres != null && num(s.open_acres) && num(s.frame_acres) && Math.abs(s.frame_acres - acres) / acres < 0.25) {
     land = Math.min(acres, s.open_acres); basis = "open";
   }
-  return {acres, acres_src: src, land, land_basis: basis, acres_doubt: doubt};
+  return {acres, acres_src: src, land, land_basis: basis, acres_doubt: doubt, acres_homes: homes};
 }
 
 // ---- cleanup status ---------------------------------------------------------------

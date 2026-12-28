@@ -86,10 +86,16 @@ Done:
 - Imagery: aerial photographs for 373 sites. Other sites load a live NAIP frame where NAIP has coverage.
 - The old frontend is removed. `scripts/check.sh` is the local gate and CI runs the same steps.
 
+Done on 2026-12-28:
+
+- Water bodies (lakes of 10 sq km or more, wide rivers, tidal water) and published 7Q10 low flow.
+- Distance to cargo docks, and to docks with 30 ft of water, in place of port centers.
+- 14 military installations, 68 nuclear plant sites and 26 Energy Department land units in the corpus, with their notes on the site page.
+- Site detail split into 1,024 groups; a site page transfers about 130 KB.
+- Checks on recorded size: brownfield sizes over one square mile need a parcel that agrees, and a boundary that takes in 300 or more homes is treated as a neighborhood.
+
 Remaining:
 
-- Open-land estimate from land cover, so buildings, water and wetland are not counted as usable land. In progress.
-- Water bodies and low flow. In progress.
-- Distance to cargo docks in place of port centers. In progress.
-- DOE land units, military installations and nuclear plant sites as part of the corpus.
-- Total size of the site detail files.
+- Open-land estimate from land cover for all sites of 20 acres or more. 4,855 sites done; in progress.
+- Substation distance for closed industrial plants and Energy Department land units. `scripts/build_overlay_substations.py` fetches it in tiles; the public Overpass services were returning 429 and 504 on 2026-12-28.
+- State power prices: EIA refuses scripted downloads.

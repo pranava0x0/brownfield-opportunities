@@ -105,7 +105,7 @@ How to work in this repository. `README.md` says what the project is; `backlog.m
 
 ## Corpus
 
-47,661 records from six programs, joined in `build/corpus.mjs`. Records with no usable coordinates (two points outside the United States) stay out of the atlas.
+47,767 records from nine kinds of source, joined in `build/corpus.mjs`. Records with no usable coordinates (two points outside the United States) stay out of the atlas.
 
 | Program | File in `docs/data/` | Id |
 |---|---|---|
@@ -115,11 +115,16 @@ How to work in this repository. `README.md` says what the project is; `backlog.m
 | Closed bases | `dod-brac.json` | `BRAC-<object id>` |
 | Coal plants, closed or closing | `coal-plants.json` | `EIA-<plant id>` |
 | Closed industrial plants | `retired-industrial.json` | `GHGRP-<facility id>` |
+| Military installations offering land | `ap1000-sites.json` | `MIL-<id>` |
+| Nuclear plant sites | `nuclear-civilian-sites.json` | `NPP-<id>` |
+| Energy Department land units | `hanford-e2e.json`, `srs-e2e.json`, `portsmouth-e2e.json`, `paducah-e2e.json`, `wipp-e2e.json` | `DOE-<id>` |
 
 - `loadRaw()` fills only empty fields from the enrichment files, so a program's own value always wins. Any tool that builds a merged view must do the same.
 - `docs/data/evidence-invalidations.json` withdraws geographic facts for sites whose point moved after a join ran. Withdrawn means unknown. Rebuild it with `scripts/build_evidence_invalidations.py`.
 - `far()` separates "searched, nothing in range" (`FAR` = 9999) from "not on record" (null). It needs to know that a join covered the site, so a join must write a row for every site it checked.
-- `landOf()` picks the area: program record, then EPA RE-Powering, then county parcel. It takes no parcel area when the point is only approximate.
+- The last five kinds are built in `overlaySites()` and have no SiteRecord program. A join that measures them writes their rows under `overlay_sites` (see `county-workforce.json`, `water-bodies.json`); `loadCorpus()` reads that key from every enrichment file. The curated three carry `notes` to the site page.
+- A coal or nuclear plant counts its own switchyard as its substation (`substation_basis`). Other overlay sites need `scripts/build_overlay_substations.py`.
+- `landOf()` picks the area: program record, then EPA RE-Powering, then county parcel. It takes no parcel area when the point is only approximate. It sets a size aside when a brownfield record exceeds 640 acres and no parcel agrees within a factor of two (grantees type these in; one dry cleaner reads 13,000 acres), and when an agency boundary takes in 300 or more homes (`land-cover.json`).
 - A boundary named for a plume, waterway or study area is not a parcel, and no source's acreage for it may be used. `scripts/check_acreage_artifacts.py --write` flags these; rerun it after any inventory refresh.
 - `bandOf()` puts cleanup status on one 0 to 6 scale. An EPA "N" for ready means nobody has reported the property ready.
 
@@ -227,7 +232,7 @@ How to work in this repository. `README.md` says what the project is; `backlog.m
 **Power and infrastructure**
 - HIFLD moved in August 2025. Transmission lines are on `services1.arcgis.com/Hp6G80Pky0om7QvQ`; gas pipelines and power plants on `services2.arcgis.com/FiaPA4ga0iQKduv3`. Its substation, fiber and utility-territory layers are gone from public view. Its voltage null is `-999999`, and its plant layer has no status field and lists only active plants.
 - Public transmission data misses many lines below 115 kV: a substation closer than any line shows a gap. `lineAt()` lets the substation stand in when it is more than 2 miles closer.
-- Substations come from OpenStreetMap through Overpass, with voltage in volts. Overpass often answers 429 or 504.
+- Substations come from OpenStreetMap through Overpass, with voltage in volts. Overpass often answers 429 or 504, and a continent-sized query times out; fetch in tiles and cache each one. `OVERPASS_URL` in the environment names another public instance.
 - TIGERweb with geometry fails above 1,000 records a page, whatever `maxRecordCount` says.
 - Run `infra-proximity` with no `--infra-skip-*` flag for a real write; a skipped layer loses its fields. Sites with nothing in range still get a row. If a use needs a new voltage, add it to `LINE_KV_THRESHOLDS`; `scripts/add_line_thresholds.py` fills it without a full run.
 - Flood zones are one FEMA query per site, about 20 hours in total. `--infra-flood-budget N` caps new queries, prior answers are carried forward, and the cache survives a stopped run.
@@ -241,17 +246,18 @@ How to work in this repository. `README.md` says what the project is; `backlog.m
 - FEMA's risk ratings are kept in FEMA's own words. Opportunity Zone flags arrive in several encodings; null differs from "no".
 - Energy communities use the coal-closure and fossil-employment layers. The brownfield category is left out because its legal definition excludes Superfund sites.
 - `water_flow_cfs` is a long-run mean. Permits are written against low flow, which can be ten times smaller. The distance is to a gage; the shoreline may be nearer. The USGS statistics service takes ten sites a call.
+- `water-bodies.json` gives distance to lakes of 10 sq km or more, rivers wide enough to be mapped as areas, and tidal water (`scripts/build_water_bodies.py`), plus the same distance without tidal water for uses that need fresh water. `low-flow.json` holds published 7Q10 for about a third of gages; a missing value is unpublished, never zero.
 
 **Transport, people, plants**
-- Port distance measured to a polygon's center was off by about 10 miles. Measure to docks (`cargo-dock` in `build/layers.mjs`).
+- Port distance measured to a polygon's center was off by about 10 miles. `port-access.json` measures to cargo docks and to docks recorded at 30 ft or more (`cargo-dock` in `build/layers.mjs`). Most docks are barge docks, and many records date from the 1990s.
 - BLS suppresses small county industry counts. A missing count is unknown and never zero. `county_mfg_wage` is annual pay.
 - `census-workforce` needs `CENSUS_API_KEY`. Without it the connector must fail; it must never write zeros.
 - Port Nickel, Louisiana: the first nickel refinery closed in 1959. AMAX refined nickel and cobalt there from 1974 to 1985, and the plant then processed spent catalysts until 2000 (`research/nickel-anchors-audit-2026-12.md`).
 - Curated coordinates come from a source that locates the facility or from the Census Gazetteer, and say which in `coord_precision`.
 - Announced plants change status faster than location. Recheck `manufacturing-facilities.json` for cancellations each quarter.
 
-**Curated files the new site does not show**
-- The DOE dossiers (`hanford-e2e.json`, `srs-e2e.json`, `portsmouth-e2e.json`, `paducah-e2e.json`, `wipp-e2e.json`), `ap1000-sites.json`, `coal-conversions.json`, the reactor files and the NEPA screens remain as public data and are still validated.
+**Curated files**
+- The DOE dossiers, `ap1000-sites.json` and `nuclear-civilian-sites.json` supply sites and notes to the atlas. `coal-conversions.json`, the reactor files and the NEPA screens are not shown by the site; they remain as public data and are still validated.
 - A partial Hanford or DOE rebuild needs `--parcel <id>` for every parcel touched. `--skip-screening` alone wipes the stored screening.
 - NEPA screens run through `scripts/nepa_screening.py` with `nepa-mcp` pinned at 0.1.1 in a separate Python 3.12 environment. Run one builder at a time. Each server ships its own `src` package, so `purge_server_src_namespace()` must run between loads. Failed screens are cached; delete them before a retry.
 

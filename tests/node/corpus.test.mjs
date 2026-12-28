@@ -14,7 +14,11 @@ test.after(() => fs.rmSync(dir, {recursive: true, force: true}));
 const put = (name, body) => fs.writeFileSync(path.join(dir, name), JSON.stringify({generated_at: "2026-01-01", ...body}));
 const near = {lat: 40, lon: -80};
 const FIXTURE = {
-  "sites.json": [{id: "SF1", program: "superfund", name: "OLD WORKS (USDOE)", state: "PA", ...near, acreage: 120}],
+  "sites.json": [{id: "SF1", program: "superfund", name: "OLD WORKS (USDOE)", state: "PA", ...near, acreage: 120},
+    {id: "SF2", program: "superfund", name: "Lead district", state: "PA", ...near, acreage: 5000},
+    {id: "SF3", program: "superfund", name: "Mill with a few houses", state: "PA", ...near, acreage: 400}],
+  "land-cover.json": [{id: "SF2", frame: "boundary", frame_acres: 5000, residential_structures: 900, open_acres: 600},
+    {id: "SF3", frame: "boundary", frame_acres: 4000, residential_structures: 12, open_acres: 3000}],
   "epa-acres.json": [
     {id: "ACRES-1", program: "brownfield", name: "Mill", state: "PA", ...near},
     {id: "ACRES-2", program: "brownfield", name: "Shared point", state: "PA", ...near},
@@ -111,6 +115,11 @@ test("curated sets join as sites of their own kind and carry their notes", () =>
   assert.equal(npp.program, "nuclear"); assert.equal(npp.land, null); assert.equal(npp.owner, "Utility");
   assert.equal(doe.program, "doe"); assert.equal(doe.state, "WA"); assert.equal(doe.land, 700); assert.equal(doe.approx, true);
   assert.ok(doe.notes.some(n => /small reactor/.test(n.label) && /conditional/.test(n.text)));
+});
+
+test("a boundary that takes in hundreds of homes is a neighborhood, and its area is set aside", () => {
+  assert.equal(at["SF2"].land, null); assert.equal(at["SF2"].acres_homes, 900); assert.equal(at["SF2"].acres_doubt, 5000);
+  assert.equal(at["SF3"].land, 400, "a few homes inside a large boundary change nothing");
 });
 
 test("a brownfield over one square mile needs a parcel that agrees", () => {
