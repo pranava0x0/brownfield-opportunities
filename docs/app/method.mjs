@@ -13,6 +13,7 @@ const FILES = {"sites.json": "EPA Superfund sites", "epa-acres.json": "EPA brown
   "dod-brac.json": "Closed military bases", "coal-plants.json": "EIA coal plants, closed or closing", "retired-industrial.json": "EPA greenhouse-gas reporters that stopped reporting",
   "infra-proximity.json": "Lines, substations, pipelines, rail, highways, flood zones", "water-proximity.json": "USGS streamgages", "port-proximity.json": "Shipyards", "port-access.json": "Cargo docks",
   "water-bodies.json": "Lakes, wide rivers and tidal water", "low-flow.json": "USGS published low flow", "overlay-facts.json": "The same joins for plants, bases and DOE land",
+  "overlay-flood.json": "Flood zones for plants, bases and DOE land", "overlay-substations.json": "Substations for plants, bases and DOE land",
   "ap1000-sites.json": "Military installations offering land", "nuclear-civilian-sites.json": "Nuclear plant sites",
   "parcel-owner.json": "State parcel layers (13 states)", "eia-retired-plants.json": "EIA closed power plants", "planned-retirements-proximity.json": "EIA plants due to close",
   "fema-nri.json": "FEMA National Risk Index", "opportunity-zone.json": "Opportunity Zones, 2018", "opportunity-zone-2.json": "Opportunity Zones, 2027",
