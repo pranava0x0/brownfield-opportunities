@@ -4,7 +4,7 @@ What could each piece of contaminated or closed industrial land in the United St
 
 **Live:** https://pranava0x0.github.io/brownfield-opportunities/
 
-The atlas holds 47,767 sites: EPA Superfund sites, EPA brownfield grant properties, former defense sites, closed military bases, coal plants that have closed or will, industrial plants that stopped reporting to EPA, nuclear plant sites, Energy Department land units and military installations offering land. It checks each one against what 20 kinds of project need, from utility solar and data centers to housing and parks, and shows the result with the reason and the source.
+The atlas holds 47,767 sites: EPA Superfund sites, EPA brownfield grant properties, former defense sites, closed military bases, coal plants that have closed or will, industrial plants that stopped reporting to EPA, nuclear plant sites, Energy Department land units and military installations offering land. It checks each one against what 23 kinds of project need, from reactors and data centers to housing and parks, and shows the result with the reason and the source.
 
 ## How it answers
 
@@ -37,8 +37,8 @@ bash scripts/check.sh --browser   # also opens the site in Chromium
 | Path | What it holds |
 |---|---|
 | `docs/engine/` | The uses, their thresholds and sources (`uses.mjs`, `sources.mjs`), the ranking (`engine.mjs`), the site-page fact rows (`facts.mjs`), the column format (`columns.mjs`). Runs in Node and in the browser. |
-| `build/` | `corpus.mjs` joins the data files into one record per site. `atlas.mjs` ranks every use and writes `docs/a`. `join.mjs` and `layers.mjs` compute distance and containment facts from public map layers. |
-| `docs/app/` | The site: finder, site page, map, method page, and a worker that re-ranks for one state or a changed weighting. Plain ES modules, no bundler. |
+| `build/` | `corpus.mjs` joins the data files into one record per site. `atlas.mjs` ranks every use and writes `docs/a`. `topics.mjs` builds the reference pages for Nuclear and Critical materials. `join.mjs` and `layers.mjs` compute distance and containment facts from public map layers. |
+| `docs/app/` | The site: finder, site page, reference pages, map, method page, and a worker that re-ranks for one state or a changed weighting. Plain ES modules, no bundler. |
 | `docs/data/` | Source data as JSON, one file per program or join. Inputs to the build and open to anyone. |
 | `docs/img/s/` | Aerial photographs (USDA NAIP) for the top sites of each use. Other sites load theirs live. |
 | `connectors/`, `refresh.py` | Fetch and normalize the program inventories and the older joins. `schema.py` is the record contract. |

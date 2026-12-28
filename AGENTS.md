@@ -139,12 +139,16 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 
 ## Engine
 
-`docs/engine/engine.mjs` runs unchanged in Node and the browser. `docs/engine/uses.mjs` holds 20 uses. The reasoning is in `research/reuse-engine-spec-2026-12.md`.
+`docs/engine/engine.mjs` runs unchanged in Node and the browser. `docs/engine/uses.mjs` holds 23 uses. The reasoning is in `research/reuse-engine-spec-2026-12.md`.
 
 - A **gate** returns true, false or null. One false rules the site out and records the reason. A null with no false puts it on the "one fact short" list. Null never passes.
 - A **factor** has one or more **parts**, each mapped to 0..1 between `zero` and `full`. `combine: "min"` is for parts that need each other (a line and a substation); `"max"` is for parts that substitute.
 - There are no fixed weights. Fitting sites are ranked under 1,000 seeded weightings; the result is the share of weightings in which a site lands in the top 25, 50 and 100.
 - A missing part gives a low bound (counted as 0 while other sites get their best) and a high bound (the reverse). Sites equal on both bounds and the score share a rank.
+- A use may have a `scope` (`coal` is asked of coal plants only). Out-of-scope sites have verdict 0 and are in no count.
+- `nuclear` is the key of the small modular reactor use, because it is in published links. `micro` and `large` are the other sizes. Army selections and NRC status are shown and never read by a use.
+- The ground motion gate acts on a recorded value only. It is on record for 14 bases, so a null passes and `unassessed` says so. Do not copy this pattern for a fact most sites could have.
+- Uses are listed by fitting sites, or by estimated `mw` in a group with `order: "mw"`; `listLast` puts a use after the rest. The owner chose this order. `mw` ranks nothing.
 - Every threshold has `kind`: `rule` for a criterion applied as published, `ours` for a threshold chosen or adapted by the atlas with a note, and a `source` from `docs/engine/sources.mjs`.
 - A use never reads cleanup status or incentives. They appear beside the result. Cleanup status only orders sites inside a tie.
 - Test the nearest asset that meets the threshold. The nearest line of any voltage may be 69 kV while a 230 kV line sits a mile further on, so use `line115_mi`, `line230_mi` and `river_mi` (nearest gage at 100 cfs or more).
@@ -177,6 +181,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 - `manifest.json`: uses with thresholds, column layout, coverage, source dates.
 - `geo.bin`, `facts.bin`: one typed column per fact, gzipped.
 - `rank/<use>.json`: counts, funnel, first 100 fits, first 40 open. `rank/<use>.bin`: one verdict byte per site.
+- `topic/<group>.json`: reference tables for a group that has `topic` text in `GROUPS`, built by `build/topics.mjs`. Curated rows that do not describe one site go here.
 - `index.json`: id, name and town for search. `detail/<xxx>.json`: 1,024 groups of full site records, keyed by `shardOf(id)`.
 
 ## Frontend modules
@@ -186,6 +191,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 | `main.mjs` | Routes, top bar, search, theme, list and map switch on narrow screens |
 | `find.mjs` | `#/find/<use>?state=OH&first=land&only=ready&tab=open`: use picker, funnel, ranked cards |
 | `site.mjs` | `#/site/<id>?for=<use>`: aerial, cleanup status, what fits and why, facts with sources |
+| `topic.mjs` | `#/topic/<group>`: reference tables for Nuclear and Critical materials |
 | `method.mjs` | `#/method`: every rule, read from the manifest |
 | `map.mjs` | MapLibre map with OpenFreeMap streets, state outlines as fallback, NAIP aerial tiles |
 | `worker.mjs` | Re-ranks one state, a filter or a changed first factor off the main thread |
@@ -273,7 +279,8 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 - Announced plants change status faster than location. Recheck `manufacturing-facilities.json` for cancellations each quarter.
 
 **Curated files**
-- The DOE dossiers, `ap1000-sites.json` and `nuclear-civilian-sites.json` supply sites and notes to the atlas. `coal-conversions.json`, the reactor files and the NEPA screens are not shown by the site; they remain as public data and are still validated.
+- The DOE dossiers, `ap1000-sites.json` and `nuclear-civilian-sites.json` supply sites and notes to the atlas. The reactor fleet, Janus screen and nickel anchors feed the reference pages. `coal-conversions.json`, `coal-nepa.json` and the DOE environmental screens are not shown; they remain as public data and are still validated. `planning/old-site-parity-2026-12.md` lists every file and why.
+- A base with an Air Force lease offer uses the offered parcel as its land, never the whole installation.
 - A partial Hanford or DOE rebuild needs `--parcel <id>` for every parcel touched. `--skip-screening` alone wipes the stored screening.
 - NEPA screens run through `scripts/nepa_screening.py` with `nepa-mcp` pinned at 0.1.1 in a separate Python 3.12 environment. Run one builder at a time. Each server ships its own `src` package, so `purge_server_src_namespace()` must run between loads. Failed screens are cached; delete them before a retry.
 
@@ -287,6 +294,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 
 ## Lessons that still apply
 
+- After a rebuild, compare what each data file feeds before and after. Records and local news were written into every site file and drawn nowhere.
 - A checker must model the real object. One validator overwrote fields the site only fills when empty and reported 2,146 errors that did not exist.
 - Prove a guard fails before trusting it. Break the thing it protects, on the path the real command walks, and watch it go red.
 - A diagnosis filed in `backlog.md` or `issues.md` is a hypothesis. Read the code before building the fix it describes; two filed plans were already done.

@@ -32,7 +32,7 @@ The site was rebuilt in December 2026. The plan and its status are in `planning/
 | retired-industrial | 2026-07-02 | annual (October) | Due |
 | nickel-anchors | 2026-12-27 | quarterly | Current |
 | manufacturing-facilities | 2026-11-03 | quarterly | Due about 2027-02 |
-| DOE dossiers, microreactor-fleet, nuclear-civilian-sites, coal-conversions | 2026-07 to 2026-10 | quarterly | Due for a re-check; the new site does not show them |
+| DOE dossiers, microreactor-fleet, nuclear-civilian-sites, coal-conversions | 2026-07 to 2026-10 | quarterly | Due for a re-check. The Nuclear page shows the fleet and civilian sites |
 
 **Pipeline:** the weekly refresh workflow still commits nothing when any requested source fails. See Now #3.
 
@@ -92,6 +92,10 @@ The site was rebuilt in December 2026. The plan and its status are in `planning/
 
 ## 3. Next (this quarter)
 
+- **[med]** Decide on the pieces of the old site still missing (`planning/old-site-parity-2026-12.md`, "Not restored"): a page for the DOE environmental screens and permitting paths, a page of data-center deals for the Data group, CSV export, and an acreage filter.
+- **[med]** Give the 1,010 late-joining sites (coal, industrial, bases, nuclear, DOE) a distance to the nearest river gage of 100 cfs or more. `nearBigRiver()` already searches gages for them at 4,150 cfs.
+- **[med]** Ground motion for every site from the USGS design-maps service, so the reactor uses can test it everywhere.
+- **[low]** Aerial photographs for the top sites of `micro`, `large` and `coal`; they load live until then.
 - Routine source access: Navy BRAC PMO pages (bracpmo.navy.mil) and media.defense.gov PDFs return 403 to WebFetch and curl, but bracpmo pages open in the in-app browser pane (verified 2026-11-22; PDFs still download-only). Give the routine a sanctioned PDF-text path (e.g. pypdf in the venv) so Navy RAB slides and fact sheets can be read for BRAC sites. Priority: medium.
 0. **[med]** Store gated distances to 0.01 mile. The joins (`build/join.mjs` `round1`, `connectors/infra_proximity.py`) round to 0.1 mile before a limit tests the value, so a site 1.04 miles from a highway passes "within 1 mile". Rerun the joins at 0.01 mile and give those columns `d100` in `kindOf()`. Changing the column type alone does nothing: the shipped JSON is already rounded.
 

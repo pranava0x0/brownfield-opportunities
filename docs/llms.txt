@@ -1,6 +1,6 @@
 # Brownfield Opportunities
 
-> 47,767 U.S. cleanup sites, closed industrial plants and retiring coal plants, each checked against the land, power, transport, water and workforce needs of 20 kinds of project. Open data, static files, no API key.
+> 47,767 U.S. cleanup sites, closed industrial plants and retiring coal plants, each checked against the land, power, transport, water and workforce needs of 23 kinds of project. Open data, static files, no API key.
 
 Site: https://pranava0x0.github.io/brownfield-opportunities/
 Code: https://github.com/pranava0x0/brownfield-opportunities
@@ -13,9 +13,17 @@ A site fails a use when it fails a screening requirement. It needs evidence when
 
 ## Ranked lists, one per use
 
-- [a/rank/&lt;use&gt;.json](https://pranava0x0.github.io/brownfield-opportunities/a/rank/dc.json): `counts` (fit, open, out), `funnel` (sites left after each requirement, with how many failed and how many were not on record), `by_state` ([fit, open] per state), `fit` (the first 100 ranked sites) and `open` (the first 40 sites that need evidence). An open row's `q` is the comma-separated text of all missing requirements. Use keys: solar, csolar, storage, firm, nuclear, dc, edge, logistics, mfg, transformer, turbine, robotics, minerals, nickel, port, truck, lightind, housing, park, commercial.
+- [a/rank/&lt;use&gt;.json](https://pranava0x0.github.io/brownfield-opportunities/a/rank/dc.json): `counts` (fit, open, out), `funnel` (sites left after each requirement, with how many failed and how many were not on record), `by_state` ([fit, open] per state), `fit` (the first 100 ranked sites) and `open` (the first 40 sites that need evidence). An open row's `q` is the comma-separated text of all missing requirements. Use keys: micro (microreactor), nuclear (small modular reactor), large (large reactor), coal (coal plant reuse, asked of the 244 coal plants only), storage, firm, solar, csolar, dc, edge, logistics, mfg, transformer, turbine, robotics, minerals, nickel, port, truck, lightind, housing, park, commercial.
 - A `fit` row: `i` site index, `id`, `n` name, `p` place, `g` program, `b` cleanup band, `c` [lat, lon], `a` acres used, `r` rank, `t` number of sites sharing that rank, `w` and `h` low and high share of weightings in the top 25, 50 and 100, `f` one entry per factor as [low value, high value, measured text], `x` flags such as "in use".
 - [a/rank/&lt;use&gt;.bin](https://pranava0x0.github.io/brownfield-opportunities/a/rank/dc.bin): gzip stream, one byte per site in index order. Bits 0-1 encode verdict (1 fits, 2 needs evidence, 3 ruled out). Bits 2-4 identify the first failed or missing requirement. Bit 7 marks the national top 100.
+
+- `uses` in the manifest is in listing order: by group, then by sites that fit. Energy uses are ordered by `mw`, a rough estimate of megawatts at the fitting sites (`mw_basis` says how), with uses marked `list_last` after the others. No ranking reads it.
+
+## Reference pages
+
+- [a/topic/nuclear.json](https://pranava0x0.github.io/brownfield-opportunities/a/topic/nuclear.json): 14 military bases by reactor size, the Army's microreactor decisions, environmental records around nine bases, 68 civilian nuclear sites by licensing stage, 12 microreactor designs, 32 commitments and typical loads.
+- [a/topic/materials.json](https://pranava0x0.github.io/brownfield-opportunities/a/topic/materials.json): the nickel supply chain, critical mineral plants and what published plants needed.
+- Each has `sections` with `head` and `rows`. A cell is text or `{t: text, sub: second line, site: site id, links: [{t, u}]}`.
 
 ## Every site
 
@@ -34,6 +42,7 @@ Inputs to the build, one JSON file each, under [data/](https://pranava0x0.github
 - Water and hazards: `water-proximity.json` (USGS streamgages and mean flow), `low-flow.json` (published 7Q10 low flow, about a third of gages), `water-bodies.json` (distance to lakes of 10 sq km or more, wide rivers and tidal water), `fema-nri.json`.
 - People and work: `population.json` (Census 2020 residents within 10 miles), `county-workforce.json` (BLS county jobs by industry; a missing industry count means BLS withheld it).
 - Status and money: `cleanup-status.json` (EPA ready-for-reuse and use-control flags), `opportunity-zone.json`, `opportunity-zone-2.json` (2027 map), `ira-energy-community.json`, `tribal-areas.json`.
+- Nuclear and critical materials: `microreactor-fleet.json`, `janus-nepa.json`, `nickel-anchors.json`, `nickel-anchor-proximity.json`, `manufacturing-facilities.json`, `streamgages.json` (also used to find rivers of 4,150 cfs or more).
 - Records: `epa-superfund-docs.json`, `epa-echo.json`, `site-research.json`.
 
 ## Limits
