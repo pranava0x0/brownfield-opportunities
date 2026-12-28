@@ -3,7 +3,9 @@
 // committed: run `node build/atlas.mjs` first (scripts/check.sh does).
 import test from "node:test";
 import assert from "node:assert/strict";
+import {spawnSync} from "node:child_process";
 import fs from "node:fs";
+import {fileURLToPath} from "node:url";
 import zlib from "node:zlib";
 import {rankUse, TOP_N, WEIGHTINGS, tieOrder} from "../../docs/engine/engine.mjs";
 import {activeUses} from "../../docs/engine/uses.mjs";
@@ -17,6 +19,18 @@ const m = json("manifest.json"), index = json("index.json"), n = m.sites;
 const sites = toSites({...decode(bin("geo.bin"), m.geo.columns, n), ...decode(bin("facts.bin"), m.facts.columns, n)}, n);
 const uses = activeUses(f => (m.coverage[f] || 0) > 0 || m.geo.columns.some(c => c.name === f));
 const ranks = Object.fromEntries(m.uses.map(u => [u.key, json(`rank/${u.key}.json`)]));
+
+test("atlas CLI rejects invalid input instead of exiting without checking", () => {
+  const cli = fileURLToPath(new URL("../../build/atlas.mjs", import.meta.url));
+  const result = spawnSync(process.execPath, [cli, "--check"], {
+    encoding: "utf8",
+    env: {...process.env, ATLAS_DATA_DIR: cli},
+  });
+  assert.ifError(result.error);
+  assert.equal(result.signal, null);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /sites\.json/);
+});
 
 test("columns: every kind survives a round trip, and none-in-range stays apart from not-on-record", () => {
   const rows = [{x_mi: 0.4, y_kv: 34.5, z_mw: 12, pop10: 7e6, lat: 64.12345, r: 1.5, ok: true, st: "OH"},
