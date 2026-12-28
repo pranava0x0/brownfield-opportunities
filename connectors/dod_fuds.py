@@ -24,6 +24,7 @@ import re
 from typing import Any
 
 from connectors.base import Connector
+from connectors.owner_privacy import publishable_fuds_owner
 from connectors.text import collapse_sentinel
 from connectors.geom import envelope_center, polygon_acreage
 
@@ -406,7 +407,7 @@ class DodFuds(Connector):
         profile_url = a.get("EMSMGMTACTIONPLANLINK") or None
 
         record_id = f"FUDS-{property_id}"
-        owner = _pretty_owner(a.get("CURRENTOWNER"))
+        owner = publishable_fuds_owner(_pretty_owner(a.get("CURRENTOWNER")))   # personal details removed
         return {
             "id": record_id,
             "program": "fuds",

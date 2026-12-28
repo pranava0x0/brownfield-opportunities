@@ -44,6 +44,7 @@ DATA = ROOT / "docs" / "data"
 sys.path.insert(0, str(ROOT))
 
 from connectors.county_lookup import CountyIndex  # noqa: E402
+from connectors.owner_privacy import publishable_fuds_owner, publishable_owner  # noqa: E402
 from connectors.spatial import PolygonIndex, haversine_mi  # noqa: E402
 
 # --------------------------------------------------------------------------
@@ -520,6 +521,27 @@ def c_program_consistent(c: Corpus):
     yield Finding(
         "program-consistent", "struct", verdict(bad), checked, bad,
         "enrichment `program` agrees with the program file that owns the id", examples,
+    )
+
+
+@check("owner-names", "struct")
+def c_owner_names(c: Corpus):
+    """No file ships a private individual's name as an owner. Examples give the site id, never the name."""
+    bad, examples, checked = 0, [], 0
+    rules = (("parcel-owner.json", publishable_owner), (PROGRAM_FILES["fuds"], publishable_fuds_owner))
+    for fname, rule in rules:
+        for rec in c.sites.get(fname, []):
+            owner = rec.get("current_owner")
+            if not owner:
+                continue
+            checked += 1
+            if rule(owner) != owner:
+                bad += 1
+                if len(examples) < 200:
+                    examples.append(f"{fname}:{rec.get('id')}")
+    yield Finding(
+        "owner-names", "struct", verdict(bad), checked, bad,
+        "an owner name is published only for an organization or a government (connectors/owner_privacy.py)", examples,
     )
 
 
