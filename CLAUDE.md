@@ -44,6 +44,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 - The repository is public. Keep home-directory paths, personal mailboxes, session links and personal notes out of files, commits and pull requests. Write paths relative to the repository root. `tests/test_no_personal_details.py` checks tracked files.
 - Before committing: `git diff --cached | grep -iE "apikey|password|token|secret"`.
 - Before suggesting `npm install` or `pip install`, read https://pranava0x0.github.io/vibe-coding-security/llms-ctx.txt and report any matching advisory first.
+- An owner name is published only for an organization or a government. `connectors/owner_privacy.py` holds the rule, it fails safe, and the `owner-names` validator check enforces it.
 - Respect Do Not Track and Global Privacy Control. The analytics snippet in `docs/index.html` skips both, skips localhost and anonymizes the address. Never proxy a tracker through our own domain.
 
 ## Testing
@@ -147,6 +148,8 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 - Test the nearest asset that meets the threshold. The nearest line of any voltage may be 69 kV while a 230 kV line sits a mile further on, so use `line115_mi`, `line230_mi` and `river_mi` (nearest gage at 100 cfs or more).
 - Facts with no value anywhere are dropped by `activeUses()` through `needs` and listed as unassessed.
 - Rankings must be computed on the same rounded column values the browser decodes, or build and browser disagree. `build/atlas.mjs` encodes, decodes, then ranks.
+- Every use starts with the `plan` gate. It reads our dossier of an Energy Department unit and passes every other site.
+- The finder's subsets (`docs/engine/subsets.mjs`) keep a site only on a report. No report is not "available".
 - Rounding can flip a requirement. A distance tested against a limit needs a column fine enough for it (`d100` for plant distances), and a ceiling test rounds up.
 - A fact is "searched" only for sites the join covered. Sites built in `overlaySites()` miss every connector that ran on the inventories, so `plants_checked` is null for them.
 - A site's low bound is compared with the other sites' high bounds, never its own.
@@ -167,6 +170,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 
 `node build/atlas.mjs` writes `docs/a/` in about 25 s; `--check` reports whether it is current. The folder is generated, ignored by git, and built in CI and at deploy.
 
+- A build script tests `isMain(import.meta.url)` before it runs. Comparing a URL with a path fails in a folder whose name has a space.
 - `manifest.json`: uses with thresholds, column layout, coverage, source dates.
 - `geo.bin`, `facts.bin`: one typed column per fact, gzipped.
 - `rank/<use>.json`: counts, funnel, first 100 fits, first 40 open. `rank/<use>.bin`: one verdict byte per site.
