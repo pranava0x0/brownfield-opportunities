@@ -1,7 +1,7 @@
 // One site: the aerial, where cleanup stands, what could be built here and why,
 // then every fact with its source.
 import * as data from "./data.mjs";
-import {h, mount, icon, num, shareText, ordinal, lower} from "./ui.mjs";
+import {h, mount, icon, num, shareText, ordinal, lower, isWebUrl} from "./ui.mjs";
 import {findHash, siteHash} from "./main.mjs";
 import {factorBar, STATES} from "./find.mjs";
 import {usesForSite} from "../engine/engine.mjs";
@@ -10,8 +10,9 @@ import {FACT_GROUPS, MONEY} from "../engine/facts.mjs";
 
 const TODAY = new Date().toISOString().slice(0, 10);
 const year = d => (d || "").slice(0, 4);
-const src = s => s && s.url ? h("a.src", {href: s.url, target: "_blank", rel: "noopener", title: `Source: ${s.title}`, "aria-label": `Source: ${s.title}`}, icon("link", 13)) : null;
-const ext = (url, text) => h("a", {href: url, target: "_blank", rel: "noopener"}, text);
+const src = s => !s || !s.url ? null : !isWebUrl(s.url) ? h("span.small.muted", ` Source: ${s.title}`)
+  : h("a.src", {href: s.url, target: "_blank", rel: "noopener", title: `Source: ${s.title}`, "aria-label": `Source: ${s.title}`}, icon("link", 13));
+const ext = (url, text) => isWebUrl(url) ? h("a", {href: url, target: "_blank", rel: "noopener"}, text) : h("span", text);
 const VERDICT = {fit: ["check", "fit", "Fits"], open: ["question", "open", "One fact short"], out: ["x", "out", "Ruled out"]};
 const mark = v => h("span.v", {class: VERDICT[v][1], title: VERDICT[v][2]}, icon(VERDICT[v][0], 14));
 
@@ -85,7 +86,7 @@ export async function render(root, route, ctx) {
   mount(root, h(".skel", {style: {height: "30px", width: "60%", marginTop: 0}}), h(".skel", {style: {height: "280px"}}), h(".skel"));
   let s, chips;
   try { [s, chips] = await Promise.all([data.detail(route.id), data.imagery()]); }
-  catch (err) { console.error(err); mount(root, h("h1", "This site did not load"), h("p.lede", "Check the connection and try again."), h("a.more", {href: "#/"}, "Back to the list")); return; }
+  catch (err) { console.error(err); if (ctx.stale()) return; mount(root, h("h1", "This site did not load"), h("p.lede", "Check the connection and try again."), h("a.more", {href: "#/"}, "Back to the list")); return; }
   if (ctx.stale()) return;
   if (!s) { mount(root, h("h1", "No site with that id"), h("p.lede", `Nothing in the atlas is filed under “${route.id}”. Search by name or town above.`), h("a.more", {href: "#/"}, "Back to the list")); return; }
 
@@ -103,7 +104,7 @@ export async function render(root, route, ctx) {
   const n = m.engine.main_n;
   const by = v => all.filter(e => e.verdict === v);
   const fit = by("fit"), open = by("open"), out = by("out");
-  const backUse = route.use && metaOf[route.use] ? route.use : null;
+  const backUse = route.use && Object.hasOwn(metaOf, route.use) ? route.use : null;
   const row = e => useRow(e, metaOf[e.use], s, route, n);
   const fl = flags(s);
   const money = MONEY.filter(r => r.test(s) && (!r.until || r.until >= TODAY));

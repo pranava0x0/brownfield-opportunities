@@ -11,9 +11,10 @@ const DEFAULT_USE = "dc";
 //   #/find/<use>?state=OH&first=land&tab=open
 //   #/site/<id>?for=<use>
 //   #/method
+const decode = part => { try { return decodeURIComponent(part); } catch { return part; } };   // a stray % stays as typed
 export function parseRoute(hash = location.hash) {
   const [path, query = ""] = hash.replace(/^#\/?/, "").split("?");
-  const parts = path.split("/").filter(Boolean).map(decodeURIComponent);
+  const parts = path.split("/").filter(Boolean).map(decode);
   const q = new URLSearchParams(query);
   if (parts[0] === "site" && parts[1]) return {view: "site", id: parts.slice(1).join("/"), use: q.get("for")};
   if (parts[0] === "method") return {view: "method"};
@@ -40,13 +41,19 @@ let mapModule = null;
 const wide = () => matchMedia("(min-width: 1001px)").matches;
 export const map = {
   wanted: null,                                          // last thing the views asked the map to show
-  async ready() { mapModule = mapModule || import("./map.mjs"); return (await mapModule).api; },
+  shown: null,                                           // the last request the map actually drew
+  async ready() {
+    mapModule = mapModule || import("./map.mjs").catch(err => { mapModule = null; throw err; });
+    return (await mapModule).api;
+  },
   async show(want) {
     this.wanted = want;
     if (!wide() && document.body.dataset.show !== "map") return;       // not visible: remember and stop
-    try { (await this.ready()).show(want); } catch (err) { console.error(err); document.getElementById("maphint").textContent = "The map could not load."; }
+    try { await (await this.ready()).show(want); this.shown = want; } catch (err) { console.error(err); document.getElementById("maphint").textContent = "The map could not load."; }
   },
 };
+// A window that widens brings the map into view, so draw what it missed.
+matchMedia("(min-width: 1001px)").addEventListener("change", e => { if (e.matches && map.wanted && map.wanted !== map.shown) map.show(map.wanted); });
 
 // ---- views ---------------------------------------------------------------------------
 const views = {find: () => import("./find.mjs"), site: () => import("./site.mjs"), method: () => import("./method.mjs")};
@@ -77,7 +84,7 @@ async function route() {
 }
 function saveScroll() { scrollMemo.set(location.hash, (wide() ? main : document.scrollingElement).scrollTop); }
 main.addEventListener("click", e => { if (e.target.closest("a[href^='#/']")) saveScroll(); }, true);
-addEventListener("hashchange", route);
+addEventListener("hashchange", go);
 
 // Old links used ?site=<id>.
 const legacy = new URLSearchParams(location.search).get("site") || new URLSearchParams(location.search).get("epa_id");
@@ -160,9 +167,16 @@ list.addEventListener("mousedown", e => { const li = e.target.closest("li[data-k
 q.addEventListener("blur", () => setTimeout(closeResults, 120));
 addEventListener("keydown", e => { if (e.key === "/" && !/input|select|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); } });
 
-route().catch(err => {
-  console.error(err);
-  mount(main, h("h1", "The site data did not load"), h("p.lede", "Check the connection and reload the page."),
-    h("button.more", {type: "button", onclick: () => location.reload()}, "Reload"));
-});
+function go() {
+  const done = route(), turn = current;
+  done.catch(err => {
+    console.error(err);
+    if (turn !== current) return;                        // a newer view is already on its way
+    mount(main, h("h1", "The site data did not load"), h("p.lede", "Check the connection and reload the page."),
+      h("button.more", {type: "button", onclick: () => location.reload()}, "Reload"));
+  });
+}
+// "#main" is not a route, so the skip link moves focus and leaves the address alone.
+document.querySelector("a.skip").addEventListener("click", e => { e.preventDefault(); main.focus(); });
+go();
 window.__atlas = {data, map, parseRoute};          // a handle for browser tests

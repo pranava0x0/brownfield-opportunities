@@ -19,7 +19,11 @@ function compute(args) {
   if (!worker) {
     worker = new Worker(new URL("./worker.mjs", import.meta.url), {type: "module"});
     worker.onmessage = e => { const w = waiting.get(e.data.job); waiting.delete(e.data.job); if (w) e.data.error ? w.reject(new Error(e.data.error)) : w.resolve(e.data.result); };
-    worker.onerror = e => { for (const w of waiting.values()) w.reject(new Error(e.message || "The ranking could not run")); waiting.clear(); };
+    worker.onerror = e => {                                // drop the broken worker; the next job makes a new one
+      worker.terminate(); worker = null;
+      for (const w of waiting.values()) w.reject(new Error(e.message || "The ranking could not run"));
+      waiting.clear();
+    };
   }
   const job = ++jobs;
   return new Promise((resolve, reject) => { waiting.set(job, {resolve, reject}); worker.postMessage({job, ...args}); });
@@ -79,7 +83,7 @@ export async function render(root, route, ctx) {
   const m = ctx.manifest;
   const use = m.uses.find(u => u.key === route.use);
   const programs = Object.fromEntries(m.programs.map(p => [p.key, p.label]));
-  const view = {only: route.only, state: route.state && STATES[route.state] ? route.state : null, first: use.factors.some(f => f.id === route.first) ? route.first : null, tab: route.tab, shown: PAGE};
+  const view = {only: route.only, state: route.state && Object.hasOwn(STATES, route.state) ? route.state : null, first: use.factors.some(f => f.id === route.first) ? route.first : null, tab: route.tab, shown: PAGE};
   const results = h("div", {"aria-live": "polite"});
 
   const groupBtn = g => h("button", {type: "button", "aria-pressed": String(g.key === use.group), onclick: () => {
@@ -120,6 +124,7 @@ export async function render(root, route, ctx) {
     const total = view.tab === "open" ? r.counts.open : r.counts.fit;
     const national = custom ? null : r;
     const byState = (national || await data.rank(use.key)).by_state;
+    if (turn !== paint.turn || ctx.stale()) return;
     const setView = patch => { Object.assign(view, patch, patch.shown ? {} : {shown: PAGE}); history.replaceState(null, "", findHash({use: use.key, ...view})); paint(); };
 
     const stateSel = h("select", {"aria-label": "State", onchange: e => setView({state: e.target.value || null})},

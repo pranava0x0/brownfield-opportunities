@@ -20,7 +20,7 @@ const flags = s => [s.in_reuse && "in use", s.fed && "federal facility", s.landf
 self.onmessage = async e => {
   const {job, use, state, first, only, rows = 200} = e.data;
   try {
-    const {sites, uses} = await (loaded = loaded || load());
+    const {sites, uses} = await (loaded = loaded || load().catch(err => { loaded = null; throw err; }));
     const u = uses.find(x => x.key === use);
     if (!u) throw new Error(`unknown use ${use}`);
     // "ready" keeps bands 4 and up: an agency has reported the site ready for reuse.

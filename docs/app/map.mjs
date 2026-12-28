@@ -58,12 +58,18 @@ function addLayers() {
 async function start() {
   const [style, g] = await Promise.all([baseStyle(), data.geo()]);
   geo = g;
-  map = new GLMap({container: "map", style, bounds: US, fitBoundsOptions: {padding: 24}, attributionControl: false, dragRotate: false, pitchWithRotate: false, maxZoom: 18});
-  map.touchZoomRotate.disableRotation();
-  map.addControl(new AttributionControl({compact: true}), "bottom-right");
-  map.addControl(new NavigationControl({showCompass: false}), "bottom-right");
-  await new Promise(resolve => map.once("load", resolve));
-  addLayers();
+  try {
+    map = new GLMap({container: "map", style, bounds: US, fitBoundsOptions: {padding: 24}, attributionControl: false, dragRotate: false, pitchWithRotate: false, maxZoom: 18});
+    map.touchZoomRotate.disableRotation();
+    map.addControl(new AttributionControl({compact: true}), "bottom-right");
+    map.addControl(new NavigationControl({showCompass: false}), "bottom-right");
+    await new Promise(resolve => map.once("load", resolve));
+    addLayers();
+  } catch (err) {                                      // leave an empty box for another try
+    map?.remove(); map = null;
+    document.getElementById("map").replaceChildren();
+    throw err;
+  }
   document.getElementById("maphint").hidden = true;
   document.getElementById("mapctl").hidden = false;
   for (const layer of ["fit", "open", "out", "plain"]) {
@@ -162,7 +168,8 @@ function showSite(want) {
 export const api = {
   async show(want) {
     shown = want;
-    await (starting = starting || start());            // also waits when a second call arrives mid-load
+    starting = starting || start().catch(err => { starting = null; throw err; });
+    await starting;                                    // also waits when a second call arrives mid-load
     if (shown !== want) return;
     map.resize();
     if (want.kind === "site") {

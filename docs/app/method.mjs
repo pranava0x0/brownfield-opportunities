@@ -1,10 +1,10 @@
 // How the atlas works. Every threshold on this page is read from the same
 // definitions the ranking runs on, so the page cannot drift from the code.
-import {h, mount, num} from "./ui.mjs";
+import {h, mount, num, isWebUrl} from "./ui.mjs";
 import {findHash} from "./main.mjs";
 
 const REPO = "https://github.com/pranava0x0/brownfield-opportunities";
-const ext = (url, text) => h("a", {href: url, target: "_blank", rel: "noopener"}, text);
+const ext = (url, text) => isWebUrl(url) ? h("a", {href: url, target: "_blank", rel: "noopener"}, text) : h("span", text);
 const tag = kind => kind === "rule" ? h("span.tag.rule", {title: "Set by an agency rule or published program criterion"}, "agency rule")
   : h("span.tag", {title: "Our judgment, with the reasoning and source beside it"}, "our threshold");
 const range = p => p.zero == null ? "" : `${num(p.zero)} counts for nothing, ${num(p.full)} or ${p.full > p.zero ? "more" : "less"} counts in full`;

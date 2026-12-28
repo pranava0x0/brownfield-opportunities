@@ -26,6 +26,9 @@ function add(el, kids) {
 export const clear = el => { while (el.firstChild) el.firstChild.remove(); return el; };
 export const mount = (el, ...kids) => { clear(el); add(el, kids); return el; };
 
+// Addresses that come from data are linked only when they are web addresses.
+export const isWebUrl = url => typeof url === "string" && /^https?:\/\//i.test(url);
+
 export const num = v => Math.round(v).toLocaleString("en-US");
 export const pct = v => `${Math.round(v * 100)}%`;
 export const ordinal = n => { const t = n % 100, u = n % 10; return n + (t >= 11 && t <= 13 ? "th" : u === 1 ? "st" : u === 2 ? "nd" : u === 3 ? "rd" : "th"); };
