@@ -11,7 +11,7 @@ const range = p => p.zero == null ? "" : `${num(p.zero)} counts for nothing, ${n
 
 const FILES = {"sites.json": "EPA Superfund sites", "epa-acres.json": "EPA brownfield grant properties", "dod-fuds.json": "Army Corps former defense sites",
   "dod-brac.json": "Closed military bases", "coal-plants.json": "EIA coal plants, closed or closing", "retired-industrial.json": "EPA greenhouse-gas reporters that stopped reporting",
-  "infra-proximity.json": "Lines, substations, pipelines, rail, highways, flood zones", "water-proximity.json": "USGS streamgages", "port-proximity.json": "Shipyards", "port-access.json": "Cargo docks",
+  "infra-proximity.json": "Lines, substations, pipelines, rail, highways, flood zones", "water-proximity.json": "USGS streamgages near each site", "streamgages.json": "USGS streamgages, for large rivers", "port-proximity.json": "Shipyards", "port-access.json": "Cargo docks",
   "water-bodies.json": "Lakes, wide rivers and tidal water", "low-flow.json": "USGS published low flow", "overlay-facts.json": "The same joins for plants, bases and DOE land",
   "overlay-flood.json": "Flood zones for plants, bases and DOE land", "overlay-substations.json": "Substations for plants, bases and DOE land",
   "ap1000-sites.json": "Military installations offering land", "nuclear-civilian-sites.json": "Nuclear plant sites",
@@ -27,6 +27,7 @@ const FILES = {"sites.json": "EPA Superfund sites", "epa-acres.json": "EPA brown
 function useBlock(u) {
   return h("details.use", h("summary", h("b", u.label), h("span.muted", ` ${num(u.counts.fit)} fit · ${num(u.counts.open)} need evidence`)),
     h("p", u.blurb, " ", h("a", {href: findHash({use: u.key})}, "See the list")),
+    u.mw ? h("p.small", `Estimated ${num(u.mw / 1000)} GW across the sites that fit, from ${u.mw_basis}.`) : null,
     h("h4", "Must have"),
     h("table", h("tbody", u.gates.map(g => h("tr", h("td", g.label, " ", tag(g.kind)), h("td", g.note || "", " ", g.source ? ext(g.source.url, g.source.title) : null))))),
     h("h4", "Ranked on"),
@@ -80,7 +81,8 @@ export async function render(root, route, ctx) {
     h("p", "Distances are straight lines from the site's recorded point. For about one site in twelve the point is known to be rough, and the site page says so."),
 
     h("h2", "Every use and its thresholds"),
-    m.groups.map(g => [h("h3", g.label), group(g.key).map(useBlock)]),
+    h("p", "Uses are listed by how many sites fit. Energy uses are listed by estimated gigawatts across those sites, with the two solar uses after the others. The gigawatts are rough, come from plant sizes or acres, and affect no ranking."),
+    m.groups.map(g => [h("h3", g.label), g.topic ? h("p.small", h("a", {href: `#/topic/${g.key}`}, g.topic)) : null, group(g.key).map(useBlock)]),
 
     h("h2", "Sources and dates"),
     h("table", h("thead", h("tr", h("th", "Data"), h("th", "Compiled"))),

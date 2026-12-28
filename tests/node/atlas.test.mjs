@@ -8,7 +8,9 @@ import fs from "node:fs";
 import {fileURLToPath} from "node:url";
 import zlib from "node:zlib";
 import {rankUse, evaluate, TOP_N, WEIGHTINGS, tieOrder} from "../../docs/engine/engine.mjs";
-import {activeUses} from "../../docs/engine/uses.mjs";
+import {activeUses, GROUPS} from "../../docs/engine/uses.mjs";
+import {totalMw, listOrder} from "../../build/atlas.mjs";
+import {LICENSE_STAGE} from "../../build/topics.mjs";
 import {decode, encode, toSites, shardOf} from "../../docs/engine/columns.mjs";
 import {FAR} from "../../docs/engine/engine.mjs";
 
@@ -104,13 +106,13 @@ test("downloaded columns, rankings and site details agree on every national top 
 
 test("published verdicts honor DOE conservation designations and use-specific preclusions", () => {
   const DATA = new URL("../../docs/data/", import.meta.url);
-  const TYPE = {nuclear: "smr", dc: "data_center", edge: "data_center"};
+  const TYPE = {micro: "microreactor", nuclear: "smr", large: "lwr_pwr", dc: "data_center", edge: "data_center"};
   const parcels = new Map();
   for (const f of fs.readdirSync(DATA).filter(f => f.endsWith("-e2e.json"))) {
     for (const p of JSON.parse(fs.readFileSync(new URL(f, DATA), "utf8")).parcels) parcels.set(`DOE-${p.id}`, p);
   }
   for (const key of Object.keys(ranks)) {
-    if (key === "park") continue;
+    if (key === "park" || key === "coal") continue;      // coal is asked of coal plants only
     const verdict = bin(`rank/${key}.bin`);
     index.id.forEach((id, i) => {
       const p = parcels.get(id);
@@ -119,4 +121,44 @@ test("published verdicts honor DOE conservation designations and use-specific pr
       }
     });
   }
+});
+
+test("uses are listed by group, then by estimated megawatts in energy and by fitting sites elsewhere", () => {
+  const at = Object.fromEntries(m.groups.map((g, i) => [g.key, i]));
+  for (let i = 1; i < m.uses.length; i++) {
+    const a = m.uses[i - 1], b = m.uses[i];
+    assert.ok(at[a.group] <= at[b.group], `${a.key} before ${b.key}`);
+    if (a.group !== b.group || Boolean(a.list_last) !== Boolean(b.list_last)) continue;
+    const size = u => m.groups[at[u.group]].order === "mw" ? u.mw : u.counts.fit;
+    assert.ok(size(a) >= size(b), `${a.key} before ${b.key}`);
+  }
+  for (const u of m.uses.filter(u => u.group === "energy")) assert.ok(u.mw > 0 && u.mw_basis, u.key);
+  const rows = [["a", 1, false], ["b", 9, true], ["c", 5, false]].map(([key, mw, list_last]) => ({key, group: "g", mw, list_last, counts: {fit: 0}}));
+  assert.deepEqual(listOrder(rows, [{key: "g", order: "mw"}]).map(u => u.key), ["c", "a", "b"]);
+});
+
+test("estimated megawatts count a shared plant once", () => {
+  assert.equal(totalMw([{p: "X", v: 500}, {p: "X", v: 500}, {p: null, v: 20}, {p: null, v: 30}], {mw: s => [s.v, s.p]}), 550);
+});
+
+test("each group page has filled tables whose site links open a site", () => {
+  const ids = new Set(index.id);
+  for (const g of GROUPS.filter(g => g.topic)) {
+    const t = json(`topic/${g.key}.json`);
+    assert.ok(t.title && t.lede && t.sections.length >= 3, g.key);
+    for (const s of t.sections) {
+      assert.ok(s.rows.length, `${g.key}/${s.id}`);
+      for (const r of s.rows) {
+        assert.equal(r.length, s.head.length, `${g.key}/${s.id}`);
+        for (const c of r) {
+          const v = typeof c === "string" ? {t: c} : c;
+          assert.ok(typeof v.t === "string" && v.t && !/undefined|null|NaN/.test(v.t + (v.sub || "")), `${g.key}/${s.id} ${JSON.stringify(c)}`);
+          if (v.site) assert.ok(ids.has(v.site), v.site);
+          for (const l of v.links || []) assert.match(l.u, /^https?:/);
+        }
+      }
+    }
+  }
+  const raw = JSON.parse(fs.readFileSync(new URL("../../docs/data/nuclear-civilian-sites.json", import.meta.url), "utf8")).sites;
+  for (const s of raw) assert.ok(LICENSE_STAGE.includes(s.status), `${s.status} has no place in the licensing order`);
 });

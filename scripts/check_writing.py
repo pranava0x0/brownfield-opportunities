@@ -59,6 +59,7 @@ COPY_GLOBS = (
     "docs/index.html",
     "docs/app/*.mjs",
     "docs/engine/*.mjs",
+    "build/topics.mjs",
     "docs/llms.txt",
     "README.md",
     "docs/data/*e2e.json",

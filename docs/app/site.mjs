@@ -78,6 +78,18 @@ function useRow(e, meta, s, route, n) {
       h("a.small", {href: findHash({use: e.use, state: s.state})}, `Compare with other ${STATES[s.state] || ""} sites for this use`)));
 }
 
+const RECORD_KIND = {tax_delinquency: "Tax delinquency", code_enforcement: "Code enforcement", brownfield_grant: "Brownfield grant", redevelopment_plan: "Redevelopment plan",
+  development_project: "Project", community_benefit: "Community benefit", other: "Record"};
+const kindText = k => RECORD_KIND[k] || String(k || "record").replace(/_/g, " ").replace(/^./, c => c.toUpperCase());
+function localRecords(s) {
+  const facts = [...(s.records?.facts || []), ...(s.news?.facts || [])].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  if (!facts.length) return null;
+  const at = [s.records?.at, s.news?.at].filter(Boolean).sort().pop();
+  return h("section", h("h2", "County, city and state records"),
+    h(".doclist", facts.map(f => h("div", f.summary, h("small", [kindText(f.kind), f.date, f.authority].filter(Boolean).join(" · "), " · ", ext(f.source_url, "Source"))))),
+    at ? h("p.small.muted", `Researched ${at}. A record that is missing here was not found on the open web, and it may still exist at the county.`) : null);
+}
+
 const near = s => (s.near || []).map(([id, name, d]) => h("a", {href: siteHash(id)},
   h("span", name), h("span.num", d < 0.1 ? "next door" : `${d.toFixed(1)} mi`)));
 
@@ -156,6 +168,8 @@ export async function render(root, route, ctx) {
       h("p", rs.summary),
       (rs.items || []).length ? h(".doclist", rs.items.slice(0, 6).map(it => h("div", it.url ? ext(it.url, it.title || it.headline || it.kind) : (it.title || it.kind), h("small", [it.date, it.kind, it.publisher].filter(Boolean).join(" · "))))) : null,
       h("p.small.muted", `Researched ${rs.researched_at}. `, (rs.summary_sources || []).slice(0, 3).map((x, k) => [k ? ", " : "Sources: ", ext(x.url, x.publisher || x.title)]))) : null,
+
+    localRecords(s),
 
     records.length ? h("section", h("h2", "Records"), h(".doclist", records)) : null,
 

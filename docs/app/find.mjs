@@ -79,10 +79,13 @@ function funnel(r, useMeta, scope) {
   return h(".funnel", {role: "list", "aria-label": "How the inventory narrows"}, steps);
 }
 
+const gw = mw => mw >= 10000 ? num(mw / 1000) : (mw / 1000).toFixed(1);
+
 // ---- the view ----------------------------------------------------------------------------------
 export async function render(root, route, ctx) {
   const m = ctx.manifest;
   const use = m.uses.find(u => u.key === route.use);
+  const group = m.groups.find(g => g.key === use.group);
   const programs = Object.fromEntries(m.programs.map(p => [p.key, p.label]));
   const view = {only: route.only, state: route.state && Object.hasOwn(STATES, route.state) ? route.state : null, first: use.factors.some(f => f.id === route.first) ? route.first : null, tab: route.tab, shown: PAGE};
   const results = h("div", {"aria-live": "polite"});
@@ -92,13 +95,14 @@ export async function render(root, route, ctx) {
     location.hash = findHash({use: firstUse.key});
   }}, g.label);
   const useBtn = u => h("button", {type: "button", "aria-pressed": String(u.key === use.key), onclick: () => { location.hash = findHash({use: u.key}); }},
-    h("span", u.label), h("span.count.num", `${num(u.counts.fit)} fit`));
+    h("span", u.label), h("span.count.num", `${num(u.counts.fit)} fit${u.mw ? ` · about ${gw(u.mw)} GW` : ""}`));
 
   mount(root,
     h("h1", "What could this land become?"),
     h("p.lede", `${num(m.sites)} cleanup sites, closed plants and retiring coal plants in the United States, checked against what ${m.uses.length} kinds of project need.`),
     h(".groups", {role: "group", "aria-label": "Kind of project"}, m.groups.map(groupBtn)),
     h(".uses", {role: "group", "aria-label": "Project"}, m.uses.filter(u => u.group === use.group).map(useBtn)),
+    group.topic ? h("p.small.topiclink", h("a", {href: `#/topic/${group.key}`}, group.topic)) : null,
     h(".usehead", h("h2", use.label), h("p", use.blurb)),
     results);
 
