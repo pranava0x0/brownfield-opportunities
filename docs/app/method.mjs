@@ -72,7 +72,7 @@ export async function render(root, route, ctx) {
     h("ul",
       h("li", "Whether the grid has spare capacity. Distance to a line is measured; room on the line is not published anywhere."),
       h("li", "Who owns the land or whether it is for sale, outside eleven states with public parcel records."),
-      h("li", "How much of a large site is usable. Where land cover data exists the atlas counts only open ground, and says so."),
+      h("li", "How much of a large site is usable. Where land cover data exists the atlas leaves out water and wetland. It also leaves out built-up ground when roofs cover 5% or more of the site. Below that, pavement counts as land, because a cleared lot is still paved."),
       h("li", "What contamination remains, what cleanup would cost, or who is liable."),
       h("li", "Fiber routes. No public map of them exists, so distance to an internet exchange stands in."),
       h("li", "Zoning, local opposition, and state siting law.")),

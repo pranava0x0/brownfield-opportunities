@@ -19,10 +19,14 @@ const FIXTURE = {
     {id: "SF3", program: "superfund", name: "Mill with a few houses", state: "PA", ...near, acreage: 400},
     {id: "SF4", program: "superfund", name: "Mining district", state: "PA", ...near, acreage: 597025.5, acreage_flag: "county_outline", federal_facility_code: "N"},
     {id: "SF5", program: "superfund", name: "Air base", state: "PA", ...near, acreage: 305104, acreage_flag: "region", federal_facility_code: "Y"},
-    {id: "SF6", program: "superfund", name: "Oil yard", state: "PA", ...near, acreage: 156219, acreage_flag: "county_outline", federal_facility_code: "N"}],
+    {id: "SF6", program: "superfund", name: "Oil yard", state: "PA", ...near, acreage: 156219, acreage_flag: "county_outline", federal_facility_code: "N"},
+    {id: "SF7", program: "superfund", name: "Cleared foundry lot", state: "PA", ...near, acreage: 100},
+    {id: "SF8", program: "superfund", name: "Working plant", state: "PA", ...near, acreage: 100}],
   "land-size.json": [{id: "SF4", epa_acres: 597025.56}, {id: "SF5", epa_acres: 300723}, {id: "SF6", epa_acres: 4.2}],
   "land-cover.json": [{id: "SF2", frame: "boundary", frame_acres: 5000, residential_structures: 900, open_acres: 600},
-    {id: "SF3", frame: "boundary", frame_acres: 4000, residential_structures: 12, open_acres: 3000}],
+    {id: "SF3", frame: "boundary", frame_acres: 4000, residential_structures: 12, open_acres: 3000},
+    {id: "SF7", frame: "boundary", frame_acres: 100, open_acres: 12, open_share: 0.12, water_wetland_share: 0.1, built_footprint_share: 0.02},
+    {id: "SF8", frame: "boundary", frame_acres: 100, open_acres: 12, open_share: 0.12, water_wetland_share: 0.1, built_footprint_share: 0.3}],
   "epa-acres.json": [
     {id: "ACRES-1", program: "brownfield", name: "Mill", state: "PA", ...near},
     {id: "ACRES-2", program: "brownfield", name: "Shared point", state: "PA", ...near},
@@ -123,6 +127,11 @@ test("curated sets join as sites of their own kind and carry their notes", () =>
   assert.equal(npp.program, "nuclear"); assert.equal(npp.land, null); assert.equal(npp.owner, "Utility");
   assert.equal(doe.program, "doe"); assert.equal(doe.state, "WA"); assert.equal(doe.land, 700); assert.equal(doe.approx, true);
   assert.ok(doe.notes.some(n => /small reactor/.test(n.label) && /conditional/.test(n.text)));
+});
+
+test("pavement counts as land where few buildings stand; a built-up site keeps only its open ground", () => {
+  assert.equal(at["SF7"].land, 90); assert.equal(at["SF7"].land_basis, "paved");
+  assert.equal(at["SF8"].land, 12); assert.equal(at["SF8"].land_basis, "open");
 });
 
 test("a boundary that takes in hundreds of homes is a neighborhood, and its area is set aside", () => {

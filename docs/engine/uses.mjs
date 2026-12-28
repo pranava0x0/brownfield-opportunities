@@ -62,7 +62,8 @@ const G = {
   line: (kv, mi, src, kind = "ours", note) => ({id: "line", label: `${kv} kV or higher line within ${mi} mi`, kind, source: src, note,
     test: s => lineTest(s, kv, mi), show: s => lineShow(s, kv), fail: `no ${kv} kV line within ${mi} mi`, missing: `distance to a ${kv} kV line`}),
 };
-const landShow = s => !isNum(s.land) ? "area not on record" : s.land_basis === "open" ? `${fmt.ac(s.land)} open (of ${fmt.ac(s.acres)} recorded)` : `${fmt.ac(s.land)} recorded`;
+const landShow = s => !isNum(s.land) ? "area not on record" : s.land_basis === "open" ? `${fmt.ac(s.land)} open (of ${fmt.ac(s.acres)} recorded)`
+  : s.land_basis === "paved" ? `${fmt.ac(s.land)} not under water (of ${fmt.ac(s.acres)} recorded)` : `${fmt.ac(s.land)} recorded`;
 
 // ---- factor parts ----------------------------------------------------------------
 const P = {

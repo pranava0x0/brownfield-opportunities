@@ -108,6 +108,8 @@ const place = s => (typeof s === "string" && s.trim() && !SENTINEL.test(s.trim()
 const FLOOD_UNDETERMINED = /^(D|OPEN WATER|AREA NOT INCLUDED)$/i;
 const BROWNFIELD_ACRES_CHECK = 640;
 const HOMES_IN_BOUNDARY = 300;
+// Our judgment: under 5% roof cover, the developed pixels are pavement and yards, not buildings.
+const ROOFS_FEW = 0.05;
 function landOf(s) {
   const approx = (s.coord_flags || []).some(f => APPROX_POINT.has(f));
   let acres = null, src = null;
@@ -133,7 +135,11 @@ function landOf(s) {
   }
   let land = acres, basis = acres == null ? null : "record";
   if (acres != null && num(s.open_acres) && num(s.frame_acres) && Math.abs(s.frame_acres - acres) / acres < 0.25) {
-    land = Math.min(acres, s.open_acres); basis = "open";
+    // Land cover calls pavement "developed", so a cleared lot reads as built. Where roofs cover
+    // little of the footprint the pavement is land, and only water and wetland come off.
+    if (num(s.built_footprint_share) && s.built_footprint_share < ROOFS_FEW && num(s.water_wetland_share)) {
+      land = Math.round(acres * (1 - s.water_wetland_share) * 10) / 10; basis = "paved";
+    } else { land = Math.min(acres, s.open_acres); basis = "open"; }
   }
   return {acres, acres_src: src, land, land_basis: basis, acres_doubt: doubt, acres_homes: homes};
 }
