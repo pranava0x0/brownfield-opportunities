@@ -83,7 +83,7 @@ Done:
 - Data build: 47,659 mapped sites from six programs, including closed coal and industrial plants, written to `docs/a/`.
 - Views: the finder, the site page, the map and the method page, in light and dark. State and priority re-ranking runs in the browser.
 - New joins: site size, solar resource and cleanup status from EPA; rail owner, Interstates, rail-truck terminals and cargo airports; internet exchanges; conservation land; population; county jobs and pay; the 2027 Opportunity Zones.
-- Imagery: aerial photographs for 373 sites. Other sites load a live NAIP frame where NAIP has coverage.
+- Imagery: aerial photographs for 554 sites. Other sites load a live NAIP frame where NAIP has coverage.
 - The old frontend is removed. `scripts/check.sh` is the local gate and CI runs the same steps.
 
 Done on 2026-12-28:
