@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
+import {LARGE_RIVER_CFS} from "../docs/engine/uses.mjs";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const DATA = process.env.ATLAS_DATA_DIR || path.join(ROOT, "docs", "data");
@@ -297,7 +298,10 @@ export function toFacts(s) {
     sfha: typeof s.in_sfha === "boolean" && !(s.in_sfha === false && FLOOD_UNDETERMINED.test(s.flood_zone || "")) ? s.in_sfha : null, fz: s.flood_zone || null,
     nri: s.nri_risk_score, fire: RATING[s.nri_wildfire_rating] ?? null, drought: RATING[s.nri_drought_rating] ?? null,
     // Keep the assessed uses separate from the land designation and the point overlay.
-    doe_no_smr: doePrecludes(s, "smr"), doe_no_dc: doePrecludes(s, "data_center"),
+    doe_no_micro: doePrecludes(s, "microreactor"), doe_no_smr: doePrecludes(s, "smr"), doe_no_lwr: doePrecludes(s, "lwr_pwr"),
+    doe_no_dc: doePrecludes(s, "data_center"),
+    // USGS design ground motion, researched for the 14 military installations only.
+    pgam: s.usgs_pgam, pgam_class: s.usgs_sdc || null, pgam_url: s.usgs_api_source || null,
     protected: typeof s.in_protected_area === "boolean" ? s.in_protected_area : null, protected_name: s.protected_area_name || null,
     conservation_designation: s.conservation_designation,
     // people and work
@@ -309,6 +313,8 @@ export function toFacts(s) {
     jobless: s.county_unemployment_rate, fips: s.county_fips || null,
     ix_mi: far(s, "internet-exchange.json", "ix_mi", s.ix_mi), ix_name: s.ix_name || null, ix_nets: s.ix_net_count,
     ghi: s.ghi ?? s.solar_ghi, feed_mi: far(s, "nickel-anchor-proximity.json", "nickel_feedstock_mi", s.nickel_feedstock_mi),
+    feed_id: s.nickel_feedstock_id || null,
+    buyer_mi: s.nickel_demand_mi, buyer_id: s.nickel_demand_id || null, acid_mi: s.nickel_acid_mi, acid_id: s.nickel_acid_id || null,
     // money and jurisdiction
     // A value withdrawn because the site's point moved is unknown, not "no".
     oz: cleared("in_opportunity_zone") ? null : s.in_opportunity_zone === true, oz2: s.oz2 === true, oz2_rural: s.oz2_rural === true,
@@ -326,20 +332,45 @@ export function toFacts(s) {
     owner: s.current_owner || null, owner_src: s.current_owner_source || null, parcel_id: s.parcel_id || null,
     // plant and industry records
     own_mw: s.coal_mw, plant_status: s.status || null, retire_year: s.retire_year, operator: s.operator || null,
-    sector: s.sector || null, last_report: s.last_report_year, parent: s.parent_company || null,
-    tracked_id: s.tracked_site_id || null, tracked_mi: s.tracked_site_mi,
+    // Rounded up, so a unit just over the 50 MW limit is never stored as under it.
+    other_mw: num(s.other_operating_mw) ? Math.ceil(s.other_operating_mw) : null,
+    sector: s.sector || null, last_report: s.last_report_year, parent: s.parent_company || null, report_status: s.reporting_status || null,
+    tracked_id: s.tracked_site_id || null, tracked_mi: s.tracked_site_mi, tracked_name: s.tracked_site_name || null,
+    // reactors: what the Army and the NRC have decided, shown on the page and read by no use
+    janus: s.janus_status || null, janus_url: s.janus_status_url || s.janus_source_url || null,
+    reactor: s.reactor_type || null, reactor_units: s.units_planned, reactor_mw: s.mwe_per_unit, license: s.col_status || null,
+    land_limit: s.land_concern || null, reactor_policy: s.state_policy || null, nrc_url: s.nrc_url || null,
+    supply_name: s.supply_source || s.water_source || null, supply_cfs: s.supply_flow_cfs,
   };
   for (const k of Object.keys(f)) if (f[k] === undefined || (typeof f[k] === "number" && !Number.isFinite(f[k]))) f[k] = null;
   return f;
+}
+
+// Federal environmental records within 10 miles of a base's reference point. A source that did not
+// answer is named as unavailable, never counted as zero.
+export function nepaCounts(x) {
+  const ok = k => x?.[k]?.status === "ok";
+  return {species: ok("ipac") ? x.ipac.counts.listed_species : null, habitat: ok("ipac") ? x.ipac.counts.critical_habitat : null,
+    wetlands: ok("ipac") ? x.ipac.counts.wetland_types : null, historic: ok("nrhp") ? x.nrhp.count : null, tribal: ok("tribal") ? x.tribal.count : null,
+    districts: ok("usace") ? (x.usace.districts || []).map(d => d.district_name.replace("US Army Engineer District, ", "")) : null};
+}
+function nepaText(x) {
+  if (!x) return null;
+  const c = nepaCounts(x), say = (v, what) => v == null ? `${what} (source unavailable)` : `${v} ${what}`;
+  return `Within 10 miles of the installation's reference point: ${[say(c.species, "protected species"), say(c.habitat, "critical habitat records"),
+    say(c.wetlands, "wetland types"), say(c.historic, "listed historic properties"), say(c.tribal, "mapped tribal areas")].join(", ")}. `
+    + "No reactor parcel has been named, so these counts describe the area. They are not a permit finding.";
 }
 
 // Coal plants and closed industrial plants join the corpus as sites of their
 // own kind. A plant is its own "retired plant nearby".
 function overlaySites() {
   const out = [];
+  const note = (label, text, url) => text ? {label, text: String(text), ...(url ? {url} : {})} : null;
   for (const p of read("coal-plants.json").plants) {
     const retired = p.status === "retired";
     out.push({...p, id: p.id, program: "coal", name: p.name,
+      notes: [note("What is planned here", p.deal_note, p.deal_source_url)].filter(Boolean),
       transmission_mi: p.line_mi, transmission_kv: p.line_kv, transmission_69kv_mi: p.line_69kv_mi,
       transmission_115kv_mi: p.line_115kv_mi, transmission_230kv_mi: p.line_230kv_mi,
       ...(retired ? {retired_plant_mi: 0, retired_plant_mw: p.coal_mw, retired_plant_year: p.retire_year, retired_plant_name: p.name, retired_plant_fuel: "coal"}
@@ -349,20 +380,26 @@ function overlaySites() {
   }
   for (const r of read("retired-industrial.json").sites) out.push({...r, program: "industrial"});
   // Three curated sets. Each carries its researched notes to the site page.
-  const note = (label, text, url) => text ? {label, text: String(text), ...(url ? {url} : {})} : null;
+  const nepa = new Map((exists("janus-nepa.json") ? read("janus-nepa.json").sites : []).map(x => [x.id, x.screening]));
   for (const m of exists("ap1000-sites.json") ? read("ap1000-sites.json").sites : []) out.push({
     id: `MIL-${m.id}`, program: "military", name: m.name, state: m.state, lat: m.lat, lon: m.lon,
-    acreage: m.developable_acreage, federal_facility_code: "Y", iso_rto: m.iso_rto,
+    // Where the Air Force named a parcel for lease, that is the land a developer could get.
+    acreage: m.af_rflp_acres ?? m.developable_acreage, federal_facility_code: "Y", iso_rto: m.iso_rto,
+    usgs_pgam: m.usgs_pgam, usgs_sdc: m.usgs_sdc, usgs_api_source: m.usgs_api_source, janus_status: m.janus_status, janus_status_url: m.janus_status_url,
+    janus_source_url: m.janus_source_url, supply_source: m.supply_source, supply_flow_cfs: m.supply_flow_cfs,
     substation_mi: m.substation_mi, substation_kv: m.substation_kv,
     notes: [
-      note("Land on offer", m.af_rflp_site ? `Air Force lease solicitation for about ${Math.round(m.af_rflp_acres).toLocaleString("en-US")} acres. ${m.af_rflp_detail || ""}`
+      note("Land on offer", m.af_rflp_site ? `Air Force lease solicitation for about ${Math.round(m.af_rflp_acres).toLocaleString("en-US")} acres. ${m.af_rflp_detail || ""}${m.af_rflp_status ? `. ${m.af_rflp_status}` : ""}`
         : m.janus_site ? "On the Army's Janus shortlist of installations for a microreactor. The Army negotiates site use; no parcel is surveyed yet." : null, m.af_rflp_source_url),
       note("Installation", `${Math.round(m.installation_acreage).toLocaleString("en-US")} acres in all; about ${Math.round(m.developable_acreage).toLocaleString("en-US")} judged developable (${m.developable_basis || "analyst estimate"}).`, m.acreage_source),
       note("Water", m.water_note, m.water_source_url), note("Water rights", m.water_rights_note, m.water_rights_source_url),
-      note("Siting", m.siting_note), note("Workforce", m.workforce_note, m.workforce_source_url)].filter(Boolean)});
+      note("Siting", m.siting_note), note("Workforce", m.workforce_note, m.workforce_source_url),
+      note("Environmental records nearby", nepaText(nepa.get(m.id)), nepa.get(m.id)?.nepa_assist?.report_url)].filter(Boolean)});
   for (const n of exists("nuclear-civilian-sites.json") ? read("nuclear-civilian-sites.json").sites : []) out.push({
     id: `NPP-${n.id}`, program: "nuclear", name: n.name, state: n.state, county: n.county, city: n.city, lat: n.lat, lon: n.lon,
     current_owner: n.owner_operator, current_owner_source: "Plant operator of record", iso_rto: n.iso_rto,
+    acreage: n.site_acreage, reactor_type: n.reactor_type, units_planned: n.units_planned, mwe_per_unit: n.mwe_per_unit, col_status: n.col_status,
+    land_concern: n.land_concern, state_policy: n.state_policy, nrc_url: n.nrc_url, water_source: n.water_source,
     status: n.status, ...(/operating|restart|partial_construction|under_construction/.test(n.status || "") ? {substation_mi: 0, substation_basis: "plant switchyard"} : {}),
     notes: [note("Status", [n.status && n.status.replace(/_/g, " "), n.reactor_type, n.units_planned && n.mwe_per_unit ? `${n.units_planned} unit${n.units_planned > 1 ? "s" : ""} of ${n.mwe_per_unit} MW` : null].filter(Boolean).join(" · ")),
       note("Notes", n.notes, n.nrc_url)].filter(Boolean)});
@@ -413,6 +450,26 @@ function nearCoal(sites, extra) {
   }
 }
 
+// The nearest gage on a river large enough to cool a big reactor. The nearest gage of any size is usually
+// a creek, so the threshold has to be part of the search. Territories have no gages in the file.
+const BIG_RIVER_RANGE_MI = 50;
+export function nearBigRiver(facts, file) {
+  const big = file.sites.filter(g => num(g.lat) && num(g.lon) && num(g.mean_flow_cfs) && g.mean_flow_cfs >= LARGE_RIVER_CFS);
+  const covered = new Set(file.coverage?.complete_regions || []);
+  for (const f of facts) {
+    f.bigriver_mi = f.bigriver_cfs = f.bigriver_name = null;
+    if (!num(f.lat) || !num(f.lon) || !covered.has(f.state)) continue;
+    let best = Infinity, at = null;
+    for (const g of big) {
+      if (Math.abs(g.lat - f.lat) > 1) continue;                      // a degree of latitude is 69 miles
+      const d = haversineMi(f.lat, f.lon, g.lat, g.lon);
+      if (d < best) { best = d; at = g; }
+    }
+    if (best > BIG_RIVER_RANGE_MI) f.bigriver_mi = FAR;
+    else Object.assign(f, {bigriver_mi: Math.round(best * 10) / 10, bigriver_cfs: Math.round(at.mean_flow_cfs), bigriver_name: at.name || null});
+  }
+}
+
 export function loadCorpus() {
   const {sites, dates} = loadRaw();
   const extra = overlaySites();
@@ -443,15 +500,23 @@ export function loadCorpus() {
   const all = [...sites, ...extra];
   nearCoal(all, extra);
   const facts = all.map(toFacts);
+  if (exists("streamgages.json")) {
+    const gages = read("streamgages.json");
+    dates["streamgages.json"] = gages.generated_at;
+    nearBigRiver(facts, gages);
+  }
+  const anchors = new Map((exists("nickel-anchors.json") ? read("nickel-anchors.json").sites : []).map(a => [a.id, a.name]));
+  for (const f of facts) for (const k of ["feed", "buyer", "acid"]) { f[`${k}_name`] = anchors.get(f[`${k}_id`]) || null; delete f[`${k}_id`]; }
   // Distance to the nearest announced or operating plant of each sector.
   const plants = read("manufacturing-facilities.json").sites.filter(p => num(p.lat) && num(p.lon) && !/cancel|pause/i.test(p.status || ""));
   const sectors = [...new Set(plants.map(p => p.sector))];
   for (const f of facts) {
     if (!num(f.lat) || !num(f.lon)) continue;
     for (const sec of sectors) {
-      let best = Infinity;
-      for (const p of plants) if (p.sector === sec) { const d = haversineMi(f.lat, f.lon, p.lat, p.lon); if (d < best) best = d; }
+      let best = Infinity, name = null;
+      for (const p of plants) if (p.sector === sec) { const d = haversineMi(f.lat, f.lon, p.lat, p.lon); if (d < best) { best = d; name = p.name || null; } }
       f[`near_${sec}_mi`] = Number.isFinite(best) ? Math.round(best * 10) / 10 : null;
+      f[`near_${sec}_name`] = name;
     }
   }
   facts.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);

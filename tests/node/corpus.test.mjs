@@ -49,7 +49,7 @@ const FIXTURE = {
   "epa-redev.json": [{id: "SF1", program: "superfund", lat: 10, lon: 10, acreage: 11e6, in_reuse: "No"}],
   "parcel-owner.json": [{id: "ACRES-2", parcel_acreage: 22}, {id: "FUDS-1", parcel_acreage: 40}, {id: "ACRES-1", parcel_acreage: 0}, {id: "ACRES-8", parcel_acreage: 1100}],
   "coord-quality.json": [{id: "ACRES-2", coord_flags: ["shared_point"]}],
-  "nickel-anchor-proximity.json": [{id: "SF1", nickel_feedstock_mi: 98.2}, {id: "SF2"}],   // SF2: searched, no feed source in range
+  "nickel-anchor-proximity.json": [{id: "SF1", nickel_feedstock_mi: 98.2, nickel_feedstock_id: "NIA-mine"}, {id: "SF2"}],   // SF2: searched, no feed source in range
   "water-proximity.json": [{id: "SF6", water_evidence_status: "unsupported_region"}, {id: "SF7"}],
   "retired-industrial.json": [],
 };
@@ -57,14 +57,19 @@ const EMPTY = ["port-proximity", "eia-retired-plants", "planned-retirements-prox
   "ira-energy-community", "iso-rto", "tribal-areas", "acreage-flags"];
 for (const [name, sites] of Object.entries(FIXTURE)) put(name, {sites});
 for (const name of EMPTY) put(`${name}.json`, {sites: []});
-put("coal-plants.json", {plants: [{id: "EIA-1", name: "Plant", state: "PA", ...near, status: "retired", coal_mw: 900, retire_year: 2020}]});
+put("coal-plants.json", {plants: [{id: "EIA-1", name: "Plant", state: "PA", ...near, status: "retired", coal_mw: 900, retire_year: 2020, other_operating_mw: 49.2, deal_note: "A gas plant is planned.", deal_source_url: "https://example.org/deal"}]});
 put("manufacturing-facilities.json", {sites: [
   {sector: "turbine", status: "cancelled", lat: 40, lon: -80},
-  {sector: "turbine", status: "operating", lat: 41, lon: -80},
+  {sector: "turbine", name: "Turbine works", status: "operating", lat: 41, lon: -80},
   {sector: "minerals", status: "paused", lat: 40, lon: -80}]});
 put("ap1000-sites.json", {sites: [{id: "fort-x", name: "Fort X", state: "PA", ...near, installation_acreage: 90000, developable_acreage: 4000,
-  janus_site: true, af_rflp_site: false, water_note: "River at the gate.", substation_mi: 1.2, substation_kv: 161}]});
-put("nuclear-civilian-sites.json", {sites: [{id: "plant-y", name: "Plant Y", state: "PA", ...near, status: "operating", owner_operator: "Utility", notes: "Two units."}]});
+  janus_site: true, af_rflp_site: false, water_note: "River at the gate.", substation_mi: 1.2, substation_kv: 161,
+  janus_status: "Selected", janus_status_url: "https://example.org/army", usgs_pgam: 0.37, usgs_sdc: "D", supply_source: "Big River", supply_flow_cfs: 5000},
+  {id: "lease-y", name: "Lease Y", state: "PA", ...near, installation_acreage: 9000, developable_acreage: 2000, af_rflp_site: true, af_rflp_acres: 265}]});
+put("janus-nepa.json", {sites: [{id: "fort-x", screening: {ipac: {status: "ok", counts: {listed_species: 13, critical_habitat: 0, wetland_types: 5}}, nrhp: {status: "unavailable"}, tribal: {status: "ok", count: 0}}}]});
+put("nickel-anchors.json", {sites: [{id: "NIA-mine", name: "Feed mine"}]});
+put("streamgages.json", {coverage: {complete_regions: ["PA"]}, sites: [{name: "Creek", lat: 40, lon: -80, mean_flow_cfs: 4149}, {name: "Big River", lat: 40.1, lon: -80, mean_flow_cfs: 4150}]});
+put("nuclear-civilian-sites.json", {sites: [{id: "plant-y", name: "Plant Y", state: "PA", ...near, status: "operating", owner_operator: "Utility", notes: "Two units.", site_acreage: 1600, reactor_type: "AP1000", col_status: "issued", state_policy: "smr_only"}]});
 put("hanford-e2e.json", {site_label: "Hanford", parcels: [{id: "unit-z", name: "Unit Z", ...near, approx_acres: 700, status: "Cleanup finished.",
   facility_fit: [{type: "smr", fit: "conditional", rationale: "Needs a land transfer."}]},
   {id: "reserve", name: "Wildlife reserve", ...near, kind: "conservation", approx_acres: 9000, facility_fit: ["data_center", "lwr_pwr", "smr", "microreactor"].map(type => ({type, fit: "precluded"}))},
@@ -72,7 +77,7 @@ put("hanford-e2e.json", {site_label: "Hanford", parcels: [{id: "unit-z", name: "
 put("overlay-facts.json", {sites: [{id: "DOE-reserve", in_protected_area: false}]});
 put("evidence-invalidations.json", {by_id: {"BRAC-1": {invalidate: true, clear_fields: ["transmission_mi"], restore_core_fields: {}}}});
 
-const {loadCorpus, titleCase, isMain, toFacts} = await import("../../build/corpus.mjs");
+const {loadCorpus, titleCase, isMain, toFacts, nearBigRiver} = await import("../../build/corpus.mjs");
 const {pathToFileURL} = await import("node:url");
 const {USES, USE_BY_KEY} = await import("../../docs/engine/uses.mjs");
 const {factsUsed, FAR} = await import("../../docs/engine/engine.mjs");
@@ -154,8 +159,10 @@ test("a row for a region the source does not cover is not a search", () => {
 test("a DOE project's exclusions follow the facility type assessed in its dossier", () => {
   const gate = key => USES.find(u => u.key === key).gates.find(g => g.id === "plan");
   const reserve = at["DOE-reserve"], park = at["DOE-no-reactor"], unit = at["DOE-unit-z"];
-  for (const key of ["nuclear", "dc", "edge"]) assert.equal(gate(key).test(reserve), false, key);
+  for (const key of ["micro", "nuclear", "large", "dc", "edge"]) assert.equal(gate(key).test(reserve), false, key);
   assert.equal(gate("nuclear").test(park), false);
+  assert.equal(gate("large").test(park), false);
+  assert.equal(gate("micro").test(park), true, "each reactor size follows its own assessment");
   assert.equal(gate("dc").test(park), true);
   assert.equal(USE_BY_KEY.solar.gates.find(g => g.id === "conservation").test(park), true);
   assert.equal(gate("nuclear").test(unit), true, "conditional is not precluded");
@@ -212,7 +219,7 @@ test("curated sets join as sites of their own kind and carry their notes", () =>
   assert.equal(mil.sub_mi, 1.2); assert.equal(mil.sub_kv, 161);
   assert.equal(at["EIA-1"].sub_mi, 0); assert.equal(at["EIA-1"].sub_basis, "plant switchyard");
   assert.ok(mil.notes.some(n => n.label === "Land on offer" && /Janus/.test(n.text)));
-  assert.equal(npp.program, "nuclear"); assert.equal(npp.land, null); assert.equal(npp.owner, "Utility");
+  assert.equal(npp.program, "nuclear"); assert.equal(npp.land, 1600); assert.equal(npp.owner, "Utility");
   assert.equal(doe.program, "doe"); assert.equal(doe.state, "WA"); assert.equal(doe.land, 700); assert.equal(doe.approx, true);
   assert.ok(doe.notes.some(n => /small reactor/.test(n.label) && /conditional/.test(n.text)));
 });
@@ -265,4 +272,31 @@ test("sites that join after the plant search get the coal plants in hand, and no
   }
   assert.equal(at["EIA-1"].plants_checked, true, "a coal plant is its own answer");
   assert.equal(at["SF1"].plants_checked, true, "the program inventories were searched");
+});
+
+test("curated nuclear facts reach the site record", () => {
+  const mil = at["MIL-fort-x"], npp = at["NPP-plant-y"];
+  assert.deepEqual([mil.janus, mil.janus_url, mil.pgam, mil.pgam_class, mil.supply_name, mil.supply_cfs], ["Selected", "https://example.org/army", 0.37, "D", "Big River", 5000]);
+  assert.deepEqual([npp.reactor, npp.license, npp.reactor_policy], ["AP1000", "issued", "smr_only"]);
+  assert.equal(at["MIL-lease-y"].land, 265, "the parcel on offer, not the whole base");
+  const env = mil.notes.find(n => n.label === "Environmental records nearby").text;
+  assert.match(env, /13 protected species/);
+  assert.match(env, /listed historic properties \(source unavailable\)/, "a source that did not answer is not a zero");
+  assert.match(env, /0 mapped tribal areas/);
+});
+
+test("the large-river search skips smaller rivers, and a state with no gages is unknown", () => {
+  assert.equal(at.SF1.bigriver_name, "Big River");
+  assert.ok(Math.abs(at.SF1.bigriver_mi - 6.9) < 0.1);
+  const facts = [{lat: 13.4, lon: 144.8, state: "GU"}, {lat: 45, lon: -80, state: "PA"}, {lat: null, lon: null, state: "PA"}];
+  nearBigRiver(facts, {coverage: {complete_regions: ["PA"]}, sites: [{lat: 40, lon: -80, mean_flow_cfs: 9000}]});
+  assert.deepEqual(facts.map(f => f.bigriver_mi), [null, FAR, null]);
+});
+
+test("coal plans, other running units and the names of nearby plants are kept", () => {
+  const p = at["EIA-1"];
+  assert.equal(p.other_mw, 50, "49.2 MW rounds up, so the 50 MW limit cannot be met by rounding");
+  assert.deepEqual(p.notes, [{label: "What is planned here", text: "A gas plant is planned.", url: "https://example.org/deal"}]);
+  assert.equal(at.SF1.near_turbine_name, "Turbine works");
+  assert.equal(at.SF1.feed_name, "Feed mine");
 });

@@ -12,7 +12,35 @@ const mi = (k, far) => s => !isNum(s[k]) ? null : s[k] >= FAR ? `none within ${f
 const RATING = ["very low", "relatively low", "moderate", "relatively high", "very high"];
 const areaSource = s => s.acres_src === "EPA RE-Powering 2022" ? SRC.repowerData : null;
 
+const cap = t => t ? String(t).replace(/_/g, " ").replace(/^./, c => c.toUpperCase()) : null;
+const nearest = (key, label) => ({label, source: SRC.mfgCatalog, value: s => isNum(s[`near_${key}_mi`]) ? `${s[`near_${key}_name`] ? `${s[`near_${key}_name`]}, ` : ""}${fmt.mi(s[`near_${key}_mi`])}` : null});
+const nickel = (key, label) => ({label, source: SRC.nickelAnchors, value: s => isNum(s[`${key}_mi`]) && s[`${key}_mi`] < FAR ? `${s[`${key}_name`] ? `${s[`${key}_name`]}, ` : ""}${fmt.mi(s[`${key}_mi`])}` : null});
+const LICENSE = {not_started: "No application filed", not_applicable: "Not needed: the plant already has a license", issued: "Combined license issued", issued_then_terminated: "Combined license issued, then terminated",
+  withdrawn: "Combined license application withdrawn", suspended: "Combined license application suspended", esp_approved: "Early site permit approved", esp_under_review: "Early site permit under review",
+  construction_permit_issued: "Construction permit issued", nrc_pre_application: "Talking to the NRC before applying", nrc_design_certified: "Design certified",
+  cola_filed_june_2025: "Combined license application filed June 2025", notice_of_intent_filed_jan_2026: "Notice of intent filed January 2026"};
+const POLICY = {moratorium: "State law bars new reactors", smr_only: "State law allows only small modular reactors", location_restricted: "State law limits where a reactor can go"};
+
 export const FACT_GROUPS = [
+  {id: "plant", label: "The plant", rows: [
+    {label: "Coal capacity", source: SRC.eia860m, value: s => isNum(s.own_mw) ? `${fmt.mw(s.own_mw)}, ${s.plant_status || "status not on record"}${isNum(s.retire_year) ? ` ${s.retire_year}` : ""}` : null},
+    {label: "Other units still running", source: SRC.eia860m, value: s => s.program === "coal" && isNum(s.other_mw) ? s.other_mw > 0 ? fmt.mw(s.other_mw) : "None" : null},
+    {label: "Operator", source: SRC.eia860m, value: s => s.program === "coal" ? s.operator : null},
+    {label: "Industry", source: SRC.ghgrp, value: s => s.program === "industrial" ? s.sector : null},
+    {label: "Last report to EPA", source: SRC.ghgrp, value: s => isNum(s.last_report) ? `${s.last_report}. ${s.report_status === "valid_reason" ? "EPA accepted the reason for stopping" : "No reason on file for stopping"}, which does not prove the plant closed` : null},
+    {label: "Parent company", source: SRC.ghgrp, value: s => s.parent},
+    {label: "Cleanup record nearby", value: s => s.tracked_name && isNum(s.tracked_mi) ? `${s.tracked_name}, ${fmt.mi(s.tracked_mi)}` : null},
+  ]},
+  {id: "reactor", label: "Reactor siting", rows: [
+    {label: "Army microreactor program", source: s => s.janus_url ? {title: "Army Janus program", url: s.janus_url} : SRC.armyJanus, value: s => s.janus},
+    {label: "NRC licensing", source: s => s.nrc_url ? {title: "Licensing status", url: s.nrc_url} : SRC.nrcNew, value: s => s.license ? LICENSE[s.license] || cap(s.license) : null},
+    {label: "Reactor", source: SRC.nuclearSites, value: s => s.reactor ? `${s.reactor}${isNum(s.reactor_mw) ? `, ${isNum(s.reactor_units) ? `${s.reactor_units} × ` : ""}${fmt.mw(s.reactor_mw)}` : ""}` : null},
+    {label: "State policy", source: SRC.nuclearSites, value: s => s.reactor_policy ? POLICY[s.reactor_policy] || cap(s.reactor_policy) : null},
+    {label: "Room for another unit", source: SRC.nuclearSites, value: s => s.land_limit ? `Land ${String(s.land_limit).replace(/_/g, " ")}` : null},
+    {label: "Earthquake ground motion", source: s => s.pgam_url ? {title: SRC.usgsDesign.title, url: s.pgam_url} : SRC.usgsDesign,
+      value: s => isNum(s.pgam) ? `${s.pgam.toFixed(2)} g${s.pgam_class ? `, design category ${s.pgam_class}` : ""}. The AP1000 is certified for 0.30 g` : null},
+    {label: "Water supply studied", source: s => s.program === "military" ? SRC.ap1000Sites : SRC.nuclearSites, value: s => s.supply_name ? `${s.supply_name}${isNum(s.supply_cfs) ? `, mean flow ${n0(s.supply_cfs)} cfs` : ""}` : null},
+  ]},
   {id: "land", label: "Land", rows: [
     {label: "Recorded area", always: true, source: areaSource,
       value: s => isNum(s.acres) ? `${fmt.ac(s.acres)}${s.acres_src ? ` (${s.acres_src})` : ""}`
@@ -30,7 +58,8 @@ export const FACT_GROUPS = [
     {label: "DOE land designation", source: SRC.doeSites,
       value: s => s.conservation_designation === true ? "Conservation. See the land-use plan in the site notes." : null},
     {label: "DOE parcel assessment", source: SRC.doeSites,
-      value: s => [s.doe_no_smr === true ? "Small modular reactor ruled out" : null,
+      value: s => [s.doe_no_micro === true ? "Microreactor ruled out" : null, s.doe_no_smr === true ? "Small modular reactor ruled out" : null,
+        s.doe_no_lwr === true ? "Large reactor ruled out" : null,
         s.doe_no_dc === true ? "Data center ruled out" : null].filter(Boolean).join(". ") || null},
     {label: "PAD-US conservation coverage at the recorded point", source: SRC.padus,
       value: s => s.protected === true ? (s.protected_name || "Within mapped GAP 1 or 2") : s.protected === false ? "Outside mapped GAP 1 or 2" : null},
@@ -74,6 +103,8 @@ export const FACT_GROUPS = [
   {id: "water", label: "Water and hazards", rows: [
     {label: "River gage with 100 cfs or more", source: SRC.usgs,
       value: s => !isNum(s.river_mi) ? null : s.river_mi >= FAR ? "none in range" : `${fmt.mi(s.river_mi)}${isNum(s.river_cfs) ? `, mean flow ${n0(s.river_cfs)} cfs` : ""}`},
+    {label: "Large river (4,150 cfs or more)", source: SRC.usgs,
+      value: s => isNum(s.bigriver_mi) && s.bigriver_mi <= 20 ? `${s.bigriver_name || "Gage"}, ${fmt.mi(s.bigriver_mi)}, mean flow ${n0(s.bigriver_cfs)} cfs` : null},
     {label: "Low flow at that gage (7Q10)", source: SRC.gagestats,
       value: s => isNum(s.river_low_cfs) ? `${n0(s.river_low_cfs)} cfs, the lowest week expected once in ten years` : null},
     {label: "Large lake, wide river or tidal water", source: SRC.nhd,
@@ -93,6 +124,10 @@ export const FACT_GROUPS = [
       value: s => isNum(s.labor) ? `${n0(s.labor)}${isNum(s.jobless) ? `, ${s.jobless.toFixed(1)}% unemployed` : ""}` : null},
     {label: "County manufacturing jobs", source: SRC.qcew,
       value: s => isNum(s.mfg_jobs) ? `${n0(s.mfg_jobs)}${isNum(s.mfg_wage) ? `, average pay $${n0(s.mfg_wage)} a year` : ""}` : null},
+  ]},
+  {id: "related", label: "Related plants and suppliers", rows: [
+    nearest("minerals", "Critical minerals plant"), nickel("feed", "Nickel mine or recycler"), nickel("buyer", "Nickel customer"), nickel("acid", "Sulfuric acid plant"),
+    nearest("transformer", "Transformer plant"), nearest("turbine", "Gas turbine plant"), nearest("robotics", "Robotics plant"),
   ]},
 ];
 

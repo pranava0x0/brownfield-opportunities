@@ -78,6 +78,17 @@ const G = {
   within: (fact, max, label, src, kind = "ours", note, extra = {}) => ({id: fact, label, kind, source: src, note,
     test: s => isNum(s[fact]) ? s[fact] <= max : null, show: s => fmt.mi(s[fact]),
     fail: `more than ${max} mi away`, missing: label.toLowerCase(), ...extra}),
+  // Ground motion is on record for a few installations only. Like the DOE gates, this one acts on a
+  // documented value and claims nothing about the rest; `unassessed` says so.
+  quake: (max, src, note) => ({id: "quake", label: `No recorded ground motion above ${max.toFixed(2)} g`, kind: "ours", source: src, needs: ["pgam"],
+    note: `${note} The atlas has the USGS building-code value for 14 military installations. Every other site is unchecked. A license needs motion studied at the site itself.`,
+    test: s => !(isNum(s.pgam) && Math.round(s.pgam * 100) > Math.round(max * 100)),
+    show: s => isNum(s.pgam) ? `${s.pgam.toFixed(2)} g` : "no value on record, so earthquake risk is unchecked",
+    fail: `USGS ground motion above ${max.toFixed(2)} g`, missing: "ground motion"}),
+  density: {id: "density", label: "At most 500 people per square mile within 10 mi", kind: "ours", source: SRC.rg47, needs: ["popd"],
+    note: "This 10-mile screen is adapted from NRC guidance, which considers density averaged over any radial distance out to 20 miles.",
+    test: s => isNum(s.popd) ? s.popd <= 500 : null, show: s => isNum(s.popd) ? `${n0(s.popd)} per sq mi` : "not on record",
+    fail: "more than 500 people per square mile nearby", missing: "population density"},
   line: (kv, mi, src, note) => ({id: "line", label: `${kv} kV or higher line or substation proxy within ${mi} mi`, kind: "ours", source: src,
     note: [note, "The atlas can use a qualifying substation where no qualifying line is mapped or the line is more than 2 miles farther away."].filter(Boolean).join(" "),
     test: s => lineTest(s, kv, mi), show: s => lineShow(s, kv, mi),
@@ -141,57 +152,136 @@ const inheritPart = {id: "inherit", label: "Retired plant's connection", zero: 0
   show: s => { const p = plantNearby(s); return p ? `${fmt.mw(p[1])} ${p[2]} plant ${fmt.mi(p[0])} away` : s.plants_checked ? "none within 3 mi" : "not fully searched"; }};
 
 export const GROUPS = [
-  {key: "energy", label: "Energy"},
+  // Uses are listed by how many sites fit, or by estimated megawatts in a group with `order: "mw"`.
+  // `topic` names the group's reference page (build/topics.mjs) and is the text of the link to it.
+  {key: "nuclear", label: "Nuclear", topic: "Army bases, licensed sites, reactor designs and commitments"},
+  {key: "energy", label: "Energy", order: "mw"},
   {key: "data", label: "Data"},
   {key: "industry", label: "Industry and freight"},
+  {key: "materials", label: "Critical materials", topic: "Mines, refineries, customers and plants already planned or running"},
   {key: "community", label: "Community"},
 ];
 
+// River size for reactors: 100 times one unit's withdrawal, so the unit takes about 1% of mean flow as
+// Vogtle's do. 41.5 cfs is one AP1000; 12.3 cfs is the same figure scaled to a 330 MW unit.
+export const LARGE_RIVER_CFS = 4150;
+const SMR_RIVER_CFS = 1230;
+const riverValue = (mi, cfs, flow) => { const d = valueOf(mi, {zero: 20, full: 1, scale: "log"}), q = valueOf(cfs, flow);
+  return d === null ? null : d === 0 ? 0 : q === null ? null : Math.min(d, q); };
+const gageShow = (mi, cfs) => !isNum(mi) ? "not on record" : mi >= FAR ? "none in range" : `gage ${fmt.mi(mi)}${isNum(cfs) ? `, mean flow ${n0(cfs)} cfs` : ""}`;
+
 const POWER_NOTE = "Grid proximity uses mapped lines and substations. Available capacity and connection rights require utility confirmation.";
+// Rough megawatts at a site that fits, used only to order the energy uses and to print one figure
+// beside each. `mw` returns [megawatts, name of the plant the connection belongs to], so sites that share
+// a plant count it once. No ranking reads it.
+const byAcres = (acresPerMw, maxAcres) => s => [Math.min(s.land || 0, maxAcres) / acresPerMw, null];
 export const USES = [];
+// A use with a scope is asked only of the sites it names, so the DOE land gate has nothing to test there.
 const define = ({plan, ...u}) => {
-  const landGates = u.key === "park" ? [] : [G.conservation];
+  const landGates = u.key === "park" || u.scope ? [] : [G.conservation];
   if (plan) landGates.push(G.plan(plan));
   USES.push({...u, gates: [...landGates, ...u.gates]});
 };
 
-// ============================== Energy =============================================
-define({key: "solar", label: "Utility solar", group: "energy", fullAcres: 420,
-  blurb: "Ground-mounted solar of 5 MW and up. Landfill caps and tailings suit it: panels sit on ballast and need no deep foundations.",
+// ============================== Nuclear =============================================
+// Three sizes, because land, water, people and earthquake limits differ by size. The Army's
+// microreactor selections and NRC licensing status are shown on the site and on the reference
+// page. They never move a ranking: they say what others have chosen.
+const townFar = {id: "town", label: "Distance from a city of 25,000", zero: 2, full: 10, scale: "log", kind: "ours", source: SRC.cfr100, needs: ["town_mi"],
+  note: "Measured to the city's center. NRC sets how far a reactor must be from a population center by design, so the atlas uses 10 miles as full value.",
+  value: s => s.town_mi, show: s => !isNum(s.town_mi) ? "not on record" : s.town_mi >= FAR ? "none in range" : `${s.town || "city"}, ${fmt.mi(s.town_mi)}`};
+const EARTHQUAKE_GAP = "earthquake ground motion, except at 14 military installations";
+
+define({key: "micro", label: "Microreactor", group: "nuclear", plan: "doe_no_micro", fullAcres: 50,
+  blurb: "A factory-built reactor of 20 MW or less that arrives by truck and runs a base, a mine or a plant. It needs a few acres and little or no cooling water. The Army has chosen five bases for its first ones.",
   gates: [
-    G.land(35, SRC.repower, "ours", "The atlas uses EPA's preliminary 35-acre screening threshold."),
-    G.line(69, 10, SRC.repower),
-    G.within("road_mi", 10, "Primary road within 10 mi", SRC.repower, "ours", "The atlas uses Census primary roads as a proxy for EPA's graded-road screening criterion."),
+    G.land(5, SRC.inlC2N, "ours", "Idaho National Laboratory says a microreactor may need only a few acres. The atlas uses five."),
+    G.line(69, 5, SRC.armyJanus, "Grid maturity is one of the Army's criteria. Mapped lines start at 69 kV, so this is any mapped line."),
+    G.flood,
     G.open,
   ],
   factors: [
-    F.land(35, 420, SRC.lbnlLand, {note: "A 100 MW tracking plant takes about 420 acres at 4.2 acres per MW."}),
-    F.grid(69, [10, 1], [10, 1], {note: "EPA's landfill guide treats one mile as the practical limit for an affordable tie line."}),
-    F.sun(),
-  ],
-  unassessed: ["slope", "state siting rules", POWER_NOTE]});
-
-define({key: "csolar", label: "Community solar", group: "energy", fullAcres: 21,
-  blurb: "Solar of up to about 5 MW that connects to the local distribution grid and sells to subscribers. It fits the small sites that make up most of the inventory.",
-  gates: [G.land(5, SRC.lbnlLand, "ours", "About 1 MW at the low end of land use."), G.open],
-  factors: [
-    F.land(5, 21, SRC.njCsep, {note: "5 MW, a common program cap, takes 14 to 21 acres."}),
-    {...P.sub(5, 1, SRC.osmSub), id: "grid", label: "Substation"},
-    F.sun(),
-  ],
-  unassessed: ["whether the state has an open community solar program", "feeder hosting capacity", POWER_NOTE]});
-
-define({key: "storage", label: "Battery storage", group: "energy", fullAcres: 10,
-  blurb: "Grid batteries need a few acres beside a substation and can sit on a slab without digging into a capped site.",
-  gates: [G.land(1, SRC.epaBess), G.flood, G.open],
-  factors: [
-    F.grid(69, [3, 0.5], [3, 0.25]),
-    F.land(1, 10, SRC.epaBess, {note: "Published land use runs from 0.03 to 1.5 acres per MW, so megawatts are not inferred from acres."}),
+    F.grid(69, [5, 0.5], [5, 0.5]),
+    F.land(5, 50, SRC.inlC2N, {note: "Idaho National Laboratory assumes 50 acres is ample for an advanced reactor."}),
+    F.near("road", "road_mi", "Primary highway", 10, 1, SRC.microFleet, {note: "Several designs are built to travel by truck. One fits in a single shipping container."}),
+    {id: "density", label: "Few people nearby", zero: 500, full: 50, scale: "log", kind: "ours", source: SRC.rg47, needs: ["popd"],
+      note: "People per square mile within 10 miles. NRC guidance uses 500 as its upper level.",
+      value: s => s.popd, show: s => isNum(s.popd) ? `${n0(s.popd)} per sq mi` : "not on record"},
     F.hazard(),
   ],
-  unassessed: ["distance to occupied buildings (EPA advises a 330 ft isolation zone in an incident)", "local battery moratoria", POWER_NOTE]});
+  unassessed: ["the power demand on or beside the site, which decides whether a microreactor is worth building", EARTHQUAKE_GAP,
+    "approval by the NRC, the Energy Department or the Army", "cooling, which differs by design", POWER_NOTE]});
 
+// The key stays "nuclear": it is in published links and file names.
+define({key: "nuclear", label: "Small modular reactor", group: "nuclear", plan: "doe_no_smr", fullAcres: 500,
+  blurb: "A reactor of up to about 300 MW per unit. The Department of Energy's coal-to-nuclear study found most retired coal sites could host one and reuse the grid connection, cooling water and workforce.",
+  gates: [
+    G.land(50, SRC.inlC2N, "ours", "Idaho National Laboratory assumes an advanced reactor fits easily on 50 acres."),
+    G.flood,
+    G.line(115, 5, SRC.hifldLines, "A unit of this size needs transmission service."),
+    G.quake(0.5, SRC.inlC2N, "Idaho National Laboratory screens advanced reactors at 0.5 g."),
+    G.density,
+    G.open,
+  ],
+  factors: [
+    {id: "water", label: "Cooling water", combine: "max",
+      why: "A large river, a large lake or reservoir, or tidal water.",
+      parts: [
+        {id: "river", label: "River", zero: 0, full: 1, kind: "ours", source: SRC.vogtleEis,
+          note: `The weaker of distance to a gage with 100 cfs or more (none at 20 mi, full at 1 mi) and its mean flow (none at 100 cfs, full at ${n0(SMR_RIVER_CFS)} cfs, 100 times one unit's withdrawal scaled from Vogtle). A withdrawal permit is written against low flow, which the site page shows where USGS publishes it.`,
+          value: s => riverValue(s.river_mi, s.river_cfs, {zero: 100, full: SMR_RIVER_CFS, scale: "log"}),
+          show: s => gageShow(s.river_mi, s.river_cfs)},
+        P.near("lake", "water_mi", "Large lake, wide river or tidal water", 10, 0.5, SRC.nhd, {show: s => waterShow(s, "water")}),
+      ]},
+    F.grid(115, [5, 0.5], [5, 0.5]),
+    inheritPart,
+    F.land(50, 500, SRC.inlC2N),
+    townFar,
+  ],
+  unassessed: [EARTHQUAKE_GAP, "NRC licensing", "state laws that limit new reactors", "water rights and low flow, which decide whether a withdrawal is permitted", POWER_NOTE]});
+
+define({key: "large", label: "Large reactor", group: "nuclear", plan: "doe_no_lwr", fullAcres: 2000,
+  blurb: "A light-water reactor of about 1,100 MW, such as the AP1000. It needs hundreds of acres, a 230 kV line, a large and steady water supply, and distance from cities.",
+  gates: [
+    G.land(500, SRC.inlC2N, "ours", "Idaho National Laboratory studies the 500 acres within half a mile of the reactor."),
+    G.flood,
+    G.line(230, 5, SRC.hifldLines, "A unit of this size needs a high-voltage line."),
+    G.density,
+    {id: "town", label: "No city of 25,000 within 10 mi", kind: "ours", source: SRC.cfr100, needs: ["town_mi"],
+      note: "Federal rules define a population center as about 25,000 residents. The required distance depends on the design, so the atlas uses 10 miles to the city's center.",
+      test: s => isNum(s.town_mi) ? s.town_mi > 10 : null, show: s => townFar.show(s), fail: "a city of 25,000 within 10 mi", missing: "distance to a city"},
+    {id: "supply", label: `River of ${n0(LARGE_RIVER_CFS)} cfs or tidal water within 20 mi`, kind: "ours", source: SRC.vogtleEis, needs: ["bigriver_mi"],
+      note: `One AP1000 withdraws about 41.5 cfs and Vogtle's units take about 1% of their river, so the atlas asks for 100 times one unit. Idaho National Laboratory looks for cooling water within 20 miles. A lake or wide river with no measured flow leaves the question open.`,
+      test: s => { const near = (d, ok = true) => isNum(d) && d <= 20 && ok;
+        if (near(s.bigriver_mi) || near(s.water_mi, s.water_kind === "coast")) return true;
+        return isNum(s.bigriver_mi) && isNum(s.water_mi) && s.water_mi > 20 ? false : null; },
+      show: s => isNum(s.bigriver_mi) && s.bigriver_mi <= 20 ? gageShow(s.bigriver_mi, s.bigriver_cfs)
+        : isNum(s.water_mi) && s.water_mi <= 20 ? `${waterShow(s, "water")}${s.water_kind === "coast" ? "" : ", supply not measured"}` : "none found",
+      fail: "no large water source within 20 mi", missing: "a measured cooling water supply"},
+    G.quake(0.3, SRC.ap1000Seismic, "The AP1000 is certified for 0.30 g."),
+    G.open,
+  ],
+  factors: [
+    {id: "water", label: "Cooling water", combine: "max", why: "A large river or tidal water. Either can cool a plant.",
+      parts: [
+        {id: "river", label: "River", zero: 0, full: 1, kind: "ours", source: SRC.vogtleEis,
+          note: "The weaker of distance to the gage (none at 20 mi, full at 1 mi) and mean flow (none at 415 cfs, where one AP1000 would take 10%; full at 8,300 cfs, where two would take 1%). Low flow can be ten times smaller than the mean.",
+          value: s => riverValue(s.bigriver_mi, s.bigriver_cfs, {zero: 415, full: 2 * LARGE_RIVER_CFS, scale: "log"}),
+          show: s => gageShow(s.bigriver_mi, s.bigriver_cfs)},
+        {id: "coast", label: "Tidal water", zero: 20, full: 1, scale: "log", kind: "ours", source: SRC.nhd,
+          value: s => s.water_kind === "coast" ? s.water_mi : isNum(s.water_mi) ? FAR : null, show: s => s.water_kind === "coast" ? waterShow(s, "water") : "not the nearest large water"},
+      ]},
+    F.grid(230, [5, 0.5], [5, 0.5]),
+    inheritPart,
+    F.land(500, 2000, SRC.inlC2N, {note: "Full value at the area within a mile of the reactor, about 2,000 acres."}),
+    {...townFar, zero: 10, full: 40, note: "Measured to the city's center. Ten miles is the requirement, so more distance than that adds value."},
+  ],
+  unassessed: [EARTHQUAKE_GAP, "NRC licensing", "state laws that limit new reactors", "dry cooling, which one announced project plans to use",
+    "water rights and low flow, which decide whether a withdrawal is permitted", POWER_NOTE]});
+
+// ============================== Energy =============================================
 define({key: "firm", label: "Firm power near a retired or retiring plant", group: "energy", fullAcres: 200,
+  mw: s => { const p = plantNearby(s, 1); return p ? [p[1], p[3] || null] : [0, null]; }, mwBasis: "the size of each old plant, counted once",
   blurb: "Land near a retired or retiring plant for gas, storage or other firm power. Reuse of grid infrastructure depends on the utility, the agreement and the status of the old connection.",
   gates: [
     {id: "plant", label: "Retired or retiring plant of 100 MW or more within 1 mile", kind: "ours", source: SRC.ferc2023,
@@ -212,33 +302,70 @@ define({key: "firm", label: "Firm power near a retired or retiring plant", group
   ],
   unassessed: ["whether the connection right is still held and by whom", "air permit"]});
 
-define({key: "nuclear", label: "Small modular reactor", group: "energy", plan: "doe_no_smr", fullAcres: 500,
-  blurb: "A reactor of up to about 300 MW per unit. The Department of Energy's coal-to-nuclear study found most retired coal sites could host one and reuse the grid connection, cooling water and workforce.",
+define({key: "coal", label: "Coal plant reuse", group: "energy", fullAcres: 200,
+  mw: s => [s.own_mw || 0, null], mwBasis: "the size of the closed coal plant",
+  scope: s => s.program === "coal", scopeLabel: "Coal plants closed or due to close",
+  blurb: "The coal plant property itself, for a new plant, a data center or a factory. It has a high-voltage line, and often rail and a water intake. The old connection can be reused only if the utility agrees.",
   gates: [
-    G.land(50, SRC.inlC2N),
-    G.flood,
-    {id: "density", label: "At most 500 people per square mile within 10 mi", kind: "ours", source: SRC.rg47, needs: ["popd"],
-      note: "This 10-mile screen is adapted from NRC guidance, which considers density averaged over any radial distance out to 20 miles.",
-      test: s => isNum(s.popd) ? s.popd <= 500 : null, show: s => isNum(s.popd) ? `${n0(s.popd)} per sq mi` : "not on record",
-      fail: "more than 500 people per square mile nearby", missing: "population density"},
+    {id: "retired", label: "All coal units retired", kind: "ours", source: SRC.eia860m,
+      note: "A plant that still has a closing date ahead is ruled out until it closes.",
+      test: s => s.plant_status == null ? null : s.plant_status === "retired",
+      show: s => s.plant_status == null ? "not on record" : `${s.plant_status}${isNum(s.retire_year) ? ` ${s.retire_year}` : ""}`,
+      fail: "coal units have not all retired", missing: "plant status"},
+    {id: "running", label: "Under 50 MW of other units still running", kind: "ours", source: SRC.eia860m,
+      note: "A gas unit or a new plant on the property usually holds the grid connection.",
+      test: s => isNum(s.other_mw) ? s.other_mw < 50 : null, show: s => !isNum(s.other_mw) ? "not on record" : s.other_mw > 0 ? `${fmt.mw(s.other_mw)} running` : "none running",
+      fail: "50 MW or more of other units still running", missing: "other units on the property"},
+    G.line(230, 2, SRC.hifldLines),
+  ],
+  factors: [
+    {id: "size", label: "Size of the coal plant", zero: 100, full: 1000, scale: "log", kind: "ours", source: SRC.eia860m, value: s => s.own_mw, show: s => fmt.mw(s.own_mw) || "not on record"},
+    {id: "recent", label: "How recently it closed", zero: 2005, full: 2020, kind: "ours", source: SRC.eia860m,
+      note: "Connection rights lapse and switchyards get removed.", value: s => s.retire_year, show: s => isNum(s.retire_year) ? `retired ${s.retire_year}` : "not on record"},
+    F.near("gas", "gas_mi", "Gas pipeline", 10, 1, SRC.hifldGas),
+    F.near("water", "water_mi", "Large lake, wide river or tidal water", 10, 0.5, SRC.nhd, {show: s => waterShow(s, "water")}),
+    F.near("rail", "rail_mi", "Rail line", 5, 0.25, SRC.narn),
+  ],
+  unassessed: ["the area of the property, which EIA does not publish", "whether a new project has already claimed it", "coal ash ponds and what their closure allows",
+    "whether the connection right is still held and by whom"]});
+
+define({key: "storage", label: "Battery storage", group: "energy", fullAcres: 10,
+  mw: byAcres(1.5, 10), mwBasis: "1.5 acres per MW, the high end of published land use, on up to 10 acres a site",
+  blurb: "Grid batteries need a few acres beside a substation and can sit on a slab without digging into a capped site.",
+  gates: [G.land(1, SRC.epaBess), G.flood, G.open],
+  factors: [
+    F.grid(69, [3, 0.5], [3, 0.25]),
+    F.land(1, 10, SRC.epaBess, {note: "Published land use runs from 0.03 to 1.5 acres per MW, so no site's megawatts are shown."}),
+    F.hazard(),
+  ],
+  unassessed: ["distance to occupied buildings (EPA advises a 330 ft isolation zone in an incident)", "local battery moratoria", POWER_NOTE]});
+
+define({key: "solar", label: "Utility solar", group: "energy", fullAcres: 420, listLast: true,
+  mw: byAcres(4.2, 420), mwBasis: "4.2 acres per MW on up to 420 acres a site",
+  blurb: "Ground-mounted solar of 5 MW and up. Landfill caps and tailings suit it: panels sit on ballast and need no deep foundations.",
+  gates: [
+    G.land(35, SRC.repower, "ours", "The atlas uses EPA's preliminary 35-acre screening threshold."),
+    G.line(69, 10, SRC.repower),
+    G.within("road_mi", 10, "Primary road within 10 mi", SRC.repower, "ours", "The atlas uses Census primary roads as a proxy for EPA's graded-road screening criterion."),
     G.open,
   ],
   factors: [
-    {id: "water", label: "Cooling water", combine: "max",
-      why: "A large river, a large lake or reservoir, or tidal water. The first U.S. AP1000s take about 1% of their river's average flow.",
-      parts: [
-        {id: "river", label: "River", zero: 0, full: 1, kind: "ours", source: SRC.usgs,
-          note: "The weaker of distance to a gage with 100 cfs or more (none at 20 mi, full at 1 mi) and its mean flow (none at 100 cfs, full at 3,000 cfs). A withdrawal permit is written against low flow, which the site page shows where USGS publishes it.",
-          value: s => { const d = valueOf(s.river_mi, {zero: 20, full: 1, scale: "log"}), q = valueOf(s.river_cfs, {zero: 100, full: 3000, scale: "log"});
-            return d === null ? null : d === 0 ? 0 : q === null ? null : Math.min(d, q); },
-          show: s => !isNum(s.river_mi) ? "not on record" : s.river_mi >= FAR ? "none in range" : `gage ${fmt.mi(s.river_mi)}${isNum(s.river_cfs) ? `, mean flow ${n0(s.river_cfs)} cfs` : ""}`},
-        P.near("lake", "water_mi", "Large lake, wide river or tidal water", 10, 0.5, SRC.nhd, {show: s => waterShow(s, "water")}),
-      ]},
-    F.grid(230, [10, 0.5], [10, 0.5]),
-    inheritPart,
-    F.land(50, 500, SRC.inlC2N),
+    F.land(35, 420, SRC.lbnlLand, {note: "A 100 MW tracking plant takes about 420 acres at 4.2 acres per MW."}),
+    F.grid(69, [10, 1], [10, 1], {note: "EPA's landfill guide treats one mile as the practical limit for an affordable tie line."}),
+    F.sun(),
   ],
-  unassessed: ["earthquake ground motion", "NRC licensing", "water rights and low flow, which decide whether a withdrawal is permitted", POWER_NOTE]});
+  unassessed: ["slope", "state siting rules", POWER_NOTE]});
+
+define({key: "csolar", label: "Community solar", group: "energy", fullAcres: 21, listLast: true,
+  mw: byAcres(4.2, 21), mwBasis: "4.2 acres per MW on up to 21 acres a site",
+  blurb: "Solar of up to about 5 MW that connects to the local distribution grid and sells to subscribers. It fits the small sites that make up most of the inventory.",
+  gates: [G.land(5, SRC.lbnlLand, "ours", "About 1 MW at the low end of land use."), G.open],
+  factors: [
+    F.land(5, 21, SRC.njCsep, {note: "5 MW, a common program cap, takes 14 to 21 acres."}),
+    {...P.sub(5, 1, SRC.osmSub), id: "grid", label: "Substation"},
+    F.sun(),
+  ],
+  unassessed: ["whether the state has an open community solar program", "feeder hosting capacity", POWER_NOTE]});
 
 // ============================== Data ================================================
 define({key: "dc", label: "Data center campus", group: "data", plan: "doe_no_dc", fullAcres: 500,
@@ -309,7 +436,7 @@ factory("turbine", "Gas turbine and generator plant", 50, "Turbines, generators 
 factory("robotics", "Robotics and automation plant", 20, "Assembly of robots, drones and automated equipment: lighter loads and a smaller lot than process industry.", "robotics",
   {trade: ["Machinery and electronics workers", [["machinery_jobs", "Machinery makers"], ["electronics_jobs", "Electronics makers"]]]});
 
-define({key: "minerals", label: "Critical minerals processing", group: "industry", fullAcres: 400,
+define({key: "minerals", label: "Critical minerals processing", group: "materials", fullAcres: 400,
   blurb: "Refining, separation and battery-material plants. Process water, rail for bulk feed and reagents, and transmission power.",
   gates: [G.land(100, SRC.mfgMemo), G.flood, G.line(115, 5, SRC.hifldLines)],
   factors: [
@@ -324,7 +451,7 @@ define({key: "minerals", label: "Critical minerals processing", group: "industry
   ],
   unassessed: ["air and wastewater permits", "water rights and low flow, which decide whether a withdrawal is permitted", POWER_NOTE]});
 
-define({key: "nickel", label: "Nickel refinery", group: "industry", fullAcres: 600,
+define({key: "nickel", label: "Nickel refinery", group: "materials", fullAcres: 600,
   blurb: "A hydrometallurgical refinery making battery-grade nickel sulfate from imported intermediates, domestic concentrate or recycled battery material.",
   gates: [G.land(300, SRC.nickelMemo, "ours", "The former Port Nickel refinery's core tract is 387 acres."), G.flood, G.line(115, 5, SRC.hifldLines)],
   factors: [
