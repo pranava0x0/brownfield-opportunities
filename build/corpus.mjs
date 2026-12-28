@@ -14,7 +14,7 @@ export const DATA = process.env.ATLAS_DATA_DIR || path.join(ROOT, "docs", "data"
 const PROGRAM_FILES = ["sites.json", "epa-acres.json", "dod-fuds.json", "dod-brac.json"];
 // Enrichment files joined by site id. Optional ones are skipped when absent.
 const ENRICHMENT = [
-  ["infra-proximity.json", true], ["water-proximity.json", true], ["water-bodies.json", false], ["low-flow.json", false], ["port-access.json", false], ["port-proximity.json", true],
+  ["infra-proximity.json", true], ["water-proximity.json", true], ["water-bodies.json", false], ["low-flow.json", false], ["overlay-substations.json", false], ["port-access.json", false], ["port-proximity.json", true],
   ["parcel-owner.json", true], ["eia-retired-plants.json", true], ["planned-retirements-proximity.json", true],
   ["fema-nri.json", true], ["opportunity-zone.json", true], ["ira-energy-community.json", true],
   ["iso-rto.json", true], ["tribal-areas.json", true], ["coord-quality.json", true], ["acreage-flags.json", true],
@@ -162,6 +162,10 @@ function bandOf(s) {
     return [0, s.ready === "N" ? "Not reported ready for reuse" : null];
   }
   if (s.program === "brac") return [1, "Closed base in the defense cleanup program"];
+  // Curated sets have no cleanup program status; the page prints what the record says instead.
+  if (s.program === "military") return [0, "Active installation"];
+  if (s.program === "doe") return [0, "Energy Department land; see the notes below"];
+  if (s.program === "nuclear") return [0, s.status ? `Nuclear plant site: ${String(s.status).replace(/_/g, " ")}` : "Nuclear plant site"];
   return [0, null];
 }
 
@@ -208,7 +212,7 @@ export function toFacts(s) {
     line115_mi: num(lineAny) ? far(s, I, "transmission_115kv_mi", s.transmission_115kv_mi) : null,
     line230_mi: num(lineAny) ? far(s, I, "transmission_230kv_mi", s.transmission_230kv_mi) : null,
     line_unk_mi: s.transmission_unknown_kv_mi,
-    sub_mi: far(s, I, "substation_mi", s.substation_mi), sub_kv: s.substation_kv,
+    sub_mi: far(s, s._joined && s._joined.has("overlay-substations.json") ? "overlay-substations.json" : I, "substation_mi", s.substation_mi), sub_kv: s.substation_kv, sub_basis: s.substation_basis || null,
     plant_mi: s.power_plant_mi, plant_mw: s.power_plant_mw, plant_fuel: s.power_plant_fuel,
     ret_mi: s.retired_plant_mi, ret_mw: s.retired_plant_mw, ret_year: s.retired_plant_year, ret_fuel: s.retired_plant_fuel, ret_name: s.retired_plant_name,
     pret_mi: s.planned_retirement_mi, pret_mw: s.planned_retirement_mw, pret_year: s.planned_retirement_year, pret_name: s.planned_retirement_name,
@@ -286,6 +290,7 @@ function overlaySites() {
       transmission_115kv_mi: p.line_115kv_mi, transmission_230kv_mi: p.line_230kv_mi,
       ...(retired ? {retired_plant_mi: 0, retired_plant_mw: p.coal_mw, retired_plant_year: p.retire_year, retired_plant_name: p.name, retired_plant_fuel: "coal"}
         : p.retire_year ? {planned_retirement_mi: 0, planned_retirement_mw: p.coal_mw, planned_retirement_year: p.retire_year, planned_retirement_name: p.name} : {}),
+      substation_mi: 0, substation_kv: p.line_kv, substation_basis: "plant switchyard",
       _joined: new Set(p.line_mi != null ? ["infra-lines"] : [])});
   }
   for (const r of read("retired-industrial.json").sites) out.push({...r, program: "industrial"});
@@ -303,13 +308,14 @@ function overlaySites() {
   for (const n of exists("nuclear-civilian-sites.json") ? read("nuclear-civilian-sites.json").sites : []) out.push({
     id: `NPP-${n.id}`, program: "nuclear", name: n.name, state: n.state, county: n.county, city: n.city, lat: n.lat, lon: n.lon,
     current_owner: n.owner_operator, current_owner_source: "Plant operator of record", iso_rto: n.iso_rto,
+    status: n.status, ...(/operating|restart|partial_construction|under_construction/.test(n.status || "") ? {substation_mi: 0, substation_basis: "plant switchyard"} : {}),
     notes: [note("Status", [n.status && n.status.replace(/_/g, " "), n.reactor_type, n.units_planned && n.mwe_per_unit ? `${n.units_planned} unit${n.units_planned > 1 ? "s" : ""} of ${n.mwe_per_unit} MW` : null].filter(Boolean).join(" · ")),
       note("Notes", n.notes, n.nrc_url)].filter(Boolean)});
   for (const [file, state] of [["hanford-e2e.json", "WA"], ["srs-e2e.json", "SC"], ["portsmouth-e2e.json", "OH"], ["paducah-e2e.json", "KY"], ["wipp-e2e.json", "NM"]]) {
     if (!exists(file)) continue;
     const d = read(file);
     for (const u of d.parcels) out.push({
-      id: `DOE-${u.id}`, program: "doe", name: `${u.name} (${d.site_label})`, state, lat: u.lat, lon: u.lon,
+      id: `DOE-${u.id}`, program: "doe", name: `${u.name.split(" — ")[0]} (${d.site_label})`, state, lat: u.lat, lon: u.lon,
       acreage: u.approx_acres, federal_facility_code: "Y", coord_flags: ["low_precision"],
       notes: [note("Status", u.status, u.source_url), note("Availability", u.availability), note("Land-use plan", u.clup_note),
         ...(u.facility_fit || []).map(f => note(`Our reading for a ${({data_center: "data center", lwr_pwr: "large reactor", smr: "small reactor", microreactor: "microreactor"})[f.type] || f.type}`, `${f.fit}. ${f.rationale || ""}`))].filter(Boolean)});

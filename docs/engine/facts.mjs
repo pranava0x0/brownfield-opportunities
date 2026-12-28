@@ -34,7 +34,9 @@ export const FACT_GROUPS = [
     {label: "Nearest 115 kV or higher line", source: SRC.hifldLines, value: mi("line115_mi", 100)},
     {label: "Nearest 230 kV or higher line", source: SRC.hifldLines, value: mi("line230_mi", 100)},
     {label: "Nearest substation", source: SRC.osmSub,
-      value: s => !isNum(s.sub_mi) ? null : s.sub_mi >= FAR ? "none within 100 mi" : `${fmt.mi(s.sub_mi)}${isNum(s.sub_kv) ? ` (${fmt.kv(s.sub_kv)})` : ""}`},
+      value: s => !isNum(s.sub_mi) ? null : s.sub_mi >= FAR ? "none within 100 mi"
+        : s.sub_basis ? `At the plant: its own switchyard${isNum(s.sub_kv) ? ` (${fmt.kv(s.sub_kv)})` : ""}, not checked against a map`
+        : `${fmt.mi(s.sub_mi)}${isNum(s.sub_kv) ? ` (${fmt.kv(s.sub_kv)})` : ""}`},
     {label: "Nearest operating power plant", source: SRC.hifldPlants,
       value: s => isNum(s.plant_mi) && s.plant_mi < FAR ? `${fmt.mi(s.plant_mi)}${isNum(s.plant_mw) ? `, ${n0(s.plant_mw)} MW` : ""}${s.plant_fuel ? ` ${s.plant_fuel}` : ""}` : null},
     {label: "Retired power plant nearby", source: SRC.eia860m,

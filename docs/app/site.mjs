@@ -127,7 +127,9 @@ export async function render(root, route, ctx) {
     h("p.where", [[s.city, s.county && s.county !== s.city ? `${s.county} County` : null, STATES[s.state] || s.state].filter(Boolean).join(", "), program?.label].filter(Boolean).join(" · ")),
     hero(s, chips.sites?.[s.id]),
     h(".status",
-      h("div", h("strong", m.bands[s.band]), s.band_label && s.band_label !== m.bands[s.band] ? h("span.muted", ` · ${s.band_label}`) : null),
+      // Band 0 is "not reported"; where the record still says something, that leads.
+      s.band === 0 && s.band_label ? h("div", h("strong", s.band_label))
+        : h("div", h("strong", m.bands[s.band]), s.band_label && s.band_label !== m.bands[s.band] ? h("span.muted", ` · ${s.band_label}`) : null),
       s.control_types ? h("div.small", `Use controls on record: ${[].concat(s.control_types).join(", ").toLowerCase()}`) : null,
       fl.map(([label, note]) => h("div.small", h("b", label), note ? `. ${note}` : null))),
 

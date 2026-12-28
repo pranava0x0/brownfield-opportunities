@@ -55,6 +55,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import hashlib
 import math
 from datetime import datetime, timezone
@@ -223,7 +224,9 @@ OVERPASS_SUBSTATION_BBOXES: list[tuple[float, float, float, float]] = [
     (17.0,  -68.0, 19.0,  -64.0),
 ]
 
-OVERPASS_URL = "https://overpass-api.de/api/interpreter"
+# The main instance by default. Any public Overpass instance serves the same data, so
+# OVERPASS_URL in the environment can name another when this one is unreachable.
+OVERPASS_URL = os.environ.get("OVERPASS_URL", "https://overpass-api.de/api/interpreter")
 OVERPASS_TIMEOUT_S = 180  # Overpass server-side query timeout
 
 # OSM voltage tag is in volts. Multi-value tags use `;` separator
