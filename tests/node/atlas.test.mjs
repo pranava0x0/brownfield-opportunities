@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import zlib from "node:zlib";
-import {rankUse, TOP_N, WEIGHTINGS} from "../../docs/engine/engine.mjs";
+import {rankUse, TOP_N, WEIGHTINGS, tieOrder} from "../../docs/engine/engine.mjs";
 import {activeUses} from "../../docs/engine/uses.mjs";
 import {decode, encode, toSites, shardOf} from "../../docs/engine/columns.mjs";
 import {FAR} from "../../docs/engine/engine.mjs";
@@ -65,7 +65,7 @@ test("at-least never exceeds at-most, and listed sites were not ruled out", () =
 test("ranking the downloaded columns gives the published list", () => {
   assert.equal(uses.length, m.uses.length);
   assert.deepEqual([m.engine.weightings, m.engine.top_n], [WEIGHTINGS, TOP_N]);
-  const tiebreak = (a, b) => ((b.band ?? 0) - (a.band ?? 0)) || (a.i - b.i);
+  const tiebreak = tieOrder;      // the same order the build and the browser worker use
   for (const key of ["dc", "port", "nickel"]) {
     const got = rankUse(sites, uses.find(u => u.key === key), {tiebreak}), want = ranks[key];
     assert.deepEqual(got.counts, want.counts, key);

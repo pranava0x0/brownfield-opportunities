@@ -207,3 +207,13 @@ test("formatting: no bare numbers, FAR reads as none in range", () => {
   assert.equal(fmt.mi(null), "not on record");
   assert.equal(fmt.ac(1234.4), "1,234 acres");
 });
+
+test("tieOrder: cleanup status leads, then a fixed scatter that does not follow map order", async () => {
+  const {tieOrder} = await import("../../docs/engine/engine.mjs");
+  const rows = Array.from({length: 200}, (_, i) => ({i, band: i === 150 ? 6 : 3}));
+  const sorted = [...rows].sort(tieOrder);
+  assert.equal(sorted[0].i, 150, "the best cleanup status comes first");
+  assert.deepEqual(sorted.map(r => r.i), [...rows].reverse().sort(tieOrder).map(r => r.i), "the order does not depend on input order");
+  const firstTen = sorted.slice(1, 11).map(r => r.i);
+  assert.ok(Math.max(...firstTen) - Math.min(...firstTen) > 60, "the head of a tie is spread across the index range");
+});

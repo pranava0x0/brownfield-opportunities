@@ -1,7 +1,7 @@
 // Ranking off the main thread: one state at a time, or with one factor put first.
 // Loads the fact columns once (about 1 MB) and runs the same engine the build runs.
 import * as data from "./data.mjs";
-import {rankUse, factorOf, TOP_N, MAIN_N} from "../engine/engine.mjs";
+import {rankUse, factorOf, tieOrder, TOP_N, MAIN_N} from "../engine/engine.mjs";
 import {activeUses} from "../engine/uses.mjs";
 import {decode, toSites} from "../engine/columns.mjs";
 
@@ -13,7 +13,7 @@ async function load() {
   const has = name => (m.coverage[name] || 0) > 0 || m.geo.columns.some(c => c.name === name);
   return {sites, uses: activeUses(has)};
 }
-const tiebreak = (a, b) => ((b.band ?? 0) - (a.band ?? 0)) || (a.i - b.i);
+const tiebreak = tieOrder;
 const r2 = v => Math.round(v * 100) / 100;
 const flags = s => [s.in_reuse && "in use", s.fed && "federal facility", s.landfill && "landfill", s.approx && "location approximate"].filter(Boolean);
 

@@ -15,7 +15,7 @@ import path from "node:path";
 import zlib from "node:zlib";
 import crypto from "node:crypto";
 import {ROOT, loadCorpus, BANDS, programLabel, PROGRAMS, read, exists} from "./corpus.mjs";
-import {rankUse, factsUsed, factorOf, isNum, TOP_N, MAIN_N, WEIGHTINGS, SEED, VERSION} from "../docs/engine/engine.mjs";
+import {rankUse, factsUsed, factorOf, isNum, tieOrder, TOP_N, MAIN_N, WEIGHTINGS, SEED, VERSION} from "../docs/engine/engine.mjs";
 import {USES, GROUPS, activeUses} from "../docs/engine/uses.mjs";
 import {encode, decode, toSites, kindOf, morton, shardOf} from "../docs/engine/columns.mjs";
 
@@ -26,7 +26,7 @@ const ALWAYS = ["acres", "land", "land_basis", "landfill", "in_reuse", "fed", "a
 
 export {shardOf};
 // Inside a tie: further along in cleanup first, then the fixed order of the files.
-export const tiebreak = (a, b) => ((b.band ?? 0) - (a.band ?? 0)) || (a.i - b.i);
+export const tiebreak = tieOrder;
 const r2 = v => Math.round(v * 100) / 100;
 const DROP = new Set(["kind_label", "conus", "coord_flags"]);
 
