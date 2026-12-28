@@ -1,4 +1,8 @@
 -r requirements.txt
 pytest==8.3.3
-pytest-playwright==0.7.1
-playwright==1.60.0
+# Browser tests. The newest releases need Python 3.10; 1.60.0 is the last for 3.9
+# and has no Chromium build for Ubuntu 26.04, which CI runs.
+pytest-playwright==0.10.0; python_version >= "3.10"
+playwright==1.63.0; python_version >= "3.10"
+pytest-playwright==0.7.1; python_version < "3.10"
+playwright==1.60.0; python_version < "3.10"
