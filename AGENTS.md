@@ -143,6 +143,9 @@ How to work in this repository. `README.md` says what the project is; `backlog.m
 - Test the nearest asset that meets the threshold. The nearest line of any voltage may be 69 kV while a 230 kV line sits a mile further on, so use `line115_mi`, `line230_mi` and `river_mi` (nearest gage at 100 cfs or more).
 - Facts with no value anywhere are dropped by `activeUses()` through `needs` and listed as unassessed.
 - Rankings must be computed on the same rounded column values the browser decodes, or build and browser disagree. `build/atlas.mjs` encodes, decodes, then ranks.
+- Rounding can flip a requirement. A distance tested against a limit needs a column fine enough for it (`d100` for plant distances), and a ceiling test rounds up.
+- A fact is "searched" only for sites the join covered. Sites built in `overlaySites()` miss every connector that ran on the inventories, so `plants_checked` is null for them.
+- A site's low bound is compared with the other sites' high bounds, never its own.
 
 ## Adding things
 

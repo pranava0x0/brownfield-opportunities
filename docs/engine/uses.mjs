@@ -49,7 +49,7 @@ const G = {
   flood: {id: "flood", label: "Outside the mapped flood zone", kind: "rule", source: SRC.fema,
     note: "FEMA's Special Flood Hazard Area is the 1-in-100-year floodplain. Building there needs elevation or flood-proofing and flood insurance.",
     test: s => { const v = tri(s.sfha); return v === null ? null : !v; },
-    show: s => s.sfha === true ? `in flood zone${s.fz ? " " + s.fz : ""}` : s.sfha === false ? (s.fz ? `zone ${s.fz}` : "") : "flood map not on record",
+    show: s => s.sfha === true ? `in flood zone${s.fz ? " " + s.fz : ""}` : s.sfha === false ? (s.fz ? `zone ${s.fz}` : "") : /^D$/i.test(s.fz || "") ? "zone D: FEMA has not determined the hazard" : s.fz ? `FEMA maps this point as ${s.fz.toLowerCase()}` : "flood map not on record",
     fail: "inside the FEMA flood zone", missing: "flood zone"},
   open: {id: "protected", label: "Not conservation land", kind: "rule", source: SRC.padus, needs: ["protected"],
     note: "Land managed for biodiversity (GAP status 1 or 2) is closed to development.",
@@ -105,15 +105,17 @@ const F = {
 
 // A retired or retiring power plant close by leaves a grid connection sized
 // for its output. 0..1 from distance (full within 1 mile, half to 3) and size.
-function plantNearby(s) {
+const plantValue = p => (p[0] <= 1 ? 1 : 0.5) * Math.min(1, p[1] / 500);
+function plantNearby(s, within = 3) {
   const list = [[s.ret_mi, s.ret_mw, "retired", s.ret_name, s.ret_year], [s.pret_mi, s.pret_mw, "retiring", s.pret_name, s.pret_year]]
-    .filter(x => isNum(x[0]) && x[0] <= 3 && isNum(x[1]));
-  list.sort((a, b) => a[0] - b[0]);
+    .filter(x => isNum(x[0]) && x[0] <= within && isNum(x[1]));
+  // The one worth most, not the nearest: a 540 MW unit still running beats a 120 MW unit closed in 2010.
+  list.sort((a, b) => plantValue(b) - plantValue(a) || b[1] - a[1] || a[0] - b[0]);
   return list[0] || null;
 }
 const inheritPart = {id: "inherit", label: "Retired plant's connection", zero: 0, full: 1, kind: "ours", source: SRC.ferc2023,
   note: "FERC lets a new project reuse a retiring generator's interconnection. Full value for a plant of 500 MW or more within a mile.",
-  u: s => { const p = plantNearby(s); if (p) return (p[0] <= 1 ? 1 : 0.5) * Math.min(1, p[1] / 500); return isNum(s.ret_mi) || s.plants_checked ? 0 : null; },
+  u: s => { const p = plantNearby(s); if (p) return plantValue(p); return s.plants_checked ? 0 : null; },
   show: s => { const p = plantNearby(s); return p ? `${fmt.mw(p[1])} ${p[2]} plant ${fmt.mi(p[0])} away` : "none within 3 mi"; }};
 
 export const GROUPS = [
@@ -168,17 +170,17 @@ define({key: "firm", label: "Power plant on a retired plant's connection", group
   gates: [
     {id: "plant", label: "Retired or retiring plant of 100 MW or more within 1 mile", kind: "ours", source: SRC.ferc2023,
       note: "Past a mile the project needs its own line to the old connection point.",
-      test: s => { const p = plantNearby(s); if (p && p[0] <= 1 && p[1] >= 100) return true; return isNum(s.ret_mi) || isNum(s.pret_mi) || s.plants_checked ? false : null; },
+      test: s => { const p = plantNearby(s, 1); if (p && p[1] >= 100) return true; return s.plants_checked ? false : null; },
       show: s => inheritPart.show(s), fail: "no retired or retiring plant within a mile", missing: "retired plant search"},
     G.land(10, SRC.eia860m),
   ],
   factors: [
     {id: "size", label: "Size of the old plant", zero: 100, full: 1000, scale: "log", kind: "ours", source: SRC.eia860m,
-      value: s => { const p = plantNearby(s); return p ? p[1] : null; }, show: s => { const p = plantNearby(s); return p ? `${fmt.mw(p[1])} ${p[2]}${p[4] ? " " + p[4] : ""}` : "not on record"; }},
+      value: s => { const p = plantNearby(s, 1); return p ? p[1] : null; }, show: s => { const p = plantNearby(s, 1); return p ? `${fmt.mw(p[1])} ${p[2]}${p[4] ? " " + p[4] : ""}` : "not on record"; }},
     {id: "recent", label: "How recently it closed", zero: 2005, full: 2020, kind: "ours", source: SRC.eia860m,
       note: "Connection rights lapse and switchyards get removed. A plant that is still retiring counts as full.",
-      value: s => { const p = plantNearby(s); return p ? (p[2] === "retiring" ? 2030 : p[4]) : null; },
-      show: s => { const p = plantNearby(s); return p ? (p[2] === "retiring" ? `retiring ${p[4] || ""}`.trim() : `retired ${p[4] || "(year not on record)"}`) : "not on record"; }},
+      value: s => { const p = plantNearby(s, 1); return p ? (p[2] === "retiring" ? 2030 : p[4]) : null; },
+      show: s => { const p = plantNearby(s, 1); return p ? (p[2] === "retiring" ? `retiring ${p[4] || ""}`.trim() : `retired ${p[4] || "(year not on record)"}`) : "not on record"; }},
     F.near("gas", "gas_mi", "Gas pipeline", 10, 1, SRC.hifldGas),
     F.land(10, 200, SRC.eia860m),
   ],

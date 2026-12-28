@@ -129,8 +129,10 @@ Five candidates, three groups, N = 2, 100,000 weightings:
 | A | 1.0 | 0.2 | 0.6 | 0.60 | 49% | 53% |
 | C | 0.3 | 1.0 | 0.5 | 0.60 | 45% | 48% |
 | B | 0.6 | 0.6 | 0.6 | 0.60 | 12% | 74% |
-| D | 0.9 | 0.5 | ? | 0.47 to 0.80 | 4% | 95% |
+| D | 0.9 | 0.5 | ? | 0.47 to 0.80 | 25% | 95% |
 | E | 0.5 | 0.5 | 0.5 | 0.50 | 0% | 0% |
+
+(D's worst case was first published as 4%. That figure counted D's own best case among its rivals; against the other four sites alone it is 25%, confirmed by brute force on 2026-12-28.)
 
 Equal weights cannot separate A, B and C. The sweep shows that A wins when land matters and C when grid matters. B depends on D: if D's road access is poor, B is the dependable compromise. D is one fact away from the top, which makes it the best target for research. E is worse than B on everything and can never pass it.
 

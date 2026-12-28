@@ -4,15 +4,17 @@
 // build runs on decoded values, so the browser recomputes the same numbers.
 import {FAR} from "./engine.mjs";
 
-// kind: d10 distance in tenths (0..6553 mi), n10 other number in tenths,
+// kind: d10 distance in tenths (0..6553 mi), d100 in hundredths (0..655 mi), n10 other number in tenths,
 //       u16 whole number, u32 whole number, f32 real, b8 yes/no, e8 one of a list
-const BYTES = {d10: 2, n10: 2, u16: 2, u32: 4, f32: 4, i32: 4, b8: 1, e8: 1};
+const BYTES = {d10: 2, d100: 2, n10: 2, u16: 2, u32: 4, f32: 4, i32: 4, b8: 1, e8: 1};
 const NULL16 = 65535, FAR16 = 65534, NULL32 = 4294967295, NULL8 = 255;
 
 export function kindOf(name, sample) {
   if (typeof sample === "boolean") return "b8";
   if (typeof sample === "string") return "e8";
   if (name === "lat" || name === "lon") return "i32";
+  // Plant distances are tested against a 1-mile limit, and 1.03 must not round to 1.0.
+  if (/^p?ret_mi$/.test(name)) return "d100";
   if (/_mi$/.test(name)) return "d10";
   if (/_kv$|^ghi$|^nri$/.test(name)) return "n10";
   if (/_year$|_mw$|^band$|^structures$|^homes$/.test(name)) return "u16";
@@ -44,6 +46,7 @@ export function encode(rows, columns) {
       const none = v === null || v === undefined || (typeof v === "number" && !Number.isFinite(v));
       switch (col.kind) {
         case "d10": dv.setUint16(i * 2, none ? NULL16 : v >= FAR ? FAR16 : Math.min(FAR16 - 1, Math.round(v * 10)), true); break;
+        case "d100": dv.setUint16(i * 2, none ? NULL16 : v >= FAR ? FAR16 : Math.min(FAR16 - 1, Math.round(v * 100)), true); break;
         case "n10": dv.setUint16(i * 2, none ? NULL16 : Math.min(NULL16 - 1, Math.max(0, Math.round(v * 10))), true); break;
         case "u16": dv.setUint16(i * 2, none ? NULL16 : Math.min(NULL16 - 1, Math.max(0, Math.round(v))), true); break;
         case "u32": dv.setUint32(i * 4, none ? NULL32 : Math.min(NULL32 - 1, Math.max(0, Math.round(v))), true); break;
@@ -88,6 +91,7 @@ export function decode(bytes, columns, n) {
       let v;
       switch (col.kind) {
         case "d10": v = dv.getUint16(i * 2, true); v = v === NULL16 ? NaN : v === FAR16 ? FAR : v / 10; break;
+        case "d100": v = dv.getUint16(i * 2, true); v = v === NULL16 ? NaN : v === FAR16 ? FAR : v / 100; break;
         case "n10": v = dv.getUint16(i * 2, true); v = v === NULL16 ? NaN : v / 10; break;
         case "u16": v = dv.getUint16(i * 2, true); v = v === NULL16 ? NaN : v; break;
         case "u32": v = dv.getUint32(i * 4, true); v = v === NULL32 ? NaN : v; break;

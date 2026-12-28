@@ -15,7 +15,7 @@ async function load() {
 }
 const tiebreak = tieOrder;
 const r2 = v => Math.round(v * 100) / 100;
-const flags = s => [s.in_reuse && "in use", s.fed && "federal facility", s.landfill && "landfill", s.approx && "location approximate"].filter(Boolean);
+const flags = s => [s.in_reuse && "in use", s.fed && "federal facility", s.landfill && "landfill", s.mine_land && "mine land", s.approx && "location approximate"].filter(Boolean);
 
 self.onmessage = async e => {
   const {job, use, state, first, only, rows = 200} = e.data;
@@ -23,9 +23,9 @@ self.onmessage = async e => {
     const {sites, uses} = await (loaded = loaded || load());
     const u = uses.find(x => x.key === use);
     if (!u) throw new Error(`unknown use ${use}`);
-    // "ready" keeps bands 3 and up: no cleanup project identified, or reported ready for reuse.
+    // "ready" keeps bands 4 and up: an agency has reported the site ready for reuse.
     // "open" drops sites EPA reports in use and federal facilities, which are seldom on the market.
-    const keep = only === "ready" ? s => s.band >= 3 : only === "open" ? s => !s.in_reuse && !s.fed : null;
+    const keep = only === "ready" ? s => s.band >= 4 : only === "open" ? s => !s.in_reuse && !s.fed : null;
     const pool = state || keep ? sites.filter(s => (!state || s.state === state) && (!keep || keep(s))) : sites;
     const base = {tiebreak, order: first ? [[first]] : null};
     let opts = base;

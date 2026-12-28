@@ -105,6 +105,7 @@ const place = s => (typeof s === "string" && s.trim() && !SENTINEL.test(s.trim()
 // ---- land ---------------------------------------------------------------------
 // acres: the best recorded area. land: the part of it that is open, where a
 // land-cover estimate exists; large-site uses read `land`.
+const FLOOD_UNDETERMINED = /^(D|OPEN WATER|AREA NOT INCLUDED)$/i;
 const BROWNFIELD_ACRES_CHECK = 640;
 const HOMES_IN_BOUNDARY = 300;
 function landOf(s) {
@@ -112,7 +113,10 @@ function landOf(s) {
   let acres = null, src = null;
   if (num(s.acreage) && s.acreage > 0 && !s.acreage_flag) [acres, src] = [s.acreage, "program record"];
   else if (s.acreage_flag === "water_or_plume") acres = null;      // a plume or waterway: no source's area is a property
-  else if (num(s.epa_acres) && s.epa_acres > 0 && !s.epa_acres_flag) [acres, src] = [s.epa_acres, "EPA RE-Powering 2022"];
+  // A flagged area that EPA repeats is the same number from the same boundary. For a federal installation
+  // that boundary is the property (Edwards, Fort Wainwright); for a mining district it is not.
+  else if (num(s.epa_acres) && s.epa_acres > 0 && !s.epa_acres_flag
+    && !(s.acreage_flag && num(s.acreage) && s.federal_facility_code !== "Y" && Math.abs(s.epa_acres - s.acreage) <= 0.02 * s.acreage)) [acres, src] = [s.epa_acres, "EPA RE-Powering 2022"];
   else if (num(s.parcel_acreage) && s.parcel_acreage > 0 && !approx) [acres, src] = [s.parcel_acreage, "county parcel"];
   // EPA's brownfield acreage is typed in by grantees and holds unit errors: a dry cleaner at 13,000 acres,
   // a city's whole boundary. Past one square mile it needs a county parcel that agrees within a factor of two.
@@ -223,7 +227,9 @@ export function toFacts(s) {
     plant_mi: s.power_plant_mi, plant_mw: s.power_plant_mw, plant_fuel: s.power_plant_fuel,
     ret_mi: s.retired_plant_mi, ret_mw: s.retired_plant_mw, ret_year: s.retired_plant_year, ret_fuel: s.retired_plant_fuel, ret_name: s.retired_plant_name,
     pret_mi: s.planned_retirement_mi, pret_mw: s.planned_retirement_mw, pret_year: s.planned_retirement_year, pret_name: s.planned_retirement_name,
-    plants_checked: !(s._cleared && s._cleared.has("retired_plant_mi")) && s.lat != null ? true : null,
+    // The retired-plant joins ran on the program inventories. A site that joined later was searched only
+    // against the coal plants, so "none found" there is unknown; a coal plant is its own answer.
+    plants_checked: !(s._cleared && s._cleared.has("retired_plant_mi")) && s.lat != null && (!s._late || s.program === "coal") ? true : null,
     gas_mi: far(s, I, "gas_pipeline_mi", s.gas_pipeline_mi),
     // transport
     // Rail in use (FRA network) where that join ran; the older Census line layer otherwise.
@@ -252,11 +258,12 @@ export function toFacts(s) {
     fresh_mi: far(s, "water-bodies.json", "fresh_water_mi", s.fresh_water_mi), fresh_kind: s.fresh_water_kind || null,
     fresh_name: s.fresh_water_name || null,
     // hazards
-    sfha: typeof s.in_sfha === "boolean" ? s.in_sfha : null, fz: s.flood_zone || null,
+    // Zone D is "hazard not determined" and open water is no building site: neither says the land is clear.
+    sfha: typeof s.in_sfha === "boolean" && !(s.in_sfha === false && FLOOD_UNDETERMINED.test(s.flood_zone || "")) ? s.in_sfha : null, fz: s.flood_zone || null,
     nri: s.nri_risk_score, fire: RATING[s.nri_wildfire_rating] ?? null, drought: RATING[s.nri_drought_rating] ?? null,
     protected: typeof s.in_protected_area === "boolean" ? s.in_protected_area : null, protected_name: s.protected_area_name || null,
     // people and work
-    pop10: s.pop_10mi, popd: s.pop_density_sqmi, town: s.pop_center_name || null, town_mi: far(s, "population.json", "pop_center_mi", s.pop_center_mi), town_pop: s.pop_center_pop,
+    pop10: s.pop_10mi, popd: num(s.pop_density_sqmi) ? Math.ceil(s.pop_density_sqmi) : null, town: s.pop_center_name || null, town_mi: far(s, "population.json", "pop_center_mi", s.pop_center_mi), town_pop: s.pop_center_pop,
     chem_jobs: s.county_chem_jobs, metal_jobs: s.county_metal_jobs, fabmetal_jobs: s.county_fabmetal_jobs, machinery_jobs: s.county_machinery_jobs,
     electronics_jobs: s.county_electronics_jobs, electrical_jobs: s.county_electrical_jobs, vehicle_jobs: s.county_transport_equip_jobs,
     warehouse_jobs: s.county_warehouse_jobs, truck_jobs: s.county_truck_jobs, hosting_jobs: s.county_datacenter_jobs,
@@ -337,6 +344,28 @@ export function haversineMi(lat1, lon1, lat2, lon2) {
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
+// The sites that join here were never run through the retired-plant connectors. The coal plants
+// are in hand, so the nearest one within 3 miles fills the same fields. Other fuels stay unknown.
+function nearCoal(extra) {
+  const coal = extra.filter(s => s.program === "coal" && num(s.lat) && num(s.coal_mw));
+  for (const s of extra) {
+    s._late = true;
+    if (s.program === "coal" || !num(s.lat)) continue;
+    for (const kind of ["retired", "retiring"]) {
+      let best = null;
+      for (const p of coal) {
+        if ((p.status === "retired") !== (kind === "retired") || !p.retire_year) continue;
+        const d = haversineMi(s.lat, s.lon, p.lat, p.lon);
+        if (d <= 3 && (!best || d < best[0])) best = [d, p];
+      }
+      if (!best) continue;
+      const [d, p] = [Math.round(best[0] * 100) / 100, best[1]];
+      if (kind === "retired" && s.retired_plant_mi == null) Object.assign(s, {retired_plant_mi: d, retired_plant_mw: p.coal_mw, retired_plant_year: p.retire_year, retired_plant_name: p.name, retired_plant_fuel: "coal"});
+      if (kind === "retiring" && s.planned_retirement_mi == null) Object.assign(s, {planned_retirement_mi: d, planned_retirement_mw: p.coal_mw, planned_retirement_year: p.retire_year, planned_retirement_name: p.name});
+    }
+  }
+}
+
 export function loadCorpus() {
   const {sites, dates} = loadRaw();
   const extra = overlaySites();
@@ -363,6 +392,7 @@ export function loadCorpus() {
       for (const [k, v] of Object.entries(rec)) if (k !== "id" && s[k] == null && v != null) s[k] = v;
     }
   }
+  nearCoal(extra);
   const all = [...sites, ...extra];
   const facts = all.map(toFacts);
   // Distance to the nearest announced or operating plant of each sector.

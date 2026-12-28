@@ -22,7 +22,7 @@ import {encode, decode, toSites, kindOf, morton, shardOf} from "../docs/engine/c
 const OUT = path.join(ROOT, "docs", "a");
 const ROWS_FIT = 100, ROWS_OPEN = 40;
 const GEO = ["lat", "lon", "program", "state", "band"];
-const ALWAYS = ["acres", "land", "land_basis", "landfill", "in_reuse", "fed", "approx", "oz2", "ec"];
+const ALWAYS = ["acres", "land", "land_basis", "landfill", "mine_land", "in_reuse", "fed", "approx", "oz2", "ec"];
 
 export {shardOf};
 // Inside a tie: further along in cleanup first, then the fixed order of the files.

@@ -207,7 +207,8 @@ export function rankUse(sites, use, opts = {}) {
   const obest = ns.map(() => new Uint32Array(mo));
   const sL = new Float64Array(m), sH = new Float64Array(m), sO = new Float64Array(mo);
   const meanW = new Float64Array(k);
-  const buf = new Float64Array(ns[ns.length - 1]);
+  const ns1 = ns.map(N => N + 1);
+  const buf = new Float64Array(ns1[ns1.length - 1]);
   for (let t = 0; t < count; t++) {
     const w = W.subarray(t * k, t * k + k);
     for (let c = 0; c < k; c++) meanW[c] += w[c] / count;
@@ -217,8 +218,11 @@ export function rankUse(sites, use, opts = {}) {
       sL[j] = a; sH[j] = b;
     }
     const tL = thresholds(sL, m, ns, buf).slice(), tH = thresholds(sH, m, ns, buf).slice();
+    const tH1 = thresholds(sH, m, ns1, buf).slice();      // the (N+1)-th best high score
     for (let j = 0; j < m; j++) for (let q = 0; q < ns.length; q++) {
-      if (sL[j] >= tH[q] - EPS) worst[q][j]++;
+      // At worst a site meets every OTHER site at its best. When its own high score is among the
+      // N best, the N-th best of the others is the (N+1)-th best overall.
+      if (sL[j] >= (sH[j] >= tH[q] ? tH1[q] : tH[q]) - EPS) worst[q][j]++;
       if (sH[j] >= tL[q] - EPS) best[q][j]++;
     }
     for (let j = 0; j < mo; j++) {

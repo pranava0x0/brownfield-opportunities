@@ -16,7 +16,11 @@ const near = {lat: 40, lon: -80};
 const FIXTURE = {
   "sites.json": [{id: "SF1", program: "superfund", name: "OLD WORKS (USDOE)", state: "PA", ...near, acreage: 120},
     {id: "SF2", program: "superfund", name: "Lead district", state: "PA", ...near, acreage: 5000},
-    {id: "SF3", program: "superfund", name: "Mill with a few houses", state: "PA", ...near, acreage: 400}],
+    {id: "SF3", program: "superfund", name: "Mill with a few houses", state: "PA", ...near, acreage: 400},
+    {id: "SF4", program: "superfund", name: "Mining district", state: "PA", ...near, acreage: 597025.5, acreage_flag: "county_outline", federal_facility_code: "N"},
+    {id: "SF5", program: "superfund", name: "Air base", state: "PA", ...near, acreage: 305104, acreage_flag: "region", federal_facility_code: "Y"},
+    {id: "SF6", program: "superfund", name: "Oil yard", state: "PA", ...near, acreage: 156219, acreage_flag: "county_outline", federal_facility_code: "N"}],
+  "land-size.json": [{id: "SF4", epa_acres: 597025.56}, {id: "SF5", epa_acres: 300723}, {id: "SF6", epa_acres: 4.2}],
   "land-cover.json": [{id: "SF2", frame: "boundary", frame_acres: 5000, residential_structures: 900, open_acres: 600},
     {id: "SF3", frame: "boundary", frame_acres: 4000, residential_structures: 12, open_acres: 3000}],
   "epa-acres.json": [
@@ -30,7 +34,11 @@ const FIXTURE = {
   "infra-proximity.json": [
     {id: "SF1", program: "superfund", transmission_mi: 0.4, transmission_kv: 69, transmission_115kv_mi: 3.1},
     {id: "ACRES-1", program: "brownfield"},       // checked, nothing within 100 miles
-    {id: "BRAC-1", program: "brac", transmission_mi: 2, rail_mi: 1}],
+    {id: "BRAC-1", program: "brac", transmission_mi: 2, rail_mi: 1},
+    {id: "SF2", program: "superfund", in_sfha: false, flood_zone: "D"},
+    {id: "SF3", program: "superfund", in_sfha: false, flood_zone: "X"},
+    {id: "SF4", program: "superfund", in_sfha: false, flood_zone: "OPEN WATER"},
+    {id: "SF5", program: "superfund", in_sfha: true, flood_zone: "AE"}],
   "epa-redev.json": [{id: "SF1", program: "superfund", lat: 10, lon: 10, acreage: 11e6, in_reuse: "No"}],
   "parcel-owner.json": [{id: "ACRES-2", parcel_acreage: 22}, {id: "FUDS-1", parcel_acreage: 40}, {id: "ACRES-1", parcel_acreage: 0}, {id: "ACRES-8", parcel_acreage: 1100}],
   "coord-quality.json": [{id: "ACRES-2", coord_flags: ["shared_point"]}],
@@ -137,4 +145,26 @@ test("topSites: one row per site, with each use it leads and nothing past the cu
   assert.equal(rows[0].acreage, 40); assert.equal(rows[0].current_owner, "City");
   assert.equal(rows[1].acreage, null, "a missing field is null, never undefined");
   assert.deepEqual(topSites(sites, ranks, 0), []);
+});
+
+test("a flagged area that EPA repeats is dropped for a district and kept for a federal installation", () => {
+  assert.equal(at["SF4"].land, null, "the same county outline from a second source is still a county outline");
+  assert.equal(at["SF5"].land, 300723, "an installation's boundary is its property");
+  assert.equal(at["SF6"].land, 4.2, "a different, plausible figure still replaces the flagged one");
+});
+
+test("zone D and open water leave the flood verdict unknown; a mapped zone keeps it", () => {
+  assert.deepEqual([at["SF2"].sfha, at["SF2"].fz], [null, "D"]);
+  assert.equal(at["SF4"].sfha, null);
+  assert.equal(at["SF3"].sfha, false);
+  assert.equal(at["SF5"].sfha, true);
+});
+
+test("sites that join after the plant search get the coal plants in hand, and no claim that nothing else is near", () => {
+  for (const id of ["MIL-fort-x", "NPP-plant-y", "DOE-unit-z"]) {
+    assert.deepEqual([at[id].ret_mi, at[id].ret_mw, at[id].ret_year], [0, 900, 2020], id);
+    assert.equal(at[id].plants_checked, null, id);
+  }
+  assert.equal(at["EIA-1"].plants_checked, true, "a coal plant is its own answer");
+  assert.equal(at["SF1"].plants_checked, true, "the program inventories were searched");
 });

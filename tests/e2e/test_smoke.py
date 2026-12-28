@@ -26,6 +26,14 @@ def test_state_filter_ranks_in_the_browser(open_page):
     assert all(f"{state} ·" in t for t in page.locator("a.cardrow p.where").all_inner_texts())
 
 
+def test_ready_filter_keeps_only_sites_an_agency_reported_ready(open_page):
+    page = open_page("/#/find/dc?only=ready")
+    page.locator("a.cardrow").first.wait_for()
+    chips = page.locator("a.cardrow span.chip").all_inner_texts()
+    assert any(c.startswith("Ready") for c in chips)
+    assert "No cleanup project identified" not in chips      # a former defense site nobody reported ready
+
+
 def test_site_page_opens_from_a_card_and_from_an_old_link(open_page):
     first = DC["fit"][0]
     page = open_page("/#/find/dc")

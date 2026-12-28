@@ -78,7 +78,8 @@ test("the spec's worked example: A and C split on the weighting, D is one fact f
   const r = rankUse(sites, use3, {topN: [2], mainN: 2, count: 4000});
   const by = Object.fromEntries(r.fit.map(x => [sites[x.i].id, x]));
   assert.equal(by.E.worst[0], 0); assert.equal(by.E.best[0], 0);
-  assert.ok(by.D.worst[0] < 0.1 && by.D.best[0] > 0.9, `D ${by.D.worst[0]}..${by.D.best[0]}`);
+  // D at worst (road = 0) still beats all but one of A, B, C, E under a quarter of weightings: 0.249 by brute force.
+  assert.ok(Math.abs(by.D.worst[0] - 0.25) < 0.03 && by.D.best[0] > 0.9, `D ${by.D.worst[0]}..${by.D.best[0]}`);
   assert.ok(Math.abs(by.A.worst[0] - 0.49) < 0.05, `A worst ${by.A.worst[0]}`);
   assert.ok(Math.abs(by.C.worst[0] - 0.45) < 0.05, `C worst ${by.C.worst[0]}`);
   assert.ok(by.B.worst[0] < 0.2 && by.B.best[0] > 0.6, `B ${by.B.worst[0]}..${by.B.best[0]}`);
@@ -217,4 +218,34 @@ test("tieOrder: cleanup status leads, then a fixed scatter that does not follow 
   assert.deepEqual(sorted.map(r => r.i), [...rows].reverse().sort(tieOrder).map(r => r.i), "the order does not depend on input order");
   const firstTen = sorted.slice(1, 11).map(r => r.i);
   assert.ok(Math.max(...firstTen) - Math.min(...firstTen) > 60, "the head of a tie is spread across the index range");
+});
+
+test("at worst a site is compared with the other sites, never with its own best case", () => {
+  const use = {key: "t", label: "t", gates: [], factors: [
+    {id: "a", label: "a", zero: 0, full: 1, kind: "ours", value: s => s.a},
+    {id: "b", label: "b", zero: 0, full: 1, kind: "ours", value: s => s.b}]};
+  const r = rankUse([{id: "A", i: 0, a: 1, b: null}, {id: "B", i: 1, a: 0, b: 0}], use, {topN: [1], mainN: 1, count: 50});
+  const A = r.fit.find(x => x.i === 0), B = r.fit.find(x => x.i === 1);
+  assert.equal(A.worst[0], 1, "B can never beat A, whatever A's missing fact turns out to be");
+  assert.equal(B.best[0], 0);
+  assert.ok(A.worst[0] <= A.best[0]);
+});
+
+test("the nearby plant that counts is the one worth most, and the 1-mile requirement looks at every plant", async () => {
+  const {USES} = await import("../../docs/engine/uses.mjs");
+  const firm = USES.find(u => u.key === "firm"), gate = firm.gates.find(g => g.id === "plant");
+  const size = firm.factors.find(f => f.id === "size");
+  const both = {ret_mi: 0.28, ret_mw: 120, ret_year: 2010, pret_mi: 0.28, pret_mw: 540, pret_year: 2028, plants_checked: true};
+  assert.equal(size.value(both), 540);
+  assert.equal(gate.test({ret_mi: 0.2, ret_mw: 20, pret_mi: 0.5, pret_mw: 800, plants_checked: true}), true, "the nearer plant is too small, the other qualifies");
+  assert.equal(gate.test({ret_mi: 2.5, ret_mw: 800, plants_checked: null}), null, "a plant 2.5 mi off and no full search: unknown, not a fail");
+  assert.equal(gate.test({plants_checked: true}), false);
+});
+
+test("FEMA zone D and open water are not a pass on the flood requirement", async () => {
+  const {USES} = await import("../../docs/engine/uses.mjs");
+  const flood = USES.find(u => u.key === "dc").gates.find(g => g.id === "flood");
+  assert.equal(flood.test({sfha: null, fz: "D"}), null);
+  assert.match(flood.show({sfha: null, fz: "D"}), /not determined/);
+  assert.equal(flood.test({sfha: false, fz: "X"}), true);
 });
