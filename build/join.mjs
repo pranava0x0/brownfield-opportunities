@@ -97,7 +97,9 @@ export async function polygonFacts(points, layer, fetcher) {
   const out = new Map(), seen = new Set();
   let oldest = null, boundary = 0;
   const usable = points.filter(p => validCoord(p.lat, p.lon)).sort((a, b) => morton(a) - morton(b));
-  const {lastEdit} = await fetcher.describe(layer.url, layer.where);
+  const {lastEdit, count} = await fetcher.describe(layer.url, layer.where);
+  // Without this a query that matches nothing (a renamed field value) would write "no" for every site.
+  if (!count) throw new Error(`no features match ${layer.where || "the layer"} on ${layer.url}`);
   for (let i = 0; i < usable.length; i += POLYGON_BATCH) {
     const batch = usable.slice(i, i + POLYGON_BATCH);
     const {features, retrievedAt} = await fetcher.polygonsAt(layer, batch.map(p => [p.lon, p.lat]));
@@ -136,9 +138,12 @@ export function buildRecords(points, factSources) {
   });
 }
 
-/** Re-measure a sample over every raw feature, without the index or its math. */
+/** Largest distance error a verified output may carry: twice the rounding of a stored tenth of a mile. */
+export const VERIFY_TOLERANCE_MI = 0.1;
+
+/** Re-measure a sample over every raw feature, without the index or its math. Returns the facts that disagree. */
 export function verify(points, records, layer, loaded, n) {
-  const {index, attrs} = loaded, byId = new Map(records.map(r => [r.id, r]));
+  const {index, attrs} = loaded, byId = new Map(records.map(r => [r.id, r])), bad = [];
   for (const fact of layer.facts.filter(f => !f.withinMi)) {
     const field = Object.keys(fact.write(1, attrs[0]))[0];
     let worst = 0, missed = 0;
@@ -154,11 +159,13 @@ export function verify(points, records, layer, loaded, n) {
         }
       } else for (let i = 0; i < index.size; i++) if (!accept || accept(i)) best = Math.min(best, vectorSegmentMi(p.lat, p.lon, index.lat[i], index.lon[i], index.lat[i], index.lon[i]));
       const got = byId.get(p.id)[field];
-      if ((got == null) !== (best > fact.maxMi)) missed++;
+      if ((got == null) !== (best > fact.maxMi)) { if (Math.abs(best - fact.maxMi) > VERIFY_TOLERANCE_MI) missed++; }   // at the limit, rounding decides
       else if (got != null) worst = Math.max(worst, Math.abs(got - best));
     }
     log(`  verify ${field}: ${sample.length} sites, max |stored - brute force| ${worst.toFixed(3)} mi (0.05 is rounding), ${missed} present/absent mismatches`);
+    if (missed || worst > VERIFY_TOLERANCE_MI) bad.push(field);
   }
+  return bad;
 }
 
 function shuffled(a, seed = 20261227) {
@@ -197,6 +204,10 @@ async function run(keys, opt) {
     const tj = performance.now();
     const records = buildRecords(points, parts.map(p => p.facts));
     const joinTime = secs(tj);
+    if (opt.verify) {
+      const bad = parts.filter(({layer}) => layer.kind !== "polygon").flatMap(({layer, src}) => verify(points, records, layer, src, opt.verify));
+      if (bad.length) { failed.push(...bad.map(f => `${key}/verify ${f}`)); log(`${key}: not written, the brute-force check disagrees on ${bad.join(", ")}`); continue; }
+    }
     const titles = def.layers.map(k => LAYERS[k].title);
     const file = path.join(trial ? TRIAL_DIR : DATA, `${key}.json`);
     fs.mkdirSync(path.dirname(file), {recursive: true});
@@ -205,7 +216,6 @@ async function run(keys, opt) {
     const cover = {};
     for (const r of records) for (const k of Object.keys(r)) if (k !== "id" && k !== "program") cover[k] = (cover[k] || 0) + 1;
     for (const [k, n] of Object.entries(cover)) log(`  ${k.padEnd(28)} ${String(n).padStart(6)}  ${(100 * n / records.length).toFixed(1)}%`);
-    if (opt.verify) for (const {layer, src} of parts) if (layer.kind !== "polygon") verify(points, records, layer, src, opt.verify);
   }
   log(`${fetcher.requests} requests, ${fetcher.hits} cache hits`);
   if (failed.length) { log(`Failed: ${failed.join(", ")}`); process.exitCode = 1; }

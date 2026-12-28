@@ -202,6 +202,8 @@ const FAR = 9999;
 // nothing is in range. So a missing distance on a checked site means "none in range".
 const far = (s, file, field, v) => num(v) ? v
   : (((s._joined && s._joined.has(file)) || (s._checked && s._checked.has(field))) && !(s._cleared && s._cleared.has(field)) ? FAR : null);
+// A join writes a row for a site in a region its source does not cover (Guam, the Marianas). That row is not a search.
+const unsupported = status => status === "unsupported_region";
 const OVERLAY_CHECKED = ["transmission_mi", "transmission_69kv_mi", "transmission_115kv_mi", "transmission_230kv_mi", "rail_mi", "highway_mi",
   "gas_pipeline_mi", "power_plant_mi", "rail_net_mi", "class1_rail_mi", "intermodal_mi", "interstate_mi", "cargo_airport_mi", "ix_mi", "pop_center_mi", "dock_mi", "deep_dock_mi"];
 
@@ -231,7 +233,7 @@ export function toFacts(s) {
     line115_mi: num(lineAny) ? far(s, I, "transmission_115kv_mi", s.transmission_115kv_mi) : null,
     line230_mi: num(lineAny) ? far(s, I, "transmission_230kv_mi", s.transmission_230kv_mi) : null,
     line_unk_mi: s.transmission_unknown_kv_mi,
-    sub_mi: far(s, s._joined && s._joined.has("overlay-substations.json") ? "overlay-substations.json" : I, "substation_mi", s.substation_mi), sub_kv: s.substation_kv, sub_basis: s.substation_basis || null,
+    sub_mi: !num(s.substation_mi) && unsupported(s.infra_evidence?.substation?.status) ? null : far(s, s._joined && s._joined.has("overlay-substations.json") ? "overlay-substations.json" : I, "substation_mi", s.substation_mi), sub_kv: s.substation_kv, sub_basis: s.substation_basis || null,
     plant_mi: s.power_plant_mi, plant_mw: s.power_plant_mw, plant_fuel: s.power_plant_fuel,
     ret_mi: s.retired_plant_mi, ret_mw: s.retired_plant_mw, ret_year: s.retired_plant_year, ret_fuel: s.retired_plant_fuel, ret_name: s.retired_plant_name,
     pret_mi: s.planned_retirement_mi, pret_mw: s.planned_retirement_mw, pret_year: s.planned_retirement_year, pret_name: s.planned_retirement_name,
@@ -257,7 +259,7 @@ export function toFacts(s) {
     airport_mi: far(s, "freight-access.json", "cargo_airport_mi", s.cargo_airport_mi), airport_name: s.cargo_airport_name || null,
     // water
     gage_mi: s.water_gage_mi, flow_cfs: s.water_flow_cfs, gage_name: s.water_gage_name || null,
-    river_mi: far(s, "water-proximity.json", "water_100cfs_gage_mi", s.water_100cfs_gage_mi), river_cfs: s.water_100cfs_flow_cfs,
+    river_mi: !num(s.water_100cfs_gage_mi) && unsupported(s.water_evidence_status) ? null : far(s, "water-proximity.json", "water_100cfs_gage_mi", s.water_100cfs_gage_mi), river_cfs: s.water_100cfs_flow_cfs,
     // 7Q10: the lowest week of flow expected once in ten years. Published for about a third of gages.
     river_low_cfs: s.water_100cfs_low_flow_cfs, low_cfs: s.low_flow_cfs,
     // Lakes of 10 sq km or more, rivers wide enough to be mapped as areas, and tidal water.
@@ -278,7 +280,7 @@ export function toFacts(s) {
     mfg_jobs: s.county_mfg_jobs, mfg_wage: s.county_mfg_wage, mfg_share: s.county_mfg_share, labor: s.county_labor_force,
     jobless: s.county_unemployment_rate, fips: s.county_fips || null,
     ix_mi: far(s, "internet-exchange.json", "ix_mi", s.ix_mi), ix_name: s.ix_name || null, ix_nets: s.ix_net_count,
-    ghi: s.ghi ?? s.solar_ghi, feed_mi: s.nickel_feedstock_mi,
+    ghi: s.ghi ?? s.solar_ghi, feed_mi: far(s, "nickel-anchor-proximity.json", "nickel_feedstock_mi", s.nickel_feedstock_mi),
     // money and jurisdiction
     // A value withdrawn because the site's point moved is unknown, not "no".
     oz: cleared("in_opportunity_zone") ? null : s.in_opportunity_zone === true, oz2: s.oz2 === true, oz2_rural: s.oz2_rural === true,

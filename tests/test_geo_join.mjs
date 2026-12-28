@@ -8,7 +8,7 @@ import path from "node:path";
 import test from "node:test";
 import {ArcGISError, Fetcher} from "../build/fetch.mjs";
 import {PointIndex, SegmentIndex, pointInRings} from "../build/geo.mjs";
-import {buildRecords, factsFor, loadLayer, loadPoints, polygonFacts} from "../build/join.mjs";
+import {buildRecords, factsFor, loadLayer, loadPoints, polygonFacts, verify} from "../build/join.mjs";
 import {LAYERS, OUTPUTS} from "../build/layers.mjs";
 
 const LATITUDES = [25, 40, 48, 64], QUERIES = 2000, R = 3958.7613, RAD = Math.PI / 180;
@@ -191,6 +191,20 @@ test("protected land is false only for sites that were checked", async () => {
     {id: "none", program: "fuds"},
   ]);
   assert.ok(calls.length >= 5, "an over-limit batch is split");
+});
+
+test("a polygon layer whose query matches nothing fails, and does not write a no for every site", async () => {
+  const {f} = stub((url, p) => url.includes("?f=json") ? reply({objectIdField: "OID"}) : p.returnCountOnly ? reply({count: 0}) : reply({features: []}));
+  await assert.rejects(polygonFacts([{id: "A", program: "fuds", lat: 40, lon: -90}], LAYERS["protected-land"], f), /no features match/);
+});
+
+test("verify names a fact whose stored distance disagrees with a brute-force measure", async () => {
+  const src = await loadLayer(LAYER, stub(service({count: 3, paged: true})).f);
+  const pts = [{id: "A", program: "fuds", lat: 40, lon: -90.01}];
+  const good = buildRecords(pts, [p => factsFor(p, LAYER, src)]);
+  assert.deepEqual(verify(pts, good, LAYER, src, 5), []);
+  assert.deepEqual(verify(pts, [{...good[0], port_mi: good[0].port_mi + 3}], LAYER, src, 5), ["port_mi"]);
+  assert.deepEqual(verify(pts, [{id: "A", program: "fuds"}], LAYER, src, 5), ["port_mi"], "a dropped value is a mismatch");
 });
 
 test("rail: a Class I with trackage rights counts, and its subsidiaries map to it", () => {

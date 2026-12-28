@@ -44,13 +44,16 @@ const FIXTURE = {
     {id: "SF2", program: "superfund", in_sfha: false, flood_zone: "D"},
     {id: "SF3", program: "superfund", in_sfha: false, flood_zone: "X"},
     {id: "SF4", program: "superfund", in_sfha: false, flood_zone: "OPEN WATER"},
-    {id: "SF5", program: "superfund", in_sfha: true, flood_zone: "AE"}],
+    {id: "SF5", program: "superfund", in_sfha: true, flood_zone: "AE"},
+    {id: "SF6", program: "superfund", infra_evidence: {substation: {status: "unsupported_region"}, rail: {status: "no_mapped_asset_within_radius"}}}],
   "epa-redev.json": [{id: "SF1", program: "superfund", lat: 10, lon: 10, acreage: 11e6, in_reuse: "No"}],
   "parcel-owner.json": [{id: "ACRES-2", parcel_acreage: 22}, {id: "FUDS-1", parcel_acreage: 40}, {id: "ACRES-1", parcel_acreage: 0}, {id: "ACRES-8", parcel_acreage: 1100}],
   "coord-quality.json": [{id: "ACRES-2", coord_flags: ["shared_point"]}],
+  "nickel-anchor-proximity.json": [{id: "SF1", nickel_feedstock_mi: 98.2}, {id: "SF2"}],   // SF2: searched, no feed source in range
+  "water-proximity.json": [{id: "SF6", water_evidence_status: "unsupported_region"}, {id: "SF7"}],
   "retired-industrial.json": [],
 };
-const EMPTY = ["water-proximity", "port-proximity", "eia-retired-plants", "planned-retirements-proximity", "fema-nri", "opportunity-zone",
+const EMPTY = ["port-proximity", "eia-retired-plants", "planned-retirements-proximity", "fema-nri", "opportunity-zone",
   "ira-energy-community", "iso-rto", "tribal-areas", "acreage-flags"];
 for (const [name, sites] of Object.entries(FIXTURE)) put(name, {sites});
 for (const name of EMPTY) put(`${name}.json`, {sites: []});
@@ -85,6 +88,19 @@ test("three kinds of missing distance: checked and none in range, never checked,
   assert.equal(at["BRAC-1"].line115_mi, null);
   assert.equal(at["BRAC-1"].rail_mi, 1, "only the named fields are withdrawn");
   assert.equal(at.SF1.line230_mi, FAR);
+});
+
+test("a nickel feed source searched for and not found is far, and a site the search never reached is unknown", () => {
+  assert.equal(at.SF1.feed_mi, 98.2);
+  assert.equal(at.SF2.feed_mi, FAR);
+  assert.equal(at.SF3.feed_mi, null);
+});
+
+test("a row for a region the source does not cover is not a search", () => {
+  assert.equal(at.SF6.sub_mi, null);
+  assert.equal(at.SF6.river_mi, null);
+  assert.equal(at.SF6.rail_mi, FAR, "the layers that do cover the region still count");
+  assert.equal(at.SF7.river_mi, FAR);
 });
 
 test("area: a flagged boundary and a zero are not areas, and a parcel under a shared point is nobody's parcel", () => {

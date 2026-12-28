@@ -117,7 +117,7 @@ function plantNearby(s, within = 3) {
 const inheritPart = {id: "inherit", label: "Retired plant's connection", zero: 0, full: 1, kind: "ours", source: SRC.ferc2023,
   note: "FERC lets a new project reuse a retiring generator's interconnection. Full value for a plant of 500 MW or more within a mile.",
   u: s => { const p = plantNearby(s); if (p) return plantValue(p); return s.plants_checked ? 0 : null; },
-  show: s => { const p = plantNearby(s); return p ? `${fmt.mw(p[1])} ${p[2]} plant ${fmt.mi(p[0])} away` : "none within 3 mi"; }};
+  show: s => { const p = plantNearby(s); return p ? `${fmt.mw(p[1])} ${p[2]} plant ${fmt.mi(p[0])} away` : s.plants_checked ? "none within 3 mi" : "not fully searched"; }};
 
 export const GROUPS = [
   {key: "energy", label: "Energy"},

@@ -41,7 +41,9 @@ test("weightings: each sums to one, same call gives the same numbers, order is h
     for (let j = 0; j < 4; j++) { assert.ok(W[t * 4 + j] >= 0); s += W[t * 4 + j]; }
     assert.ok(Math.abs(s - 1) < 1e-9);
   }
-  assert.deepEqual(Array.from(weightings(4, {seed: 5}).slice(0, 8)), Array.from(weightings(4, {seed: 5}).slice(0, 8)));
+  // Written out, because the function caches by its arguments and a comparison of two calls cannot fail.
+  const first = Array.from(weightings(4, {seed: 5}).slice(0, 4)).map(w => +w.toFixed(6));
+  assert.deepEqual(first, [0.465902, 0.088575, 0.255162, 0.190362]);
   const O = weightings(3, {order: [[2], [0]]});
   for (let t = 0; t < WEIGHTINGS; t++) {
     assert.ok(O[t * 3 + 2] >= O[t * 3] && O[t * 3] >= O[t * 3 + 1], "factor 2 first, then 0, unnamed factor 1 last");
@@ -248,4 +250,13 @@ test("FEMA zone D and open water are not a pass on the flood requirement", async
   assert.equal(flood.test({sfha: null, fz: "D"}), null);
   assert.match(flood.show({sfha: null, fz: "D"}), /not determined/);
   assert.equal(flood.test({sfha: false, fz: "X"}), true);
+});
+
+test("a plant search that never covered the site says so, and does not read as none nearby", async () => {
+  const {USES} = await import("../../docs/engine/uses.mjs");
+  const gate = USES.find(u => u.key === "firm").gates.find(g => g.id === "plant");
+  assert.equal(gate.test({plants_checked: null}), null);
+  assert.equal(gate.show({plants_checked: null}), "not fully searched");
+  assert.equal(gate.test({plants_checked: true}), false);
+  assert.equal(gate.show({plants_checked: true}), "none within 3 mi");
 });
