@@ -42,7 +42,7 @@ put("manufacturing-facilities.json", {sites: [
   {sector: "turbine", status: "operating", lat: 41, lon: -80},
   {sector: "minerals", status: "paused", lat: 40, lon: -80}]});
 put("ap1000-sites.json", {sites: [{id: "fort-x", name: "Fort X", state: "PA", ...near, installation_acreage: 90000, developable_acreage: 4000,
-  janus_site: true, af_rflp_site: false, water_note: "River at the gate."}]});
+  janus_site: true, af_rflp_site: false, water_note: "River at the gate.", substation_mi: 1.2, substation_kv: 161}]});
 put("nuclear-civilian-sites.json", {sites: [{id: "plant-y", name: "Plant Y", state: "PA", ...near, status: "operating", owner_operator: "Utility", notes: "Two units."}]});
 put("hanford-e2e.json", {site_label: "Hanford", parcels: [{id: "unit-z", name: "Unit Z", ...near, approx_acres: 700, status: "Cleanup finished.",
   facility_fit: [{type: "smr", fit: "conditional", rationale: "Needs a land transfer."}]}]});
@@ -105,6 +105,8 @@ test("source names in capitals keep their initialisms", () => {
 test("curated sets join as sites of their own kind and carry their notes", () => {
   const mil = at["MIL-fort-x"], npp = at["NPP-plant-y"], doe = at["DOE-unit-z"];
   assert.equal(mil.program, "military"); assert.equal(mil.land, 4000); assert.equal(mil.fed, true);
+  assert.equal(mil.sub_mi, 1.2); assert.equal(mil.sub_kv, 161);
+  assert.equal(at["EIA-1"].sub_mi, 0); assert.equal(at["EIA-1"].sub_basis, "plant switchyard");
   assert.ok(mil.notes.some(n => n.label === "Land on offer" && /Janus/.test(n.text)));
   assert.equal(npp.program, "nuclear"); assert.equal(npp.land, null); assert.equal(npp.owner, "Utility");
   assert.equal(doe.program, "doe"); assert.equal(doe.state, "WA"); assert.equal(doe.land, 700); assert.equal(doe.approx, true);

@@ -299,6 +299,7 @@ function overlaySites() {
   for (const m of exists("ap1000-sites.json") ? read("ap1000-sites.json").sites : []) out.push({
     id: `MIL-${m.id}`, program: "military", name: m.name, state: m.state, lat: m.lat, lon: m.lon,
     acreage: m.developable_acreage, federal_facility_code: "Y", iso_rto: m.iso_rto,
+    substation_mi: m.substation_mi, substation_kv: m.substation_kv,
     notes: [
       note("Land on offer", m.af_rflp_site ? `Air Force lease solicitation for about ${Math.round(m.af_rflp_acres).toLocaleString("en-US")} acres. ${m.af_rflp_detail || ""}`
         : m.janus_site ? "On the Army's Janus shortlist of installations for a microreactor. The Army negotiates site use; no parcel is surveyed yet." : null, m.af_rflp_source_url),

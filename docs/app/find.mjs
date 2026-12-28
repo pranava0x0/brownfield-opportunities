@@ -59,10 +59,10 @@ export function siteCard(row, {use, factors, programs, bands, n, chips, open}) {
         row.x.map(x => h("span.chip", {class: x === "in use" || x === "location approximate" ? "warn" : null}, x))) : null));
 }
 
-function funnel(r, useMeta) {
+function funnel(r, useMeta, scope) {
   const total = r.funnel[0].left;
   const w = v => `${Math.max(0.5, v / total * 100)}%`;
-  const steps = [h(".step", {style: {"--w": "100%"}}, h("span.what", r.funnel[0].label), h("span.left.num", num(total)))];
+  const steps = [h(".step", {style: {"--w": "100%"}}, h("span.what", scope || r.funnel[0].label), h("span.left.num", num(total)))];
   r.funnel.slice(1).forEach((g, k) => {
     const parts = [g.failed ? `${num(g.failed)} ruled out` : null, g.unknown ? `${num(g.unknown)} not on record` : null].filter(Boolean).join(" · ");
     const meta = useMeta.gates[k];
@@ -146,7 +146,8 @@ export async function render(root, route, ctx) {
       : `No site${where} meets every requirement for this use${r.counts.open ? `. ${num(r.counts.open)} could, once a missing fact is on record.` : "."}`;
 
     mount(results,
-      funnel(r, use),
+      funnel(r, use, [view.only === "ready" ? "Sites reported ready for reuse" : view.only === "open" ? "Sites not in use and not federal" : view.state ? "Sites" : null,
+        view.state ? `in ${STATES[view.state]}` : null].filter(Boolean).join(" ") || null),
       h("p.split",
         h("span", h("i.key.fit"), `${num(r.counts.fit)} fit`),
         h("span", h("i.key.open"), `${num(r.counts.open)} are one fact short`),
