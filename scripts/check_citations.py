@@ -30,11 +30,21 @@ OVERLAYS = [("coal-conversions.json", "assets", "source_url"), ("federal-clean-e
             ("manufacturing-facilities.json", "sites", "award_source_url")]
 
 
+REPO_PREFIX_END = "/blob/main/"
+
+
+def missing_repo_files() -> list[str]:
+    """Paths the sources link to in this repository (`GH + "path"`) that are not in the tree."""
+    text = (ROOT / "docs/engine/sources.mjs").read_text()
+    return [p for p in re.findall(r'GH \+ "([^"]+)"', text) if not (ROOT / p).is_file()]
+
+
 def citations() -> dict[str, str]:
     """url -> where it is cited (first place found)."""
     found: dict[str, str] = {}
     for url in re.findall(r'https://[^\s"\'`<>]+', (ROOT / "docs/engine/sources.mjs").read_text()):
-        found.setdefault(url, "docs/engine/sources.mjs")
+        if not url.endswith(REPO_PREFIX_END):             # the prefix of links to our own files, checked on disk
+            found.setdefault(url, "docs/engine/sources.mjs")
     for name, key, field in OVERLAYS:
         for rec in json.loads((DATA / name).read_text())[key]:
             found.setdefault(rec.get(field) or "", name)
@@ -72,6 +82,9 @@ def main() -> int:
         return 0
     last: dict[str, float] = {}
     dead = unclear = 0
+    for path in missing_repo_files():
+        dead += 1
+        print(f"DEAD docs/engine/sources.mjs: {path} (no such file in the repository)")
     for url, where in urls.items():
         host = urlsplit(url).netloc
         for method in ("HEAD", "GET"):                    # some hosts refuse HEAD; a GET settles it
