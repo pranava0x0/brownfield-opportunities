@@ -1,0 +1,122 @@
+// Run: node --test tests/node/
+// The files in docs/a, read the way the browser reads them. They are built, not
+// committed: run `node build/atlas.mjs` first (scripts/check.sh does).
+import test from "node:test";
+import assert from "node:assert/strict";
+import {spawnSync} from "node:child_process";
+import fs from "node:fs";
+import {fileURLToPath} from "node:url";
+import zlib from "node:zlib";
+import {rankUse, evaluate, TOP_N, WEIGHTINGS, tieOrder} from "../../docs/engine/engine.mjs";
+import {activeUses} from "../../docs/engine/uses.mjs";
+import {decode, encode, toSites, shardOf} from "../../docs/engine/columns.mjs";
+import {FAR} from "../../docs/engine/engine.mjs";
+
+const A = new URL("../../docs/a/", import.meta.url);
+const json = f => JSON.parse(fs.readFileSync(new URL(f, A), "utf8"));
+const bin = f => new Uint8Array(zlib.gunzipSync(fs.readFileSync(new URL(f, A))));
+const m = json("manifest.json"), index = json("index.json"), n = m.sites;
+const sites = toSites({...decode(bin("geo.bin"), m.geo.columns, n), ...decode(bin("facts.bin"), m.facts.columns, n)}, n);
+const uses = activeUses(f => (m.coverage[f] || 0) > 0 || m.geo.columns.some(c => c.name === f));
+const ranks = Object.fromEntries(m.uses.map(u => [u.key, json(`rank/${u.key}.json`)]));
+
+test("atlas CLI rejects invalid input instead of exiting without checking", () => {
+  const cli = fileURLToPath(new URL("../../build/atlas.mjs", import.meta.url));
+  const result = spawnSync(process.execPath, [cli, "--check"], {
+    encoding: "utf8",
+    env: {...process.env, ATLAS_DATA_DIR: cli},
+  });
+  assert.ifError(result.error);
+  assert.equal(result.signal, null);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /sites\.json/);
+});
+
+test("columns: every kind survives a round trip, and none-in-range stays apart from not-on-record", () => {
+  const rows = [{x_mi: 0.4, y_kv: 34.5, z_mw: 12, pop10: 7e6, lat: 64.12345, r: 1.5, ok: true, st: "OH"},
+    {x_mi: FAR, y_kv: 0, z_mw: 0, pop10: 0, lat: -14.3, r: 0, ok: false, st: "PA"},
+    {x_mi: null, y_kv: null, z_mw: null, pop10: null, lat: null, r: null, ok: null, st: null}];
+  const cols = [["x_mi", "d10"], ["y_kv", "n10"], ["z_mw", "u16"], ["pop10", "u32"], ["lat", "i32"], ["r", "f32"], ["ok", "b8"]].map(([name, kind]) => ({name, kind}));
+  const e = encode(rows, [...cols, {name: "st", kind: "e8", values: ["OH", "PA"]}]);
+  assert.deepEqual(toSites(decode(e.bytes, e.columns, 3), 3).map(({i, ...s}) => s), rows);
+});
+
+test("every site has an index row, a unique id and a detail record that agrees with its columns", () => {
+  assert.ok(n > 40000);
+  for (const k of ["id", "n", "c"]) assert.equal(index[k].length, n);
+  assert.equal(new Set(index.id).size, n);
+  for (let i = 0; i < n; i += 997) {
+    const rec = json(`detail/${shardOf(index.id[i])}.json`)[index.id[i]];
+    assert.ok(rec, index.id[i]);
+    for (const c of [...m.geo.columns, ...m.facts.columns]) {
+      const v = sites[i][c.name];
+      assert.deepEqual(rec[c.name] || rec[c.name] === 0 ? rec[c.name] : null, v === false ? null : v, `${index.id[i]} ${c.name}`);   // the record may leave a "no" out
+    }
+  }
+});
+
+test("the published funnel accounts for sites ruled out at each gate", () => {
+  for (const [key, r] of Object.entries(ranks)) {
+    const c = r.counts;
+    assert.equal(c.fit + c.open + c.out, c.scope, key);
+    let left = c.scope;
+    for (const g of r.funnel.slice(1)) {
+      left -= g.failed;
+      assert.equal(g.left, left, `${key}/${g.id}`);
+    }
+    assert.equal(left, c.fit + c.open, key);
+  }
+});
+
+test("at-least never exceeds at-most, and listed sites were not ruled out", () => {
+  for (const [key, r] of Object.entries(ranks)) {
+    const verdict = bin(`rank/${key}.bin`);
+    assert.equal(verdict.length, n);
+    for (const x of r.fit) { x.w.forEach((w, q) => assert.ok(w <= x.h[q], `${key} ${x.id}`)); assert.equal(verdict[x.i] & 3, 1); }
+    for (const x of r.open) assert.equal(verdict[x.i] & 3, 2, `${key} ${x.id}`);
+  }
+});
+
+test("downloaded columns, rankings and site details agree on every national top 50", () => {
+  assert.equal(uses.length, m.uses.length);
+  assert.deepEqual([m.engine.weightings, m.engine.top_n], [WEIGHTINGS, TOP_N]);
+  const tiebreak = tieOrder;      // the same order the build and the browser worker use
+  for (const use of uses) {
+    const key = use.key, want = ranks[key];
+    const got = rankUse(sites, use, {tiebreak});
+    const top = want.fit.slice(0, want.mainN);
+    const score = want.topN.indexOf(want.mainN);
+    assert.equal(top.length, Math.min(want.mainN, want.counts.fit), key);
+    assert.equal(new Set(top.map(x => x.id)).size, top.length, key);
+    assert.deepEqual(got.counts, want.counts, key);
+    assert.deepEqual(got.fit.slice(0, top.length).map(x => [index.id[x.i], x.rank]), top.map(x => [x.id, x.r]), key);
+    for (const row of top) {
+      const detail = json(`detail/${shardOf(row.id)}.json`)[row.id];
+      assert.equal(evaluate(detail, use).verdict, "fit", `${key}/${row.id}`);
+      assert.deepEqual(detail.st[key], [row.r, row.t, row.w[score], row.h[score]], `${key}/${row.id}`);
+    }
+    for (const row of want.open) {
+      const facts = evaluate(sites[row.i], use).gates.filter(g => g.status === "unknown").map(g => g.missing);
+      assert.equal(row.q, facts.join(", "), `${key}/${row.id}`);
+    }
+  }
+});
+
+test("published verdicts honor DOE conservation designations and use-specific preclusions", () => {
+  const DATA = new URL("../../docs/data/", import.meta.url);
+  const TYPE = {nuclear: "smr", dc: "data_center", edge: "data_center"};
+  const parcels = new Map();
+  for (const f of fs.readdirSync(DATA).filter(f => f.endsWith("-e2e.json"))) {
+    for (const p of JSON.parse(fs.readFileSync(new URL(f, DATA), "utf8")).parcels) parcels.set(`DOE-${p.id}`, p);
+  }
+  for (const key of Object.keys(ranks)) {
+    if (key === "park") continue;
+    const verdict = bin(`rank/${key}.bin`);
+    index.id.forEach((id, i) => {
+      const p = parcels.get(id);
+      if (p && (p.kind === "conservation" || p.facility_fit?.some(c => c.type === TYPE[key] && c.fit === "precluded"))) {
+        assert.equal(verdict[i] & 3, 3, `${key}/${id}`);
+      }
+    });
+  }
+});

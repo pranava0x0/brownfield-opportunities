@@ -21,7 +21,7 @@ self-supply while it waits."
   early 2026 — 30% of all planned DC builds.** Texas leads (20.6 GW), then New Mexico (9.2),
   Pennsylvania (7.5), Utah (6.0). Gas dominates; solar+BESS co-location is the fast follower.
   Source: [pv-magazine 2026-08-06](https://www.pv-magazine.com/2026/08/06/) via Christian Breyer;
-  bookmarked with Xiao Wang's caveat that the "56 GW solar+storage" framing is mostly BTM gas.
+  posted with Xiao Wang's caveat that the "56 GW solar+storage" framing is mostly BTM gas.
 - **xAI ("SpaceXAI") Memphis/Southaven** runs the marquee BTM story: "world's largest grid-connected
   battery pack" claim (Aug 21 post) *plus* TVA approving +100 MW of grid supply — explicitly traded
   against 100 MW of on-site gas generators (Fred Stafford, Aug 21).
@@ -96,7 +96,7 @@ Attachment X / ERCOT Batch Zero" framing conflated three different things):
 - **Indiana**: HB 1210 enacted (1% revenue-sharing folded in from HB 1333); Indianapolis
   City-County Council passed a non-binding pause resolution to May 2027. Latitude Media covers the
   $5B DC backlash + bill spikes there.
-- **Jigar Shah's framing** (bookmarked, Aug 22): "the mechanics of doubling the electricity rates is
+- **Jigar Shah's framing** (Aug 22): "the mechanics of doubling the electricity rates is
   not hard. But it doesn't actually change the way the system operates" — i.e., tariffs are
   politically necessary but not sufficient; Open Circuit's recent arc ("The new reality for data
   centers: no easy answers", "A reckoning for the electro-bros") is all affordability.
@@ -110,7 +110,7 @@ audit. Spec 09 updated.
 
 ## T4 — The land-use backlash gives brownfields a marketing tailwind
 
-- Rep. Tom Tiffany (WI, Aug 20, bookmarked): a data-center plan "would destroy AT LEAST 100,000
+- Rep. Tom Tiffany (WI, Aug 20): a data-center plan "would destroy AT LEAST 100,000
   acres of Wisconsin land… you get a data center AND thousands of acres of solar panels in your
   backyard" — farmland preservation is now an anti-DC (and anti-renewables) rallying point.
 - Volts' "Making sense of the data center backlash" (Jul 2026, w/ Energy Empire) tallies
@@ -177,7 +177,7 @@ can slip **in both directions** (early retirement < 202(c) extension < DC-driven
   [DOE](https://www.energy.gov/articles/doe-announces-site-selection-ai-data-center-and-energy-infrastructure-development-federal) ·
   [ANS Jul 2026](https://www.ans.org/news/2026-07-31/article-8261/privatesector-data-center-plans-advance-for-paducah-and-savannah-river-sites/)
   ⚠ corrects PR: federal-clean-energy.json's Paducah/SRS/Portsmouth stages + partners updated.
-- **NEPA speed is now a competitive variable**: Heatmap scoop (Jae Holzman, Aug 21, bookmarked) —
+- **NEPA speed is now a competitive variable**: Heatmap scoop (Jae Holzman, Aug 21) —
   the administration claims it will finish the **entire federal environmental review for the
   biggest US gas project — the OpenAI–Nvidia data center in Ohio — in seven months**. Whatever the
   merits, precedent pace matters to Spec 01's NEPA-precedent engine.
@@ -193,17 +193,17 @@ can slip **in both directions** (early retirement < 202(c) extension < DC-driven
   [Federal Register NOI](https://www.federalregister.gov/documents/2026/05/12/2026-09425/lewis-ridge-pumped-storage-llc-notice-of-intent-to-prepare-an-environmental-impact-statement-for-the) ·
   [RenewableEnergyWorld](https://www.renewableenergyworld.com/energy-business/policy-and-regulation/475-million-award-for-energy-on-mine-lands-includes-lewis-ridge-coal-to-pumped-storage/)
 
-## T7 — Microreactors & tooling odds-and-ends from the bookmark pile
+## T7 — Microreactors & tooling odds-and-ends from the same week
 
 - **Aalo Atomics** (Matt Loszak) is actively posting nuclear-history threads — Aalo's Pod/XMR at
   INL is already in our fleet file; the vendor-content cadence supports the demand-ladder spec.
-- **Kyle Walker's Texas parcel work** (Aug 21–22, bookmarked): mapped **14.3M Texas parcel records
+- **Kyle Walker's Texas parcel work** (Aug 21–22): mapped **14.3M Texas parcel records
   (13.5M unique shapes, owner info) from a 7 GB geodatabase to a public interactive map**, with a
   how-to at [walker-data.com/posts/millions-of-parcels](https://walker-data.com/posts/millions-of-parcels/).
   This implies a *bulk-download* path for TX cadastral data (TxGIO stratmap land-parcels GDB) that
   bypasses the token-walled ArcGIS Query endpoint that blocked our `parcel-owner` TX row —
   worth a probe next parcel round (bulk file → local `PolygonIndex`, same as county TopoJSON).
-- a16z charts (bookmarked): agentic token usage passed human-initiated tokens (Feb 2026), frontier
+- a16z charts: agentic token usage passed human-initiated tokens (Feb 2026), frontier
   firms pulling away — the demand side of the DC boom keeps compounding.
 - Satya Nadella (Aug 21): first production **NVIDIA Vera Rubin** racks landing at Microsoft DCs —
   the hardware cadence that drives ≥1 GW campus power asks.

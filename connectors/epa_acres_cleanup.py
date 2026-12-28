@@ -2,8 +2,10 @@
 
 Two data sources joined onto existing ACRES brownfield records:
 
-1. **ACRES Cleanups FeatureServer** — CA_Status (Completed / In Progress /
-   Not Started), Cleanup_Completion_Date, Cleanup_Type per PROPERTY_ID.
+1. **ACRES Cleanups FeatureServer** — cooperative-agreement CA_Status
+   (Open / Closed), Cleanup_Completion_Date and CA_Type per PROPERTY_ID.
+   Agreement status does not describe remediation progress. The separate
+   cleanup completion date records completed physical cleanup activities.
    Only ~110 records publicly available (October 2021 snapshot); sparse but
    authoritative for the sites it covers.
 
@@ -15,8 +17,9 @@ Two data sources joined onto existing ACRES brownfield records:
 
 Output: docs/data/acres-cleanup.json as an enrichment payload with records
 carrying `{id, cleanup_status, cleanup_complete_date, grant_total_usd,
-grant_count, grant_types}`. Frontend lazy-loads via
-ensureAcresCleanupLoaded() and merges onto sitesById by id.
+grant_count, grant_types}`. The legacy field name `cleanup_status` holds
+cooperative-agreement status; consumers must keep it separate from cleanup
+completion and readiness for reuse. The atlas joins this payload by site id.
 
 run_order = 200 — must run after epa-acres produces epa-acres.json so we
 can read the PROPERTY_ID → id mapping.
@@ -140,6 +143,7 @@ class EpaAcresCleanup(Connector):
                 pid = str(attrs.get("Property_ID") or attrs.get("PROPERTY_ID") or "").strip()
                 if not pid:
                     continue
+                # Preserve the legacy output key, but CA_Status belongs to the grant.
                 status_raw = (attrs.get("CA_Status") or attrs.get("CA_STATUS") or "").strip()
                 status = status_raw if status_raw else None
                 records[pid] = {

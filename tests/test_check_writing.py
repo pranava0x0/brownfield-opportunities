@@ -11,8 +11,8 @@ Two jobs here, and the second matters more than the first:
      ALLOW_PHRASES, comment/code stripping, and the slogan heuristic — get
      more coverage than the matching paths.
 
-`test_repo_copy_has_no_banned_language` is the ongoing regression guard: it
-keeps the shipped copy clean once it has been cleaned.
+The shipped copy itself is scanned by `python3 scripts/check_writing.py`, a step in
+scripts/check.sh and in CI.
 """
 from __future__ import annotations
 
@@ -170,18 +170,6 @@ def test_line_numbers_survive_comment_stripping():
 
 
 # --- the ongoing guard ------------------------------------------------------
-
-def test_repo_copy_has_no_banned_language():
-    """The shipped copy stays clean. If this goes red, either fix the copy
-    or — if the phrase is genuinely required — add it to ALLOW_PHRASES with
-    a reason."""
-    banned = []
-    for path in cw.collect_copy_files():
-        for hit in cw.scan_file(path, cw.BANNED):
-            banned.append(f"{hit.source}:{hit.line_no} {hit.matched!r} "
-                          f"({hit.rule.id})")
-    assert not banned, "banned language in user-visible copy:\n" + "\n".join(banned)
-
 
 def test_copy_globs_all_resolve():
     """A glob that matches nothing silently stops guarding its files."""

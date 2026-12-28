@@ -56,6 +56,7 @@ from typing import Any
 import requests
 
 from connectors.base import Connector
+from connectors.owner_privacy import publishable_owner
 
 log = logging.getLogger("connector.parcel_owner")
 
@@ -481,7 +482,7 @@ class ParcelOwner(Connector):
                 continue
             rec: dict[str, Any] = {"id": sid, "program": s.get("program")}
             if res.get("owner"):
-                rec["current_owner"] = res["owner"]
+                rec["current_owner"] = publishable_owner(res["owner"])   # a person's name is withheld
                 hits += 1
             if res.get("parcel_acreage") is not None:
                 rec["parcel_acreage"] = res["parcel_acreage"]

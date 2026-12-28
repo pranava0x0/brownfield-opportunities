@@ -10,11 +10,11 @@ NOT a ``SiteRecord`` set, so it stays out of ``schema.py`` and ``refresh.py``.
 Provenance — every row is carried forward from one of two sibling projects,
 both of which cite primary sources per row:
 
-  1. Microreactor Opportunity Map  (~/Projects/microreactors)
+  1. Microreactor Opportunity Map
      - ``data/vendors.json``        3 ANPI vendors, deep spec detail
      - ``data/opportunities.json``  14 opportunity rows across 3 tracks
      - ``data/sectors.json``        8 sectors of annual-average load bands
-  2. Deployment Core               (~/Projects/Nuclear Deployment)
+  2. Deployment Core
      - ``app/data.ts`` ``raceEntrants``  11 companies in the Microreactor lane
      - ``app/data.ts`` ``projects``      microreactor / test-reactor projects
      - ``app/data.ts`` ``capacityBands`` the six evidence bands used here

@@ -115,7 +115,7 @@ AF_RFLP_NO_PROPOSAL = {
 }
 
 # Supply river mean annual flow (cfs) at the validated USGS gauge, per
-# NWIS annual means re-derived 2026-10-31 by scripts/audit_tabs.py (mean of every annual mean on record: Tanana 62 yr, Ocmulgee at Macon 98 yr, Nisqually 68 yr).
+# NWIS annual means re-derived 2026-10-31 (mean of every annual mean on record: Tanana 62 yr, Ocmulgee at Macon 98 yr, Nisqually 68 yr).
 # Earlier values were hand-entered from ap1000-water-validation.md (2026-06-25). None marks a
 # groundwater or reservoir supply with no river flow to compare: Fort Hood
 # (Belton Lake firm yield), JBMDL (Kirkwood-Cohansey aquifer), Edwards and

@@ -397,8 +397,29 @@ class SiteRecord(BaseModel):
         default=None,
         description="Compact name, GEOID, and category records for containing AIANNHA areas.",
     )
+    county_fips: Optional[str] = Field(default=None, description="5-digit FIPS of the county containing the site point.")
+    county_mfg_jobs: Optional[int] = Field(default=None, description="QCEW private manufacturing jobs in the county.")
+    county_mfg_wage: Optional[int] = Field(default=None, description="QCEW average annual pay, private manufacturing, USD.")
+    county_mfg_share: Optional[float] = Field(default=None, description="Manufacturing share of private jobs, 0-1.")
+    county_construction_jobs: Optional[int] = Field(default=None, description="QCEW private construction jobs in the county.")
+    county_utilities_jobs: Optional[int] = Field(default=None, description="QCEW private utilities jobs in the county.")
+    county_jobs_total: Optional[int] = Field(default=None, description="QCEW private jobs, all industries.")
+    county_chem_jobs: Optional[int] = Field(default=None, description="QCEW private jobs in the county, NAICS 325 (chemicals). Absent when BLS suppresses the cell.")
+    county_metal_jobs: Optional[int] = Field(default=None, description="QCEW private jobs in the county, NAICS 331 (primary metals). Absent when BLS suppresses the cell.")
+    county_fabmetal_jobs: Optional[int] = Field(default=None, description="QCEW private jobs in the county, NAICS 332 (fabricated metal products). Absent when BLS suppresses the cell.")
+    county_machinery_jobs: Optional[int] = Field(default=None, description="QCEW private jobs in the county, NAICS 333 (machinery). Absent when BLS suppresses the cell.")
+    county_electronics_jobs: Optional[int] = Field(default=None, description="QCEW private jobs in the county, NAICS 334 (computers and electronics). Absent when BLS suppresses the cell.")
+    county_electrical_jobs: Optional[int] = Field(default=None, description="QCEW private jobs in the county, NAICS 335 (electrical equipment). Absent when BLS suppresses the cell.")
+    county_transport_equip_jobs: Optional[int] = Field(default=None, description="QCEW private jobs in the county, NAICS 336 (transportation equipment). Absent when BLS suppresses the cell.")
+    county_warehouse_jobs: Optional[int] = Field(default=None, description="QCEW private jobs in the county, NAICS 493 (warehousing and storage). Absent when BLS suppresses the cell.")
+    county_truck_jobs: Optional[int] = Field(default=None, description="QCEW private jobs in the county, NAICS 484 (truck transportation). Absent when BLS suppresses the cell.")
+    county_datacenter_jobs: Optional[int] = Field(default=None, description="QCEW private jobs in the county, NAICS 518 (data processing and hosting). Absent when BLS suppresses the cell.")
+    county_unemployment_rate: Optional[float] = Field(default=None, description="LAUS annual average unemployment rate, percent.")
+    industrial_cents_kwh: Optional[float] = Field(default=None, description="EIA state average industrial retail price, cents/kWh.")
+    commercial_cents_kwh: Optional[float] = Field(default=None, description="EIA state average commercial retail price, cents/kWh.")
+    power_price_year: Optional[int] = Field(default=None, description="Data year of the EIA state price.")
     county_labor_force: Optional[int] = Field(
-        default=None, description="ACS 5-Year county civilian labor force estimate."
+        default=None, description="County civilian labor force (ACS 5-Year or LAUS annual average)."
     )
     county_construction_employment: Optional[int] = Field(
         default=None, description="ACS 5-Year county construction-industry employment estimate."
@@ -628,11 +649,13 @@ class SiteRecord(BaseModel):
     # Only populated for brownfield (ACRES) records; null for other programs.
     cleanup_status: Optional[str] = Field(
         default=None,
-        description="ACRES cleanup activity status: 'Completed', 'In Progress', or 'Not Started'.",
+        description="Legacy field for ACRES cooperative-agreement CA_Status (Open or Closed); "
+                    "not a measure of cleanup progress or readiness for reuse.",
     )
     cleanup_complete_date: Optional[str] = Field(
         default=None,
-        description="ISO date (YYYY-MM-DD) when cleanup was marked Completed.",
+        description="ISO date (YYYY-MM-DD) reported for completion of physical cleanup activities; "
+                    "separate from cooperative-agreement status and readiness for reuse.",
     )
     grant_total_usd: Optional[int] = Field(
         default=None,
@@ -645,6 +668,122 @@ class SiteRecord(BaseModel):
     grant_types: Optional[list[str]] = Field(
         default=None,
         description="Unique grant types awarded: Assessment, Cleanup, RLF, etc.",
+    )
+
+    # Written by build/join.mjs. Distances are absent beyond each layer's search
+    # radius (100 mi for lines, 300 mi for hubs).
+    rail_net_mi: Optional[float] = Field(
+        default=None, description="Miles to the nearest US rail line in use, any owner (FRA rail network)."
+    )
+    rail_owner: Optional[str] = Field(
+        default=None, description="Reporting mark of that line's first-listed owner."
+    )
+    class1_rail_mi: Optional[float] = Field(
+        default=None, description="Miles to the nearest line a Class I railroad owns or has trackage rights on."
+    )
+    class1_rail_owner: Optional[str] = Field(
+        default=None, description="BNSF, UP, CSXT, NS, CN or CPKC: the Class I railroad on that line."
+    )
+    intermodal_mi: Optional[float] = Field(
+        default=None, description="Miles to the nearest rail-truck intermodal terminal (BTS)."
+    )
+    intermodal_name: Optional[str] = Field(
+        default=None, description="That terminal's name, city and state."
+    )
+    interstate_mi: Optional[float] = Field(
+        default=None, description="Miles to the nearest Interstate roadway (FHWA National Highway System); not to an interchange."
+    )
+    cargo_airport_mi: Optional[float] = Field(
+        default=None, description="Miles to the nearest FAA cargo service airport (over 100 million lb all-cargo landed weight)."
+    )
+    cargo_airport_name: Optional[str] = Field(
+        default=None, description="That airport's name and FAA identifier."
+    )
+    ix_mi: Optional[float] = Field(
+        default=None, description="Miles to the nearest internet exchange. Source points are metro-level, so good to about 10 miles."
+    )
+    ix_name: Optional[str] = Field(
+        default=None, description="That exchange's name."
+    )
+    ix_net_count: Optional[int] = Field(
+        default=None, description="Networks participating at that exchange."
+    )
+    in_protected_area: Optional[bool] = Field(
+        default=None, description="Site point is inside a PAD-US unit with GAP status 1 or 2. Absent when not checked."
+    )
+    protected_area_name: Optional[str] = Field(
+        default=None, description="Name of that unit."
+    )
+    protected_area_manager: Optional[str] = Field(
+        default=None, description="Agency or body managing that unit."
+    )
+    dock_mi: Optional[float] = Field(
+        default=None, description="Miles to the nearest dock that moves freight (USACE dock records). Most are barge docks."
+    )
+    dock_name: Optional[str] = Field(
+        default=None, description="That dock's name."
+    )
+    dock_port: Optional[str] = Field(
+        default=None, description="Port the dock record names, when it names one."
+    )
+    dock_depth_ft: Optional[float] = Field(
+        default=None, description="Deepest berth recorded at that dock, feet; absent when not surveyed."
+    )
+    water_body_mi: Optional[float] = Field(
+        default=None, description="Miles to the nearest lake of 10 sq km or more, mapped wide river or tidal water; absent beyond 50 miles."
+    )
+    water_body_name: Optional[str] = Field(default=None, description="Its name, where the source gives one.")
+    water_body_kind: Optional[str] = Field(default=None, description="lake, reservoir, river, canal or coast.")
+    water_body_sqkm: Optional[float] = Field(default=None, description="Area of the matched polygon, sq km.")
+    fresh_water_mi: Optional[float] = Field(
+        default=None, description="The same distance with tidal water left out."
+    )
+    fresh_water_name: Optional[str] = Field(default=None, description="Its name, where the source gives one.")
+    fresh_water_kind: Optional[str] = Field(default=None, description="lake, reservoir, river or canal.")
+    # Land cover and buildings inside the site's footprint (scripts/build_land_cover.py).
+    frame: Optional[str] = Field(default=None, description="What was measured: 'boundary' (the agency's polygon) or 'circle' (an equal-area circle around the point).")
+    frame_acres: Optional[float] = Field(default=None, ge=0, description="Area of that footprint, acres.")
+    developed_share: Optional[float] = Field(default=None, ge=0, le=1, description="Share of 30 m pixels classed low, medium or high intensity developed.")
+    developed_open_space_share: Optional[float] = Field(default=None, ge=0, le=1, description="Share classed developed open space (lawns, parks, road margins).")
+    water_wetland_share: Optional[float] = Field(default=None, ge=0, le=1, description="Share classed open water, ice or wetland.")
+    forest_share: Optional[float] = Field(default=None, ge=0, le=1, description="Share classed forest.")
+    open_share: Optional[float] = Field(default=None, ge=0, le=1, description="Share not built, water or wetland.")
+    open_acres: Optional[float] = Field(default=None, ge=0, description="frame_acres times open_share.")
+    land_cover_year: Optional[int] = Field(default=None, description="Year of the land-cover layer.")
+    structures: Optional[int] = Field(default=None, ge=0, description="Buildings that touch the footprint (USA Structures).")
+    residential_structures: Optional[int] = Field(default=None, ge=0, description="Of those, buildings classed residential.")
+    built_footprint_share: Optional[float] = Field(default=None, ge=0, le=1, description="Roof area over footprint area.")
+    low_flow_gage_id: Optional[str] = Field(default=None, description="USGS id of the site's nearest streamgage.")
+    low_flow_cfs: Optional[float] = Field(
+        default=None, description="Published 7Q10 low flow at that gage, cfs. Absent means unpublished, never zero."
+    )
+    low_flow_stat: Optional[str] = Field(default=None, description="The statistic, normally 7Q10.")
+    water_100cfs_gage_id: Optional[str] = Field(default=None, description="USGS id of the nearest gage with mean flow of 100 cfs or more.")
+    water_100cfs_low_flow_cfs: Optional[float] = Field(default=None, description="Published 7Q10 low flow at that gage, cfs.")
+    deep_dock_mi: Optional[float] = Field(
+        default=None, description="Miles to the nearest freight dock recorded at 30 ft deep or more."
+    )
+    deep_dock_name: Optional[str] = Field(default=None, description="That dock's name.")
+    deep_dock_depth_ft: Optional[float] = Field(
+        default=None, description="Deepest berth recorded at that dock, feet."
+    )
+    dock_count_5mi: Optional[int] = Field(
+        default=None, description="Freight docks within 5 miles. Absent when none is within 100 miles."
+    )
+    pop_center_mi: Optional[float] = Field(
+        default=None, description="Miles to the nearest incorporated place of 25,000 or more residents."
+    )
+    pop_center_name: Optional[str] = Field(
+        default=None, description="That place's name and state."
+    )
+    pop_center_pop: Optional[int] = Field(
+        default=None, description="That place's 2024 population estimate."
+    )
+    pop_10mi: Optional[int] = Field(
+        default=None, description="2020 residents of block groups whose population center is within 10 miles."
+    )
+    pop_density_sqmi: Optional[float] = Field(
+        default=None, description="pop_10mi divided by the area of the 10-mile circle."
     )
 
     # AI-generated plain-English site summary (Claude Haiku). Populated by
@@ -680,6 +819,14 @@ class Payload(BaseModel):
     # Set on the combined sites.json: lists per-program counts so the frontend
     # can render a source filter without scanning the full record list.
     programs: Optional[dict[str, int]] = None
+
+
+class OverlayFacts(SiteRecord):
+    """One site outside the brownfield inventory in docs/data/overlay-facts.json:
+    a coal plant, closed industrial plant, military base, nuclear site or DOE land unit.
+    Same field names as the site inventory, so one loader reads both."""
+
+    program: Literal["coal", "industry", "military", "nuclear", "doe"]
 
 
 class CoalConversionAsset(BaseModel):
@@ -954,7 +1101,7 @@ class Port(BaseModel):
         description="2-letter state/territory code parsed from the port name "
                     "(e.g. 'Honolulu, O'ahu, HI' -> 'HI'). Used only to remap "
                     "AK/HI/PR/VI ports into the map's cartographic insets — "
-                    "see applyInsetRemap() in app.js.",
+                    "the old map moved Alaska and Hawaii into insets.",
     )
     lat: float
     lon: float
@@ -1300,7 +1447,7 @@ class LocalRecordsPayload(BaseModel):
 # mineral processing. Researched by Haiku agents, re-read by Sonnet agents,
 # quote re-fetched by code. An overlay, not a SiteRecord set: the browser and
 # scripts/screen.js compute each site's distance to the nearest plant of a
-# sector from current coordinates (screens.js stampManufacturing), so no
+# sector from current coordinates (`cargo`, `plant` layers in build/layers.mjs), so no
 # per-site join file exists to go stale.
 
 MFG_SECTORS = ("robotics", "turbine", "transformer", "minerals")

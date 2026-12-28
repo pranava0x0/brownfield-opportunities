@@ -44,6 +44,7 @@ DATA = ROOT / "docs" / "data"
 sys.path.insert(0, str(ROOT))
 
 from connectors.county_lookup import CountyIndex  # noqa: E402
+from connectors.owner_privacy import publishable_fuds_owner, publishable_owner  # noqa: E402
 from connectors.spatial import PolygonIndex, haversine_mi  # noqa: E402
 
 # --------------------------------------------------------------------------
@@ -76,6 +77,19 @@ ENRICHMENT_FILES = [
     "port-proximity.json",
     "water-proximity.json",
     "nickel-anchor-proximity.json",
+    "rail-network.json",
+    "freight-access.json",
+    "port-access.json",
+    "water-bodies.json",
+    "low-flow.json",
+    "overlay-substations.json",
+    "overlay-flood.json",
+    "land-cover.json",
+    "internet-exchange.json",
+    "protected-land.json",
+    "population.json",
+    "county-workforce.json",
+    "power-price.json",
 ]
 
 # Overlay files: NOT SiteRecords, own shapes, validated separately.
@@ -104,6 +118,7 @@ OVERLAY_FILES = [
     "site-research.json",
     "local-records.json",
     "local-news.json",
+    "overlay-facts.json",
 ]
 
 STATES = set(
@@ -142,12 +157,21 @@ DISTANCE_FIELDS = [
     "transmission_115kv_mi",
     "transmission_230kv_mi",
     "transmission_unknown_kv_mi",
+    "rail_net_mi",
+    "class1_rail_mi",
+    "interstate_mi",
+    "dock_mi",
+    "deep_dock_mi",
 ]
 # Distance fields with their own (smaller) search radius, set by their own
 # connector rather than infra-proximity.
 RADIUS_CAPPED_FIELDS = {
     "retired_plant_mi": 5.0,
     "planned_retirement_mi": 5.0,
+    "intermodal_mi": 300.0,
+    "cargo_airport_mi": 300.0,
+    "ix_mi": 300.0,
+    "pop_center_mi": 300.0,
 }
 
 # Continental US plus the territory boxes we legitimately carry.
@@ -262,6 +286,7 @@ class Corpus:
     def __init__(self) -> None:
         self.raw: dict[str, dict] = {}
         self.sites: dict[str, list[dict]] = {}  # filename -> records
+        self.overlay_rows: dict[str, list[dict]] = {}  # filename -> `overlay_sites`
         self.universe: dict[str, dict] = {}  # id -> program-file record
         self.id_program: dict[str, str] = {}
         self.merged: dict[str, dict] = {}  # id -> program record + enrichments
@@ -275,6 +300,8 @@ class Corpus:
             payload = json.loads(path.read_text())
             self.raw[fname] = payload
             self.sites[fname] = _records_of(payload)
+            if fname in ENRICHMENT_FILES:
+                self.overlay_rows[fname] = _overlay_rows_of(payload)
 
         for program, fname in PROGRAM_FILES.items():
             for rec in self.sites.get(fname, []):
@@ -285,7 +312,7 @@ class Corpus:
                 self.id_program[sid] = rec.get("program", program)
 
         # Merged view = what the browser actually ends up holding. Every
-        # `ensure*Loaded()` join in app.js is FILL-IF-EMPTY: it never
+        # join in `loadRaw()` (build/corpus.mjs) is FILL-IF-EMPTY: it never
         # overwrites a value the program file already supplied. Modelling
         # that faithfully matters — epa-redev ships an 11M-acre value for a
         # site whose NPL acreage is 1,357, and the only reason users never
@@ -325,6 +352,18 @@ class Corpus:
         if self._counties is None:
             self._counties = CountyIndex.from_path(DATA / "us-counties-topo.json")
         return self._counties
+
+
+# Atlas programs outside the four inventories; their rows have no SiteRecord program.
+OVERLAY_PROGRAMS = {None, "coal", "industry", "military", "nuclear", "doe"}
+
+
+def _overlay_rows_of(payload: Any) -> list[dict]:
+    return (payload.get("overlay_sites") or []) if isinstance(payload, dict) else []
+
+
+def _all_rows(c: "Corpus", fname: str) -> list[dict]:
+    return c.sites.get(fname, []) + c.overlay_rows.get(fname, [])
 
 
 def _records_of(payload: Any) -> list[dict]:
@@ -407,10 +446,14 @@ def c_schema(c: Corpus):
         return
     bad, examples, checked = 0, [], 0
     for fname in list(PROGRAM_FILES.values()) + ENRICHMENT_FILES:
-        for rec in c.sites.get(fname, []):
+        rows = [(rec, rec) for rec in c.sites.get(fname, [])]
+        # An overlay row is checked for field names and types under a stand-in program.
+        rows += [(rec, {**rec, "program": "brownfield"} if rec.get("program") in OVERLAY_PROGRAMS else rec)
+                 for rec in c.overlay_rows.get(fname, [])]
+        for rec, probe in rows:
             checked += 1
             try:
-                SiteRecord.model_validate(rec)
+                SiteRecord.model_validate(probe)
             except Exception as exc:
                 bad += 1
                 if len(examples) < 200:
@@ -427,7 +470,7 @@ def c_schema(c: Corpus):
 def c_id_unique(c: Corpus):
     bad, examples, checked = 0, [], 0
     for fname in list(PROGRAM_FILES.values()) + ENRICHMENT_FILES:
-        seen = Counter(r.get("id") for r in c.sites.get(fname, []))
+        seen = Counter(r.get("id") for r in _all_rows(c, fname))
         checked += sum(seen.values())
         for sid, n in seen.items():
             if n > 1:
@@ -438,23 +481,6 @@ def c_id_unique(c: Corpus):
         "id-unique", "struct", verdict(bad), checked, bad,
         "no duplicate ids within any single file", examples,
     )
-
-
-@check("infra-core-in-sync", "derived")
-def c_infra_core_in_sync(c: Corpus):
-    """docs/data/infra-proximity-core.json must equal what
-    scripts/build_infra_core.py derives from infra-proximity.json today."""
-    sys.path.insert(0, str(ROOT / "scripts"))
-    from build_infra_core import CORE, FULL, core_payload
-    if not CORE.exists():
-        yield Finding("infra-core-in-sync", "derived", "FAIL", 0, 1, "infra-proximity-core.json missing; run scripts/build_infra_core.py")
-        return
-    want = core_payload(json.loads(FULL.read_text()))
-    have = json.loads(CORE.read_text())
-    bad = sum(1 for a, b in zip(want["sites"], have["sites"]) if a != b) + abs(len(want["sites"]) - len(have["sites"]))
-    bad += want["generated_at"] != have.get("generated_at")
-    yield Finding("infra-core-in-sync", "derived", verdict(bad), len(want["sites"]), bad,
-                  "core file matches infra-proximity.json (rerun scripts/build_infra_core.py if not)")
 
 
 @check("id-namespace", "struct")
@@ -495,6 +521,27 @@ def c_program_consistent(c: Corpus):
     yield Finding(
         "program-consistent", "struct", verdict(bad), checked, bad,
         "enrichment `program` agrees with the program file that owns the id", examples,
+    )
+
+
+@check("owner-names", "struct")
+def c_owner_names(c: Corpus):
+    """No file ships a private individual's name as an owner. Examples give the site id, never the name."""
+    bad, examples, checked = 0, [], 0
+    rules = (("parcel-owner.json", publishable_owner), (PROGRAM_FILES["fuds"], publishable_fuds_owner))
+    for fname, rule in rules:
+        for rec in c.sites.get(fname, []):
+            owner = rec.get("current_owner")
+            if not owner:
+                continue
+            checked += 1
+            if rule(owner) != owner:
+                bad += 1
+                if len(examples) < 200:
+                    examples.append(f"{fname}:{rec.get('id')}")
+    yield Finding(
+        "owner-names", "struct", verdict(bad), checked, bad,
+        "an owner name is published only for an organization or a government (connectors/owner_privacy.py)", examples,
     )
 
 
@@ -627,7 +674,7 @@ def c_numeric_ranges(c: Corpus):
     bad, examples, checked = 0, [], 0
     per_field: Counter = Counter()
     for fname in list(PROGRAM_FILES.values()) + ENRICHMENT_FILES:
-        for rec in c.sites.get(fname, []):
+        for rec in _all_rows(c, fname):
             sid = rec.get("id")
             for fld, (lo, hi) in rules.items():
                 val = rec.get(fld)
@@ -1754,6 +1801,7 @@ OVERLAY_SCHEMA_FILES = {
     "streamgages.json": ("Streamgage", "sites"),
     "nickel-anchors.json": ("NickelAnchor", "sites"),
     "manufacturing-facilities.json": ("ManufacturingFacility", "sites"),
+    "overlay-facts.json": ("OverlayFacts", "sites"),
 }
 
 # Curated overlays whose every row must carry the provenance pair

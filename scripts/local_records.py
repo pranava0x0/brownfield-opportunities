@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""County, city and state land-record research for the sites the tabs list.
+"""County, city and state land-record research for the sites that lead each use.
 
 Three roles, and only the first two use a model:
 
@@ -15,7 +15,7 @@ wrote reaches docs/data/local-records.json without passing through `adjudicate`.
 
 Workflow (files live under data/validation/local-records/):
 
-  queue        tab-sites.json -> queue.json + batches/batch-NN.json (4 sites each)
+  queue        tab-sites.json (from `node build/top_sites.mjs`) -> queue.json + batches/batch-NN.json (4 sites each)
   parcels      live parcel-layer re-query for sites in states with a statewide layer
   (agents)     research/<batch>.json  <- Haiku;  verdicts/<batch>.json  <- Sonnet
   stamp        right after a verifier finishes: ledger of fact fingerprints + research dates
@@ -58,7 +58,7 @@ OUTPUT = ROOT / "docs" / "data" / "local-records.json"
 PAGE_CACHE = ROOT / ".cache" / "local-records"
 SHIPPED_STATUSES = ("accepted", "accepted_code_only", "accepted_model_only")
 SOURCE_LABEL = "County, city and state land records for tab sites (researched, verified, adjudicated)"
-USER_AGENT = "Mozilla/5.0 (compatible; BrownfieldOpportunities record check)"
+USER_AGENT = "BrownfieldOpportunities record check"
 REQUEST_DELAY_S = 1.5
 log = logging.getLogger("local_records")
 _last = {"t": 0.0}
@@ -206,9 +206,7 @@ def cmd_queue(args: argparse.Namespace) -> int:
     manifest = json.loads(MANIFEST.read_text())
     sites = manifest["corpus_sites"]
     if args.per_screen:
-        # Sites in the first N rows of a screen, plus those listed beside civilian nuclear sites (unranked).
-        sites = [s for s in sites if (_best_rank(s) or 10**6) <= args.per_screen
-                 or (not args.ranked_only and any(t["tab"] == "civilian" for t in s["tabs"]))]
+        sites = [s for s in sites if (_best_rank(s) or 10**6) <= args.per_screen]
     if args.limit:
         sites = sites[: args.limit]
     for sub in ("batches", "research", "verdicts", "opus"):
@@ -511,8 +509,8 @@ def main() -> int:
     ap.add_argument("--work", default="records", help="records (land records, default) or news (local news and developments).")
     sub = ap.add_subparsers(dest="cmd", required=True)
     q = sub.add_parser("queue"); q.add_argument("--batch-size", type=int, default=4); q.add_argument("--limit", type=int, default=None)
-    q.add_argument("--per-screen", type=int, default=None, help="Only sites in the first N rows of any screen.")
-    q.add_argument("--ranked-only", action="store_true", help="With --per-screen, drop the unranked brownfields listed beside civilian nuclear sites.")
+    q.add_argument("--per-screen", type=int, default=None, help="Only sites ranked N or better in some use.")
+    q.add_argument("--ranked-only", action="store_true", help="Kept for old command lines; every listed site is ranked now.")
     for name in ("parcels", "adjudicate", "apply-opus", "publish", "report"):
         sub.add_parser(name)
     st = sub.add_parser("stamp"); st.add_argument("--force", action="store_true")

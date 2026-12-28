@@ -15,3 +15,6 @@ scratch_logs/
 .venv/
 data/cache-backup-*/
 data/validation/*.log
+
+# Built from docs/data by build/atlas.mjs, in CI and at deploy.
+docs/a/

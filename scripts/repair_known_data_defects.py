@@ -41,6 +41,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from connectors.owner_privacy import publishable_fuds_owner, publishable_owner  # noqa: E402
 from connectors.parcel_owner import ParcelOwner  # noqa: E402
 from connectors.text import collapse_sentinel  # noqa: E402
 
@@ -172,6 +173,46 @@ def repair_non_parcel_ids(changes: list[str], dry: bool) -> None:
             dump("parcel-owner.json", payload)
 
 
+def repair_owner_names(changes: list[str], dry: bool) -> None:
+    """A person's name is not published; see connectors/owner_privacy.py."""
+    payload, _ = load("parcel-owner.json")
+    n = 0
+    for rec in payload.get("sites") or []:
+        safe = publishable_owner(rec.get("current_owner"))
+        if rec.get("current_owner") and safe != rec["current_owner"]:
+            rec["current_owner"] = safe
+            n += 1
+    if n:
+        changes.append(f"parcel-owner.json: {n} owner name(s) of private individuals withheld")
+        if not dry:
+            dump("parcel-owner.json", payload)
+
+    payload, _ = load("dod-fuds.json")
+    n = 0
+    for rec in payload.get("sites") or []:
+        safe = publishable_fuds_owner(rec.get("current_owner"))
+        if rec.get("current_owner") and safe != rec["current_owner"]:
+            rec["current_owner"] = safe
+            n += 1
+    if n:
+        changes.append(f"dod-fuds.json: {n} owner label(s) cut back to their category")
+        if not dry:
+            dump("dod-fuds.json", payload)
+
+    payload, _ = load("evidence-invalidations.json")
+    n = 0
+    for entry in (payload.get("by_id") or {}).values():
+        core = entry.get("restore_core_fields") or {}
+        safe = publishable_fuds_owner(core.get("current_owner"))
+        if core.get("current_owner") and safe != core["current_owner"]:
+            core["current_owner"] = safe
+            n += 1
+    if n:
+        changes.append(f"evidence-invalidations.json: {n} restored owner label(s) cut back to their category")
+        if not dry:
+            dump("evidence-invalidations.json", payload)
+
+
 def mirror_sites_json(changes: list[str], dry: bool) -> None:
     """sites.json must stay a byte-exact mirror of superfund-npl.json."""
     src = (DATA / "superfund-npl.json").read_text()
@@ -196,6 +237,7 @@ def main() -> int:
     repair_infra_sentinels(changes, args.dry_run)
     repair_text_sentinels(changes, args.dry_run)
     repair_non_parcel_ids(changes, args.dry_run)
+    repair_owner_names(changes, args.dry_run)
     # Must run last: it copies the repaired superfund file.
     mirror_sites_json(changes, args.dry_run)
 

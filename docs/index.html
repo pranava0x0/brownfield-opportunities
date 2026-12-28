@@ -1,529 +1,84 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f1f2f4" id="theme-color-meta">
 <meta name="color-scheme" content="light dark">
-<title>Brownfield Opportunities — Superfund, Brownfield, FUDS &amp; BRAC Atlas</title>
-<meta name="description" content="An interactive atlas of every federally-tracked contaminated site in America: ~47,000 EPA Superfund (NPL), ACRES brownfield, DOD FUDS, and BRAC properties — with separate grid, fiber, water, land and logistics evidence for reuse screening.">
-<link rel="preload" href="data/sites.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-      crossorigin="">
-<link rel="stylesheet" href="style.css">
-<!-- Google Analytics 4 (gtag.js) — privacy-friendly + opt-out-aware. ACTIVE.
-     GA_MEASUREMENT_ID below is the live GA4 id; to change accounts edit it in
-     that one spot (set it back to "G-XXXXXXXXXX" to make this a clean no-op).
-     It skips entirely when the browser sends Do-Not-Track, and uses
-     anonymize_ip. Data only flows once this page is deployed to GitHub Pages. -->
+<meta name="theme-color" content="#f3f1ea">
+<title>Brownfield Opportunities: what contaminated and closed industrial land could become</title>
+<meta name="description" content="47,767 U.S. cleanup sites, closed plants and retiring coal plants, checked against the land, power, transport and water needs of 20 new uses. Every threshold and every fact is sourced.">
+<link rel="canonical" href="https://pranava0x0.github.io/brownfield-opportunities/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2316181b'/%3E%3Cpath d='M5 17 12 7l7 10' fill='none' stroke='%233fcf9e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script>
-(function () {
-  var GA_MEASUREMENT_ID = "G-TH38TZ7RM0"; // GA4 "Brownfield Opportunities" web stream (Mint Test account)
-  var dnt = navigator.doNotTrack == "1" || window.doNotTrack == "1" || navigator.msDoNotTrack == "1";
-  var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname); // dev servers and e2e runs send no hits
-  if (GA_MEASUREMENT_ID === "G-XXXXXXXXXX" || !/^G-[A-Z0-9]+$/.test(GA_MEASUREMENT_ID) || dnt || local) return;
-  var s = document.createElement("script");
-  s.async = true;
-  s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_MEASUREMENT_ID;
-  document.head.appendChild(s);
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function () { dataLayer.push(arguments); };
-  gtag("js", new Date());
-  gtag("config", GA_MEASUREMENT_ID, { anonymize_ip: true });
-})();
+  // Theme before first paint, so the page never flashes the wrong one.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<link rel="modulepreload" href="app/main.mjs">
+<link rel="modulepreload" href="app/find.mjs">
+<link rel="modulepreload" href="app/data.mjs">
+<link rel="modulepreload" href="app/ui.mjs">
+<link rel="modulepreload" href="engine/columns.mjs">
+<link rel="modulepreload" href="engine/engine.mjs">
+<link rel="preload" href="a/manifest.json" as="fetch" crossorigin>
+<script type="module" src="app/main.mjs"></script>
+<script>
+  // Visit counts only. Skipped when the browser asks not to be tracked.
+  (function () {
+    var id = "G-TH38TZ7RM0";
+    if (navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl) return;
+    if (location.hostname === "localhost" || location.hostname === "127.0.0.1") return;
+    var s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag("js", new Date()); gtag("config", id, {anonymize_ip: true});
+  })();
 </script>
 </head>
 <body>
-<a href="#main" class="skip-link">Skip to main content</a>
-<header class="topbar" role="banner">
-  <div class="topbar-row topbar-row-brand">
-    <div class="brand">
-      <h1>Brownfield Opportunities</h1>
-      <span id="topbar-refresh" class="topbar-refresh"></span>
-    </div>
-    <nav class="topbar-controls" aria-label="Toolbar">
-      <div class="search-wrap" id="search-wrap">
-        <label class="search">
-          <span class="search-icon" aria-hidden="true">⌕</span>
-          <input id="search" type="search" placeholder="Search sites…" aria-label="Search by name, city, county, or state" title="Search by name, city, county, or state" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-typeahead">
-        </label>
-        <ul id="search-typeahead" class="search-typeahead" role="listbox" aria-label="Matching sites" hidden></ul>
-      </div>
-      <span id="search-count" class="search-count" aria-live="polite"></span>
-      <button id="filters-toggle" class="icon-btn" aria-expanded="false" aria-controls="filters" title="Filters">
-        <span aria-hidden="true">⚙</span><span class="sr-only">Filters</span>
-        <span id="filters-chip" class="chip-count" hidden aria-hidden="true">0</span>
-      </button>
-      <button id="export-csv" class="icon-btn" title="Export visible rows as CSV">
-        <span aria-hidden="true">↓</span><span class="sr-only">Export CSV</span>
-      </button>
-      <button id="theme-toggle" class="icon-btn" title="Toggle dark mode">
-        <span aria-hidden="true" id="theme-icon">☾</span><span class="sr-only">Toggle theme</span>
-      </button>
-    </nav>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#/" aria-label="Brownfield Opportunities, home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="currentColor"/><path d="M5 17 12 7l7 10" fill="none" stroke="var(--paper)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="long">Brownfield Opportunities</span><span class="short">Brownfields</span>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#/" data-nav="find">Find sites</a>
+    <a href="#/method" data-nav="method" class="opt">Method</a>
+  </nav>
+  <div class="search" id="search">
+    <input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="q-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search sites by name or town" aria-label="Search sites by name or town">
+    <ul id="q-list" role="listbox" hidden></ul>
   </div>
-  <div class="topbar-row topbar-row-tabs">
-    <div class="tabs" role="tablist" aria-label="View">
-      <button id="tab-candidates" class="tab active" role="tab" aria-selected="true" aria-controls="view-candidates">Screens</button>
-      <button id="tab-map" class="tab" role="tab" aria-selected="false" aria-controls="view-map">Map</button>
-      <button id="tab-table" class="tab" role="tab" aria-selected="false" aria-controls="view-table">Table</button>
-      <button id="tab-retired" class="tab" role="tab" aria-selected="false" aria-controls="view-retired">Retired industry</button>
-      <button id="tab-coal" class="tab" role="tab" aria-selected="false" aria-controls="view-coal">Coal plants</button>
-      <button id="tab-ap1000" class="tab" role="tab" aria-selected="false" aria-controls="view-ap1000">Nuclear</button>
-      <button id="tab-hanford" class="tab" role="tab" aria-selected="false" aria-controls="view-hanford">DOE Sites</button>
-      <button id="tab-about" class="tab" role="tab" aria-selected="false" aria-controls="view-about">Data &amp; methods</button>
-    </div>
-  </div>
-
+  <button class="iconbtn" id="theme" type="button" aria-label="Switch between light and dark"></button>
 </header>
-
-<div id="filters-backdrop" class="filters-backdrop" hidden aria-hidden="true"></div>
-<div class="app-body">
-<section id="filters" class="filters" hidden aria-label="Filters">
-  <header class="filters-sheet-head" aria-hidden="true">
-    <span class="filters-sheet-handle"></span>
-    <h2 class="filters-sheet-title">Filters</h2>
-    <button id="filters-sheet-close" class="filters-sheet-close" aria-label="Close filters">×</button>
-  </header>
-  <p class="sub filters-meta" id="meta">Loading…</p>
-  <fieldset class="filter filter-program">
-    <legend>Program</legend>
-    <label class="check"><input type="checkbox" id="f-program-superfund" checked> Superfund (NPL)</label>
-    <label class="check"><input type="checkbox" id="f-program-brownfield" checked> Brownfield (ACRES)</label>
-    <label class="check"><input type="checkbox" id="f-program-fuds" checked> FUDS (Defense)</label>
-    <label class="check"><input type="checkbox" id="f-program-brac" checked> BRAC (Bases)</label>
-  </fieldset>
-  <label class="filter">
-    State
-    <select id="f-state" aria-label="State">
-      <option value="">All states</option>
-    </select>
-  </label>
-  <label class="filter">
-    ISO/RTO
-    <select id="f-iso-rto" aria-label="ISO/RTO region">
-      <option value="">Any ISO/RTO</option>
-    </select>
-  </label>
-  <fieldset class="filter filter-program filter-status">
-    <legend>NPL Status</legend>
-    <div id="f-status-checks" class="check-group" role="group" aria-label="NPL status"></div>
-  </fieldset>
-  <label class="filter filter-acreage">
-    Min acreage <span id="f-acreage-val" class="muted-num">0</span>
-    <input id="f-acreage" type="range" min="0" max="6" step="0.1" value="0" list="acreage-ticks" aria-label="Minimum acreage (log scale)">
-    <datalist id="acreage-ticks">
-      <option value="0"></option>
-      <option value="1"></option>
-      <option value="2"></option>
-      <option value="3"></option>
-      <option value="4"></option>
-      <option value="5"></option>
-      <option value="6"></option>
-    </datalist>
-    <span class="acreage-ticks-labels" aria-hidden="true">
-      <span>1</span><span>10</span><span>100</span><span>1k</span><span>10k</span><span>100k</span><span>1M</span>
-    </span>
-  </label>
-  <label class="filter filter-opp-zone">
-    <input id="f-opp-zone" type="checkbox" aria-label="Show only sites inside a Treasury Opportunity Zone">
-    <span>Opportunity Zone only</span>
-  </label>
-  <label class="filter filter-available">
-    <input id="f-available" type="checkbox" aria-label="Show only sites with reported cleanup or transfer status">
-    <span>Cleanup / transfer reported</span>
-  </label>
-  <button id="filters-reset" class="text-btn">Reset</button>
-  <footer class="filters-sheet-actions" aria-hidden="true">
-    <button id="filters-sheet-reset" type="button" class="filters-sheet-btn ghost">Reset</button>
-    <button id="filters-sheet-apply" type="button" class="filters-sheet-btn primary">Done</button>
-  </footer>
-</section>
-
-<main id="main" role="main" tabindex="-1">
-  <section id="view-map" class="view" role="tabpanel" aria-labelledby="tab-map" hidden>
-    <div id="map" aria-label="Map of EPA Superfund, brownfield, FUDS, and BRAC sites"></div>
-  </section>
-
-  <section id="view-table" class="view" role="tabpanel" aria-labelledby="tab-table" hidden>
-    <div class="table-wrap">
-      <table id="sites-table">
-        <thead>
-          <tr>
-            <th data-sort="name">Site</th>
-            <th data-sort="program">Program</th>
-            <th data-sort="state">State</th>
-            <th data-sort="acreage" class="num">Acreage</th>
-            <th data-sort="npl_status">Status</th>
-            <th data-sort="city">City</th>
-            <th data-sort="county">County</th>
-            <th data-sort="transmission_mi" class="num" id="th-dc-score">Grid context</th>
-          </tr>
-        </thead>
-        <tbody><!-- rows injected --></tbody>
-      </table>
+<div class="shell" id="shell">
+  <main class="pane" id="main" tabindex="-1">
+    <div class="skel" style="height:34px;width:70%;margin-top:0"></div>
+    <div class="skel" style="height:18px;width:90%"></div>
+    <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+  </main>
+  <aside class="mapwrap" aria-label="Map of sites">
+    <div id="map"></div>
+    <p class="maphint" id="maphint">Loading the map</p>
+    <ul class="legend" id="legend" hidden></ul>
+    <div class="mapctl" id="mapctl" role="group" aria-label="Map background" hidden>
+      <button type="button" data-base="plain" aria-pressed="true">Map</button>
+      <button type="button" data-base="aerial" aria-pressed="false">Aerial</button>
     </div>
-  </section>
-
-  <section id="view-candidates" class="view active" role="tabpanel" aria-labelledby="tab-candidates">
-    <div class="candidates-header">
-      <div class="cand-filter-group" role="group" aria-label="What are you siting?">
-        <span class="cand-filter-label">Siting a</span>
-        <button class="cand-filter active" data-cand-lens="dc">Data center</button>
-        <button class="cand-filter" data-cand-lens="solar">Solar farm</button>
-        <button class="cand-filter" data-cand-lens="port">Port industry</button>
-        <button class="cand-filter" data-cand-lens="nickel">Nickel refinery</button>
-        <button class="cand-filter" data-cand-lens="robotics">Robot assembly</button>
-        <button class="cand-filter" data-cand-lens="turbine">Gas turbines</button>
-        <button class="cand-filter" data-cand-lens="transformer">Transformers</button>
-        <button class="cand-filter" data-cand-lens="minerals">Critical minerals</button>
-      </div>
-      <div class="method-card" id="screen-method" aria-live="polite"></div>
-      <div class="screen-bar">
-        <p class="candidates-stats" id="candidates-stats" aria-live="polite">Loading…</p>
-        <label class="screen-allmet"><input type="checkbox" id="screen-all-met"> Only sites that meet every check</label>
-      </div>
-    </div>
-    <div id="candidates-wrap" aria-busy="true">
-      <div id="candidates-skeleton" class="skeleton-list" aria-hidden="true">
-        <div class="skeleton-card"><i></i><i></i><i></i></div>
-        <div class="skeleton-card"><i></i><i></i><i></i></div>
-        <div class="skeleton-card"><i></i><i></i><i></i></div>
-      </div>
-      <table id="candidates-table" class="evidence-table screen-table">
-        <thead><tr id="candidates-head"><th scope="col">Site</th></tr></thead>
-        <tbody><!-- rows injected by buildCandidatesView() --></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="view-retired" class="view retired-view" role="tabpanel" aria-labelledby="tab-retired" hidden>
-    <template id="retired-template">
-    <div class="retired-wrap">
-      <div class="retired-lead">
-        <h2>Retired heavy industry</h2>
-        <p>658 smelters, mills, refineries and mines that stopped EPA greenhouse-gas reporting. Large former loads often leave grid connections behind.</p>
-      </div>
-      <div id="retired-stats" aria-live="polite"><p class="muted">Loading retired-site data…</p></div>
-    </div>
-    </template>
-  </section>
-
-  <section id="view-coal" class="view coal-view" role="tabpanel" aria-labelledby="tab-coal" hidden>
-    <!-- Interior mounts lazily from this <template> on first tab activation
-         (app.js mountCoalView) — keeps ~45 skeleton nodes out of the
-         5,000-node first-paint budget. -->
-    <template id="coal-template">
-    <div class="coal-wrap">
-      <div class="coal-lead">
-        <h2>Coal plants</h2>
-        <p>Every US coal plant with at least 100 MW of coal retired or scheduled to retire (EIA-860M), ranked for reuse of the site and its grid connection.</p>
-        <button id="coal-plants-csv" type="button" class="coal-btn" title="Ranked plants with each check and its source">CSV</button>
-      </div>
-      <div id="coal-ranked" aria-live="polite"><p class="muted">Loading EIA plants…</p></div>
-      <details class="nuke-catalog" id="coal-deals">
-      <summary>Tracked conversion projects (18) with permitting screens</summary>
-      <div class="coal-filters-bar">
-        <div class="coal-filter-group">
-          <label for="coal-status-filter">Status:</label>
-          <!-- Options are populated from the loaded dataset's value domain
-               (drift-safe iteration — hardcoded lists shipped dead options). -->
-          <select id="coal-status-filter" class="coal-select">
-            <option value="all">All statuses</option>
-          </select>
-        </div>
-        <div class="coal-filter-group">
-          <label for="coal-iso-filter">ISO / RTO:</label>
-          <select id="coal-iso-filter" class="coal-select">
-            <option value="all">All Grid Regions</option>
-          </select>
-        </div>
-        <div class="coal-filter-group">
-          <label for="coal-suitability-filter">Reported pathway:</label>
-          <select id="coal-suitability-filter" class="coal-select">
-            <option value="all">All Pathways</option>
-          </select>
-        </div>
-        <!-- The global topbar Export serves the brownfield corpus; this tab
-             exports its own filtered catalog (ap1000-export-csv pattern). -->
-        <button id="coal-export-csv" type="button" class="coal-btn" title="Export the filtered coal conversion assets (with citations) as CSV">Export CSV</button>
-      </div>
-
-      <div id="coal-table-container" class="coal-table-wrap" aria-live="polite">
-        <p class="muted">Loading coal conversion assets…</p>
-      </div>
-
-      <div id="coal-site-drawer" class="coal-drawer" hidden>
-        <div class="coal-drawer-head">
-          <h3 id="coal-drawer-title">Plant Details</h3>
-          <button id="coal-drawer-close" class="close" aria-label="Close plant details">×</button>
-        </div>
-        <div id="coal-drawer-body" class="coal-drawer-body"></div>
-      </div>
-      </details>
-    </div>
-    </template>
-  </section>
-
-  <section id="view-ap1000" class="view ap1000-view" role="tabpanel" aria-labelledby="tab-ap1000" hidden>
-    <div class="ap1000-wrap">
-      <div class="ap1000-lead">
-        <h2>Nuclear siting</h2>
-        <p>Fourteen military installations ranked for each reactor size, then civilian plant sites ranked by NRC status.</p>
-        <button id="ap1000-export-csv" class="ap1000-export" type="button" aria-label="Download the installation table as CSV" title="Installation table with source URLs">
-          <span aria-hidden="true">↓</span> CSV
-        </button>
-      </div>
-      <div id="ap1000-cards" aria-live="polite"><p class="muted">Loading installations…</p></div>
-      <!-- Built on tab activation (first-paint DOM budget). -->
-      <div id="nuclear-civilian" class="nuke-civ" aria-live="polite"><p class="muted">Loading civilian sites…</p></div>
-      <details class="nuke-catalog" id="micro-catalog">
-        <summary>Microreactor designs, commitments and the Army Janus environmental screen</summary>
-        <div id="micro-content" class="micro-wrap" aria-live="polite"><p class="muted">Loading microreactor fleet…</p></div>
-      </details>
-    </div>
-  </section>
-
-  <section id="view-hanford" class="view hanford-view" role="tabpanel" aria-labelledby="tab-hanford" hidden>
-    <!-- End-to-end NEPA screening dossiers for five DOE sites (Hanford WA,
-         Savannah River SC, Portsmouth OH, Paducah KY, WIPP NM). Ids keep
-         their historical hanford- names (identifier-continuity rule).
-         Interior mounts lazily from this <template> on first tab activation
-         (app.js mountHanfordView) — template content is excluded from the
-         rendered DOM, so the tab costs ~2 nodes at first paint against the
-         5,000-node budget (test_dom_size_under_5k_nodes). -->
-    <template id="hanford-template">
-    <div class="hanford-wrap">
-      <div class="hanford-lead">
-        <h2>DOE cleanup sites</h2>
-        <p>Five DOE cleanup sites split into land units, each rated for a data center, large reactor, SMR and microreactor.</p>
-        <div class="method-card"><p class="method-lead"><strong>Method.</strong> Our ratings from cited DOE, NRC and lease documents; each names its binding constraint. <strong>Anchored</strong>: signed lease, award or operating use. <strong>Strong</strong>: selected, not signed. <strong>Conditional</strong>: one named constraint. <strong>Precluded</strong>: legal or mission bar. Environmental layers: <a href="https://github.com/pnnl/nepa-mcp" target="_blank" rel="noopener">PNNL nepa-mcp</a>.</p></div>
-      </div>
-      <div id="hanford-content" aria-live="polite"><p class="muted">Loading dossier…</p></div>
-    </div>
-    </template>
-  </section>
-
-
-  <section id="view-about" class="view about-view" role="tabpanel" aria-labelledby="tab-about" hidden>
-    <!-- The entire About view mounts lazily from this <template> on first
-         activation (app.js mountAboutView). Template content is NOT part of
-         the rendered DOM, keeping ~190 static nodes out of the 5,000-node
-         first-paint budget (test_dom_size_under_5k_nodes). -->
-    <template id="about-template">
-    <div class="about-wrap">
-      <h2>Data &amp; methods</h2>
-      <p>Each ranking is a few pass/fail checks. Every threshold below is either an agency's own number or ours, and says which. Missing data never counts as a pass.</p>
-      <section id="about-methods" aria-label="Ranking methods"></section>
-      <h3>Limits</h3>
-      <ul class="about-limits">
-        <li><strong>Grid:</strong> distance to a mapped line or substation (HIFLD, OpenStreetMap) is not available capacity or a connection agreement.</li>
-        <li><strong>Water:</strong> an annual mean at a USGS gage is not drought flow, a permit or a water right. Distance to a gage is not distance to water.</li>
-        <li><strong>Land:</strong> most ACRES brownfields report no acreage (unknown). Superfund and FUDS areas that trace a county, region, river or plume are treated as unknown.</li>
-        <li><strong>Fiber:</strong> no parcel-level enterprise fiber data exists publicly, so fiber is not scored.</li>
-        <li><strong>Curated rows</strong> (coal projects, nuclear sites, DOE parcels) carry a source link and a verified date; the daily research routine re-checks sites over time.</li>
-      </ul>
-      <section id="about-source-coverage" aria-label="Infrastructure source coverage" aria-live="polite"><p>Loading source coverage…</p></section>
-      <p class="about-note"><a href="data/infra-proximity.json">Infrastructure records</a> · <a href="data/water-proximity.json">Water records</a> · <a href="https://github.com/pranava0x0/brownfield-opportunities" target="_blank" rel="noopener">Source code and audit reports</a> · Reproduce any rank: <code>node scripts/screen.js explain &lt;site-id&gt;</code></p>
-      <p class="about-note">Dashboard <span id="hero-version">v2.0</span> · Latest loaded file: <span id="about-refresh-date">—</span>. Confidence labels in a site's evidence describe the support for that finding, not suitability.</p>
-    </div>
-    </template>
-  </section>
-</main>
-</div><!-- .app-body -->
-
-<aside id="detail" class="detail" hidden aria-hidden="true" aria-labelledby="detail-title" role="complementary">
-  <button id="detail-close" class="close" aria-label="Close detail panel">×</button>
-  <h2 id="detail-title">—</h2>
-  <p id="detail-loc" class="muted"></p>
-
-  <div class="detail-tabs" role="tablist" aria-label="Site detail view">
-    <button id="dtab-overview" class="detail-tab active" role="tab" aria-selected="true" aria-controls="dpane-overview">Overview</button>
-    <button id="dtab-summary" class="detail-tab" role="tab" aria-selected="false" aria-controls="dpane-summary">Summary</button>
+  </aside>
+  <div class="viewswitch" role="group" aria-label="List or map">
+    <button type="button" data-show="list" aria-pressed="true">List</button>
+    <button type="button" data-show="map" aria-pressed="false">Map</button>
   </div>
-
-  <section id="dpane-summary" class="dpane" role="tabpanel" aria-labelledby="dtab-summary" hidden>
-    <div id="d-research" class="research-card" hidden></div>
-    <div id="d-summary-block" class="summary-card">
-      <p id="d-summary-empty" class="summary-empty muted">No AI summary on file for this site yet — coverage grows as the <code>ai-summary</code> connector backfills more sites.</p>
-      <div id="d-summary-body" hidden></div>
-      <p id="d-summary-meta" class="summary-meta muted-cell" hidden></p>
-    </div>
-  </section>
-
-  <section id="dpane-overview" class="dpane" role="tabpanel" aria-labelledby="dtab-overview">
-  <div id="d-research-teaser" class="research-teaser" hidden></div>
-  <dl class="kv">
-    <dt>Program</dt><dd id="d-program">—</dd>
-    <dt>Acreage</dt><dd id="d-acreage">—<span id="d-acreage-note" class="acreage-note muted-cell" hidden></span></dd>
-    <dt id="d-parcel-acreage-row" hidden>Parcel area</dt><dd id="d-parcel-acreage" hidden>—</dd>
-    <dt id="d-status-label">Status</dt><dd id="d-status">—</dd>
-    <dt>Address</dt><dd id="d-addr">—</dd>
-    <dt>Coordinates</dt><dd id="d-coord">—<span id="d-coord-note" class="acreage-note muted-cell" hidden></span></dd>
-  </dl>
-
-  <details class="d-section" data-section="suitability" id="d-suitability-block" open>
-    <summary><h3>Siting checks</h3></summary>
-    <div class="suitability" id="d-suitability">
-      <div class="suit-lens" id="d-suit-dc"></div>
-      <div class="suit-lens" id="d-suit-gen"></div>
-      <div class="suit-lens" id="d-suit-nickel-import"></div>
-      <div class="suit-lens" id="d-suit-nickel-domestic"></div>
-      <div class="suit-note" id="d-suit-nickel-land" hidden></div>
-      <p class="suit-flood" id="d-suit-flood" hidden></p>
-      <p class="suit-flood" id="d-suit-climate" hidden></p>
-      <p class="suit-flood" id="d-suit-reg" hidden></p>
-    </div>
-  </details>
-
-  <details class="d-section" data-section="record">
-    <summary><h3>Record</h3></summary>
-    <dl class="kv">
-      <dt id="d-id-label">EPA ID</dt><dd id="d-epaid">—</dd>
-      <dt id="d-fed-label">Federal Facility</dt><dd id="d-fed">—</dd>
-      <dt>EPA Region</dt><dd id="d-region">—</dd>
-      <dt id="d-updated-label">Last Updated</dt><dd id="d-updated">—</dd>
-    </dl>
-  </details>
-
-  <div id="d-children-block" hidden>
-    <h3>Sub-sites</h3>
-    <p class="muted">This site has <span id="d-children-count">0</span> NPL sub-sites rolled up:</p>
-    <ul id="d-children" class="children-list"></ul>
-  </div>
-
-  <details class="d-section" data-section="owner">
-    <summary><h3>Owner &amp; encumbrances</h3></summary>
-    <dl class="kv">
-      <dt>Current owner</dt><dd id="d-owner" class="muted-cell">Not available</dd>
-      <dt>Owner source</dt><dd id="d-owner-source" class="muted-cell">—</dd>
-      <dt>Historical owners</dt><dd id="d-owners-hist" class="muted-cell">Not available</dd>
-      <dt>Encumbrances</dt><dd id="d-encumb" class="muted-cell">Not available</dd>
-    </dl>
-  </details>
-
-  <details class="d-section" data-section="docs" id="d-docs-block" hidden>
-    <summary><h3>Federal documents <span class="docs-count" id="d-docs-count" aria-hidden="true"></span></h3></summary>
-    <ul id="d-docs" class="docs-list"></ul>
-    <p class="docs-source-line"><a id="d-docs-more" href="#" target="_blank" rel="noopener">All site documents on EPA →</a></p>
-  </details>
-
-  <div id="d-fuds-block" hidden>
-    <h3>FUDS details</h3>
-    <dl class="kv">
-      <dt>Eligibility</dt><dd id="d-eligibility">—</dd>
-      <dt>Property status</dt><dd id="d-fuds-status">—</dd>
-      <dt>Has projects</dt><dd id="d-has-projects">—</dd>
-    </dl>
-  </div>
-
-  <div id="d-tax-incentive" class="tax-incentive-block" hidden></div>
-
-  <details class="d-section" data-section="infra">
-    <summary><h3>Infrastructure proximity</h3></summary>
-    <dl class="kv" id="d-infra-block">
-      <dt>Transmission line</dt><dd id="d-transmission-mi" class="muted-cell">Not available</dd>
-      <dt>Substation</dt><dd id="d-substation-mi" class="muted-cell">Not available</dd>
-      <dt>Power plant</dt><dd id="d-power-plant-mi" class="muted-cell">Not available</dd>
-      <dt>Retired plant</dt><dd id="d-retired-plant-mi" class="muted-cell">Not available</dd>
-      <dt>Retiring plant</dt><dd id="d-planned-retire-mi" class="muted-cell">Not available</dd>
-      <dt>Coal reinvestment</dt><dd id="d-coal-repower-mi" class="muted-cell">Not available</dd>
-      <dt>Rail line</dt><dd id="d-rail-mi" class="muted-cell">Not available</dd>
-      <dt>Highway</dt><dd id="d-highway-mi" class="muted-cell">Not available</dd>
-      <dt>Gas pipeline</dt><dd id="d-gas-pipeline-mi" class="muted-cell">Not available</dd>
-      <dt>Nearest port</dt><dd id="d-port-mi" class="muted-cell">Not available</dd>
-      <dt>Nearest shipyard</dt><dd id="d-shipyard-mi" class="muted-cell">Not available</dd>
-      <dt>Streamgage context</dt><dd id="d-water-flow" class="muted-cell">Not available</dd>
-      <dt>Flood zone</dt><dd id="d-flood-zone" class="muted-cell">Not available</dd>
-      <dt>ISO/RTO</dt><dd id="d-iso-rto" class="muted-cell">Not available</dd>
-      <dt>Climate zone</dt><dd id="d-climate-zone" class="muted-cell">Not available</dd>
-      <dt>Natural-hazard risk</dt><dd id="d-nri-risk" class="muted-cell">Not available</dd>
-      <dt>Opportunity Zone</dt><dd id="d-opp-zone" class="muted-cell">Not available</dd>
-      <dt>IRA energy community</dt><dd id="d-energy-community" class="muted-cell">Not available</dd>
-      <dt>Water service area</dt><dd id="d-near-water" class="muted-cell">Not available</dd>
-      <dt>Wastewater</dt><dd id="d-near-ww" class="muted-cell">Not available</dd>
-      <dt>Population density</dt><dd id="d-pop-density" class="muted-cell">Not available</dd>
-      <dt>Data center candidate</dt><dd id="d-dc-candidate" class="muted-cell">Not available<span id="d-dc-criteria" class="dd-criteria" hidden></span></dd>
-      <dt>Land readiness</dt><dd id="d-rau-status" class="muted-cell">Not available</dd>
-    </dl>
-  </details>
-
-  <details class="d-section" data-section="echo" id="d-echo-block" hidden>
-    <summary><h3>Enforcement &amp; compliance <span class="docs-count" id="d-echo-source" aria-hidden="true">EPA ECHO</span></h3></summary>
-    <dl class="kv">
-      <dt>Current compliance</dt><dd id="d-echo-compliance" class="muted-cell">Not available</dd>
-      <dt>Inspections (5yr)</dt><dd id="d-echo-insp" class="muted-cell">Not available</dd>
-      <dt>Formal actions (5yr)</dt><dd id="d-echo-formal" class="muted-cell">Not available</dd>
-      <dt>Informal actions (5yr)</dt><dd id="d-echo-informal" class="muted-cell">Not available</dd>
-      <dt>Penalties (5yr)</dt><dd id="d-echo-penalties" class="muted-cell">Not available</dd>
-      <dt>Last violation</dt><dd id="d-echo-last-viol" class="muted-cell">Not available</dd>
-      <dt>Last inspection</dt><dd id="d-echo-last-insp" class="muted-cell">Not available</dd>
-      <dt>Last formal action</dt><dd id="d-echo-last-formal" class="muted-cell">Not available</dd>
-      <dt>Active programs</dt><dd id="d-echo-programs" class="muted-cell">Not available</dd>
-      <dt>Water permit (NPDES)</dt><dd id="d-echo-npdes" class="muted-cell">Not available</dd>
-    </dl>
-    <p class="docs-source-line"><a id="d-echo-dfr" href="#" target="_blank" rel="noopener">Full Detailed Facility Report on EPA ECHO →</a></p>
-  </details>
-
-  <details class="d-section" data-section="grants" id="d-grants-block" hidden>
-    <summary><h3>Federal funding <span class="docs-count" id="d-grants-count" aria-hidden="true"></span></h3></summary>
-    <dl class="kv">
-      <dt>Cleanup status</dt><dd id="d-cleanup-status" class="muted-cell">Not available</dd>
-      <dt>Completion date</dt><dd id="d-cleanup-date" class="muted-cell">Not available</dd>
-      <dt>Total EPA grants</dt><dd id="d-grant-total" class="muted-cell">Not available</dd>
-      <dt>Grant types</dt><dd id="d-grant-types" class="muted-cell">Not available</dd>
-    </dl>
-    <p class="docs-source-line">Source: EPA ACRES brownfield grants program</p>
-  </details>
-
-  <details id="d-nearby-block" class="nearby-disclosure" hidden>
-    <summary>Nearby sites <span id="d-nearby-count" class="muted-cell"></span></summary>
-    <ul id="d-nearby-list" class="nearby-list" aria-label="Nearby sites within 25 miles"></ul>
-  </details>
-
-  <details class="d-section" data-section="local" id="d-local-block" hidden>
-    <summary>County, city &amp; state records <span id="d-local-count" class="muted-cell"></span></summary>
-    <div id="d-local-body"></div>
-  </details>
-
-  <details class="d-section" data-section="evidence" id="d-evidence-block">
-    <summary>Sources &amp; evidence <span id="d-evidence-count" class="muted-cell"></span></summary>
-    <p class="evidence-intro">Every value on this record, the agency that published it,
-      how it was derived, and a link to check it at the source.</p>
-    <div id="d-evidence-body"></div>
-  </details>
-
-  <p class="source"><a id="d-profile" href="#" target="_blank" rel="noopener">Source profile</a></p>
-  </section>
-</aside>
-
-<footer class="site-footer" role="contentinfo">
-  <details class="footer-sources-disclosure">
-    <summary class="footer-sources-summary">Sources</summary>
-    <span class="footer-sources">
-      <a href="https://www.epa.gov/superfund" target="_blank" rel="noopener">EPA Superfund</a>,
-      <a href="https://www.epa.gov/cleanups/assessment-cleanup-and-redevelopment-exchange-system-acres" target="_blank" rel="noopener">EPA ACRES</a>,
-      <a href="https://www.usace.army.mil/Missions/Environmental/Formerly-Used-Defense-Sites/" target="_blank" rel="noopener">USACE FUDS</a>,
-      <a href="https://www.acq.osd.mil/brac/" target="_blank" rel="noopener">DOD BRAC</a>,
-      <a href="https://www.epa.gov/re-powering" target="_blank" rel="noopener">EPA RE-Powering</a>.
-    </span>
-  </details>
-  <span class="footer-meta">
-    <a href="https://github.com/pranava0x0/brownfield-opportunities" target="_blank" rel="noopener">Open data on GitHub</a>
-  </span>
-</footer>
-
-<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-        crossorigin=""></script>
-<script defer src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js"
-        integrity="sha256-Jc0CrkhsxQY+AhWk5M+xXeg3AMh6xIusTVfcaq8+u4k="
-        crossorigin=""></script>
-<script defer src="provenance.js"></script>
-<script defer src="siting-context.js"></script>
-<script defer src="evidence-categories.js"></script>
-<script defer src="screens.js"></script>
-<script defer src="app.js"></script>
+</div>
+<noscript><p style="padding:24px">This site needs JavaScript. The data is also published as plain files: see <a href="llms.txt">llms.txt</a>.</p></noscript>
 </body>
 </html>

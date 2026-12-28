@@ -1,3225 +1,1918 @@
 {
- "generated_at": "2026-11-02T23:51:09+00:00",
- "top": 10,
+ "generated_at": "2026-12-28T02:25:55.048Z",
+ "per_use": 5,
  "corpus_sites": [
   {
-   "id": "ACRES-121721",
-   "program": "brownfield",
-   "name": "Former Salvage Yard",
-   "address": "3745 South 3rd Street",
-   "city": "Ironton",
-   "county": "Lawrence",
-   "state": "OH",
-   "zip": "45638",
-   "lat": 38.500302,
-   "lon": -82.65591,
-   "acreage": null,
-   "parcel_acreage": 0.03,
-   "current_owner": null,
-   "current_owner_source": "Ohio OGRIP Statewide Parcels (area only)",
-   "parcel_id": "39087-36-044-1000.000",
-   "tabs": [
-    {
-     "tab": "retired",
-     "rank": 4,
-     "via": "GHGRP-1005614"
-    },
-    {
-     "tab": "retired",
-     "rank": 5,
-     "via": "GHGRP-1005615"
-    }
-   ]
-  },
-  {
-   "id": "ACRES-136961",
-   "program": "brownfield",
-   "name": "Former Commonwealth Steet site",
-   "address": "1162 16th Street",
-   "city": "Granite City",
-   "county": "Madison",
-   "state": "IL",
-   "zip": "62040",
-   "lat": 38.698887,
-   "lon": -90.158397,
-   "acreage": null,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "retired",
-     "rank": 10,
-     "via": "GHGRP-1003757"
-    }
-   ]
-  },
-  {
-   "id": "ACRES-230821",
-   "program": "brownfield",
-   "name": "Midland Hotel Site",
-   "address": "300 Block of Midland Avenue",
-   "city": "MIDLAND",
-   "county": "BEAVER",
-   "state": "PA",
-   "zip": "15059",
-   "lat": 40.637218,
-   "lon": -80.453385,
-   "acreage": null,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "retired",
-     "rank": 8,
-     "via": "GHGRP-1004729"
-    }
-   ]
-  },
-  {
-   "id": "ACRES-232701",
-   "program": "brownfield",
-   "name": "Spence Field",
-   "address": "500 McKee St and 601 N. Centerville St",
-   "city": "Sturgis",
-   "county": "SAINT JOSEPH",
-   "state": "MI",
-   "zip": "49091",
-   "lat": 41.805759,
-   "lon": -85.428399,
-   "acreage": null,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "retired",
-     "rank": 1,
-     "via": "GHGRP-1002853"
-    }
-   ]
-  },
-  {
-   "id": "ACRES-48321",
-   "program": "brownfield",
-   "name": "City of Corona Site",
-   "address": "1601 Sherborn Rd",
-   "city": "Corona",
-   "county": "Riverside",
-   "state": "CA",
-   "zip": "92879",
-   "lat": 33.860164,
-   "lon": -117.524161,
-   "acreage": null,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "retired",
-     "rank": 7,
-     "via": "GHGRP-1011361"
-    }
-   ]
-  },
-  {
-   "id": "ACRES-53022",
-   "program": "brownfield",
-   "name": "Riverview Apartments",
-   "address": "1013 Douglas St",
-   "city": "Kingsport",
-   "county": "Sullivan",
-   "state": "TN",
-   "zip": "37662",
-   "lat": 36.53847,
-   "lon": -82.55279,
-   "acreage": null,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "retired",
-     "rank": 2,
-     "via": "GHGRP-1004472"
-    }
-   ]
-  },
-  {
-   "id": "AL7210020742",
+   "id": "AZ0570024133",
+   "name": "Luke Air Force Base",
    "program": "superfund",
-   "name": "USARMY/NASA REDSTONE ARSENAL",
-   "address": "Postal Address is unavailable for the Site",
-   "city": "HUNTSVILLE",
-   "county": "MADISON",
-   "state": "AL",
-   "zip": "35808",
-   "lat": 34.629981,
-   "lon": -86.653678,
-   "acreage": 38491.0,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "bellefonte-al"
-    }
-   ]
-  },
-  {
-   "id": "ALN000410750",
-   "program": "superfund",
-   "name": "35TH AVENUE",
-   "address": "3500 35TH N.",
-   "city": "BIRMINGHAM",
-   "county": "JEFFERSON",
-   "state": "AL",
-   "zip": "35207",
-   "lat": 33.560637,
-   "lon": -86.801738,
-   "acreage": 601.0,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "dc",
-     "rank": 1,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "AZ7570028582",
-   "program": "superfund",
-   "name": "WILLIAMS AIR FORCE BASE",
-   "address": "WILLIAMS AFB",
-   "city": "CHANDLER",
-   "county": "MARICOPA",
+   "address": "S Rt 8 Yuma Thru Gila Bend",
+   "city": "Glendale",
+   "county": "Maricopa",
    "state": "AZ",
-   "zip": "85224",
-   "lat": 33.307346,
-   "lon": -111.660133,
-   "acreage": 4024.5,
-   "parcel_acreage": null,
+   "zip": "85309",
+   "lat": 33.53613,
+   "lon": -112.361327,
+   "acreage": 1508,
    "current_owner": null,
    "current_owner_source": null,
    "parcel_id": null,
    "tabs": [
     {
-     "tab": "robotics",
-     "rank": 7,
-     "via": null
+     "tab": "solar",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "AZ0971590062",
+   "name": "Yuma Marine Corps Air Station",
+   "program": "superfund",
+   "address": "Avenue 3E",
+   "city": "Yuma",
+   "county": "Yuma",
+   "state": "AZ",
+   "zip": "85369",
+   "lat": 32.649241,
+   "lon": -114.609847,
+   "acreage": 1012,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "solar",
+     "rank": 1
     }
    ]
   },
   {
    "id": "CA2570024453",
+   "name": "George Air Force Base",
    "program": "superfund",
-   "name": "GEORGE AIR FORCE BASE",
-   "address": "AIR BASE RD- NR ST RTE 395",
-   "city": "VICTORVILLE",
-   "county": "SAN BERNARDINO",
+   "address": "Air Base Rd- Nr St Rte 395",
+   "city": "Victorville",
+   "county": "San Bernardino",
    "state": "CA",
    "zip": "92392",
    "lat": 34.588446,
    "lon": -117.357881,
-   "acreage": 5268.6,
-   "parcel_acreage": null,
+   "acreage": 3089,
    "current_owner": null,
    "current_owner_source": null,
    "parcel_id": null,
    "tabs": [
     {
-     "tab": "dc",
-     "rank": 4,
-     "via": null
+     "tab": "solar",
+     "rank": 1
     }
    ]
   },
   {
-   "id": "CA2890090002",
-   "program": "superfund",
-   "name": "LAWRENCE LIVERMORE NATL LAB (SITE 300) (USDOE)",
-   "address": "CORRAL HOLLOW ROAD",
-   "city": "TRACY",
-   "county": "SAN JOAQUIN",
+   "id": "FUDS-I04FL0314",
+   "name": "Hilolo Camera Anx",
+   "program": "fuds",
+   "address": null,
+   "city": "Okeechobee",
+   "county": "Okeechobee",
+   "state": "FL",
+   "zip": null,
+   "lat": 27.450556,
+   "lon": -80.803333,
+   "acreage": 547,
+   "current_owner": "State — The Site Is Currently Used For Grazing.",
+   "current_owner_source": "USACE FUDS",
+   "parcel_id": "10235350A00000010000",
+   "tabs": [
+    {
+     "tab": "solar",
+     "rank": 4
+    }
+   ]
+  },
+  {
+   "id": "FUDS-C02NJ0791",
+   "name": "Huckleberry Hill Cam",
+   "program": "fuds",
+   "address": null,
+   "city": "Colts Neck",
+   "county": "Monmouth",
+   "state": "NJ",
+   "zip": null,
+   "lat": 40.256667,
+   "lon": -74.13,
+   "acreage": 1953,
+   "current_owner": "Federal — Us Navy.",
+   "current_owner_source": "USACE FUDS",
+   "parcel_id": "1310_56_1",
+   "tabs": [
+    {
+     "tab": "solar",
+     "rank": 4
+    }
+   ]
+  },
+  {
+   "id": "ACRES-115122",
+   "name": "Wildcat Hill WWTP Site",
+   "program": "brownfield",
+   "address": "2800 N. El Paso Flagstaff Road",
+   "city": "Flagstaff",
+   "county": "Coconino",
+   "state": "AZ",
+   "zip": "86004",
+   "lat": 35.219528,
+   "lon": -111.559932,
+   "acreage": 21,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "csolar",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ACRES-235402",
+   "name": "Twenty-Nine Palms Reveration",
+   "program": "brownfield",
+   "address": "46200 Harrison Place",
+   "city": "Coachella",
+   "county": "Riverside",
    "state": "CA",
-   "zip": "95376",
-   "lat": 37.653995,
-   "lon": -121.529707,
-   "acreage": 6809.7,
-   "parcel_acreage": null,
+   "zip": "92236",
+   "lat": 33.712555,
+   "lon": -116.183637,
+   "acreage": 29,
    "current_owner": null,
    "current_owner_source": null,
    "parcel_id": null,
    "tabs": [
     {
-     "tab": "dc",
-     "rank": 10,
-     "via": null
+     "tab": "csolar",
+     "rank": 1
     }
    ]
   },
   {
-   "id": "FL6170024412",
-   "program": "superfund",
-   "name": "JACKSONVILLE NAVAL AIR STATION",
-   "address": "NAS BLDG 826",
-   "city": "JACKSONVILLE",
-   "county": "DUVAL",
-   "state": "FL",
-   "zip": "32212",
-   "lat": 30.219602,
-   "lon": -81.685421,
-   "acreage": 3803.5,
-   "parcel_acreage": 3511.12,
-   "current_owner": "U S A AIR BASE",
-   "current_owner_source": "Florida FDOR/FGIO Statewide Cadastral",
-   "parcel_id": "0984050000R",
-   "tabs": [
-    {
-     "tab": "nickel",
-     "rank": 2,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FLD980847016",
-   "program": "superfund",
-   "name": "BROWN'S DUMP",
-   "address": "4300 PEARCE STREET",
-   "city": "JACKSONVILLE",
-   "county": "DUVAL",
-   "state": "FL",
-   "zip": "32209",
-   "lat": 30.366414,
-   "lon": -81.6865,
-   "acreage": 166.4,
-   "parcel_acreage": 14.6,
-   "current_owner": "JABEZ APARTMENTS AND HOMES LLC",
-   "current_owner_source": "Florida FDOR/FGIO Statewide Cadastral",
-   "parcel_id": "0855890000R",
-   "tabs": [
-    {
-     "tab": "port",
-     "rank": 8,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FLSFN0407002",
-   "program": "superfund",
-   "name": "JACKSONVILLE ASH SITE",
-   "address": "1093 WEST 6TH STREET",
-   "city": "JACKSONVILLE",
-   "county": "DUVAL",
-   "state": "FL",
-   "zip": "32209",
-   "lat": 30.341429,
-   "lon": -81.666719,
-   "acreage": 487.6,
-   "parcel_acreage": null,
+   "id": "ACRES-16622",
+   "name": "Former Tri-City Landfill",
+   "program": "brownfield",
+   "address": "2347 North Beeline Highway",
+   "city": "Scottsdale",
+   "county": "Pinal",
+   "state": "AZ",
+   "zip": "85296",
+   "lat": 33.273,
+   "lon": -111.5054,
+   "acreage": 140,
    "current_owner": null,
    "current_owner_source": null,
    "parcel_id": null,
    "tabs": [
     {
-     "tab": "port",
-     "rank": 4,
-     "via": null
+     "tab": "csolar",
+     "rank": 1
     }
    ]
   },
   {
-   "id": "FUDS-A04MS0007",
+   "id": "ACRES-220021",
+   "name": "Mosquito Flats",
+   "program": "brownfield",
+   "address": "35994-37056 Shea Road",
+   "city": "Parker",
+   "county": "La Paz",
+   "state": "AZ",
+   "zip": "85344",
+   "lat": 34.162254,
+   "lon": -114.290778,
+   "acreage": 30,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "csolar",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ACRES-241057",
+   "name": "Roswell Southwest Properties",
+   "program": "brownfield",
+   "address": "S. Sunset Avenue and W. Brasher Road",
+   "city": "Roswell",
+   "county": "Chaves",
+   "state": "NM",
+   "zip": "88203",
+   "lat": 33.345907,
+   "lon": -104.536618,
+   "acreage": 120,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "csolar",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ACRES-104881",
+   "name": "Graham Property",
+   "program": "brownfield",
+   "address": "North of 164th Street and D Ave",
+   "city": "South Sioux City",
+   "county": "Dakota",
+   "state": "NE",
+   "zip": "68776",
+   "lat": 42.433628,
+   "lon": -96.423842,
+   "acreage": 10,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "storage",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ACRES-104902",
+   "name": "Olson #2 Property",
+   "program": "brownfield",
+   "address": "US-20 and C Avenue",
+   "city": "South Sioux City",
+   "county": "Dakota",
+   "state": "NE",
+   "zip": "68776",
+   "lat": 42.448989,
+   "lon": -96.405207,
+   "acreage": 164.43,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "storage",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ACRES-12752",
+   "name": "Union Center",
+   "program": "brownfield",
+   "address": "1500 Main Street",
+   "city": "Evanston",
+   "county": "Uinta",
+   "state": "WY",
+   "zip": "82930",
+   "lat": 41.27079,
+   "lon": -110.970758,
+   "acreage": 11,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "storage",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ACRES-205841",
+   "name": "Chanute S Plummer",
+   "program": "brownfield",
+   "address": "0 S Plummer",
+   "city": "Chanute",
+   "county": "Neosho",
+   "state": "KS",
+   "zip": "66720",
+   "lat": 37.63876,
+   "lon": -95.46793,
+   "acreage": 17,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "storage",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ACRES-168361",
+   "name": "Chillicothe Correctional Facility",
+   "program": "brownfield",
+   "address": "15 West Third Street",
+   "city": "Chillicothe",
+   "county": "Livingston",
+   "state": "MO",
+   "zip": "64601",
+   "lat": 39.78986,
+   "lon": -93.542779,
+   "acreage": 14,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "storage",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ILD005443544",
+   "name": "Johns-Manville Corp.",
+   "program": "superfund",
+   "address": "E Greenwood Ave",
+   "city": "Waukegan",
+   "county": "Lake",
+   "state": "IL",
+   "zip": "60085",
+   "lat": 42.39049,
+   "lon": -87.814125,
+   "acreage": 226,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "firm",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "MND000686071",
+   "name": "Koch Refining Co./N-Ren Corp.",
+   "program": "superfund",
+   "address": "12555 US Highway 55",
+   "city": "Rosemount",
+   "county": "Dakota",
+   "state": "MN",
+   "zip": "55068",
+   "lat": 44.766226,
+   "lon": -93.03807,
+   "acreage": 451,
+   "current_owner": "Flint Hills Resources Pine Bend Llc",
+   "current_owner_source": "MnGeo/MPCA Parcels (opt-in counties)",
+   "parcel_id": "27037-340130050012",
+   "tabs": [
+    {
+     "tab": "firm",
+     "rank": 2
+    }
+   ]
+  },
+  {
+   "id": "MND000245795",
+   "name": "Pine Bend Sanitary Landfill",
+   "program": "superfund",
+   "address": "2495 E 117th St",
+   "city": "Dakota County",
+   "county": "Dakota",
+   "state": "MN",
+   "zip": "55075",
+   "lat": 44.786861,
+   "lon": -93.053441,
+   "acreage": 377,
+   "current_owner": "Pine Bend Landfill Inc",
+   "current_owner_source": "MnGeo/MPCA Parcels (opt-in counties)",
+   "parcel_id": "27037-205757501010",
+   "tabs": [
+    {
+     "tab": "firm",
+     "rank": 3
+    }
+   ]
+  },
+  {
+   "id": "ACRES-137363",
+   "name": "Barker's Alps Park",
+   "program": "brownfield",
+   "address": "925 5th Avenue North",
+   "city": "Bayport",
+   "county": "Washington",
+   "state": "MN",
+   "zip": "55003",
+   "lat": 45.021487,
+   "lon": -92.790314,
+   "acreage": 24,
+   "current_owner": "City of Bayport",
+   "current_owner_source": "MnGeo/MPCA Parcels (opt-in counties)",
+   "parcel_id": "27163-1002920120002",
+   "tabs": [
+    {
+     "tab": "firm",
+     "rank": 4
+    }
+   ]
+  },
+  {
+   "id": "FUDS-J09CA2231",
+   "name": "Amphibious Training Base",
    "program": "fuds",
-   "name": "CAMP/FT MCCAIN",
    "address": null,
-   "city": "GRENADA",
-   "county": "GRENADA",
-   "state": "MS",
+   "city": "Morro Bay",
+   "county": "San Luis Obispo",
+   "state": "CA",
    "zip": null,
-   "lat": 33.695906,
-   "lon": -89.690501,
-   "acreage": 41903.2,
-   "parcel_acreage": null,
+   "lat": 35.374244,
+   "lon": -120.859207,
+   "acreage": 39,
+   "current_owner": "Private — The Pacific Gas And Electric Company Owned And Operated A Power Plant On The Former Base Property Until 1998 When The Facility Was Sold To Duke Energy.",
+   "current_owner_source": "USACE FUDS",
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "firm",
+     "rank": 5
+    }
+   ]
+  },
+  {
+   "id": "FUDS-J09CA0031",
+   "name": "Baywood Park Training Area",
+   "program": "fuds",
+   "address": null,
+   "city": "Morro Bay",
+   "county": "San Luis Obispo",
+   "state": "CA",
+   "zip": null,
+   "lat": 35.34922,
+   "lon": -120.823056,
+   "acreage": 5314,
+   "current_owner": "Federal — Used For Various Reasons Such As: A Prison, Cattle Grazing And A College. / State — Used For Various Reasons Such As: A Prison, Cattle Grazing And A College.",
+   "current_owner_source": "USACE FUDS",
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "nuclear",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "FUDS-G05OH0982",
+   "name": "Neff-Perkins Employees Property",
+   "program": "fuds",
+   "address": null,
+   "city": "Painesville",
+   "county": "Lake",
+   "state": "OH",
+   "zip": null,
+   "lat": 41.796667,
+   "lon": -81.1425,
+   "acreage": 409,
    "current_owner": "Private",
    "current_owner_source": "USACE FUDS",
-   "parcel_id": null,
+   "parcel_id": "39085-05A8880009750",
    "tabs": [
     {
-     "tab": "solar",
-     "rank": 10,
-     "via": null
+     "tab": "nuclear",
+     "rank": 2
     }
    ]
   },
   {
-   "id": "FUDS-A04MS0124",
-   "program": "fuds",
-   "name": "GULFPORT ARMY AIR FIELD",
-   "address": null,
-   "city": "GULFPORT",
-   "county": "HARRISON",
-   "state": "MS",
-   "zip": null,
-   "lat": 30.407073,
-   "lon": -89.063013,
-   "acreage": 2465.9,
-   "parcel_acreage": null,
-   "current_owner": "Local government — City , City Of Gulfport / Private — Multiple Private Owners, Private",
-   "current_owner_source": "USACE FUDS",
+   "id": "VA7170024684",
+   "name": "Naval Surface Warfare Center - Dahlgren",
+   "program": "superfund",
+   "address": "2 Mi E of Inter 301 & 206",
+   "city": "Dahlgren",
+   "county": "King George",
+   "state": "VA",
+   "zip": "22448",
+   "lat": 38.324573,
+   "lon": -77.040824,
+   "acreage": 2194,
+   "current_owner": null,
+   "current_owner_source": null,
    "parcel_id": null,
    "tabs": [
     {
-     "tab": "port",
-     "rank": 5,
-     "via": null
+     "tab": "nuclear",
+     "rank": 3
     }
    ]
   },
   {
-   "id": "FUDS-B07MO0138",
+   "id": "FUDS-D01CT0082",
+   "name": "Pratt & Whitney Plancor",
    "program": "fuds",
-   "name": "FT CROWDER",
    "address": null,
-   "city": "NEOSHO",
-   "county": "NEWTON",
-   "state": "MO",
+   "city": "Middleton",
+   "county": "Middlesex",
+   "state": "CT",
    "zip": null,
-   "lat": 36.771368,
-   "lon": -94.298624,
-   "acreage": 42488.9,
-   "parcel_acreage": null,
-   "current_owner": "Local government — City Industrial Park, A Community College, The City Of Neosho And The Missouri Army National Guard. , City Of Neosho, Missouri And Newton And Mcdonald Counties / Private — Industrial Park, A Community College, The City Of Neosho And The",
+   "lat": 41.538045,
+   "lon": -72.561207,
+   "acreage": 382,
+   "current_owner": "Other",
    "current_owner_source": "USACE FUDS",
-   "parcel_id": null,
+   "parcel_id": "55-0017",
    "tabs": [
     {
-     "tab": "solar",
-     "rank": 9,
-     "via": null
+     "tab": "nuclear",
+     "rank": 4
     }
    ]
   },
   {
-   "id": "FUDS-B07MO0145",
+   "id": "FUDS-K06OK0025",
+   "name": "Oklahoma Ordnance Works",
    "program": "fuds",
-   "name": "JEFFERSON BARRACKS RIF RG",
    "address": null,
-   "city": "BARNHART",
-   "county": "JEFFERSON",
-   "state": "MO",
+   "city": "Pryor",
+   "county": "Mayes",
+   "state": "OK",
    "zip": null,
-   "lat": 38.339275,
-   "lon": -90.429275,
-   "acreage": 1485.1,
-   "parcel_acreage": null,
-   "current_owner": "Private",
+   "lat": 36.213219,
+   "lon": -95.284142,
+   "acreage": 12996,
+   "current_owner": "Private — Currently Used As An Industrial Park And For Residential Purposes.",
    "current_owner_source": "USACE FUDS",
    "parcel_id": null,
    "tabs": [
     {
-     "tab": "dc",
-     "rank": 7,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-B07MO0173",
-   "program": "fuds",
-   "name": "TYSON VALLEY POWDER FARM",
-   "address": null,
-   "city": "EUREKA",
-   "county": "ST LOUIS",
-   "state": "MO",
-   "zip": null,
-   "lat": 38.522629,
-   "lon": -90.560712,
-   "acreage": 2569.3,
-   "parcel_acreage": null,
-   "current_owner": "Local government — County Saint Louis County-Lone Elk Park And West Tyson Park., St. Louis County / Private — Washington University-Biological Field Station For Research., Washington University",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "nickel",
-     "rank": 4,
-     "via": null
+     "tab": "nuclear",
+     "rank": 5
     },
     {
-     "tab": "transformer",
-     "rank": 8,
-     "via": null
+     "tab": "minerals",
+     "rank": 4
+    }
+   ]
+  },
+  {
+   "id": "FUDS-C03VA0027",
+   "name": "Fort Lee",
+   "program": "fuds",
+   "address": null,
+   "city": "Ft Lee",
+   "county": "Petersburg",
+   "state": "VA",
+   "zip": null,
+   "lat": 37.267635,
+   "lon": -77.344039,
+   "acreage": 1658,
+   "current_owner": "Federal — Department Of Justice, Federal Department Of Justice / Private — Individuals / State — Commonwealth Of Virginia",
+   "current_owner_source": "USACE FUDS",
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "dc",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "WA5210890096",
+   "name": "Hamilton Island Landfill (USA/Coe)",
+   "program": "superfund",
+   "address": "Bonneville Lock & Dam",
+   "city": "North Bonneville",
+   "county": "Skamania",
+   "state": "WA",
+   "zip": "98648",
+   "lat": 45.631296,
+   "lon": -121.980457,
+   "acreage": 412.9,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "dc",
+     "rank": 2
+    }
+   ]
+  },
+  {
+   "id": "VA2800005033",
+   "name": "Langley Air Force Base/NASA Langley Research Center",
+   "program": "superfund",
+   "address": "Off State Highway 187",
+   "city": "Hampton",
+   "county": "York",
+   "state": "VA",
+   "zip": "23665",
+   "lat": 37.08815,
+   "lon": -76.386478,
+   "acreage": 909,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "dc",
+     "rank": 3
+    }
+   ]
+  },
+  {
+   "id": "MID980794747",
+   "name": "Packaging Corp. of America",
+   "program": "superfund",
+   "address": "East Lake Side Rd Stronach Twp",
+   "city": "Filer City",
+   "county": "Manistee",
+   "state": "MI",
+   "zip": "49634",
+   "lat": 44.226862,
+   "lon": -86.274013,
+   "acreage": 611,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "dc",
+     "rank": 4
+    }
+   ]
+  },
+  {
+   "id": "WAD009045279",
+   "name": "Alcoa (Vancouver Smelter)",
+   "program": "superfund",
+   "address": "5509 Lower River Rd",
+   "city": "Vancouver",
+   "county": "Clark",
+   "state": "WA",
+   "zip": "98660",
+   "lat": 45.648317,
+   "lon": -122.733601,
+   "acreage": 481.3,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "dc",
+     "rank": 5
+    },
+    {
+     "tab": "minerals",
+     "rank": 5
+    },
+    {
+     "tab": "nickel",
+     "rank": 2
+    },
+    {
+     "tab": "port",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ACRES-13890",
+   "name": "Gateway Park Industrial Complex",
+   "program": "brownfield",
+   "address": "76th & Albany",
+   "city": "Chicago",
+   "county": "Cook",
+   "state": "IL",
+   "zip": "60602",
+   "lat": 41.884151,
+   "lon": -87.632393,
+   "acreage": 62,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "edge",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ACRES-13891",
+   "name": "3350 S. Kedzie",
+   "program": "brownfield",
+   "address": "122 La Salle St N",
+   "city": "Chicago",
+   "county": "Cook",
+   "state": "IL",
+   "zip": "60602",
+   "lat": 41.884151,
+   "lon": -87.632393,
+   "acreage": 17.5,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "edge",
+     "rank": 2
+    }
+   ]
+  },
+  {
+   "id": "COD980716955",
+   "name": "Denver Radium Site",
+   "program": "superfund",
+   "address": "Various Places in Denver",
+   "city": "Denver",
+   "county": "Denver",
+   "state": "CO",
+   "zip": "80204",
+   "lat": 39.741295,
+   "lon": -104.991175,
+   "acreage": 46,
+   "current_owner": "1424 TREMONT LLC",
+   "current_owner_source": "Colorado OIT (Public Parcel Composite)",
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "edge",
+     "rank": 3
+    }
+   ]
+  },
+  {
+   "id": "ORD095003687",
+   "name": "Gould, Inc.",
+   "program": "superfund",
+   "address": "5909 NW 61st Av",
+   "city": "Portland",
+   "county": "Multnomah",
+   "state": "OR",
+   "zip": "97208",
+   "lat": 45.56875,
+   "lon": -122.748721,
+   "acreage": 18.6,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "edge",
+     "rank": 4
+    }
+   ]
+  },
+  {
+   "id": "ORD009051442",
+   "name": "Allied Plating, Inc.",
+   "program": "superfund",
+   "address": "8135 NE Martin Luther King Jr Boulevard",
+   "city": "Portland",
+   "county": "Multnomah",
+   "state": "OR",
+   "zip": "97211",
+   "lat": 45.583352,
+   "lon": -122.663253,
+   "acreage": 18.7,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "edge",
+     "rank": 5
+    }
+   ]
+  },
+  {
+   "id": "FUDS-E05MN0031",
+   "name": "Ft. Snelling-Nat. Cem & Air Force Station",
+   "program": "fuds",
+   "address": null,
+   "city": "St Paul",
+   "county": "Hennepin",
+   "state": "MN",
+   "zip": null,
+   "lat": 44.869675,
+   "lon": -93.211507,
+   "acreage": 248,
+   "current_owner": "Federal",
+   "current_owner_source": "USACE FUDS",
+   "parcel_id": "27053-3102823130001",
+   "tabs": [
+    {
+     "tab": "logistics",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "FUDS-E05MN0220",
+   "name": "Fort Snelling",
+   "program": "fuds",
+   "address": null,
+   "city": "Minneapolis",
+   "county": "Hennepin",
+   "state": "MN",
+   "zip": null,
+   "lat": 44.868333,
+   "lon": -93.206667,
+   "acreage": 188,
+   "current_owner": "Federal / State",
+   "current_owner_source": "USACE FUDS",
+   "parcel_id": "27053-3102823110002",
+   "tabs": [
+    {
+     "tab": "logistics",
+     "rank": 2
+    }
+   ]
+  },
+  {
+   "id": "WAD009249210",
+   "name": "Pacific Car & Foundry Co.",
+   "program": "superfund",
+   "address": "1400 N 4th St",
+   "city": "Renton",
+   "county": "King",
+   "state": "WA",
+   "zip": "98055",
+   "lat": 47.492084,
+   "lon": -122.197348,
+   "acreage": 199.9,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "logistics",
+     "rank": 3
+    },
+    {
+     "tab": "mfg",
+     "rank": 1
     }
    ]
   },
   {
    "id": "FUDS-B07MO0988",
+   "name": "Forest Park Recreation Camp",
    "program": "fuds",
-   "name": "FOREST PARK RECREATION CAMP",
    "address": null,
-   "city": "SAINT LOUIS",
-   "county": "ST LOUIS",
+   "city": "Saint Louis",
+   "county": "St Louis",
    "state": "MO",
    "zip": null,
    "lat": 38.638197,
    "lon": -90.283757,
-   "acreage": 1291.9,
-   "parcel_acreage": null,
+   "acreage": 434,
    "current_owner": "Local government — City City Of St. Louis, Missouri",
    "current_owner_source": "USACE FUDS",
    "parcel_id": null,
    "tabs": [
     {
-     "tab": "nickel",
-     "rank": 9,
-     "via": null
+     "tab": "logistics",
+     "rank": 4
     }
    ]
   },
   {
-   "id": "FUDS-B08CO0014",
-   "program": "fuds",
-   "name": "CAMP HALE",
-   "address": null,
-   "city": "WHITE RIVER NF",
-   "county": "EAGLE",
-   "state": "CO",
-   "zip": null,
-   "lat": 39.453638,
-   "lon": -106.309321,
-   "acreage": 145412.7,
-   "parcel_acreage": 139802.0,
-   "current_owner": "Federal / Private — Residences, Residences / Usfs: National Forest",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": "220317100001",
-   "tabs": [
-    {
-     "tab": "solar",
-     "rank": 1,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-B08CO0021",
-   "program": "fuds",
-   "name": "BUCKLEY FIELD",
-   "address": null,
-   "city": "AURORA",
-   "county": "ARAPAHOE",
-   "state": "CO",
-   "zip": null,
-   "lat": 39.651196,
-   "lon": -104.622904,
-   "acreage": 64891.4,
-   "parcel_acreage": null,
-   "current_owner": "Local government — County City Of Aurora And Arapahoe County , City Of Aurora, Colorado / Private — Various / State — Colorado State Land Board",
-   "current_owner_source": "USACE FUDS",
+   "id": "WAD980639215",
+   "name": "Quendall Terminals",
+   "program": "superfund",
+   "address": "4503 Lk Washington Blvd N",
+   "city": "Renton",
+   "county": "King",
+   "state": "WA",
+   "zip": "98055",
+   "lat": 47.533948,
+   "lon": -122.202513,
+   "acreage": 113.3,
+   "current_owner": null,
+   "current_owner_source": null,
    "parcel_id": null,
    "tabs": [
     {
-     "tab": "solar",
-     "rank": 2,
-     "via": null
+     "tab": "logistics",
+     "rank": 5
     }
    ]
   },
   {
-   "id": "FUDS-B08WY0017",
-   "program": "fuds",
-   "name": "POLE MOUNTAIN",
-   "address": null,
-   "city": "LARAMIE",
-   "county": "ALBANY",
-   "state": "WY",
-   "zip": null,
-   "lat": 41.22639,
-   "lon": -105.376626,
-   "acreage": 55308.3,
-   "parcel_acreage": null,
-   "current_owner": "Federal / Usfs: The Property Is Currently Part Of Medicine Bow National Forest And Is Used For Recreation And Grazing.",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "solar",
-     "rank": 6,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-C02NY0017",
-   "program": "fuds",
-   "name": "ROTTERDAM INDUST. PARK",
-   "address": null,
-   "city": "ROTTERDAM",
-   "county": "SCHENECTADY",
-   "state": "NY",
-   "zip": null,
-   "lat": 42.786847,
-   "lon": -73.987847,
-   "acreage": 331.3,
-   "parcel_acreage": null,
-   "current_owner": "Private — Rotterdam Ventures, Inc.",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "turbine",
-     "rank": 6,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-C02NY0750",
-   "program": "fuds",
-   "name": "US NAV SUP DEPOT",
-   "address": null,
-   "city": "GLENVILLE",
-   "county": "SCHENECTADY",
-   "state": "NY",
-   "zip": null,
-   "lat": 42.841102,
-   "lon": -73.988504,
-   "acreage": 331.1,
-   "parcel_acreage": null,
-   "current_owner": "Local government — City Us Navy Reserve Center / Defense Logistics Agency / Scotia/glenville School District / Schenectady Economic Development Corporation / Burgess International / Scotia Industrial Park, Inc. (galisi Group). / Private — Us Navy Reserve Center",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "turbine",
-     "rank": 9,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-C03PA0042",
-   "program": "fuds",
-   "name": "FRANKFORD ARSENAL",
-   "address": null,
-   "city": "PHILADELPHIA",
-   "county": "PHILADELPHIA",
+   "id": "ACRES-77421",
+   "name": "Maple Beach Area #4- Rohm and Haas Chemicals, LLC",
+   "program": "brownfield",
+   "address": "200 Route 413",
+   "city": "Bristol",
+   "county": "Bucks",
    "state": "PA",
-   "zip": null,
-   "lat": 40.008607,
-   "lon": -75.06217,
-   "acreage": 108.6,
-   "parcel_acreage": null,
-   "current_owner": "Private — Hankin Management / Pennsylvania Fish Commission. / State — Hankin Management / Pennsylvania Fish Commission.",
-   "current_owner_source": "USACE FUDS",
+   "zip": "19007",
+   "lat": 40.100026,
+   "lon": -74.875602,
+   "acreage": 223,
+   "current_owner": null,
+   "current_owner_source": null,
    "parcel_id": null,
    "tabs": [
     {
-     "tab": "port",
-     "rank": 3,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-D01MA0480",
-   "program": "fuds",
-   "name": "FORT WINTHROP",
-   "address": null,
-   "city": "BOSTON",
-   "county": "SUFFOLK",
-   "state": "MA",
-   "zip": null,
-   "lat": 42.350556,
-   "lon": -71.008333,
-   "acreage": null,
-   "parcel_acreage": 2330.43,
-   "current_owner": "Other",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": "F_792840_2955777",
-   "tabs": [
-    {
-     "tab": "port",
-     "rank": 6,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-D01ME0031",
-   "program": "fuds",
-   "name": "AMMO INDUSTRIAL PARK",
-   "address": null,
-   "city": "BANGOR",
-   "county": "PENOBSCOT",
-   "state": "ME",
-   "zip": null,
-   "lat": 44.772781,
-   "lon": -68.822872,
-   "acreage": 224.7,
-   "parcel_acreage": 262.24,
-   "current_owner": "Private — Residential",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": "10-0-056",
-   "tabs": [
+     "tab": "mfg",
+     "rank": 2
+    },
     {
      "tab": "turbine",
-     "rank": 10,
-     "via": null
+     "rank": 4
     }
    ]
   },
   {
-   "id": "FUDS-D01ME0114",
+   "id": "FUDS-I04FL0167",
+   "name": "Boca Raton AAF",
    "program": "fuds",
-   "name": "DOW AFB FAM HOU AX #2",
    "address": null,
-   "city": "BANGOR",
-   "county": "PENOBSCOT",
-   "state": "ME",
+   "city": "Boca Raton",
+   "county": "Palm Beach",
+   "state": "FL",
    "zip": null,
-   "lat": 44.782222,
-   "lon": -68.833333,
-   "acreage": null,
-   "parcel_acreage": 94.24,
-   "current_owner": "Local government — City / Private",
+   "lat": 26.387388,
+   "lon": -80.101595,
+   "acreage": 669,
+   "current_owner": "Local government — City Municipal Airport / Private — Ibm Corporation / State — Florida Atlantic University",
    "current_owner_source": "USACE FUDS",
-   "parcel_id": "R10-002-A",
+   "parcel_id": "06434707000003030",
    "tabs": [
     {
-     "tab": "turbine",
-     "rank": 7,
-     "via": null
+     "tab": "mfg",
+     "rank": 3
     }
    ]
   },
   {
-   "id": "FUDS-D01ME0119",
+   "id": "FUDS-J08UT0989",
+   "name": "Utah Ordnance Plant",
    "program": "fuds",
-   "name": "FORT LEVETT",
    "address": null,
-   "city": "CUSHING ISLAND",
-   "county": "CUMBERLAND",
-   "state": "ME",
+   "city": "Salt Lake City",
+   "county": "Salt Lake",
+   "state": "UT",
    "zip": null,
-   "lat": 43.641688,
-   "lon": -70.196922,
-   "acreage": 122.8,
-   "parcel_acreage": 51.32,
-   "current_owner": "Private — Multiple Private Owners, Private Cushing Island Association,, Cushing Ilsand Trust And Private Owners.",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": "106C A008",
-   "tabs": [
-    {
-     "tab": "port",
-     "rank": 7,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-E05IL0102",
-   "program": "fuds",
-   "name": "SANGAMON ORDNANCE PLANT",
-   "address": null,
-   "city": "ILLIOPOLIS",
-   "county": "SANGAMON",
-   "state": "IL",
-   "zip": null,
-   "lat": 39.854401,
-   "lon": -89.294098,
-   "acreage": 18913.6,
-   "parcel_acreage": null,
-   "current_owner": "Local government — City Varied. / Other — Multple Owners Have Been Identified For This Site. The List Of Owners Can Be Found In Frmd At E05il010206_01.06_0500 / Private — Varied.",
+   "lat": 40.737572,
+   "lon": -112.001181,
+   "acreage": 483,
+   "current_owner": "Private — Majority Of Property Is Owned By The State Of Utan And Remaining Property Is Owned By Varian Associates Which Produces Vacuum Tubes. / State — Majority Of Property Is Owned By The State Of Utan And Remaining Property Is Owned By Vari",
    "current_owner_source": "USACE FUDS",
    "parcel_id": null,
    "tabs": [
     {
-     "tab": "minerals",
-     "rank": 5,
-     "via": null
+     "tab": "mfg",
+     "rank": 4
     }
    ]
   },
   {
-   "id": "FUDS-E05MI1213",
-   "program": "fuds",
-   "name": "CUSTER FIELD OLF",
-   "address": null,
-   "city": null,
-   "county": "MONROE",
-   "state": "MI",
-   "zip": null,
-   "lat": 41.935053,
-   "lon": -83.438525,
-   "acreage": 455.1,
-   "parcel_acreage": null,
-   "current_owner": "Local government — City Munson Park And Monroe-Custer Airport.",
-   "current_owner_source": "USACE FUDS",
+   "id": "PAD980229298",
+   "name": "Occidental Chemical Corp./Firestone Tire & Rubber Co.",
+   "program": "superfund",
+   "address": "Armand Hammer Blvd",
+   "city": "Lower Pottsgrove Township",
+   "county": "Montgomery",
+   "state": "PA",
+   "zip": "19464",
+   "lat": 40.228957,
+   "lon": -75.611437,
+   "acreage": 134,
+   "current_owner": null,
+   "current_owner_source": null,
    "parcel_id": null,
    "tabs": [
     {
-     "tab": "port",
-     "rank": 10,
-     "via": null
+     "tab": "mfg",
+     "rank": 5
     }
    ]
   },
   {
-   "id": "FUDS-E05WI0057",
+   "id": "FUDS-E05WI0053",
+   "name": "Branch US Displ Barr",
    "program": "fuds",
-   "name": "BILLY MITCHELL FIELD",
    "address": null,
-   "city": "MILWAUKEE",
-   "county": "MILWAUKEE",
+   "city": "Milwaukee",
+   "county": "Milwaukee",
    "state": "WI",
    "zip": null,
-   "lat": 42.944444,
-   "lon": -87.9,
-   "acreage": null,
-   "parcel_acreage": 1503.82,
-   "current_owner": "Local government — County Airport Milwaukee County.",
+   "lat": 43.125754,
+   "lon": -87.976184,
+   "acreage": 228,
+   "current_owner": "State — Wildlife Perserve",
    "current_owner_source": "USACE FUDS",
-   "parcel_id": "6409999120",
+   "parcel_id": "1570032000",
    "tabs": [
     {
-     "tab": "nickel",
-     "rank": 7,
-     "via": null
+     "tab": "transformer",
+     "rank": 1
     },
     {
      "tab": "robotics",
-     "rank": 6,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-E05WI3067",
-   "program": "fuds",
-   "name": "NIKE SITE M-64",
-   "address": null,
-   "city": null,
-   "county": "WAUKESHA",
-   "state": "WI",
-   "zip": null,
-   "lat": 42.920907,
-   "lon": -88.14931,
-   "acreage": 41.7,
-   "parcel_acreage": null,
-   "current_owner": "Private — Residential",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "robotics",
-     "rank": 9,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-G05OH0156",
-   "program": "fuds",
-   "name": "RIDGEWOOD ARMY WEAPONS PLANT",
-   "address": null,
-   "city": "CINCINNATI",
-   "county": "HAMILTON",
-   "state": "OH",
-   "zip": null,
-   "lat": 39.193068,
-   "lon": -84.491035,
-   "acreage": 36.6,
-   "parcel_acreage": 5.24,
-   "current_owner": "Local government — City City Of Cincinnati",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": "39061-2390003002800",
-   "tabs": [
-    {
-     "tab": "retired",
-     "rank": 3,
-     "via": "GHGRP-1005573"
+     "rank": 3
     }
    ]
   },
   {
    "id": "FUDS-I04AL0120",
+   "name": "Gunter Air Force Station",
    "program": "fuds",
-   "name": "GUNTER AIR FORCE STATION",
    "address": null,
-   "city": "MONTGOMERY",
-   "county": "MONTGOMERY",
+   "city": "Montgomery",
+   "county": "Montgomery",
    "state": "AL",
    "zip": null,
    "lat": 32.407178,
    "lon": -86.231132,
-   "acreage": 806.9,
-   "parcel_acreage": null,
+   "acreage": 186,
    "current_owner": "Local government — City Industrial Park And Recreation",
    "current_owner_source": "USACE FUDS",
    "parcel_id": null,
    "tabs": [
     {
      "tab": "transformer",
-     "rank": 1,
-     "via": null
+     "rank": 2
+    }
+   ]
+  },
+  {
+   "id": "NCD001810365",
+   "name": "Martin-Marietta, Sodyeco, Inc.",
+   "program": "superfund",
+   "address": "Hwy 27 W",
+   "city": "Charlotte",
+   "county": "Mecklenburg",
+   "state": "NC",
+   "zip": "28214",
+   "lat": 35.286271,
+   "lon": -81.001421,
+   "acreage": 379.1,
+   "current_owner": "CLARIANT CORPORATION(DEMERGER)",
+   "current_owner_source": "NC OneMap (NC1Map statewide parcels)",
+   "parcel_id": "05305102A",
+   "tabs": [
+    {
+     "tab": "transformer",
+     "rank": 3
+    },
+    {
+     "tab": "turbine",
+     "rank": 3
+    },
+    {
+     "tab": "minerals",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ACRES-122289",
+   "name": "Shaw Manufacturing Site",
+   "program": "brownfield",
+   "address": "441 Masters Boulevard",
+   "city": "Anderson",
+   "county": "Anderson",
+   "state": "SC",
+   "zip": "29624",
+   "lat": 34.453179,
+   "lon": -82.687704,
+   "acreage": 261,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "transformer",
+     "rank": 4
+    },
+    {
+     "tab": "turbine",
+     "rank": 2
     }
    ]
   },
   {
    "id": "FUDS-I04AL3227",
+   "name": "Camp Sheridan",
    "program": "fuds",
-   "name": "CAMP SHERIDAN",
    "address": null,
-   "city": "MONTGOMERY",
-   "county": "MONTGOMERY",
+   "city": "Montgomery",
+   "county": "Montgomery",
    "state": "AL",
    "zip": null,
    "lat": 32.41877,
    "lon": -86.284044,
-   "acreage": 3790.2,
-   "parcel_acreage": null,
+   "acreage": 985,
    "current_owner": "Local government — City Calhoun Community College, Residential / Private — Calhoun Community College, Residential",
    "current_owner_source": "USACE FUDS",
    "parcel_id": null,
    "tabs": [
     {
      "tab": "transformer",
-     "rank": 2,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-I04FL0038",
-   "program": "fuds",
-   "name": "RICHMOND NAS",
-   "address": null,
-   "city": "RICHMOND HEIGHTS",
-   "county": "MIAMI-DADE",
-   "state": "FL",
-   "zip": null,
-   "lat": 25.611901,
-   "lon": -80.398095,
-   "acreage": 2106.5,
-   "parcel_acreage": 723.43,
-   "current_owner": "Dod: Carl Dokter / Federal — Nat'l Institute Of Health, Perrine Center., Federal Bureau Of Prisons / Local government — County Gold Coast Rr Museum. Metro Zoo. ., Miami-Dade County / Private — University Of Miami South Campus.",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": "3059360000050",
-   "tabs": [
-    {
-     "tab": "nickel",
-     "rank": 5,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-I04FL0101",
-   "program": "fuds",
-   "name": "FT LAUDERDALE S STRAFING TARGET",
-   "address": null,
-   "city": "PLANTATION",
-   "county": "BROWARD",
-   "state": "FL",
-   "zip": null,
-   "lat": 26.158611,
-   "lon": -80.424444,
-   "acreage": null,
-   "parcel_acreage": 642.49,
-   "current_owner": "State — Water Conservation Area.",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": "493926000010",
-   "tabs": [
-    {
-     "tab": "port",
-     "rank": 9,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-I04FL0285",
-   "program": "fuds",
-   "name": "USAF IMESON AIRPORT",
-   "address": null,
-   "city": "JACKSONVILLE",
-   "county": "DUVAL",
-   "state": "FL",
-   "zip": null,
-   "lat": 30.420072,
-   "lon": -81.63776,
-   "acreage": 1229.3,
-   "parcel_acreage": 8.88,
-   "current_owner": "Private — Light Indrustries Comm.",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": "1087641700R",
-   "tabs": [
-    {
-     "tab": "nickel",
-     "rank": 10,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-I04FL0884",
-   "program": "fuds",
-   "name": "NAS JACKSONVILLE DISPOSED OUTPARCELS",
-   "address": null,
-   "city": "JACKSONVILLE",
-   "county": "DUVAL",
-   "state": "FL",
-   "zip": null,
-   "lat": 30.226111,
-   "lon": -81.696944,
-   "acreage": null,
-   "parcel_acreage": 3511.12,
-   "current_owner": "Federal — Highway, Jax Naval Air Station / State — Highway, Jax Naval Air Station",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": "0984050000R",
-   "tabs": [
-    {
-     "tab": "nickel",
-     "rank": 3,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-I04GA0033",
-   "program": "fuds",
-   "name": "CAMP WHEELER",
-   "address": null,
-   "city": "MACON",
-   "county": "BIBB",
-   "state": "GA",
-   "zip": null,
-   "lat": 32.790611,
-   "lon": -83.541499,
-   "acreage": 14867.1,
-   "parcel_acreage": null,
-   "current_owner": "Private — Multiple Private Owners, Private Private",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": null,
-   "tabs": [
+     "rank": 5
+    },
     {
      "tab": "minerals",
-     "rank": 9,
-     "via": null
+     "rank": 3
     }
    ]
   },
   {
-   "id": "FUDS-I04GA0939",
+   "id": "FUDS-C02NJ0775",
+   "name": "Cp Kilmer",
    "program": "fuds",
-   "name": "NAS ATLANTA",
    "address": null,
-   "city": "ATLANTA",
-   "county": "DE KALB",
-   "state": "GA",
+   "city": "New Brunswick",
+   "county": "Middlesex",
+   "state": "NJ",
    "zip": null,
-   "lat": 33.875277,
-   "lon": -84.302092,
-   "acreage": 412.0,
-   "parcel_acreage": null,
-   "current_owner": "Local government — County Dekalb-Peachtree Airport",
+   "lat": 40.528155,
+   "lon": -74.410869,
+   "acreage": 196,
+   "current_owner": "Private — State University -- Rutgers, Private Owners / State — University -- Rutgers, Private Owners",
    "current_owner_source": "USACE FUDS",
-   "parcel_id": null,
+   "parcel_id": "1205_19_124.03",
    "tabs": [
     {
      "tab": "turbine",
-     "rank": 1,
-     "via": null
+     "rank": 1
     }
    ]
   },
   {
-   "id": "FUDS-I04GA0975",
+   "id": "FUDS-C02NJ0084",
+   "name": "Raritan Arsn-Ta Ed Pk",
    "program": "fuds",
-   "name": "CP GORDON",
    "address": null,
-   "city": "ATLANTA",
-   "county": "DE KALB",
-   "state": "GA",
+   "city": "Edison",
+   "county": "Middlesex",
+   "state": "NJ",
    "zip": null,
-   "lat": 33.880586,
-   "lon": -84.31108,
-   "acreage": 2591.0,
-   "parcel_acreage": null,
-   "current_owner": "Private — Business And Commercial Property",
+   "lat": 40.507438,
+   "lon": -74.348571,
+   "acreage": 352,
+   "current_owner": "Federal — Middlesex County Owns The 45-Acre Thomas Edison Park Which Has Been Designated As Area 10. Middlesex Community College Occupies About 200 Acres In The Northwestern Portion Of The Former Arsenal In Areas 17 And 17a. EPA Has Located Its R",
    "current_owner_source": "USACE FUDS",
-   "parcel_id": null,
+   "parcel_id": "1205_395_4.34",
    "tabs": [
     {
      "tab": "turbine",
-     "rank": 2,
-     "via": null
+     "rank": 5
+    },
+    {
+     "tab": "nickel",
+     "rank": 3
     }
    ]
   },
   {
-   "id": "FUDS-I04NC0019",
+   "id": "FUDS-E05WI1065",
+   "name": "Nike M-96/Havenwoods Nature Preserve",
    "program": "fuds",
-   "name": "LAURINBURG-MAXTON AB",
    "address": null,
-   "city": "LAURINBURG",
-   "county": "SCOTLAND",
-   "state": "NC",
+   "city": "Milwaukee",
+   "county": "Milwaukee",
+   "state": "WI",
    "zip": null,
-   "lat": 34.779961,
-   "lon": -79.374426,
-   "acreage": 4948.3,
-   "parcel_acreage": 2972.59,
-   "current_owner": "Local government — City Local Airport And Industrial Park",
+   "lat": 43.125777,
+   "lon": -87.969734,
+   "acreage": 86,
+   "current_owner": "State — Wisconsin Department Of Natural Resources",
    "current_owner_source": "USACE FUDS",
-   "parcel_id": "010262 01003  A",
+   "parcel_id": "1570032000",
    "tabs": [
     {
-     "tab": "transformer",
-     "rank": 6,
-     "via": null
+     "tab": "robotics",
+     "rank": 1
     }
    ]
   },
   {
-   "id": "FUDS-I04NC0485",
+   "id": "FUDS-K06TX0036",
+   "name": "San Jacinto Ord Depot",
    "program": "fuds",
-   "name": "CHARLOTTE ARMY MIS PL",
    "address": null,
-   "city": "CHARLOTTE",
-   "county": "MECKLENBURG",
-   "state": "NC",
+   "city": "Houston",
+   "county": "Harris",
+   "state": "TX",
    "zip": null,
-   "lat": 35.248461,
-   "lon": -80.831817,
-   "acreage": 76.3,
-   "parcel_acreage": 21.87,
-   "current_owner": "Private — Commercial",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": "07903101",
-   "tabs": [
-    {
-     "tab": "turbine",
-     "rank": 4,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-I04NC0594",
-   "program": "fuds",
-   "name": "WINSTON-SALEM ARPT",
-   "address": null,
-   "city": "WINSTON-SALEM",
-   "county": "FORSYTH",
-   "state": "NC",
-   "zip": null,
-   "lat": 36.138611,
-   "lon": -80.225278,
-   "acreage": null,
-   "parcel_acreage": 525.15,
-   "current_owner": "Local government — County Winston Salem Airport",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": "6837-80-8891.00",
-   "tabs": [
-    {
-     "tab": "turbine",
-     "rank": 5,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-I04SC0025",
-   "program": "fuds",
-   "name": "CONWAY BMB&GUNRY RNG",
-   "address": null,
-   "city": "CONWAY",
-   "county": "HORRY",
-   "state": "SC",
-   "zip": null,
-   "lat": 33.788294,
-   "lon": -78.853668,
-   "acreage": 55388.5,
-   "parcel_acreage": null,
-   "current_owner": "Private — Multiple Private Owners, Numerous Private Owners, Private , Residential Development",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "solar",
-     "rank": 5,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-J09AZ0377",
-   "program": "fuds",
-   "name": "GILBERT AF AUXILIARY FIELD",
-   "address": null,
-   "city": "MESA",
-   "county": "MARICOPA",
-   "state": "AZ",
-   "zip": null,
-   "lat": 33.388748,
-   "lon": -111.66964,
-   "acreage": 595.0,
-   "parcel_acreage": null,
-   "current_owner": "Local",
+   "lat": 29.753542,
+   "lon": -95.122472,
+   "acreage": 557,
+   "current_owner": "Private — Jacinto Port Industrial Park This Tract Includes 69 Industrial And Service Ownershipa And Is Traversed By Beltway 8, A Gour Lane Major Loop.",
    "current_owner_source": "USACE FUDS",
    "parcel_id": null,
    "tabs": [
     {
      "tab": "robotics",
-     "rank": 2,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-J09CA1017",
-   "program": "fuds",
-   "name": "Lake Chabot Machine Gun Range",
-   "address": null,
-   "city": "CASTRO VALLEY",
-   "county": "ALAMEDA",
-   "state": "CA",
-   "zip": null,
-   "lat": 37.752589,
-   "lon": -122.076021,
-   "acreage": 969.3,
-   "parcel_acreage": null,
-   "current_owner": "Local government — City East Bay Municipal Utility District Currently Owns And Keeps The Land Undeveloped Due To A Watershed On Site.",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "dc",
-     "rank": 9,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-J09CA7074",
-   "program": "fuds",
-   "name": "ADVANCED BASE DEPOT-RIFLE RANGE",
-   "address": null,
-   "city": "OXNARD",
-   "county": "VENTURA",
-   "state": "CA",
-   "zip": null,
-   "lat": 34.185478,
-   "lon": -119.239527,
-   "acreage": 342.3,
-   "parcel_acreage": null,
-   "current_owner": "Private / State",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "port",
-     "rank": 2,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-K06AR0051",
-   "program": "fuds",
-   "name": "SOUTHWESTERN PROV GROUNDS",
-   "address": null,
-   "city": "HOPE",
-   "county": "HEMPSTEAD",
-   "state": "AR",
-   "zip": null,
-   "lat": 33.827213,
-   "lon": -93.673866,
-   "acreage": 50255.4,
-   "parcel_acreage": null,
-   "current_owner": "Local government — City The Airport Is City Owned Property. / Private — Over 200 Private Property Owners Have Been Identified. / State — The Wildlife Management Area Is State Owned Property.",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "solar",
-     "rank": 8,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-K06AR0130",
-   "program": "fuds",
-   "name": "VAN BUREN RAILWAY OPERATING BATTALION",
-   "address": null,
-   "city": "VAN BUREN",
-   "county": "CRAWFORD",
-   "state": "AR",
-   "zip": null,
-   "lat": 35.431944,
-   "lon": -94.3375,
-   "acreage": null,
-   "parcel_acreage": null,
-   "current_owner": "Other — Federal Public Housing Administration / Low-Income Housing Project",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "retired",
-     "rank": 9,
-     "via": "GHGRP-1008032"
-    }
-   ]
-  },
-  {
-   "id": "FUDS-K06OK0025",
-   "program": "fuds",
-   "name": "OKLAHOMA ORDNANCE WORKS",
-   "address": null,
-   "city": "PRYOR",
-   "county": "MAYES",
-   "state": "OK",
-   "zip": null,
-   "lat": 36.213219,
-   "lon": -95.284142,
-   "acreage": 15770.3,
-   "parcel_acreage": null,
-   "current_owner": "Private — Currently Used As An Industrial Park And For Residential Purposes.",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "minerals",
-     "rank": 7,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "FUDS-K06TX0015",
-   "program": "fuds",
-   "name": "CAMP HOWZE",
-   "address": null,
-   "city": "GAINESVILLE",
-   "county": "COOKE",
-   "state": "TX",
-   "zip": null,
-   "lat": 33.78342,
-   "lon": -97.267542,
-   "acreage": 58702.8,
-   "parcel_acreage": null,
-   "current_owner": "Local government — The City Of Gainesville Owns Moss Lake / Private — Multiple Private Owners, Private Numerous Private Owners",
-   "current_owner_source": "USACE FUDS",
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "solar",
-     "rank": 4,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "GAD980838619",
-   "program": "superfund",
-   "name": "MATHIS BROTHERS LANDFILL (SOUTH MARBLE TOP ROAD)",
-   "address": "S MARBLE TOP RD",
-   "city": "KENSINGTON",
-   "county": "WALKER",
-   "state": "GA",
-   "zip": "30728",
-   "lat": 34.796805,
-   "lon": -85.377298,
-   "acreage": 17.6,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "bellefonte-al"
-    }
-   ]
-  },
-  {
-   "id": "IA7213820445",
-   "program": "superfund",
-   "name": "IOWA ARMY AMMUNITION PLANT",
-   "address": "HWY 79 OFF MIDDLETOWN RD",
-   "city": "MIDDLETOWN",
-   "county": "DES MOINES",
-   "state": "IA",
-   "zip": "52638",
-   "lat": 40.771028,
-   "lon": -91.233969,
-   "acreage": 19690.3,
-   "parcel_acreage": null,
-   "current_owner": "UNITED STATES OF AMERICA",
-   "current_owner_source": "Iowa HSEMD Statewide Parcels (2017 vintage)",
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "minerals",
-     "rank": 4,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "IL3210020803",
-   "program": "superfund",
-   "name": "SAVANNA ARMY DEPOT ACTIVITY",
-   "address": "7MI N OF SAVANNA ON RTE 84",
-   "city": "SAVANNA",
-   "county": "JO DAVIESS",
-   "state": "IL",
-   "zip": "61074",
-   "lat": 42.226656,
-   "lon": -90.328573,
-   "acreage": 14842.7,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "minerals",
-     "rank": 10,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "ILD096731468",
-   "program": "superfund",
-   "name": "NL INDUSTRIES/TARACORP LEAD SMELTER",
-   "address": "16TH & CLEVELAND BLVD",
-   "city": "GRANITE CITY",
-   "county": "MADISON",
-   "state": "IL",
-   "zip": "62040",
-   "lat": 38.694613,
-   "lon": -90.151948,
-   "acreage": 1367.4,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "nickel",
-     "rank": 8,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "ILN000510192",
-   "program": "superfund",
-   "name": "PEOPLES GAS CRAWFORD STATION FORMER MGP",
-   "address": "3500 S. PULASKI RD (FORMERLY CRAWFORD AV",
-   "city": "CHICAGO",
-   "county": "COOK",
-   "state": "IL",
-   "zip": "60623",
-   "lat": 41.827052,
-   "lon": -87.731361,
-   "acreage": 258.7,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "port",
-     "rank": 1,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "IND980997639",
-   "program": "superfund",
-   "name": "TIPPECANOE SANITARY LANDFILL, INC.",
-   "address": "2801 NORTH 9TH RD, 1/2 MI N OF US 52",
-   "city": "LAFAYETTE",
-   "county": "TIPPECANOE",
-   "state": "IN",
-   "zip": "47905",
-   "lat": 40.456339,
-   "lon": -86.871352,
-   "acreage": 83.7,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "turbine",
-     "rank": 8,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "KSD980741862",
-   "program": "superfund",
-   "name": "CHEROKEE COUNTY",
-   "address": "SOUTHEAST PORTION OF THE  STATE OF KS",
-   "city": "CHEROKEE COUNTY",
-   "county": "CHEROKEE",
-   "state": "KS",
-   "zip": "66739",
-   "lat": 37.132078,
-   "lon": -94.752047,
-   "acreage": 99524.4,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "minerals",
-     "rank": 1,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "LA0213820533",
-   "program": "superfund",
-   "name": "LOUISIANA ARMY AMMUNITION PLANT",
-   "address": "HWY 80 E/PO BOX 30059",
-   "city": "DOYLINE",
-   "county": "WEBSTER",
-   "state": "LA",
-   "zip": "71130",
-   "lat": 32.561459,
-   "lon": -93.398067,
-   "acreage": 14966.7,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "minerals",
-     "rank": 8,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "MI0001119106",
-   "program": "superfund",
-   "name": "AIRCRAFT COMPONENTS (D & L SALES)",
-   "address": "671 NORTH SHORE DRIVE",
-   "city": "BENTON HARBOR",
-   "county": "BERRIEN",
-   "state": "MI",
-   "zip": "49022",
-   "lat": 42.126406,
-   "lon": -86.453802,
-   "acreage": 26.0,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "palisades-mi"
-    }
-   ]
-  },
-  {
-   "id": "MID000260281",
-   "program": "superfund",
-   "name": "KENTWOOD LANDFILL",
-   "address": "4900 WALMA AVENUE",
-   "city": "KENTWOOD",
-   "county": "KENT",
-   "state": "MI",
-   "zip": "49512",
-   "lat": 42.873563,
-   "lon": -85.591022,
-   "acreage": 113.1,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "dc",
-     "rank": 8,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "MID005107222",
-   "program": "superfund",
-   "name": "BENDIX CORP./ALLIED AUTOMOTIVE",
-   "address": "3737 RED ARROW HIGHWAY",
-   "city": "ST. JOSEPH",
-   "county": "BERRIEN",
-   "state": "MI",
-   "zip": "49085",
-   "lat": 42.052071,
-   "lon": -86.512822,
-   "acreage": 154.5,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "palisades-mi"
-    }
-   ]
-  },
-  {
-   "id": "MID017422304",
-   "program": "superfund",
-   "name": "MCLOUTH STEEL CORP",
-   "address": "1491 WEST JEFFERSON AVENUE",
-   "city": "TRENTON",
-   "county": "WAYNE",
-   "state": "MI",
-   "zip": "48183",
-   "lat": 42.162943,
-   "lon": -83.17022,
-   "acreage": 195.7,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "fermi-mi"
-    }
-   ]
-  },
-  {
-   "id": "MID062222997",
-   "program": "superfund",
-   "name": "BUTTERWORTH #2 LANDFILL",
-   "address": "1450 BUTTERWORTH ST SW",
-   "city": "GRAND RAPIDS",
-   "county": "KENT",
-   "state": "MI",
-   "zip": "49504",
-   "lat": 42.952602,
-   "lon": -85.699605,
-   "acreage": 189.9,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "dc",
-     "rank": 2,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "MID072569510",
-   "program": "superfund",
-   "name": "MUSKEGON CHEMICAL CO.",
-   "address": "1725 WARNER ST",
-   "city": "WHITEHALL",
-   "county": "MUSKEGON",
-   "state": "MI",
-   "zip": "49461",
-   "lat": 43.386021,
-   "lon": -86.339005,
-   "acreage": 203.8,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "turbine",
-     "rank": 3,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "MID980410617",
-   "program": "superfund",
-   "name": "BURROWS SANITATION",
-   "address": "ME1/4 SEC10 R16W T3S",
-   "city": "HARTFORD",
-   "county": "VAN BUREN",
-   "state": "MI",
-   "zip": "49057",
-   "lat": 42.223571,
-   "lon": -86.149904,
-   "acreage": 12.8,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "palisades-mi"
-    }
-   ]
-  },
-  {
-   "id": "MID985574227",
-   "program": "superfund",
-   "name": "LOWER ECORSE CREEK DUMP",
-   "address": "Postal Address is unavailable for the Site",
-   "city": "WYANDOTTE",
-   "county": "WAYNE",
-   "state": "MI",
-   "zip": "48192",
-   "lat": 42.219249,
-   "lon": -83.165732,
-   "acreage": 25.6,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "fermi-mi"
-    }
-   ]
-  },
-  {
-   "id": "MIN000510362",
-   "program": "superfund",
-   "name": "DSC MCLOUTH STEEL GIBRALTAR PLANT",
-   "address": "28000 WEST JEFFERSON STREET",
-   "city": "GIBRALTAR",
-   "county": "WAYNE",
-   "state": "MI",
-   "zip": "48173-9736",
-   "lat": 42.103416,
-   "lon": -83.21135,
-   "acreage": 651.4,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "fermi-mi"
-    }
-   ]
-  },
-  {
-   "id": "MOD980633176",
-   "program": "superfund",
-   "name": "ST. LOUIS AIRPORT/HAZELWOOD INTERIM STORAGE/FUTURA COATINGS CO.",
-   "address": "BROWN ROAD N OF AIRPORT",
-   "city": "ST. LOUIS COUNTY",
-   "county": "ST. LOUIS",
-   "state": "MO",
-   "zip": "63145",
-   "lat": 38.71451,
-   "lon": -90.278518,
-   "acreage": 1527.5,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "nickel",
-     "rank": 6,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "MT0012694970",
-   "program": "superfund",
-   "name": "FLAT CREEK IMM",
-   "address": "FLAT CREEK ROAD AND HALL GULCH ROAD",
-   "city": "SUPERIOR",
-   "county": "MINERAL",
-   "state": "MT",
-   "zip": "59872",
-   "lat": 47.229796,
-   "lon": -114.841428,
-   "acreage": 10886.4,
-   "parcel_acreage": null,
-   "current_owner": "USA",
-   "current_owner_source": "Montana Cadastral (MT Dept. of Revenue)",
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "dc",
-     "rank": 3,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "MTD006232276",
-   "program": "superfund",
-   "name": "IDAHO POLE CO.",
-   "address": "CEDAR ST",
-   "city": "BOZEMAN",
-   "county": "GALLATIN",
-   "state": "MT",
-   "zip": "59715",
-   "lat": 45.691413,
-   "lon": -111.02239,
-   "acreage": 103.0,
-   "parcel_acreage": null,
-   "current_owner": "IDAHO POLE CO",
-   "current_owner_source": "Montana Cadastral (MT Dept. of Revenue)",
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "dc",
-     "rank": 6,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "NCD003446721",
-   "program": "superfund",
-   "name": "CELANESE CORP. (SHELBY FIBER OPERATIONS)",
-   "address": "HWY 198",
-   "city": "SHELBY",
-   "county": "CLEVELAND",
-   "state": "NC",
-   "zip": "28150",
-   "lat": 35.20886,
-   "lon": -81.522211,
-   "acreage": 423.2,
-   "parcel_acreage": null,
-   "current_owner": "GROVER INVESTMENTS I LLC",
-   "current_owner_source": "NC OneMap (NC1Map statewide parcels)",
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "transformer",
-     "rank": 10,
-     "via": null
+     "rank": 1
     },
     {
-     "tab": "civilian",
-     "rank": null,
-     "via": "william-states-lee-sc"
+     "tab": "nickel",
+     "rank": 1
+    },
+    {
+     "tab": "port",
+     "rank": 2
     }
    ]
   },
   {
-   "id": "NCD986172526",
-   "program": "superfund",
-   "name": "GURLEY PESTICIDE BURIAL",
-   "address": "719 E. PRESTON STREET",
-   "city": "SELMA",
-   "county": "JOHNSTON",
-   "state": "NC",
-   "zip": "27576",
-   "lat": 35.528507,
-   "lon": -78.277927,
-   "acreage": 102.9,
-   "parcel_acreage": 99.48,
-   "current_owner": "NSEW CORPORATION",
-   "current_owner_source": "NC OneMap (NC1Map statewide parcels)",
-   "parcel_id": "261406-47-8660",
+   "id": "FUDS-D01MA0587",
+   "name": "Ft Devens",
+   "program": "fuds",
+   "address": null,
+   "city": "Ayer",
+   "county": "Middlesex",
+   "state": "MA",
+   "zip": null,
+   "lat": 42.555824,
+   "lon": -71.594722,
+   "acreage": 449,
+   "current_owner": "Federal — Commonwealth Of Massachusetts, Town Of Ayer / Local government — City Commonwealth Of Massachusetts, Town Of Ayer / State — Commonwealth Of Massachusetts, Town Of Ayer",
+   "current_owner_source": "USACE FUDS",
+   "parcel_id": "F_631222_3027818",
    "tabs": [
     {
-     "tab": "transformer",
-     "rank": 7,
-     "via": null
+     "tab": "robotics",
+     "rank": 3
     }
    ]
   },
   {
-   "id": "NCD986175644",
+   "id": "MAD076580950",
+   "name": "Industri-Plex",
    "program": "superfund",
-   "name": "DAVIS PARK ROAD TCE",
-   "address": "2307 DAVIS PARK ROAD",
-   "city": "GASTONIA",
-   "county": "GASTON",
-   "state": "NC",
-   "zip": "28052",
-   "lat": 35.232279,
-   "lon": -81.218952,
-   "acreage": 0.8,
-   "parcel_acreage": 0.8,
-   "current_owner": "A TO Z RENTALS LLC",
-   "current_owner_source": "NC OneMap (NC1Map statewide parcels)",
-   "parcel_id": "3534-76-4837",
+   "address": "Commerce & Atlantic",
+   "city": "Woburn",
+   "county": "Middlesex",
+   "state": "MA",
+   "zip": "01801",
+   "lat": 42.50492,
+   "lon": -71.135188,
+   "acreage": 67,
+   "current_owner": "WOBURN II (EDENS) LLC",
+   "current_owner_source": "MassGIS (Standardized Property Tax Parcels)",
+   "parcel_id": null,
    "tabs": [
     {
-     "tab": "civilian",
-     "rank": null,
-     "via": "william-states-lee-sc"
+     "tab": "robotics",
+     "rank": 5
     }
    ]
   },
   {
-   "id": "NESFN0703481",
+   "id": "MTN000802850",
+   "name": "Smurfit-Stone Mill Frenchtown",
    "program": "superfund",
-   "name": "OMAHA LEAD",
-   "address": "INTERSECTION I480 & ABBOTT DRIVE",
-   "city": "OMAHA",
-   "county": "DOUGLAS",
-   "state": "NE",
-   "zip": "68102",
-   "lat": 41.257019,
-   "lon": -95.955403,
-   "acreage": 17302.3,
-   "parcel_acreage": null,
+   "address": "14377 Pulp Mill Road",
+   "city": "Missoula",
+   "county": "Missoula",
+   "state": "MT",
+   "zip": "59808",
+   "lat": 46.966688,
+   "lon": -114.209274,
+   "acreage": 2343,
+   "current_owner": "M2GREEN REDEVELOPMENT LLC",
+   "current_owner_source": "Montana Cadastral (MT Dept. of Revenue)",
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "minerals",
+     "rank": 2
+    }
+   ]
+  },
+  {
+   "id": "FUDS-G05OH0154",
+   "name": "Rossford Ad",
+   "program": "fuds",
+   "address": null,
+   "city": "Rossford",
+   "county": "Wood",
+   "state": "OH",
+   "zip": null,
+   "lat": 41.579168,
+   "lon": -83.54782,
+   "acreage": 306,
+   "current_owner": "Private — Industrial Park - Ampoint Corp , Privately Owned Buisness",
+   "current_owner_source": "USACE FUDS",
+   "parcel_id": "39173-P57-300-260000024006",
+   "tabs": [
+    {
+     "tab": "nickel",
+     "rank": 4
+    }
+   ]
+  },
+  {
+   "id": "ORD009412677",
+   "name": "Reynolds Metals Company",
+   "program": "superfund",
+   "address": "5100 NE Sundial Rd.",
+   "city": "Troutdale",
+   "county": "Multnomah",
+   "state": "OR",
+   "zip": "97060",
+   "lat": 45.556937,
+   "lon": -122.407715,
+   "acreage": 1430.8,
    "current_owner": null,
    "current_owner_source": null,
    "parcel_id": null,
    "tabs": [
     {
-     "tab": "minerals",
-     "rank": 6,
-     "via": null
+     "tab": "nickel",
+     "rank": 5
     }
    ]
   },
   {
-   "id": "NJD980528996",
+   "id": "ORD009020603",
+   "name": "McCormick & Baxter Creosoting Co. (Portland Plant)",
    "program": "superfund",
-   "name": "DIAMOND ALKALI CO.",
-   "address": "80 LISTER AVE",
-   "city": "NEWARK",
-   "county": "ESSEX",
+   "address": "6900 N Edgewater Road",
+   "city": "Portland",
+   "county": "Multnomah",
+   "state": "OR",
+   "zip": "97203",
+   "lat": 45.578593,
+   "lon": -122.742213,
+   "acreage": 118.9,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "port",
+     "rank": 3
+    }
+   ]
+  },
+  {
+   "id": "FUDS-I04AL0058",
+   "name": "Theodore Ammo-Al State Do",
+   "program": "fuds",
+   "address": null,
+   "city": "Theodore",
+   "county": "Mobile",
+   "state": "AL",
+   "zip": null,
+   "lat": 30.538518,
+   "lon": -88.129421,
+   "acreage": 252,
+   "current_owner": "Private — Alamex Corporation Po Box 91094 Mobile, Al Owner -- Mr. Ben Bronson",
+   "current_owner_source": "USACE FUDS",
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "port",
+     "rank": 4
+    }
+   ]
+  },
+  {
+   "id": "FUDS-F10OR0157",
+   "name": "Beaver Army Terminal",
+   "program": "fuds",
+   "address": null,
+   "city": "Clatskanie",
+   "county": "Columbia",
+   "state": "OR",
+   "zip": null,
+   "lat": 46.171726,
+   "lon": -123.167342,
+   "acreage": 220,
+   "current_owner": "Private — Agricultural Purposes",
+   "current_owner_source": "USACE FUDS",
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "port",
+     "rank": 5
+    }
+   ]
+  },
+  {
+   "id": "ACRES-236470",
+   "name": "Hub City Development",
+   "program": "brownfield",
+   "address": "300 East Steward Road",
+   "city": "Rochelle",
+   "county": "Ogle",
+   "state": "IL",
+   "zip": "61068",
+   "lat": 41.898962,
+   "lon": -89.058713,
+   "acreage": 21,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "truck",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ACRES-109881",
+   "name": "Rocky River Trail",
+   "program": "brownfield",
+   "address": "Pin 4599156896",
+   "city": "Concord",
+   "county": "Cabarrus",
+   "state": "NC",
+   "zip": "28025",
+   "lat": 35.3751,
+   "lon": -80.7053,
+   "acreage": 17,
+   "current_owner": "CITY OF CONCORD",
+   "current_owner_source": "NC OneMap (NC1Map statewide parcels)",
+   "parcel_id": "45991547580000",
+   "tabs": [
+    {
+     "tab": "truck",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ACRES-242734",
+   "name": "Kadampa Meditation Center",
+   "program": "brownfield",
+   "address": "6820 E. Mountain Ranch Rd.",
+   "city": "Williams",
+   "county": "Coconino",
+   "state": "AZ",
+   "zip": "86046",
+   "lat": 35.262628,
+   "lon": -112.058483,
+   "acreage": 17,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "truck",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ACRES-214761",
+   "name": "Noga Property",
+   "program": "brownfield",
+   "address": "Formosa Rd.",
+   "city": "Troy",
+   "county": "Madison",
+   "state": "IL",
+   "zip": "62294",
+   "lat": 38.719178,
+   "lon": -89.913755,
+   "acreage": 29,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "truck",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ACRES-236722",
+   "name": "Britton Certified Site",
+   "program": "brownfield",
+   "address": "20814 S. Harper St.",
+   "city": "Peculiar",
+   "county": "Cass",
+   "state": "MO",
+   "zip": "64078",
+   "lat": 38.746359,
+   "lon": -94.478939,
+   "acreage": 282,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "truck",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ACRES-97502",
+   "name": "0 Airport and Highway 288, North at Sims Bayou",
+   "program": "brownfield",
+   "address": "0 Airport and Highway 288",
+   "city": "Houston",
+   "county": "Harris",
+   "state": "TX",
+   "zip": "77045",
+   "lat": 29.639154,
+   "lon": -95.389612,
+   "acreage": 46,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "lightind",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "NJD980785646",
+   "name": "Glen Ridge Radium Site",
+   "program": "superfund",
+   "address": "Carteret St",
+   "city": "Glen Ridge",
+   "county": "Essex",
    "state": "NJ",
-   "zip": "07105",
-   "lat": 40.759595,
-   "lon": -74.14964,
-   "acreage": 5158.2,
-   "parcel_acreage": 0.06,
+   "zip": "07028",
+   "lat": 40.788069,
+   "lon": -74.212541,
+   "acreage": 130,
    "current_owner": null,
    "current_owner_source": "NJOGIS (Parcels & MOD-IV Composite of NJ)",
-   "parcel_id": "0907_235_31",
+   "parcel_id": "0708_17_1",
    "tabs": [
     {
-     "tab": "nickel",
-     "rank": 1,
-     "via": null
+     "tab": "lightind",
+     "rank": 1
     }
    ]
   },
   {
-   "id": "NYD980651087",
+   "id": "CA9800013030",
+   "name": "Jet Propulsion Laboratory (NASA)",
    "program": "superfund",
-   "name": "HOOKER (S AREA)",
-   "address": "BUFFALO AVE",
-   "city": "NIAGARA FALLS",
-   "county": "NIAGARA",
-   "state": "NY",
-   "zip": "14303",
-   "lat": 43.075283,
-   "lon": -79.004498,
-   "acreage": 169.5,
-   "parcel_acreage": null,
+   "address": "4800 Oak Grove Dr",
+   "city": "Pasadena",
+   "county": "Los Angeles",
+   "state": "CA",
+   "zip": "91109",
+   "lat": 34.201176,
+   "lon": -118.16972,
+   "acreage": 36,
    "current_owner": null,
    "current_owner_source": null,
    "parcel_id": null,
    "tabs": [
     {
-     "tab": "dc",
-     "rank": 5,
-     "via": null
+     "tab": "lightind",
+     "rank": 1
     }
    ]
   },
   {
-   "id": "OR6213820917",
+   "id": "AZD980496780",
+   "name": "Nineteenth Avenue Landfill",
    "program": "superfund",
-   "name": "UMATILLA ARMY DEPOT (LAGOONS)",
-   "address": "I-84 & EXIT 178",
-   "city": "HERMISTON",
-   "county": "MORROW",
-   "state": "OR",
-   "zip": "97844",
-   "lat": 45.836197,
-   "lon": -119.444406,
-   "acreage": 33130.2,
-   "parcel_acreage": null,
+   "address": "19th Ave",
+   "city": "Phoenix",
+   "county": "Maricopa",
+   "state": "AZ",
+   "zip": "85041",
+   "lat": 33.416069,
+   "lon": -112.095194,
+   "acreage": 188,
    "current_owner": null,
    "current_owner_source": null,
    "parcel_id": null,
    "tabs": [
     {
-     "tab": "minerals",
-     "rank": 3,
-     "via": null
+     "tab": "lightind",
+     "rank": 1
     }
    ]
   },
   {
-   "id": "PAD980508816",
+   "id": "CAT080012024",
+   "name": "Operating Industries, Inc., Landfill",
    "program": "superfund",
-   "name": "OHIO RIVER PARK",
-   "address": "GRAND AVE",
-   "city": "NEVILLE ISLAND",
-   "county": "ALLEGHENY",
-   "state": "PA",
-   "zip": "15225",
-   "lat": 40.5187,
-   "lon": -80.152881,
-   "acreage": 42.8,
-   "parcel_acreage": null,
+   "address": "900 N Potrero Grande Dr",
+   "city": "Monterey Park",
+   "county": "Los Angeles",
+   "state": "CA",
+   "zip": "91754",
+   "lat": 34.033005,
+   "lon": -118.105118,
+   "acreage": 48,
    "current_owner": null,
    "current_owner_source": null,
    "parcel_id": null,
    "tabs": [
     {
-     "tab": "transformer",
-     "rank": 9,
-     "via": null
+     "tab": "lightind",
+     "rank": 1
     }
    ]
   },
   {
-   "id": "PAD980538763",
-   "program": "superfund",
-   "name": "MIDDLETOWN AIR FIELD",
-   "address": "APPROX 1 MLE OFF RTE 230",
-   "city": "MIDDLETOWN",
-   "county": "DAUPHIN",
-   "state": "PA",
-   "zip": "17057",
-   "lat": 40.198172,
-   "lon": -76.759963,
-   "acreage": 1242.3,
-   "parcel_acreage": null,
+   "id": "ACRES-176574",
+   "name": "Ken Malloy Harbor Regional Park",
+   "program": "brownfield",
+   "address": "25820 Vermont Ave",
+   "city": "Harbor City",
+   "county": "Los Angeles",
+   "state": "CA",
+   "zip": "90710",
+   "lat": 33.791014,
+   "lon": -118.291635,
+   "acreage": 1,
    "current_owner": null,
    "current_owner_source": null,
    "parcel_id": null,
    "tabs": [
     {
-     "tab": "civilian",
-     "rank": null,
-     "via": "three-mile-island-pa"
-    }
-   ]
-  },
-  {
-   "id": "PAD980539712",
-   "program": "superfund",
-   "name": "ELIZABETHTOWN LANDFILL",
-   "address": "W RIDGE RD",
-   "city": "ELIZABETHTOWN",
-   "county": "LANCASTER",
-   "state": "PA",
-   "zip": "17022",
-   "lat": 40.134272,
-   "lon": -76.609986,
-   "acreage": 30.5,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "three-mile-island-pa"
-    }
-   ]
-  },
-  {
-   "id": "PAD980690549",
-   "program": "superfund",
-   "name": "EAST MOUNT ZION",
-   "address": "DIENINGER ROAD",
-   "city": "SPRINGETTSBURY TOWNSHIP",
-   "county": "YORK",
-   "state": "PA",
-   "zip": "17402",
-   "lat": 40.006815,
-   "lon": -76.664652,
-   "acreage": 14.8,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "three-mile-island-pa"
-    }
-   ]
-  },
-  {
-   "id": "SCD037398120",
-   "program": "superfund",
-   "name": "PALMETTO RECYCLING, INC.",
-   "address": "531 KOON STORE RD",
-   "city": "COLUMBIA",
-   "county": "RICHLAND",
-   "state": "SC",
-   "zip": "29203",
-   "lat": 34.123596,
-   "lon": -81.012046,
-   "acreage": 1.7,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "vc-summer-sc"
-    }
-   ]
-  },
-  {
-   "id": "SCD980558050",
-   "program": "superfund",
-   "name": "TOWNSEND SAW CHAIN CO.",
-   "address": "STATE ROUTE 53 & I-20",
-   "city": "PONTIAC",
-   "county": "RICHLAND",
-   "state": "SC",
-   "zip": "29045",
-   "lat": 34.106002,
-   "lon": -80.834541,
-   "acreage": 90.2,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "vc-summer-sc"
-    }
-   ]
-  },
-  {
-   "id": "SCD980558316",
-   "program": "superfund",
-   "name": "CAROLAWN, INC.",
-   "address": "S. OF SC HWY 9 ON CO. RD 841",
-   "city": "FORT LAWN",
-   "county": "CHESTER",
-   "state": "SC",
-   "zip": "29714",
-   "lat": 34.688576,
-   "lon": -80.943201,
-   "acreage": 75.7,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "vc-summer-sc"
-    }
-   ]
-  },
-  {
-   "id": "SCN000407376",
-   "program": "superfund",
-   "name": "HENRY'S KNOB",
-   "address": "STATE HIGHWAY 55 AND HENRY KNOB ROAD",
-   "city": "CLOVER",
-   "county": "YORK",
-   "state": "SC",
-   "zip": "29710",
-   "lat": 35.136557,
-   "lon": -81.281349,
-   "acreage": 228.8,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "william-states-lee-sc"
-    }
-   ]
-  },
-  {
-   "id": "TN1890090003",
-   "program": "superfund",
-   "name": "OAK RIDGE RESERVATION (USDOE)",
-   "address": "BETHEL VALLEY ROAD",
-   "city": "OAK RIDGE",
-   "county": null,
-   "state": "TN",
-   "zip": "37830",
-   "lat": 35.95046,
-   "lon": -84.301174,
-   "acreage": 37429.8,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "clinch-river-tn"
-    }
-   ]
-  },
-  {
-   "id": "TND071516959",
-   "program": "superfund",
-   "name": "TENNESSEE PRODUCTS",
-   "address": "Postal Address is unavailable for the Site",
-   "city": "CHATTANOOGA",
-   "county": "HAMILTON",
-   "state": "TN",
-   "zip": "37410",
-   "lat": 34.998148,
-   "lon": -85.30911,
-   "acreage": 47.4,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "bellefonte-al"
-    }
-   ]
-  },
-  {
-   "id": "TND073540783",
-   "program": "superfund",
-   "name": "ILLINOIS CENTRAL RAILROAD COMPANY'S JOHNSTON YARD SUPERFUND SITE",
-   "address": "2921 HORN LAKE ROAD",
-   "city": "MEMPHIS",
-   "county": "SHELBY",
-   "state": "TN",
-   "zip": "38109",
-   "lat": 35.070586,
-   "lon": -90.076448,
-   "acreage": 353.3,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "transformer",
-     "rank": 3,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "TND098071061",
-   "program": "superfund",
-   "name": "SMOKEY MOUNTAIN SMELTERS",
-   "address": "1508 MARYVILLE PIKE",
-   "city": "KNOXVILLE",
-   "county": "KNOX",
-   "state": "TN",
-   "zip": "37920",
-   "lat": 35.918111,
-   "lon": -83.927367,
-   "acreage": 24.2,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "clinch-river-tn"
-    }
-   ]
-  },
-  {
-   "id": "TND987768587",
-   "program": "superfund",
-   "name": "CLINCH RIVER CORPORATION",
-   "address": "728 EMORY DRIVE",
-   "city": "HARRIMAN",
-   "county": "ROANE",
-   "state": "TN",
-   "zip": "37748",
-   "lat": 35.931934,
-   "lon": -84.540723,
-   "acreage": 28.7,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "clinch-river-tn"
-    }
-   ]
-  },
-  {
-   "id": "TND987790300",
-   "program": "superfund",
-   "name": "SIXTY ONE INDUSTRIAL PARK",
-   "address": "5607 HWY 61 SOUTH",
-   "city": "MEMPHIS",
-   "county": "SHELBY",
-   "state": "TN",
-   "zip": "38107",
-   "lat": 34.998015,
-   "lon": -90.128042,
-   "acreage": 69.2,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "transformer",
-     "rank": 4,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "TNSFN0407047",
-   "program": "superfund",
-   "name": "NATIONAL FIREWORKS",
-   "address": "9400-9600 MACON ROAD",
-   "city": "CORDOVA",
-   "county": "SHELBY",
-   "state": "TN",
-   "zip": "38016",
-   "lat": 35.16042,
-   "lon": -89.75094,
-   "acreage": 256.7,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "transformer",
-     "rank": 5,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "TXD008083404",
-   "program": "superfund",
-   "name": "MANY DIVERSIFIED INTERESTS, INC.",
-   "address": "3617 BAER STREET",
-   "city": "HOUSTON",
-   "county": "HARRIS",
-   "state": "TX",
-   "zip": "77020",
-   "lat": 29.769336,
-   "lon": -95.332262,
-   "acreage": 155.8,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "robotics",
-     "rank": 4,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "TXD008123168",
-   "program": "superfund",
-   "name": "ALCOA (POINT COMFORT)/LAVACA BAY",
-   "address": "Postal Address is unavailable for the Site",
-   "city": "POINT COMFORT",
-   "county": "CALHOUN",
-   "state": "TX",
-   "zip": "77979",
-   "lat": 28.652066,
-   "lon": -96.551834,
-   "acreage": 5411.3,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "retired",
-     "rank": 6,
-     "via": "GHGRP-1003201"
+     "tab": "housing",
+     "rank": 1
     },
     {
-     "tab": "civilian",
-     "rank": null,
-     "via": "south-texas-tx"
+     "tab": "park",
+     "rank": 1
     }
    ]
   },
   {
-   "id": "TXD055144539",
-   "program": "superfund",
-   "name": "GULFCO MARINE MAINTENANCE",
-   "address": "BRAZORIA COUNTY RD 756",
-   "city": "FREEPORT",
-   "county": "BRAZORIA",
-   "state": "TX",
-   "zip": "77541",
-   "lat": 28.967653,
-   "lon": -95.28918,
-   "acreage": 40.6,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "south-texas-tx"
-    }
-   ]
-  },
-  {
-   "id": "TXD980810386",
-   "program": "superfund",
-   "name": "SOUTH CAVALCADE STREET",
-   "address": "SE OF CAVALCADE AND MAURY/BTWN BH&T RR",
-   "city": "HOUSTON",
-   "county": "HARRIS",
-   "state": "TX",
-   "zip": "77020",
-   "lat": 29.798501,
-   "lon": -95.348171,
-   "acreage": 67.6,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "robotics",
-     "rank": 1,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "TXD980873327",
-   "program": "superfund",
-   "name": "SOL LYNN/INDUSTRIAL TRANSFORMERS",
-   "address": "1415, 1417, 1419 S LOOP WEST",
-   "city": "HOUSTON",
-   "county": "HARRIS",
-   "state": "TX",
-   "zip": "77054",
-   "lat": 29.68024,
-   "lon": -95.398505,
-   "acreage": 20.3,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "robotics",
-     "rank": 8,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "TXD980873343",
-   "program": "superfund",
-   "name": "NORTH CAVALCADE STREET",
-   "address": "NE OF CAVALCADE AND MAURY/BTWN BH&T RR",
-   "city": "HOUSTON",
-   "county": "HARRIS",
-   "state": "TX",
-   "zip": "77009",
-   "lat": 29.807599,
-   "lon": -95.34923,
-   "acreage": 26.5,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "robotics",
-     "rank": 3,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "UTD070926811",
-   "program": "superfund",
-   "name": "KENNECOTT (NORTH ZONE)",
-   "address": "12000 WEST 2100 SOUTH",
-   "city": "MAGNA",
-   "county": "SALT LAKE",
-   "state": "UT",
-   "zip": "84044",
-   "lat": 40.704941,
-   "lon": -112.128626,
-   "acreage": 33670.0,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "minerals",
-     "rank": 2,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "UTN000802704",
-   "program": "superfund",
-   "name": "US MAGNESIUM",
-   "address": "15 MILES N OF ROWLEY EXIT ON I-80",
-   "city": "TOOELE COUNTY",
-   "county": "TOOELE",
-   "state": "UT",
-   "zip": "84029",
-   "lat": 40.915581,
-   "lon": -112.734253,
-   "acreage": 50261.5,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "solar",
-     "rank": 7,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "VA1170024722",
-   "program": "superfund",
-   "name": "MARINE CORPS COMBAT DEVELOPMENT COMMAND",
-   "address": "5TH STREET",
-   "city": "QUANTICO",
-   "county": "PRINCE WILLIAM",
-   "state": "VA",
-   "zip": "22134",
-   "lat": 38.56106,
-   "lon": -77.4255,
-   "acreage": 58880.5,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "solar",
-     "rank": 3,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "VAD007972482",
-   "program": "superfund",
-   "name": "L.A. CLARKE & SON",
-   "address": "ROUTE 608",
-   "city": "SPOTSYLVANIA",
-   "county": "SPOTSYLVANIA",
-   "state": "VA",
-   "zip": "22408",
-   "lat": 38.234751,
-   "lon": -77.430171,
-   "acreage": 62.9,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "north-anna-va"
-    }
-   ]
-  },
-  {
-   "id": "VAD071040752",
-   "program": "superfund",
-   "name": "RENTOKIL, INC. (VIRGINIA WOOD PRESERVING DIVISION)",
-   "address": "OAKVIEW AVE & PEYTON STS",
-   "city": "RICHMOND",
-   "county": "HENRICO",
-   "state": "VA",
-   "zip": "23228",
-   "lat": 37.637606,
-   "lon": -77.502968,
-   "acreage": 28.8,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "north-anna-va"
-    }
-   ]
-  },
-  {
-   "id": "VAD980539878",
-   "program": "superfund",
-   "name": "H & H INC., BURN PIT",
-   "address": "10 MILES N RTE 33",
-   "city": "FARRINGTON",
-   "county": "HANOVER",
-   "state": "VA",
-   "zip": "23192",
-   "lat": 37.724941,
-   "lon": -77.585463,
-   "acreage": 1.5,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "civilian",
-     "rank": null,
-     "via": "north-anna-va"
-    }
-   ]
-  },
-  {
-   "id": "WID000713180",
-   "program": "superfund",
-   "name": "MUSKEGO SANITARY LANDFILL",
-   "address": "HIGHWAY 24 & CROWBAR ROAD",
-   "city": "MUSKEGO",
-   "county": "WAUKESHA",
-   "state": "WI",
-   "zip": "53150",
-   "lat": 42.886779,
-   "lon": -88.173972,
-   "acreage": 1340.9,
-   "parcel_acreage": null,
-   "current_owner": null,
-   "current_owner_source": null,
-   "parcel_id": null,
-   "tabs": [
-    {
-     "tab": "robotics",
-     "rank": 10,
-     "via": null
-    }
-   ]
-  },
-  {
-   "id": "WID980901227",
-   "program": "superfund",
-   "name": "FADROWSKI DRUM DISPOSAL",
-   "address": "6800 S 27TH ST",
-   "city": "FRANKLIN",
-   "county": "MILWAUKEE",
-   "state": "WI",
-   "zip": "53132",
-   "lat": 42.920844,
-   "lon": -87.953411,
-   "acreage": 21.8,
-   "parcel_acreage": 11.45,
-   "current_owner": "MENARD INC",
-   "current_owner_source": "WI V8 Statewide Parcels (WI DOA)",
-   "parcel_id": "7389974005",
-   "tabs": [
-    {
-     "tab": "robotics",
-     "rank": 5,
-     "via": null
-    }
-   ]
-  }
- ],
- "overlay_sites": [
-  {
-   "screen": "retired",
-   "rank": 1,
-   "id": "GHGRP-1002853",
-   "name": "Abbott Nutrition",
-   "state": "MI",
-   "lat": 41.8095,
-   "lon": -85.426,
-   "county": "St. Joseph County",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "retired",
-   "rank": 2,
-   "id": "GHGRP-1004472",
-   "name": "Agc Flatglass North America-Kingsport Plant",
-   "state": "TN",
-   "lat": 36.529091,
-   "lon": -82.547524,
-   "county": "Sullivan County",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "retired",
-   "rank": 3,
-   "id": "GHGRP-1005573",
-   "name": "Air Products And Chemicals, INC",
-   "state": "OH",
-   "lat": 39.18291,
-   "lon": -84.50394,
-   "county": "Hamilton County",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "retired",
-   "rank": 4,
-   "id": "GHGRP-1005614",
-   "name": "Ak Steel Corp Ashland Works Coke Plant",
-   "state": "KY",
-   "lat": 38.495556,
-   "lon": -82.665556,
-   "county": "Boyd",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "retired",
-   "rank": 5,
-   "id": "GHGRP-1005615",
-   "name": "Ak Steel Corporation West Works",
-   "state": "KY",
-   "lat": 38.496367,
-   "lon": -82.670282,
-   "county": "Boyd County",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "retired",
-   "rank": 6,
-   "id": "GHGRP-1003201",
-   "name": "Alcoa World Alumina Atlantic",
-   "state": "TX",
-   "lat": 28.65083,
-   "lon": -96.56222,
-   "county": "Calhoun County",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "retired",
-   "rank": 7,
-   "id": "GHGRP-1011361",
-   "name": "All American Asphalt",
-   "state": "CA",
-   "lat": 33.86716,
-   "lon": -117.52413,
-   "county": "Riverside County",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "retired",
-   "rank": 8,
-   "id": "GHGRP-1004729",
-   "name": "Allegheny & Tsingshan Stainless, LLC",
-   "state": "PA",
-   "lat": 40.63537,
-   "lon": -80.44903,
-   "county": "Beaver County",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "retired",
-   "rank": 9,
-   "id": "GHGRP-1008032",
-   "name": "Allens, INC - Van Buren",
-   "state": "AR",
-   "lat": 35.43104,
-   "lon": -94.34634,
-   "county": "Crawford County",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "retired",
-   "rank": 10,
-   "id": "GHGRP-1003757",
-   "name": "Amsted Rail Company, INC",
-   "state": "IL",
-   "lat": 38.70316,
-   "lon": -90.158809,
-   "county": "Madison County",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "coal",
-   "rank": 1,
-   "id": "EIA-6094",
-   "name": "FirstEnergy Bruce Mansfield",
-   "state": "PA",
-   "lat": 40.6348,
-   "lon": -80.4159,
-   "county": "Beaver",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "coal",
-   "rank": 2,
-   "id": "EIA-2866",
-   "name": "W H Sammis",
-   "state": "OH",
-   "lat": 40.5317,
-   "lon": -80.6319,
-   "county": "Jefferson",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "coal",
-   "rank": 3,
-   "id": "EIA-2850",
-   "name": "J M Stuart",
-   "state": "OH",
-   "lat": 38.6361,
-   "lon": -83.6939,
-   "county": "Adams",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "coal",
-   "rank": 4,
-   "id": "EIA-4941",
-   "name": "Navajo",
+   "id": "ACRES-209525",
+   "name": "Gre-5143",
+   "program": "brownfield",
+   "address": "1907 E. Main Street",
+   "city": "Mesa",
+   "county": "Maricopa",
    "state": "AZ",
-   "lat": 36.9047,
-   "lon": -111.3886,
-   "county": "Coconino",
-   "met": 3,
-   "total": 3
+   "zip": "85203",
+   "lat": 33.414983,
+   "lon": -111.790052,
+   "acreage": 3.39,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "housing",
+     "rank": 1
+    }
+   ]
   },
   {
-   "screen": "coal",
-   "rank": 5,
-   "id": "EIA-2840",
-   "name": "Conesville",
-   "state": "OH",
-   "lat": 40.1842,
-   "lon": -81.8811,
-   "county": "Coshocton",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "coal",
-   "rank": 6,
-   "id": "EIA-3122",
-   "name": "Homer City Generating Station",
-   "state": "PA",
-   "lat": 40.512825,
-   "lon": -79.19611,
-   "county": "Indiana",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "coal",
-   "rank": 7,
-   "id": "EIA-6147",
-   "name": "Monticello",
-   "state": "TX",
-   "lat": 33.0917,
-   "lon": -95.0417,
-   "county": "Titus",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "coal",
-   "rank": 8,
-   "id": "EIA-50",
-   "name": "Widows Creek",
-   "state": "AL",
-   "lat": 34.883022,
-   "lon": -85.75525,
-   "county": "Jackson",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "coal",
-   "rank": 9,
-   "id": "EIA-6052",
-   "name": "Wansley",
-   "state": "GA",
-   "lat": 33.41342,
-   "lon": -85.03233,
-   "county": "Heard",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "coal",
-   "rank": 10,
-   "id": "EIA-2451",
-   "name": "San Juan",
-   "state": "NM",
-   "lat": 36.8006,
-   "lon": -108.4386,
-   "county": "San Juan",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "civilian",
-   "rank": 1,
-   "id": "palisades-mi",
-   "name": "Palisades",
+   "id": "ACRES-113681",
+   "name": "Hamtramck In-Fill Housing Project",
+   "program": "brownfield",
+   "address": "Belmont St / Yemans St / Commor St / McDougall St / Evaline St",
+   "city": "Hamtramck",
+   "county": "Wayne",
    "state": "MI",
-   "lat": 42.3289,
-   "lon": -86.3217,
-   "county": "Van Buren",
-   "met": 3,
-   "total": 3
+   "zip": "48212",
+   "lat": 42.398781,
+   "lon": -83.056984,
+   "acreage": 3.26,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "housing",
+     "rank": 1
+    }
+   ]
   },
   {
-   "screen": "civilian",
-   "rank": 2,
-   "id": "three-mile-island-pa",
-   "name": "Three Mile Island Unit 1",
-   "state": "PA",
-   "lat": 40.1532,
-   "lon": -76.7272,
-   "county": "Dauphin",
-   "met": 3,
-   "total": 3
-  },
-  {
-   "screen": "civilian",
-   "rank": 3,
-   "id": "clinch-river-tn",
-   "name": "Clinch River",
-   "state": "TN",
-   "lat": 35.9206,
-   "lon": -84.4986,
-   "county": "Roane",
-   "met": 2,
-   "total": 3
-  },
-  {
-   "screen": "civilian",
-   "rank": 4,
-   "id": "kemmerer-wy",
-   "name": "Kemmerer (Natrium)",
-   "state": "WY",
-   "lat": 41.8006,
-   "lon": -110.5379,
-   "county": "Lincoln",
-   "met": 2,
-   "total": 3
-  },
-  {
-   "screen": "civilian",
-   "rank": 5,
-   "id": "fermi-mi",
-   "name": "Fermi Energy Center",
+   "id": "ACRES-184361",
+   "name": "Central Park Place",
+   "program": "brownfield",
+   "address": "26011-26111 Evergreen Rd and 20100 Civic Center Dr.",
+   "city": "Southfield",
+   "county": "Oakland",
    "state": "MI",
-   "lat": 41.9617,
-   "lon": -83.2614,
-   "county": "Monroe",
-   "met": 2,
-   "total": 3
+   "zip": "48076",
+   "lat": 42.480097,
+   "lon": -83.240831,
+   "acreage": 2,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "housing",
+     "rank": 1
+    }
+   ]
   },
   {
-   "screen": "civilian",
-   "rank": 6,
-   "id": "north-anna-va",
-   "name": "North Anna",
-   "state": "VA",
-   "lat": 37.953,
-   "lon": -77.7895,
-   "county": "Louisa",
-   "met": 2,
-   "total": 3
+   "id": "ACRES-105263",
+   "name": "Parcel 139-17-801-004",
+   "program": "brownfield",
+   "address": "Parcel 139-17-801-004",
+   "city": "North Las Vegas",
+   "county": "Clark",
+   "state": "NV",
+   "zip": "89032",
+   "lat": 36.203028,
+   "lon": -115.171413,
+   "acreage": 3,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "housing",
+     "rank": 1
+    },
+    {
+     "tab": "park",
+     "rank": 1
+    }
+   ]
   },
   {
-   "screen": "civilian",
-   "rank": 7,
-   "id": "south-texas-tx",
-   "name": "South Texas Project",
-   "state": "TX",
-   "lat": 28.7969,
-   "lon": -96.0447,
-   "county": "Matagorda",
-   "met": 2,
-   "total": 3
+   "id": "ACRES-217421",
+   "name": "Fields Property",
+   "program": "brownfield",
+   "address": "SW Wall Street",
+   "city": "Tigard",
+   "county": "Washington",
+   "state": "OR",
+   "zip": "97223",
+   "lat": 45.427558,
+   "lon": -122.757865,
+   "acreage": 0,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "park",
+     "rank": 1
+    }
+   ]
   },
   {
-   "screen": "civilian",
-   "rank": 8,
-   "id": "william-states-lee-sc",
-   "name": "William States Lee III",
-   "state": "SC",
-   "lat": 35.1686,
-   "lon": -81.4145,
-   "county": "Cherokee",
-   "met": 2,
-   "total": 3
-  },
-  {
-   "screen": "civilian",
-   "rank": 9,
-   "id": "bellefonte-al",
-   "name": "Bellefonte",
-   "state": "AL",
-   "lat": 34.7077,
-   "lon": -85.9385,
-   "county": "Jackson",
-   "met": 2,
-   "total": 3
-  },
-  {
-   "screen": "civilian",
-   "rank": 10,
-   "id": "vc-summer-sc",
-   "name": "V.C. Summer Units 2 & 3",
-   "state": "SC",
-   "lat": 34.3997,
-   "lon": -81.3224,
-   "county": "Fairfield",
-   "met": 2,
-   "total": 3
-  },
-  {
-   "screen": "ap1000",
-   "rank": 1,
-   "id": "fort-campbell-ky",
-   "name": "Fort Campbell",
-   "state": "KY",
-   "lat": 36.463333,
-   "lon": -87.750278,
-   "county": null,
-   "met": 4,
-   "total": 5
-  },
-  {
-   "screen": "ap1000",
-   "rank": 2,
-   "id": "fort-drum-ny",
-   "name": "Fort Drum",
-   "state": "NY",
-   "lat": 44.038333,
-   "lon": -75.675556,
-   "county": null,
-   "met": 4,
-   "total": 5
-  },
-  {
-   "screen": "ap1000",
-   "rank": 3,
-   "id": "redstone-arsenal-al",
-   "name": "Redstone Arsenal",
-   "state": "AL",
-   "lat": 34.629981,
-   "lon": -86.653678,
-   "county": null,
-   "met": 3,
-   "total": 5
-  },
-  {
-   "screen": "ap1000",
-   "rank": 4,
-   "id": "fort-wainwright-ak",
-   "name": "Fort Wainwright",
-   "state": "AK",
-   "lat": 64.605398,
-   "lon": -147.414443,
-   "county": null,
-   "met": 3,
-   "total": 5
-  },
-  {
-   "screen": "ap1000",
-   "rank": 5,
-   "id": "fort-benning-ga",
-   "name": "Fort Benning (Fort Moore)",
-   "state": "GA",
-   "lat": 32.341389,
-   "lon": -84.993611,
-   "county": null,
-   "met": 3,
-   "total": 5
-  },
-  {
-   "screen": "ap1000",
-   "rank": 6,
-   "id": "fort-bragg-nc",
-   "name": "Fort Bragg (Fort Liberty)",
-   "state": "NC",
-   "lat": 35.133333,
-   "lon": -78.983333,
-   "county": null,
-   "met": 3,
-   "total": 5
-  },
-  {
-   "screen": "ap1000",
-   "rank": 7,
-   "id": "holston-aap-tn",
-   "name": "Holston Army Ammunition Plant",
-   "state": "TN",
-   "lat": 36.51,
-   "lon": -82.56,
-   "county": null,
-   "met": 3,
-   "total": 5
-  },
-  {
-   "screen": "ap1000",
-   "rank": 8,
-   "id": "arnold-afb-tn",
-   "name": "Arnold AFB (AEDC)",
-   "state": "TN",
-   "lat": 35.371111,
-   "lon": -86.215556,
-   "county": null,
-   "met": 3,
-   "total": 5
-  },
-  {
-   "screen": "ap1000",
-   "rank": 9,
-   "id": "fort-hood-tx",
-   "name": "Fort Hood (Fort Cavazos)",
-   "state": "TX",
-   "lat": 31.001944,
-   "lon": -97.711111,
-   "county": null,
-   "met": 3,
-   "total": 5
-  },
-  {
-   "screen": "ap1000",
-   "rank": 10,
-   "id": "jbmdl-nj",
-   "name": "JB McGuire-Dix-Lakehurst",
-   "state": "NJ",
-   "lat": 40.029445,
-   "lon": -74.589115,
-   "county": null,
-   "met": 3,
-   "total": 5
-  },
-  {
-   "screen": "ap1000",
-   "rank": 11,
-   "id": "robins-afb-ga",
-   "name": "Robins AFB",
-   "state": "GA",
-   "lat": 32.616522,
-   "lon": -83.582508,
-   "county": null,
-   "met": 2,
-   "total": 5
-  },
-  {
-   "screen": "ap1000",
-   "rank": 12,
-   "id": "edwards-afb-ca",
-   "name": "Edwards AFB",
+   "id": "ACRES-103264",
+   "name": "Vacant property bordered by Guadalupe River",
+   "program": "brownfield",
+   "address": "Vacant property bordered by Hedding, Ashbury,",
+   "city": "San Jose",
+   "county": "Santa Clara",
    "state": "CA",
-   "lat": 34.889946,
-   "lon": -117.83243,
-   "county": null,
-   "met": 2,
-   "total": 5
+   "zip": "95110",
+   "lat": 37.354611,
+   "lon": -121.918866,
+   "acreage": 5,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "park",
+     "rank": 1
+    }
+   ]
   },
   {
-   "screen": "ap1000",
-   "rank": 13,
-   "id": "jblm-wa",
-   "name": "Joint Base Lewis-McChord",
-   "state": "WA",
-   "lat": 47.114818,
-   "lon": -122.538349,
-   "county": null,
-   "met": 1,
-   "total": 5
+   "id": "ACRES-189402",
+   "name": "Traffic Management",
+   "program": "brownfield",
+   "address": "25900 West Eight Mile Road",
+   "city": "Southfield",
+   "county": "Oakland",
+   "state": "MI",
+   "zip": "48071",
+   "lat": 42.442897,
+   "lon": -83.297503,
+   "acreage": 0,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "park",
+     "rank": 1
+    }
+   ]
   },
   {
-   "screen": "ap1000",
-   "rank": 14,
-   "id": "davis-monthan-afb-az",
-   "name": "Davis-Monthan AFB",
-   "state": "AZ",
-   "lat": 32.165,
-   "lon": -110.8575,
-   "county": null,
-   "met": 1,
-   "total": 5
+   "id": "ACRES-150941",
+   "name": "Dupont Marshall-Schuylkill River Dev Corp",
+   "program": "brownfield",
+   "address": "Grays Ferry Ave and 34th Street",
+   "city": "Philadelphia",
+   "county": "Philadelphia",
+   "state": "PA",
+   "zip": "19104",
+   "lat": 39.939599,
+   "lon": -75.198161,
+   "acreage": 0,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "commercial",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ACRES-190721",
+   "name": "Sally Wong Property",
+   "program": "brownfield",
+   "address": "4102 to 4122 University Avenue",
+   "city": "San Diego",
+   "county": "San Diego",
+   "state": "CA",
+   "zip": "92105",
+   "lat": 32.749865,
+   "lon": -117.106413,
+   "acreage": 0,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "commercial",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ACRES-177682",
+   "name": "TxDOT Property",
+   "program": "brownfield",
+   "address": "1608 North Collins Street",
+   "city": "Arlington",
+   "county": "Tarrant",
+   "state": "TX",
+   "zip": "76011",
+   "lat": 32.760568,
+   "lon": -97.097046,
+   "acreage": 0,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "commercial",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ACRES-102561",
+   "name": "Former Sears Store & Auto Service Center",
+   "program": "brownfield",
+   "address": "10750 Grand River Avenue",
+   "city": "Detroit",
+   "county": "Wayne",
+   "state": "MI",
+   "zip": "48204",
+   "lat": 42.373212,
+   "lon": -83.149144,
+   "acreage": 0,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "commercial",
+     "rank": 1
+    }
+   ]
+  },
+  {
+   "id": "ACRES-160281",
+   "name": "14001 Telegraph Road",
+   "program": "brownfield",
+   "address": "14001 Telegraph Road",
+   "city": "Redford Township",
+   "county": "Wayne",
+   "state": "MI",
+   "zip": "48239",
+   "lat": 42.386528,
+   "lon": -83.276374,
+   "acreage": 0,
+   "current_owner": null,
+   "current_owner_source": null,
+   "parcel_id": null,
+   "tabs": [
+    {
+     "tab": "commercial",
+     "rank": 1
+    }
+   ]
   }
  ]
 }
