@@ -38,12 +38,14 @@ const remember = {
 
 // ---- map: loaded when it will be seen ------------------------------------------------
 let mapModule = null;
+let mapTries = 0;
 const wide = () => matchMedia("(min-width: 1001px)").matches;
 export const map = {
   wanted: null,                                          // last thing the views asked the map to show
   shown: null,                                           // the last request the map actually drew
   async ready() {
-    mapModule = mapModule || import("./map.mjs").catch(err => { mapModule = null; throw err; });
+    // Some browsers remember a failed module by its address, so a retry asks under a new one.
+    mapModule = mapModule || import(mapTries ? `./map.mjs?try=${mapTries}` : "./map.mjs").catch(err => { mapModule = null; mapTries++; throw err; });
     return (await mapModule).api;
   },
   async show(want) {
