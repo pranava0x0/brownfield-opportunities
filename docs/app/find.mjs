@@ -72,7 +72,7 @@ function funnel(r, useMeta, scope) {
     const parts = [g.failed ? `${num(g.failed)} ruled out` : null, g.unknown ? `${num(g.unknown)} not on record` : null].filter(Boolean).join(" · ");
     const meta = useMeta.gates[k];
     steps.push(h(".step", {style: {"--w": w(g.left)}},
-      h("span.what", g.label, meta?.kind === "ours" ? h("span.tag", {title: "See Method for the source and how the atlas applies it."}, "atlas threshold") : null, parts ? h("small", parts) : null),
+      h("span.what", g.label, meta?.kind === "ours" ? " " : null, meta?.kind === "ours" ? h("span.tag", {title: "See Method for the source and how the atlas applies it."}, "atlas threshold") : null, parts ? h("small", parts) : null),
       h("span.left.num", num(g.left))));
   });
   steps.push(h(".step.final", {style: {"--w": w(r.counts.fit)}}, h("span.what", h("b", "Meets every screening requirement")), h("span.left.num", h("b", num(r.counts.fit)))));
