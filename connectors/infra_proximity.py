@@ -168,7 +168,7 @@ PROGRAM_FILES: list[str] = [
 ]
 
 # Field on each enriched record per layer. Must match SiteRecord schema.
-# Voltage thresholds the siting screens use (docs/screens.js). The nearest
+# Voltage thresholds the uses read (docs/engine/uses.mjs). The nearest
 # line is often a low-voltage one, so a screen asking for "≥230 kV within
 # 5 mi" needs the distance to the nearest line that meets the threshold.
 LINE_KV_THRESHOLDS = (69, 115, 230)

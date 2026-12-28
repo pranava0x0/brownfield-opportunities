@@ -126,3 +126,15 @@ test("a brownfield over one square mile needs a parcel that agrees", () => {
   assert.equal(at["ACRES-9"].land, null); assert.equal(at["ACRES-9"].acres_doubt, 13000);
   assert.equal(at["ACRES-8"].land, 900);
 });
+
+test("topSites: one row per site, with each use it leads and nothing past the cut", async () => {
+  const {topSites} = await import("../../build/top_sites.mjs");
+  const sites = [{id: "A", name: "a", program: "superfund", state: "OH", lat: 1, lon: 2, land: 40, owner: "City"}, {id: "B", name: "b", program: "fuds", state: "PA", lat: 3, lon: 4}];
+  const ranks = {dc: {fit: [{id: "A", r: 1}, {id: "B", r: 1}, {id: "GONE", r: 1}]}, port: {fit: [{id: "A", r: 1}, {id: "GONE", r: 2}, {id: "B", r: 9}]}};
+  const rows = topSites(sites, ranks, 2);
+  assert.deepEqual(rows.map(r => [r.id, r.tabs]), [["A", [{tab: "dc", rank: 1}, {tab: "port", rank: 1}]], ["B", [{tab: "dc", rank: 1}]]],
+    "two rows a use, however many sites tie; a site missing from the corpus is skipped");
+  assert.equal(rows[0].acreage, 40); assert.equal(rows[0].current_owner, "City");
+  assert.equal(rows[1].acreage, null, "a missing field is null, never undefined");
+  assert.deepEqual(topSites(sites, ranks, 0), []);
+});

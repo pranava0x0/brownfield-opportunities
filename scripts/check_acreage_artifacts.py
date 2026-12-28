@@ -15,7 +15,7 @@ Two deterministic tests, both offline:
                   contamination, not developable land. Names that also name a
                   facility or a federal installation are not flagged.
 
-Flagged acreage is treated as unknown by the siting screens (docs/screens.js)
+Flagged acreage is treated as unknown by `landOf()` in build/corpus.mjs
 and noted in the detail panel. Nothing here edits a source value.
 
 Usage:

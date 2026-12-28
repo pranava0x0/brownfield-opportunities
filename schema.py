@@ -1086,7 +1086,7 @@ class Port(BaseModel):
         description="2-letter state/territory code parsed from the port name "
                     "(e.g. 'Honolulu, O'ahu, HI' -> 'HI'). Used only to remap "
                     "AK/HI/PR/VI ports into the map's cartographic insets — "
-                    "see applyInsetRemap() in app.js.",
+                    "the old map moved Alaska and Hawaii into insets.",
     )
     lat: float
     lon: float
@@ -1432,7 +1432,7 @@ class LocalRecordsPayload(BaseModel):
 # mineral processing. Researched by Haiku agents, re-read by Sonnet agents,
 # quote re-fetched by code. An overlay, not a SiteRecord set: the browser and
 # scripts/screen.js compute each site's distance to the nearest plant of a
-# sector from current coordinates (screens.js stampManufacturing), so no
+# sector from current coordinates (`cargo`, `plant` layers in build/layers.mjs), so no
 # per-site join file exists to go stale.
 
 MFG_SECTORS = ("robotics", "turbine", "transformer", "minerals")

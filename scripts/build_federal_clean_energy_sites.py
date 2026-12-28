@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build docs/data/federal-clean-energy.json — the DOE "Cleanup to Clean
 Energy" / AI-data-centers-on-federal-land / CEML mine-lands overlay (Spec 08,
-docs/specs/spec-cleanup-to-clean-energy-and-mine-lands.md).
+planning/archive/specs/spec-cleanup-to-clean-energy-and-mine-lands.md).
 
 Provenance contract: every row carries a `solicitation_url` verified to
 resolve (never a guessed slug — the v1 draft shipped two 404s) and a

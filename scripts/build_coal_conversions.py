@@ -2,7 +2,7 @@
 """Build docs/data/coal-conversions.json and docs/data/coal-conversions-proximity.json.
 
 Spec 04: Coal-to-Nuclear & Coal-to-Data-Center Conversion Engine
-(docs/specs/spec-coal-reindustrialization-engine.md).
+(planning/archive/specs/spec-coal-reindustrialization-engine.md).
 
 Curates prominent active, retiring, retired, and gas-converted coal-fired
 generation assets (>=100 MW), evaluates switchyard voltage, rail loops, and

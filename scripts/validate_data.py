@@ -307,7 +307,7 @@ class Corpus:
                 self.id_program[sid] = rec.get("program", program)
 
         # Merged view = what the browser actually ends up holding. Every
-        # `ensure*Loaded()` join in app.js is FILL-IF-EMPTY: it never
+        # join in `loadRaw()` (build/corpus.mjs) is FILL-IF-EMPTY: it never
         # overwrites a value the program file already supplied. Modelling
         # that faithfully matters — epa-redev ships an 11M-acre value for a
         # site whose NPL acreage is 1,357, and the only reason users never

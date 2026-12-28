@@ -187,7 +187,7 @@ def load_universe() -> dict[str, dict]:
     for sid, rec in universe.items():
         rec["_infra"] = infra.get(sid, {})
 
-    # Fill-if-empty, mirroring every ensure*Loaded() join in app.js so the
+    # Fill-if-empty, mirroring `loadRaw()` in build/corpus.mjs so the
     # sampled record matches what a browser actually holds.
     for fname in ENRICHMENT_FILES:
         path = DATA / fname

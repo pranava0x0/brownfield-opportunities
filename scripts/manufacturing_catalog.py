@@ -338,19 +338,29 @@ def _usd(v: Optional[float]) -> str:
 
 
 def cmd_memo(args: argparse.Namespace) -> int:
-    """Write the research memo's generated sections from the shipped catalog and screens.js."""
+    """Write the research memo's generated sections from the shipped catalog and the use definitions."""
     import subprocess
     cat = json.loads(OUTPUT.read_text())
-    screens = json.loads(subprocess.run(
-        ["node", "-e", "const S=require(process.argv[1]);process.stdout.write(JSON.stringify(Object.fromEntries("
-         "['robotics','turbine','transformer','minerals'].map(k=>[k,{method:S.SCREENS[k].method,criteria:S.SCREENS[k].criteria.map(c=>({label:c.label,rule:c.rule,kind:c.kind,note:c.note||''}))}]))))",
-         str(ROOT / "docs" / "screens.js")], capture_output=True, text=True, check=True).stdout)
+    script = (
+        "import {USES} from './docs/engine/uses.mjs';"
+        "const row = x => ({label: x.label, kind: x.kind, note: x.note || ''});"
+        "const pick = k => { const u = USES.find(u => u.key === k);"
+        " return {method: u.blurb, requirements: u.gates.map(row),"
+        " factors: u.factors.map(f => ({label: f.label, range: f.zero == null ? '' : `counts for nothing at ${f.zero} and in full at ${f.full}`, kind: f.kind || '', note: f.note || ''}))}; };"
+        "process.stdout.write(JSON.stringify(Object.fromEntries(['robotics','turbine','transformer','minerals'].map(k => [k, pick(k)]))));"
+    )
+    screens = json.loads(subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT,
+                                        capture_output=True, text=True, check=True).stdout)
     intro = (MEMO.read_text().split("<!-- generated below -->")[0] if MEMO.exists() else "# Manufacturing siting\n\n")
     out = [intro.rstrip() + "\n\n<!-- generated below -->\n"]
     for sector, heading in SECTOR_HEADING.items():
-        out.append(f"\n## {heading}\n\n{screens[sector]['method']}\n\n**Checks**\n")
-        for c in screens[sector]["criteria"]:
-            out.append(f"- {c['label']} (`{c['rule']}`, {'agency' if c['kind'] == 'R' else 'ours'}). {c['note']}".rstrip())
+        out.append(f"\n## {heading}\n\n{screens[sector]['method']}\n\n**Requirements**\n")
+        for c in screens[sector]["requirements"]:
+            out.append(f"- {c['label']} ({'agency rule' if c['kind'] == 'rule' else 'ours'}). {c['note']}".rstrip())
+        out.append("\n**Ranked factors**\n")
+        for c in screens[sector]["factors"]:
+            span = f": {c['range']}" if c["range"] else ""
+            out.append(f"- {c['label']}{span}. {c['note']}".rstrip())
         reqs = [r for r in cat["requirements"] if r["sector"] == sector]
         out.append("\n**What built plants show** (quotes as copied by the researcher; rows marked accepted_model_only were not matched on the page by code)\n")
         for r in reqs:
