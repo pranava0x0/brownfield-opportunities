@@ -12,6 +12,7 @@
 //      node build/atlas.mjs --check    (fails if docs/a is out of date)
 import fs from "node:fs";
 import path from "node:path";
+import {fileURLToPath} from "node:url";
 import zlib from "node:zlib";
 import crypto from "node:crypto";
 import {ROOT, loadCorpus, BANDS, programLabel, PROGRAMS, read, exists} from "./corpus.mjs";
@@ -206,7 +207,7 @@ export function files(b) {
   return out;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (fileURLToPath(import.meta.url) === process.argv[1]) {
   const check = process.argv.includes("--check");
   const b = build();
   const out = files(b);

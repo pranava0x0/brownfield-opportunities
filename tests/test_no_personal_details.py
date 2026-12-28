@@ -25,7 +25,7 @@ PATTERNS = {
 
 
 def find(root: Path = ROOT) -> List[str]:
-    """Lines in tracked text files that match any pattern, as `path:line:text`. One pass."""
+    """Report relative file, line and rule only; never echo the matched content."""
     args = [arg for p in PATTERNS.values() for arg in ("-e", p)]
     out = subprocess.run(
         ["git", "grep", "-nIE", *args, "--", ".", *SKIP],
@@ -33,7 +33,13 @@ def find(root: Path = ROOT) -> List[str]:
     )
     if out.returncode not in (0, 1):  # 1 means no match
         raise RuntimeError(out.stderr.strip())
-    return [line[:200] for line in out.stdout.splitlines()]
+    findings = []
+    for line in out.stdout.splitlines():
+        filename, number, content = line.split(":", 2)
+        for label, pattern in PATTERNS.items():
+            if re.search(pattern, content):
+                findings.append(f"{filename}:{number}:{label}")
+    return findings
 
 
 def test_tracked_files_hold_no_personal_details() -> None:
@@ -65,4 +71,15 @@ def test_find_sees_a_planted_path_through_git_grep(tmp_path: Path) -> None:
     (tmp_path / "notes.txt").write_text("\n".join([*planted, public]) + "\n")
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     subprocess.run(["git", "add", "notes.txt"], cwd=tmp_path, check=True)
-    assert find(tmp_path) == [f"notes.txt:{n}:{line}" for n, line in enumerate(planted, 1)]
+    assert find(tmp_path) == [f"notes.txt:{n}:home directory path" for n in range(1, 5)]
+
+
+def test_find_reports_rules_without_repeating_sensitive_text(tmp_path: Path) -> None:
+    planted = "contact example.person@gmail.com from /home/example-person"
+    (tmp_path / "notes.txt").write_text(planted + "\n")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "notes.txt"], cwd=tmp_path, check=True)
+    assert find(tmp_path) == [
+        "notes.txt:1:home directory path",
+        "notes.txt:1:personal mailbox",
+    ]
