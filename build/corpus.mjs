@@ -137,7 +137,9 @@ function landOf(s) {
   if (acres != null && num(s.open_acres) && num(s.frame_acres) && Math.abs(s.frame_acres - acres) / acres < 0.25) {
     // Land cover calls pavement "developed", so a cleared lot reads as built. Where roofs cover
     // little of the footprint the pavement is land, and only water and wetland come off.
-    if (num(s.built_footprint_share) && s.built_footprint_share < ROOFS_FEW && num(s.water_wetland_share)) {
+    // Former defense sites passed to other owners decades ago; pavement there is most often
+    // someone's road or runway (Yerba Buena Island is the Bay Bridge), so they keep the stricter rule.
+    if (s.program !== "fuds" && num(s.built_footprint_share) && s.built_footprint_share < ROOFS_FEW && num(s.water_wetland_share)) {
       land = Math.round(acres * (1 - s.water_wetland_share) * 10) / 10; basis = "paved";
     } else { land = Math.min(acres, s.open_acres); basis = "open"; }
   }

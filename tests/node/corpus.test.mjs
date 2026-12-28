@@ -26,14 +26,16 @@ const FIXTURE = {
   "land-cover.json": [{id: "SF2", frame: "boundary", frame_acres: 5000, residential_structures: 900, open_acres: 600},
     {id: "SF3", frame: "boundary", frame_acres: 4000, residential_structures: 12, open_acres: 3000},
     {id: "SF7", frame: "boundary", frame_acres: 100, open_acres: 12, open_share: 0.12, water_wetland_share: 0.1, built_footprint_share: 0.02},
-    {id: "SF8", frame: "boundary", frame_acres: 100, open_acres: 12, open_share: 0.12, water_wetland_share: 0.1, built_footprint_share: 0.3}],
+    {id: "SF8", frame: "boundary", frame_acres: 100, open_acres: 12, open_share: 0.12, water_wetland_share: 0.1, built_footprint_share: 0.3},
+    {id: "FUDS-2", frame: "circle", frame_acres: 100, open_acres: 12, open_share: 0.12, water_wetland_share: 0.1, built_footprint_share: 0.02}],
   "epa-acres.json": [
     {id: "ACRES-1", program: "brownfield", name: "Mill", state: "PA", ...near},
     {id: "ACRES-2", program: "brownfield", name: "Shared point", state: "PA", ...near},
     {id: "SF1", program: "brownfield", name: "Repeated id", state: "OH", lat: 1, lon: 1},
     {id: "ACRES-9", program: "brownfield", name: "Dry cleaner", state: "PA", ...near, acreage: 13000},
     {id: "ACRES-8", program: "brownfield", name: "Airfield", state: "PA", ...near, acreage: 900}],
-  "dod-fuds.json": [{id: "FUDS-1", program: "fuds", name: "Range", state: "PA", ...near, acreage: 9e6, acreage_flag: "county_outline"}],
+  "dod-fuds.json": [{id: "FUDS-1", program: "fuds", name: "Range", state: "PA", ...near, acreage: 9e6, acreage_flag: "county_outline"},
+    {id: "FUDS-2", program: "fuds", name: "Airfield now a highway", state: "PA", ...near, acreage: 100}],
   "dod-brac.json": [{id: "BRAC-1", program: "brac", name: "Moved base", state: "PA", ...near, acreage: 0}],
   "infra-proximity.json": [
     {id: "SF1", program: "superfund", transmission_mi: 0.4, transmission_kv: 69, transmission_115kv_mi: 3.1},
@@ -132,6 +134,7 @@ test("curated sets join as sites of their own kind and carry their notes", () =>
 test("pavement counts as land where few buildings stand; a built-up site keeps only its open ground", () => {
   assert.equal(at["SF7"].land, 90); assert.equal(at["SF7"].land_basis, "paved");
   assert.equal(at["SF8"].land, 12); assert.equal(at["SF8"].land_basis, "open");
+  assert.equal(at["FUDS-2"].land, 12, "a former defense site keeps only open ground: its pavement is someone else's road");
 });
 
 test("a boundary that takes in hundreds of homes is a neighborhood, and its area is set aside", () => {
