@@ -89,7 +89,11 @@ Fetcher = Callable[[str, str], bytes]
 
 
 class FetchError(RuntimeError):
-    """A source could not be retrieved."""
+    """A source could not be retrieved. `status` is the HTTP status, when there was one."""
+
+    def __init__(self, message: str, status: Optional[int] = None) -> None:
+        super().__init__(message)
+        self.status = status
 
 
 class Downloader:
@@ -111,6 +115,12 @@ class Downloader:
             LOG.info("GET %s", url)
             try:
                 resp = self.session.get(url, timeout=300)
+            except (requests.ConnectionError, requests.Timeout) as exc:
+                if attempt == MAX_TRIES - 1:
+                    raise FetchError(f"{url}: {exc}") from exc
+                LOG.warning("%s (attempt %d)", exc, attempt + 1)
+                time.sleep(BACKOFF_S * 2**attempt)
+                continue
             except requests.RequestException as exc:
                 raise FetchError(f"{url}: {exc}") from exc
             finally:
@@ -124,7 +134,7 @@ class Downloader:
             if resp.status_code != 429 and resp.status_code < 500:
                 break
             time.sleep(BACKOFF_S * 2**attempt)
-        raise FetchError(f"{url}: HTTP {resp.status_code}")
+        raise FetchError(f"{url}: HTTP {resp.status_code}", resp.status_code)
 
 
 def parse_qcew(text: str, industry: str, own: str, agglvl: str) -> dict[str, dict[str, int]]:
@@ -300,6 +310,8 @@ def fetch_workforce_sources(
                 for prefix, (url_code, industry, own, agglvl) in QCEW_SLICES.items()
             }
         except FetchError as exc:
+            if exc.status != 404:  # only "not published yet" justifies an older year
+                raise
             LOG.warning("QCEW %s unavailable: %s", year, exc)
             continue
         if not all(qcew.values()):

@@ -4,8 +4,10 @@ from __future__ import annotations
 import io
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
+import requests
 from openpyxl import Workbook
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -123,3 +125,41 @@ def test_main_exits_nonzero_on_fetch_failure(tmp_path: Path, monkeypatch: pytest
     monkeypatch.setattr(bcc.Downloader, "__call__", fail)
     assert bcc.main(["--only", "power", "--limit", "1", "--out-dir", str(tmp_path)]) == 1
     assert list(tmp_path.iterdir()) == []
+
+
+def _downloader(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, outcomes: list) -> bcc.Downloader:
+    monkeypatch.setattr(bcc.time, "sleep", lambda s: None)
+    down = bcc.Downloader(tmp_path)
+
+    def get(url: str, timeout: int):
+        out = outcomes.pop(0)
+        if isinstance(out, Exception):
+            raise out
+        return out
+
+    monkeypatch.setattr(down.session, "get", get)
+    return down
+
+
+@pytest.mark.parametrize("error", [requests.ConnectionError, requests.Timeout])
+def test_downloader_retries_network_errors(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, error) -> None:
+    ok = SimpleNamespace(status_code=200, content=b"x")
+    assert _downloader(tmp_path, monkeypatch, [error("slow"), ok])("https://e.org/a", "a") == b"x"
+    down = _downloader(tmp_path, monkeypatch, [error("slow")] * bcc.MAX_TRIES)
+    with pytest.raises(bcc.FetchError) as caught:
+        down("https://e.org/b", "b")
+    assert caught.value.status is None
+
+
+@pytest.mark.parametrize("status", [404, 403, None])
+def test_only_a_404_falls_back_to_the_older_year(status) -> None:
+    asked: list[str] = []
+
+    def fetch(url: str, name: str) -> bytes:
+        asked.append(name)
+        raise bcc.FetchError("no", status)
+
+    with pytest.raises(bcc.FetchError):
+        bcc.fetch_workforce_sources(fetch)
+    years = [name.split("-")[1] for name in asked]
+    assert years == [str(y) for y in bcc.QCEW_YEARS][: 2 if status == 404 else 1]

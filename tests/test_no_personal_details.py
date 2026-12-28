@@ -17,7 +17,7 @@ SELF = "tests/test_no_personal_details.py"
 SKIP = (":!docs/vendor", ":!data/cache", f":!{SELF}")
 
 PATTERNS = {
-    "home directory path": r"(^|[^A-Za-z0-9_.])(/Users/[A-Za-z0-9_.-]+/|/home/[a-z][A-Za-z0-9_.-]*/|C:\\Users\\)",
+    "home directory path": r"(^|[^A-Za-z0-9_.])(/Users/[A-Za-z0-9_.-]+|/home/[A-Za-z][A-Za-z0-9_.-]*|C:\\Users\\)",
     "session scratch path": r"/tmp/claude|/private/var/folders/",
     "personal mailbox": r"[A-Za-z0-9._%+-]+@(gmail|googlemail|yahoo|outlook|hotmail|icloud|me|proton|protonmail)\.(com|me)",
     "session or thread link": r"claude\.ai/(code/session|chat/|project/)|Claude-Session:|session_0[A-Za-z0-9]{12,}",
@@ -57,3 +57,12 @@ def test_a_public_url_with_home_in_its_path_is_not_a_local_path() -> None:
     url = "https://www.dukeenergy.com/home/products/electric-transmission"
     assert not re.search(PATTERNS["home directory path"], url)
     assert not re.search(PATTERNS["personal mailbox"], "2497510+someone@users.noreply.github.com")
+
+
+def test_find_sees_a_planted_path_through_git_grep(tmp_path: Path) -> None:
+    planted = ["cd /Users/alice", "HOME=/home/alice", "/home/Alice/", "/Users/alice/x"]
+    public = "https://www.dukeenergy.com/home/products/electric-transmission"
+    (tmp_path / "notes.txt").write_text("\n".join([*planted, public]) + "\n")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "notes.txt"], cwd=tmp_path, check=True)
+    assert find(tmp_path) == [f"notes.txt:{n}:{line}" for n, line in enumerate(planted, 1)]

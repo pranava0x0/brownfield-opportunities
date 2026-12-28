@@ -1,8 +1,10 @@
 """Pure logic of scripts/build_land_cover.py; no network."""
 from __future__ import annotations
 
+import json
 import math
 import sys
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -283,3 +285,37 @@ def test_a_size_in_doubt_for_any_other_reason_stays_out():
     assert lc.measurable(typo) is typo
     plain = {"id": "SF1", "program": "superfund", "acres": 120.0, "doubt": None, "homes": None}
     assert lc.measurable(plain) is plain
+
+
+# --- shrink guard ---
+
+
+def _rows(n: int, cover: int, structures: int) -> list[dict]:
+    return [{"id": str(i), **({"open_share": 0.5} if i < cover else {}),
+             **({"structures": 0} if i < structures else {})} for i in range(n)]
+
+
+def test_shrunk_counts_rows_and_each_measurement() -> None:
+    prior = _rows(100, 100, 100)
+    assert lc.shrunk(prior, _rows(90, 90, 90)) == []
+    assert lc.shrunk(prior, _rows(89, 89, 89))[0] == "rows 100 -> 89"
+    assert lc.shrunk(prior, _rows(100, 5, 100)) == ["rows with land cover 100 -> 5"]  # one dead thread
+    assert lc.shrunk([], []) == []
+
+
+@pytest.mark.parametrize("allow", [False, True])
+def test_main_refuses_to_shrink_the_existing_file(tmp_path, monkeypatch, allow: bool) -> None:
+    out = tmp_path / "land-cover.json"
+    before = json.dumps({"sites": _rows(8, 8, 8), "overlay_sites": _rows(2, 2, 2)})
+    out.write_text(before)
+    frame = {"id": "A", "program": "fuds"}
+    monkeypatch.setattr(lc, "prefer_ipv4", lambda: None)
+    monkeypatch.setattr(lc, "load_corpus", lambda: [])
+    monkeypatch.setattr(lc, "load_boundaries", lambda refresh: {})
+    monkeypatch.setattr(lc, "ranked_ids", lambda: set())
+    monkeypatch.setattr(lc, "build_frames", lambda *a: ([frame], Counter()))
+    monkeypatch.setattr(lc, "run_service", lambda *a: None)
+    monkeypatch.setattr(lc, "build_record", lambda f: {**f, "structures": 0})
+    args = ["--max-minutes", "0", "--output", str(out)] + (["--allow-shrink"] if allow else [])
+    assert lc.main(args) == (0 if allow else 1)
+    assert (out.read_text() == before) is not allow

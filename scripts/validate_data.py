@@ -285,6 +285,7 @@ class Corpus:
     def __init__(self) -> None:
         self.raw: dict[str, dict] = {}
         self.sites: dict[str, list[dict]] = {}  # filename -> records
+        self.overlay_rows: dict[str, list[dict]] = {}  # filename -> `overlay_sites`
         self.universe: dict[str, dict] = {}  # id -> program-file record
         self.id_program: dict[str, str] = {}
         self.merged: dict[str, dict] = {}  # id -> program record + enrichments
@@ -298,6 +299,8 @@ class Corpus:
             payload = json.loads(path.read_text())
             self.raw[fname] = payload
             self.sites[fname] = _records_of(payload)
+            if fname in ENRICHMENT_FILES:
+                self.overlay_rows[fname] = _overlay_rows_of(payload)
 
         for program, fname in PROGRAM_FILES.items():
             for rec in self.sites.get(fname, []):
@@ -348,6 +351,18 @@ class Corpus:
         if self._counties is None:
             self._counties = CountyIndex.from_path(DATA / "us-counties-topo.json")
         return self._counties
+
+
+# Atlas programs outside the four inventories; their rows have no SiteRecord program.
+OVERLAY_PROGRAMS = {None, "coal", "industry", "military", "nuclear", "doe"}
+
+
+def _overlay_rows_of(payload: Any) -> list[dict]:
+    return (payload.get("overlay_sites") or []) if isinstance(payload, dict) else []
+
+
+def _all_rows(c: "Corpus", fname: str) -> list[dict]:
+    return c.sites.get(fname, []) + c.overlay_rows.get(fname, [])
 
 
 def _records_of(payload: Any) -> list[dict]:
@@ -430,10 +445,14 @@ def c_schema(c: Corpus):
         return
     bad, examples, checked = 0, [], 0
     for fname in list(PROGRAM_FILES.values()) + ENRICHMENT_FILES:
-        for rec in c.sites.get(fname, []):
+        rows = [(rec, rec) for rec in c.sites.get(fname, [])]
+        # An overlay row is checked for field names and types under a stand-in program.
+        rows += [(rec, {**rec, "program": "brownfield"} if rec.get("program") in OVERLAY_PROGRAMS else rec)
+                 for rec in c.overlay_rows.get(fname, [])]
+        for rec, probe in rows:
             checked += 1
             try:
-                SiteRecord.model_validate(rec)
+                SiteRecord.model_validate(probe)
             except Exception as exc:
                 bad += 1
                 if len(examples) < 200:
@@ -450,7 +469,7 @@ def c_schema(c: Corpus):
 def c_id_unique(c: Corpus):
     bad, examples, checked = 0, [], 0
     for fname in list(PROGRAM_FILES.values()) + ENRICHMENT_FILES:
-        seen = Counter(r.get("id") for r in c.sites.get(fname, []))
+        seen = Counter(r.get("id") for r in _all_rows(c, fname))
         checked += sum(seen.values())
         for sid, n in seen.items():
             if n > 1:
@@ -633,7 +652,7 @@ def c_numeric_ranges(c: Corpus):
     bad, examples, checked = 0, [], 0
     per_field: Counter = Counter()
     for fname in list(PROGRAM_FILES.values()) + ENRICHMENT_FILES:
-        for rec in c.sites.get(fname, []):
+        for rec in _all_rows(c, fname):
             sid = rec.get("id")
             for fld, (lo, hi) in rules.items():
                 val = rec.get(fld)

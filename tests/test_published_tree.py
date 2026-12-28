@@ -13,7 +13,10 @@ premise is a small payload. So it is asserted here rather than remembered.
 """
 from __future__ import annotations
 
+import subprocess
+from fnmatch import fnmatch
 from pathlib import Path
+from typing import List
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
@@ -26,6 +29,30 @@ ALLOWED_PUBLISHED_PDFS = {
     "data/references/INL-AP1000-Opportunities-Sort128167.pdf",
     "data/references/Idaho-Advanced-Nuclear-Strategic-Framework.pdf",
 }
+
+# File names of tests and debug output, none of which belong on the website.
+STRAY_NAMES = ("test_*", "*.test.*", "*_test.*", "*.log", "*.tmp", "*.part", "*.bak")
+
+
+def stray_files(root: Path = ROOT) -> List[str]:
+    """Tracked files under docs/ named like a test or debug output."""
+    out = subprocess.run(["git", "ls-files", "-z", "docs"], cwd=root, capture_output=True, text=True, check=True)
+    return [p for p in out.stdout.split("\0") if p and any(fnmatch(Path(p).name, n) for n in STRAY_NAMES)]
+
+
+def test_no_test_or_debug_files_in_the_published_tree():
+    found = stray_files()
+    assert not found, f"test or debug files under docs/: {found}"
+
+
+def test_the_stray_file_guard_sees_each_kind(tmp_path: Path):
+    stray = ["test_a.py", "a.test.mjs", "a_test.py", "a.log", "a.tmp", "a.part", "a.bak"]
+    (tmp_path / "docs" / "sub").mkdir(parents=True)
+    for name in [*stray, "latest.json"]:
+        (tmp_path / "docs" / "sub" / name).write_text("x")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "-f", "docs"], cwd=tmp_path, check=True)
+    assert stray_files(tmp_path) == sorted(f"docs/sub/{n}" for n in stray)
 
 
 def test_no_unexpected_pdfs_in_the_published_tree():

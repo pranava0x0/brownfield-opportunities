@@ -553,6 +553,19 @@ def build_record(f: dict[str, Any]) -> Optional[dict[str, Any]]:
             "frame_acres": round(f["frame_acres"], 1), **measured}
 
 
+SHRINK_FLOOR = 0.9  # same floor as refresh.py
+
+
+def shrunk(prior: list[dict[str, Any]], new: list[dict[str, Any]]) -> list[str]:
+    """What the new rows would lose: rows, or either measurement, under 90% of the prior file's."""
+    lost = []
+    for label, key in (("rows", "id"), ("rows with land cover", "open_share"), ("rows with structures", "structures")):
+        before, after = sum(key in r for r in prior), sum(key in r for r in new)
+        if after < before * SHRINK_FLOOR:
+            lost.append(f"{label} {before} -> {after}")
+    return lost
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--limit", type=int, default=0,
@@ -563,6 +576,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     p.add_argument("--ids", nargs="*", help="fetch only these site ids")
     p.add_argument("--refresh-boundaries", action="store_true")
     p.add_argument("--output", type=Path, default=OUT_PATH)
+    p.add_argument("--allow-shrink", action="store_true",
+                   help="write even if rows or a measurement fall under 90%% of the existing file's")
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     prefer_ipv4()
@@ -589,6 +604,13 @@ def main(argv: Optional[list[str]] = None) -> int:
     if not records:
         log.error("nothing measured; leaving %s untouched", args.output)
         return 1
+    if args.output.exists() and not args.allow_shrink:
+        prior = json.loads(args.output.read_text())
+        lost = shrunk((prior.get("sites") or []) + (prior.get("overlay_sites") or []), records)
+        if lost:
+            log.error("would shrink %s (%s); leaving it untouched. Pass --allow-shrink if intended.",
+                      args.output, "; ".join(lost))
+            return 1
     failed = [{"id": sid, "reason": why} for group in failures.values() for sid, why in sorted(group.items())]
     eligible = Counter(f["program"] for f in frames)
     with_cover = Counter(r["program"] for r in records if "open_share" in r)

@@ -1,4 +1,5 @@
 """Pure logic of scripts/build_overlay_substations.py. No network."""
+import json
 import sys
 from pathlib import Path
 
@@ -28,3 +29,17 @@ def test_tiles_cover_negative_longitudes_without_gaps():
     assert bo.tile_of(42.0, -81.0) == (14, -27)
     # The margin reaches the 100-mile search radius at the top of the lower 48.
     assert bo.MARGIN_DEG * 69 >= bo.MAX_DISTANCE_MI
+
+
+def test_a_failed_tile_keeps_its_prior_row(tmp_path, monkeypatch):
+    out = tmp_path / "substations.json"
+    out.write_text(json.dumps({"overlay_sites": [{"id": "B", "substation_mi": 3.0}]}))
+    monkeypatch.setattr(bo, "prefer_ipv4", lambda: None)
+    monkeypatch.setattr(bo, "load_sites", lambda data: [("A", 40.0, -80.0, True), ("B", 20.0, -100.0, True)])
+    node = {"type": "node", "id": 1, "lat": 40.0, "lon": -80.0, "tags": {}}
+    monkeypatch.setattr(bo, "fetch_tile", lambda tile, use_cache: [node] if tile == bo.tile_of(40.0, -80.0) else None)
+    assert bo.main(["--output", str(out)]) == 0
+    payload = json.loads(out.read_text())
+    assert [(r["id"], r["substation_mi"]) for r in payload["overlay_sites"]] == [("A", 0.0), ("B", 3.0)]
+    meta = payload["source_metadata"]
+    assert (meta["rows_carried_forward"], meta["sites_not_measured"]) == (1, 0)

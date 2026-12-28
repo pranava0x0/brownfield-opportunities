@@ -32,6 +32,7 @@ import requests  # noqa: E402
 from connectors.base import REQUEST_DELAY_S, USER_AGENT, prefer_ipv4  # noqa: E402
 from connectors.infra_proximity import MAX_DISTANCE_MI, MIN_SUBSTATION_KV, OVERPASS_URL, _parse_osm_voltage  # noqa: E402
 from connectors.spatial import PointIndex  # noqa: E402
+from scripts.build_overlay_flood import load_rows, merge_rows, write_atomic  # noqa: E402
 from scripts.build_water_bodies import load_sites  # noqa: E402
 
 DATA = ROOT / "docs" / "data"
@@ -121,20 +122,23 @@ def main(argv: Optional[list[str]] = None) -> int:
     if not index.point_count:
         log.error("no substations fetched; nothing written")
         return 1
-    # A site in a tile that failed stays out of the file: unknown, never "none in range".
+    # A site in a tile that failed keeps its prior row, else stays out: unknown, never "none in range".
     rows = [row_for(i, index.nearest_with_attr(lat, lon)) for i, lat, lon in sites if tile_of(lat, lon) not in failed]
+    rows, carried = merge_rows(load_rows(args.output), rows)
+    have = {r["id"] for r in rows}
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "source": "OpenStreetMap power=substation, through Overpass",
         "source_url": "https://www.openstreetmap.org/copyright",
         "source_metadata": {"substations_indexed": index.point_count, "search_radius_mi": MAX_DISTANCE_MI,
                             "tiles": len(tiles), "tiles_failed": sorted(f"{a}_{b}" for a, b in failed),
-                            "sites_not_measured": len(sites) - len(rows),
+                            "sites_not_measured": sum(i not in have for i, _, _ in sites),
+                            "rows_carried_forward": carried,
                             "note": "Distance to the mapped point or the center of the mapped outline, not to a surveyed connection point."},
         "count": 0, "sites": [], "overlay_sites": rows,
     }
-    args.output.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False))
-    log.info("wrote %s: %d rows, %d with a substation in range, %d tiles failed", args.output, len(rows),
+    write_atomic(args.output, payload)
+    log.info("wrote %s: %d rows (%d carried forward), %d with a substation in range, %d tiles failed", args.output, len(rows), carried,
              sum("substation_mi" in r for r in rows), len(failed))
     return 0
 

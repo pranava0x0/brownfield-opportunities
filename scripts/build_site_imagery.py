@@ -54,7 +54,7 @@ MIN_SIDE_M, MAX_SIDE_M = 700.0, 8000.0
 MIN_COVERAGE = 0.9                 # share of the frame the capture must cover
 NDVI_VEGETATED = 0.2               # NAIP digital numbers, not reflectance
 EARLY_MAX_GSD = 1.0
-REQUEST_GAP_S = 0.6
+REQUEST_GAP_S = 1.5                # between request starts to the one host, all workers
 ACRE_M2 = 4046.8564224
 
 log = logging.getLogger("imagery")
@@ -132,8 +132,11 @@ def crop_item(item_id: str, bbox: tuple[float, float, float, float]) -> Optional
     if r.status_code in (400, 404, 422):       # 3-band item or bbox outside the item
         r = _throttled("GET", url, params={"collection": "naip", "item": item_id, "assets": "image",
                                            "asset_bidx": "image|1,2,3"})
-        if r.status_code != 200:
+        if r.status_code in (400, 404, 422):
             return None
+        if r.status_code != 200:               # a failure, not "no imagery": the site is retried next run
+            log.error("HTTP %s on the 3-band retry for %s", r.status_code, item_id)
+            raise RuntimeError(f"HTTP {r.status_code} cropping {item_id}")
     r.raise_for_status()
     arr = np.load(io.BytesIO(r.content))
     if arr.shape[0] == 4:                       # RGB + mask: add an empty NIR band
