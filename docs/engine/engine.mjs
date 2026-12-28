@@ -29,11 +29,13 @@ export const FAR = 9999;           // "searched, nothing within range" for a dis
 
 export const isNum = v => typeof v === "number" && Number.isFinite(v);
 
-// Order inside a tie: cleanup status first, then a fixed scatter of the site index.
+// Order inside a tie: cleanup status first, then sites not already in use, then a fixed
+// scatter of the site index.
 // Sites are stored in map order, so plain index order would fill the top of a large
 // tie with one corner of the country.
 const scatter = i => Math.imul(i + 1, 2654435761) >>> 0;
-export const tieOrder = (a, b) => ((b.band ?? 0) - (a.band ?? 0)) || (scatter(a.i) - scatter(b.i)) || (a.i - b.i);
+export const tieOrder = (a, b) => ((b.band ?? 0) - (a.band ?? 0)) || ((a.in_reuse ? 1 : 0) - (b.in_reuse ? 1 : 0))
+  || (scatter(a.i) - scatter(b.i)) || (a.i - b.i);
 
 // ---- value of one measurement ------------------------------------------------
 // zero > full means smaller is better. scale "log" spreads a distance or an

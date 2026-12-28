@@ -210,9 +210,10 @@ test("formatting: no bare numbers, FAR reads as none in range", () => {
 
 test("tieOrder: cleanup status leads, then a fixed scatter that does not follow map order", async () => {
   const {tieOrder} = await import("../../docs/engine/engine.mjs");
-  const rows = Array.from({length: 200}, (_, i) => ({i, band: i === 150 ? 6 : 3}));
+  const rows = Array.from({length: 200}, (_, i) => ({i, band: i === 150 ? 6 : 3, in_reuse: i === 7}));
   const sorted = [...rows].sort(tieOrder);
   assert.equal(sorted[0].i, 150, "the best cleanup status comes first");
+  assert.equal(sorted[199].i, 7, "a site already in use comes after the others at the same status");
   assert.deepEqual(sorted.map(r => r.i), [...rows].reverse().sort(tieOrder).map(r => r.i), "the order does not depend on input order");
   const firstTen = sorted.slice(1, 11).map(r => r.i);
   assert.ok(Math.max(...firstTen) - Math.min(...firstTen) > 60, "the head of a tie is spread across the index range");
