@@ -2,6 +2,10 @@
 
 How to work in this repository. `README.md` says what the project is; `backlog.md` is the plan; `issues.md` is the bug log.
 
+## One project folder
+
+Use the canonical checkout for all work, including scheduled research. Never create another clone, worktree or project folder unless the user explicitly requests one. Preserve concurrent work: scheduled research skips a dirty checkout, detached HEAD or another task's branch, and returns to main only after its work is saved.
+
 ## Workflow
 
 1. **Explore.** Find the relevant files and existing patterns before changing anything. Read a file before editing it.
@@ -53,7 +57,6 @@ How to work in this repository. `README.md` says what the project is; `backlog.m
 
 - Before starting: `git fetch origin --prune`, then look at `git log --oneline -5 origin/main`, open pull requests and recent branches. Base work on the newest of these.
 - `origin/main` was force-rewritten on 2026-07-09 and again on 2026-12-28, when every branch was rewritten to remove personal details. If local `main` has diverged, confirm `git diff --stat main origin/main` is empty before resetting to it.
-- One project folder on each machine. Do not add a worktree, a second clone or a review copy; switch branches in the folder instead.
 - Commit small, focused changes at natural checkpoints. Say what changed and why.
 - Never commit large binaries, downloaded data or keys.
 
@@ -271,7 +274,7 @@ How to work in this repository. `README.md` says what the project is; `backlog.m
 
 - `docs/data/site-research.json` holds dated, sourced notes per site. `scripts/site_research.py` is the only writer: `context`, `add`, `validate`, `due`. It rejects unknown ids, future dates, http links, developments dated before the search window, and an empty list without `no_new_developments`.
 - `add` sets `next_review`: 30 days when a development falls within 90 days of the research date, otherwise 90. Derive such fields in code; models got this one wrong in 4 of 9 runs.
-- The daily routine reads `scripts/routine/daily-site-research.md` from `origin/main`. Change it through a pull request. It works in the project folder: `routine_ctl.py sync` switches the folder to `routine/site-research` and refuses when the folder has uncommitted changes, and `done` switches back. It takes 2 sites a run from the queue in `backlog.md` section 6, with one Haiku researcher and one Sonnet checker, and keeps one rolling pull request that merges after 3 days with CI green.
+- The daily routine reads `scripts/routine/daily-site-research.md` from `origin/main`. Change it through a pull request. It works in the project folder: `routine_ctl.py sync` switches a clean folder on main to `routine/site-research` and stops on unfinished work, another task's branch or an interrupted Git operation, and `finish` switches back to main. It takes 2 sites a run from the queue in `backlog.md` section 6, with one Haiku researcher and one Sonnet checker, and keeps one rolling pull request that merges after 3 days with CI green.
 - `scripts/local_records.py` and `scripts/manufacturing_catalog.py` run a research, verify, quote-check and adjudicate sequence (`validation-pipeline.md`). Run `stamp` after each verifier run, or every new fact is rejected.
 - County recorder and assessor systems mostly cannot be read by script. A missing transfer record means "not found on the open web".
 
