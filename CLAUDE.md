@@ -1,5 +1,9 @@
 # CLAUDE.md — Universal Development Principles
 
+## One project folder
+
+Use the canonical checkout for all work, including scheduled research. Never create another clone, worktree or project folder unless the user explicitly requests one. Preserve concurrent work: scheduled research skips a dirty checkout, detached HEAD or another task's branch, and returns to main only after its work is saved.
+
 > Distilled from patterns across multiple projects. Apply universally; skip sections irrelevant to the current project type.
 
 ---

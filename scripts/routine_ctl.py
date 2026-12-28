@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic steps of the daily research routine.
 
-  sync                 fetch, make sure the routine worktree exists, and bring
+  sync                 fetch, use the clean canonical checkout, and bring
                        routine/site-research up to date (never discards
                        unmerged research). Prints JSON: pr, age_days, action.
   comments             list review comments on the open PR that have no reply
@@ -12,6 +12,7 @@
                        answered, CI is green and local checks pass; --merge then
                        merges with a merge commit.
   clock start|status   start the 25-minute clock / print elapsed minutes and phase.
+  finish               return a clean research checkout to main.
 
 Run from anywhere; paths come from this file's location.
 """
@@ -25,14 +26,14 @@ import time
 from pathlib import Path
 
 MAIN = Path(__file__).resolve().parent.parent
-WT = MAIN / ".claude" / "worktrees" / "routine-site-research"
+WT = MAIN
 BRANCH = "routine/site-research"
 REPO = "pranava0x0/brownfield-opportunities"
 GIT = "/Library/Developer/CommandLineTools/usr/bin/git"
 GH = str(Path.home() / ".local" / "bin" / "gh")
 PY = str(MAIN / ".venv" / "bin" / "python")
 CLOSEOUT_DAYS = 3
-CLOCK = WT / ".routine-clock"
+CLOCK = MAIN / ".git" / "routine-clock"
 PHASES = [(14, "research ok"), (18, "no new research: finish checks"), (25, "wrap up now"), (999, "over budget: stop")]
 
 
@@ -99,19 +100,38 @@ def resolve_merge_conflict(base: str) -> str:
     return f"merged origin/main; re-added {len(changed)} dossiers over main's file"
 
 
+def require_idle_checkout() -> str:
+    """Never move another task's branch or carry its edits into research."""
+    git_dir = Path(git("rev-parse", "--absolute-git-dir", cwd=MAIN))
+    if git_dir.resolve() != (MAIN / ".git").resolve():
+        raise SystemExit("research requires the canonical checkout; never create another worktree")
+    branch = git("branch", "--show-current", cwd=MAIN)
+    if branch not in {"main", BRANCH}:
+        raise SystemExit("checkout is on another branch or detached; leave it unchanged and retry later")
+    if git("status", "--porcelain", "--untracked-files=normal", cwd=MAIN):
+        raise SystemExit("checkout has unfinished work; leave it unchanged and retry later")
+    if any((git_dir / name).exists() for name in
+           ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply", "sequencer")):
+        raise SystemExit("a Git operation is in progress; leave it unchanged and retry later")
+    return branch
+
+
 def sync() -> dict:
+    require_idle_checkout()
     git("fetch", "origin", "--prune", cwd=MAIN)
-    if not WT.exists():
-        # Local branch, else the pushed branch (the open PR's commits), else main.
-        if git("branch", "--list", BRANCH, cwd=MAIN):
-            args = ["worktree", "add", str(WT), BRANCH]
-        elif git("branch", "-r", "--list", f"origin/{BRANCH}", cwd=MAIN):
-            args = ["worktree", "add", "--track", "-b", BRANCH, str(WT), f"origin/{BRANCH}"]
-        else:
-            args = ["worktree", "add", "-b", BRANCH, str(WT), "origin/main"]
-        git(*args, cwd=MAIN)
+    require_idle_checkout()
+    # Reuse local research, then the pushed branch, then main. Never reset an
+    # old branch after a history rewrite: its unmerged work needs a human check.
+    if git("branch", "--list", BRANCH, cwd=MAIN):
+        if not git("merge-base", BRANCH, "origin/main", cwd=MAIN, check=False):
+            raise SystemExit("research branch has unrelated history; preserve it and reconcile before retrying")
+        args = ["switch", BRANCH]
+    elif git("branch", "-r", "--list", f"origin/{BRANCH}", cwd=MAIN):
+        args = ["switch", "--track", "-c", BRANCH, f"origin/{BRANCH}"]
+    else:
+        args = ["switch", "-c", BRANCH, "origin/main"]
     pr = open_pr()
-    git("checkout", BRANCH)
+    git(*args, cwd=MAIN)
     if pr:
         base = git("merge-base", "HEAD", "origin/main")
         if subprocess.run([GIT, "-C", str(WT), "merge", "--no-edit", "origin/main"], capture_output=True).returncode:
@@ -126,6 +146,13 @@ def sync() -> dict:
     else:
         raise SystemExit("branch has commits not in main and no open PR: stop and report, never discard research")
     return {"pr": pr and pr["number"], "age_days": pr and round(age_days(pr), 2), "action": action}
+
+
+def finish() -> None:
+    """Return the shared folder only when every edit has been saved."""
+    if require_idle_checkout() == BRANCH:
+        git("switch", "main", cwd=MAIN)
+    print("canonical checkout is on main")
 
 
 def unanswered(pr_number: int) -> list[dict]:
@@ -209,6 +236,8 @@ def main(argv: list[str]) -> int:
         return closeout("--merge" in argv)
     elif cmd == "clock":
         clock(argv[1] if len(argv) > 1 else "status")
+    elif cmd == "finish":
+        finish()
     else:
         raise SystemExit(f"unknown command {cmd!r}; see --help")
     return 0
