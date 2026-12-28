@@ -56,6 +56,13 @@ const G = {
     test: s => { const v = tri(s.protected); return v === null ? null : !v; },
     show: s => s.protected === true ? (s.protected_name || "inside a protected area") : s.protected === false ? "" : "not checked",
     fail: "inside conservation land", missing: "conservation status"},
+  // Applies to the Energy Department land units, the only sites with a land-use plan read unit by unit.
+  // Every other site passes: the question does not arise for it.
+  plan: fact => ({id: "plan", label: "Not ruled out by the site's federal land-use plan", kind: "ours", source: SRC.doeSites, needs: ["doe_closed"],
+    note: "Each Energy Department land unit carries our reading of its land-use plan. A unit the plan closes to new building is out for every use; some are closed to reactors alone. The reading and its source are on the site page.",
+    test: s => !(s.doe_closed === true || (fact ? s[fact] === true : false)),
+    show: s => s.doe_closed === true ? "closed to new building" : fact && s[fact] === true ? "closed to this use" : "",
+    fail: "the federal land-use plan rules it out", missing: "federal land-use plan"}),
   within: (fact, max, label, src, kind = "ours", note, extra = {}) => ({id: fact, label, kind, source: src, note,
     test: s => isNum(s[fact]) ? s[fact] <= max : null, show: s => fmt.mi(s[fact]),
     fail: `more than ${max} mi away`, missing: label.toLowerCase(), ...extra}),
@@ -128,7 +135,7 @@ export const GROUPS = [
 
 const POWER_NOTE = "Distance to the grid is measured. Available capacity is not: no public source reports it.";
 export const USES = [];
-const define = u => { USES.push(u); };
+const define = ({plan, ...u}) => { USES.push({...u, gates: [G.plan(plan), ...u.gates]}); };
 
 // ============================== Energy =============================================
 define({key: "solar", label: "Utility solar", group: "energy", fullAcres: 420,
@@ -187,7 +194,7 @@ define({key: "firm", label: "Power plant on a retired plant's connection", group
   ],
   unassessed: ["whether the connection right is still held and by whom", "air permit"]});
 
-define({key: "nuclear", label: "Small modular reactor", group: "energy", fullAcres: 500,
+define({key: "nuclear", label: "Small modular reactor", group: "energy", plan: "doe_no_smr", fullAcres: 500,
   blurb: "A reactor of up to about 300 MW per unit. The Department of Energy's coal-to-nuclear study found most retired coal sites could host one and reuse the grid connection, cooling water and workforce.",
   gates: [
     G.land(50, SRC.inlC2N),
@@ -216,7 +223,7 @@ define({key: "nuclear", label: "Small modular reactor", group: "energy", fullAcr
   unassessed: ["earthquake ground motion", "NRC licensing", "water rights and low flow, which decide whether a withdrawal is permitted", POWER_NOTE]});
 
 // ============================== Data ================================================
-define({key: "dc", label: "Data center campus", group: "data", fullAcres: 500,
+define({key: "dc", label: "Data center campus", group: "data", plan: "doe_no_dc", fullAcres: 500,
   blurb: "A campus of 100 MW or more. Power decides it: a high-voltage line, a substation, and ideally a closed power plant's connection or gas for on-site generation.",
   gates: [
     G.land(50, SRC.afLease, "ours", "The Air Force's data-center lease parcels run from 73 to 560 acres."),
@@ -236,7 +243,7 @@ define({key: "dc", label: "Data center campus", group: "data", fullAcres: 500,
   ],
   unassessed: ["fiber routes", "cooling water", "local data-center moratoria and zoning", POWER_NOTE]});
 
-define({key: "edge", label: "Edge data center", group: "data", fullAcres: 20,
+define({key: "edge", label: "Edge data center", group: "data", plan: "doe_no_dc", fullAcres: 20,
   blurb: "A building of a few megawatts close to the people it serves. It needs a small lot, a substation and a short fiber run to an exchange.",
   gates: [G.land(2, SRC.peeringdb), G.flood,
     G.within("ix_mi", 60, "Internet exchange within 60 mi", SRC.peeringdb, "ours", "Edge sites trade on latency to a metro exchange.", {needs: ["ix_mi"]})],

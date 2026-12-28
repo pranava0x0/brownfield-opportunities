@@ -29,6 +29,8 @@ export const FACT_GROUPS = [
     {label: "Owner on record", value: s => s.owner ? `${s.owner}${s.owner_src ? ` (${s.owner_src})` : ""}` : null},
     {label: "Conservation land", source: SRC.padus,
       value: s => s.protected === true ? (s.protected_name || "Yes") : s.protected === false ? "No" : null},
+    {label: "Federal land-use plan", source: SRC.doeSites,
+      value: s => s.doe_closed === true ? "Closed to new building" : s.doe_no_smr === true ? "Closed to reactors" : s.doe_closed === false ? "Does not rule out new building" : null},
     {label: "Tribal land or statistical area", value: s => s.tribal ? "Yes: consultation applies" : null},
   ]},
   {id: "grid", label: "Power", rows: [

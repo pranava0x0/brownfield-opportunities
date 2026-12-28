@@ -72,3 +72,19 @@ test("ranking the downloaded columns gives the published list", () => {
     assert.deepEqual(got.fit.slice(0, want.fit.length).map(x => [index.id[x.i], x.rank]), want.fit.map(x => [x.id, x.r]), key);
   }
 });
+
+test("no Energy Department unit ranks for a use its own dossier precludes", () => {
+  const DATA = new URL("../../docs/data/", import.meta.url);
+  const TYPE = {nuclear: "smr", dc: "data_center", edge: "data_center"};
+  const precluded = new Map();                               // site id -> the facility types its dossier rules out
+  for (const f of fs.readdirSync(DATA).filter(f => f.endsWith("-e2e.json")))
+    for (const p of JSON.parse(fs.readFileSync(new URL(f, DATA), "utf8")).parcels)
+      precluded.set(`DOE-${p.id}`, new Set((p.facility_fit || []).filter(c => c.fit === "precluded").map(c => c.type)));
+  assert.ok([...precluded.values()].some(s => s.size === 4), "the data must hold a closed unit for this test to mean anything");
+  for (const [key, r] of Object.entries(ranks)) for (const row of [...r.fit, ...r.open]) {
+    const p = precluded.get(row.id);
+    if (!p) continue;
+    assert.ok(p.size < 4, `${row.id} is closed to new building and is listed for ${key}`);
+    if (TYPE[key]) assert.ok(!p.has(TYPE[key]), `${row.id} is listed for ${key}, which its dossier precludes`);
+  }
+});

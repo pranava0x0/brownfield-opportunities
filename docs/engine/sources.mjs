@@ -15,6 +15,7 @@ export const SRC = {
     url: "https://www.nfpa.org/codes-and-standards/nfpa-855-standard-development/855"},
   fema: {title: "FEMA National Flood Hazard Layer: Special Flood Hazard Areas", url: "https://www.fema.gov/flood-maps/national-flood-hazard-layer"},
   nri: {title: "FEMA National Risk Index (county)", url: "https://hazards.fema.gov/nri/"},
+  doeSites: {title: "Energy Department land units: how each was read (research memo)", url: GH + "research/doe-sites-curation-2026-08.md"},
   padus: {title: "USGS Protected Areas Database of the United States, GAP status 1 and 2",
     url: "https://www.usgs.gov/programs/gap-analysis-project/science/pad-us-data-overview"},
   hifldLines: {title: "HIFLD Electric Power Transmission Lines",

@@ -18,6 +18,7 @@ import {parseArgs} from "node:util";
 import {Fetcher} from "./fetch.mjs";
 import {PointIndex, SegmentIndex, haversineMi, pointInRings, validCoord, vectorSegmentMi} from "./geo.mjs";
 import {LAYERS, OUTPUTS} from "./layers.mjs";
+import {isMain} from "./corpus.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DATA = path.join(ROOT, "docs", "data");
@@ -221,7 +222,7 @@ async function run(keys, opt) {
   if (failed.length) { log(`Failed: ${failed.join(", ")}`); process.exitCode = 1; }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const {values, positionals} = parseArgs({allowPositionals: true, options: {list: {type: "boolean"}, points: {type: "string"}, limit: {type: "string"}, verify: {type: "string"}, refresh: {type: "boolean", default: false}}});
   const keys = positionals.includes("all") ? Object.keys(OUTPUTS) : positionals;
   const unknown = keys.filter(k => !OUTPUTS[k]);

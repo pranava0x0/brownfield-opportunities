@@ -66,10 +66,13 @@ put("ap1000-sites.json", {sites: [{id: "fort-x", name: "Fort X", state: "PA", ..
   janus_site: true, af_rflp_site: false, water_note: "River at the gate.", substation_mi: 1.2, substation_kv: 161}]});
 put("nuclear-civilian-sites.json", {sites: [{id: "plant-y", name: "Plant Y", state: "PA", ...near, status: "operating", owner_operator: "Utility", notes: "Two units."}]});
 put("hanford-e2e.json", {site_label: "Hanford", parcels: [{id: "unit-z", name: "Unit Z", ...near, approx_acres: 700, status: "Cleanup finished.",
-  facility_fit: [{type: "smr", fit: "conditional", rationale: "Needs a land transfer."}]}]});
+  facility_fit: [{type: "smr", fit: "conditional", rationale: "Needs a land transfer."}]},
+  {id: "reserve", name: "Wildlife reserve", ...near, approx_acres: 9000, facility_fit: ["data_center", "lwr_pwr", "smr", "microreactor"].map(type => ({type, fit: "precluded"}))},
+  {id: "no-reactor", name: "Industrial park", ...near, approx_acres: 300, facility_fit: [{type: "data_center", fit: "strong"}, {type: "lwr_pwr", fit: "precluded"}, {type: "smr", fit: "precluded"}, {type: "microreactor", fit: "conditional"}]}]});
 put("evidence-invalidations.json", {by_id: {"BRAC-1": {invalidate: true, clear_fields: ["transmission_mi"], restore_core_fields: {}}}});
 
-const {loadCorpus, titleCase} = await import("../../build/corpus.mjs");
+const {loadCorpus, titleCase, isMain} = await import("../../build/corpus.mjs");
+const {pathToFileURL} = await import("node:url");
 const {USES} = await import("../../docs/engine/uses.mjs");
 const {factsUsed, FAR} = await import("../../docs/engine/engine.mjs");
 const {sites} = loadCorpus();
@@ -101,6 +104,31 @@ test("a row for a region the source does not cover is not a search", () => {
   assert.equal(at.SF6.river_mi, null);
   assert.equal(at.SF6.rail_mi, FAR, "the layers that do cover the region still count");
   assert.equal(at.SF7.river_mi, FAR);
+});
+
+test("a land unit its federal plan closes is out for every use, and one closed to reactors is out for a reactor alone", () => {
+  const gate = key => USES.find(u => u.key === key).gates.find(g => g.id === "plan");
+  for (const u of USES) assert.equal(u.gates[0].id, "plan", `${u.key} must ask the plan first`);
+  const reserve = at["DOE-reserve"], park = at["DOE-no-reactor"], unit = at["DOE-unit-z"];
+  assert.deepEqual([reserve.doe_closed, park.doe_closed, park.doe_no_smr, park.doe_no_dc, unit.doe_no_smr], [true, false, true, false, false]);
+  assert.equal(at.SF1.doe_closed, null);
+  for (const key of ["nuclear", "dc", "solar", "housing"]) assert.equal(gate(key).test(reserve), false, key);
+  assert.equal(gate("nuclear").test(park), false);
+  assert.equal(gate("dc").test(park), true);
+  assert.equal(gate("solar").test(park), true);
+  assert.equal(gate("nuclear").test(unit), true, "conditional is not precluded");
+  assert.equal(gate("nuclear").test(at.SF1), true, "a site with no plan on file is not held back by one");
+});
+
+test("a script knows it was started directly when its folder has a space in the name or is reached through a link", () => {
+  const spaced = path.join(dir, "Project Folder"), script = path.join(spaced, "tool.mjs"), link = path.join(dir, "link");
+  fs.mkdirSync(spaced); fs.writeFileSync(script, ""); fs.symlinkSync(spaced, link);
+  const url = pathToFileURL(script).href;
+  assert.match(url, /%20/, "the fixture must exercise the encoded space");
+  assert.equal(isMain(url, script), true);
+  assert.equal(isMain(url, path.join(link, "tool.mjs")), true);
+  assert.equal(isMain(url, path.join(dir, "sites.json")), false);
+  assert.equal(isMain(url, undefined), false);
 });
 
 test("area: a flagged boundary and a zero are not areas, and a parcel under a shared point is nobody's parcel", () => {

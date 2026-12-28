@@ -25,6 +25,10 @@ const ENRICHMENT = [
   ["solar-resource.json", false], ["cleanup-status.json", false], ["opportunity-zone-2.json", false],
 ];
 
+/** Whether a module is the script node was started with. Compares real file paths, so a folder name with a space
+ * (a URL writes it %20) or a symlinked folder still matches. */
+export const isMain = (url, script = process.argv[1]) => Boolean(script) && fs.existsSync(script) && fs.realpathSync(script) === fs.realpathSync(fileURLToPath(url));
+
 export const read = f => JSON.parse(fs.readFileSync(path.join(DATA, f), "utf8"));
 export const exists = f => fs.existsSync(path.join(DATA, f));
 const num = v => typeof v === "number" && Number.isFinite(v);
@@ -207,6 +211,10 @@ const unsupported = status => status === "unsupported_region";
 const OVERLAY_CHECKED = ["transmission_mi", "transmission_69kv_mi", "transmission_115kv_mi", "transmission_230kv_mi", "rail_mi", "highway_mi",
   "gas_pipeline_mi", "power_plant_mi", "rail_net_mi", "class1_rail_mi", "intermodal_mi", "interstate_mi", "cargo_airport_mi", "ix_mi", "pop_center_mi", "dock_mi", "deep_dock_mi"];
 
+const DOE_TYPES = ["data_center", "lwr_pwr", "smr", "microreactor"];
+/** true when the unit's dossier precludes every listed type, false when it does not, null for a site with no dossier. */
+const doeFit = (s, types) => s.doe_fit && Object.keys(s.doe_fit).length ? types.every(t => s.doe_fit[t] === "precluded") : null;
+
 export function toFacts(s) {
   const L = landOf(s);
   const [band, bandLabel] = bandOf(s);
@@ -271,6 +279,8 @@ export function toFacts(s) {
     // Zone D is "hazard not determined" and open water is no building site: neither says the land is clear.
     sfha: typeof s.in_sfha === "boolean" && !(s.in_sfha === false && FLOOD_UNDETERMINED.test(s.flood_zone || "")) ? s.in_sfha : null, fz: s.flood_zone || null,
     nri: s.nri_risk_score, fire: RATING[s.nri_wildfire_rating] ?? null, drought: RATING[s.nri_drought_rating] ?? null,
+    // Our reading of an Energy Department unit's land-use plan. "Closed" means all four facility types are precluded.
+    doe_closed: doeFit(s, DOE_TYPES), doe_no_smr: doeFit(s, ["smr"]), doe_no_dc: doeFit(s, ["data_center"]),
     protected: typeof s.in_protected_area === "boolean" ? s.in_protected_area : null, protected_name: s.protected_area_name || null,
     // people and work
     pop10: s.pop_10mi, popd: num(s.pop_density_sqmi) ? Math.ceil(s.pop_density_sqmi) : null, town: s.pop_center_name || null, town_mi: far(s, "population.json", "pop_center_mi", s.pop_center_mi), town_pop: s.pop_center_pop,
@@ -342,6 +352,7 @@ function overlaySites() {
     for (const u of d.parcels) out.push({
       id: `DOE-${u.id}`, program: "doe", name: `${u.name.split(" — ")[0]} (${d.site_label})`, state, lat: u.lat, lon: u.lon,
       acreage: u.approx_acres, federal_facility_code: "Y", coord_flags: ["low_precision"],
+      doe_fit: Object.fromEntries((u.facility_fit || []).map(f => [f.type, f.fit])),
       notes: [note("Status", u.status, u.source_url), note("Availability", u.availability), note("Land-use plan", u.clup_note),
         ...(u.facility_fit || []).map(f => note(`Our reading for a ${({data_center: "data center", lwr_pwr: "large reactor", smr: "small reactor", microreactor: "microreactor"})[f.type] || f.type}`, `${f.fit}. ${f.rationale || ""}`))].filter(Boolean)});
   }

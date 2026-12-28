@@ -4,8 +4,7 @@
 // writes data/validation/tab-sites.json, the list scripts/local_records.py queues from.
 import fs from "node:fs";
 import path from "node:path";
-import {pathToFileURL} from "node:url";
-import {ROOT, loadCorpus} from "./corpus.mjs";
+import {ROOT, loadCorpus, isMain} from "./corpus.mjs";
 
 const ATLAS = path.join(ROOT, "docs", "a");
 const OUTPUT = path.join(ROOT, "data", "validation", "tab-sites.json");
@@ -27,7 +26,7 @@ export function topSites(sites, ranks, perUse) {
   return [...out.values()];
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const arg = (name, dflt) => { const k = process.argv.indexOf(name); return k < 0 ? dflt : process.argv[k + 1]; };
   const perUse = Number(arg("--per-use", 5)), output = arg("--output", OUTPUT);
   const manifest = JSON.parse(fs.readFileSync(path.join(ATLAS, "manifest.json"), "utf8"));

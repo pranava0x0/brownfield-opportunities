@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import crypto from "node:crypto";
-import {ROOT, loadCorpus, BANDS, programLabel, PROGRAMS, read, exists} from "./corpus.mjs";
+import {ROOT, loadCorpus, BANDS, programLabel, PROGRAMS, read, exists, isMain} from "./corpus.mjs";
 import {rankUse, factsUsed, factorOf, isNum, tieOrder, TOP_N, MAIN_N, WEIGHTINGS, SEED, VERSION} from "../docs/engine/engine.mjs";
 import {USES, GROUPS, activeUses} from "../docs/engine/uses.mjs";
 import {encode, decode, toSites, kindOf, morton, shardOf} from "../docs/engine/columns.mjs";
@@ -206,7 +206,7 @@ export function files(b) {
   return out;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const check = process.argv.includes("--check");
   const b = build();
   const out = files(b);
