@@ -96,6 +96,6 @@ Done on 2026-12-28:
 
 Remaining:
 
-- Open-land estimate from land cover for all sites of 20 acres or more. 4,855 sites done; in progress.
+- Open-land estimate: 8,464 of 11,580 eligible sites are in `land-cover.json`. `python3 scripts/build_land_cover.py` fetches the rest; every response is cached.
 - Substation distance for closed industrial plants and Energy Department land units. `scripts/build_overlay_substations.py` fetches it in tiles; the public Overpass services were returning 429 and 504 on 2026-12-28.
 - State power prices: EIA refuses scripted downloads.

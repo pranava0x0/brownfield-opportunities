@@ -738,6 +738,19 @@ class SiteRecord(BaseModel):
     )
     fresh_water_name: Optional[str] = Field(default=None, description="Its name, where the source gives one.")
     fresh_water_kind: Optional[str] = Field(default=None, description="lake, reservoir, river or canal.")
+    # Land cover and buildings inside the site's footprint (scripts/build_land_cover.py).
+    frame: Optional[str] = Field(default=None, description="What was measured: 'boundary' (the agency's polygon) or 'circle' (an equal-area circle around the point).")
+    frame_acres: Optional[float] = Field(default=None, ge=0, description="Area of that footprint, acres.")
+    developed_share: Optional[float] = Field(default=None, ge=0, le=1, description="Share of 30 m pixels classed low, medium or high intensity developed.")
+    developed_open_space_share: Optional[float] = Field(default=None, ge=0, le=1, description="Share classed developed open space (lawns, parks, road margins).")
+    water_wetland_share: Optional[float] = Field(default=None, ge=0, le=1, description="Share classed open water, ice or wetland.")
+    forest_share: Optional[float] = Field(default=None, ge=0, le=1, description="Share classed forest.")
+    open_share: Optional[float] = Field(default=None, ge=0, le=1, description="Share not built, water or wetland.")
+    open_acres: Optional[float] = Field(default=None, ge=0, description="frame_acres times open_share.")
+    land_cover_year: Optional[int] = Field(default=None, description="Year of the land-cover layer.")
+    structures: Optional[int] = Field(default=None, ge=0, description="Buildings that touch the footprint (USA Structures).")
+    residential_structures: Optional[int] = Field(default=None, ge=0, description="Of those, buildings classed residential.")
+    built_footprint_share: Optional[float] = Field(default=None, ge=0, le=1, description="Roof area over footprint area.")
     low_flow_gage_id: Optional[str] = Field(default=None, description="USGS id of the site's nearest streamgage.")
     low_flow_cfs: Optional[float] = Field(
         default=None, description="Published 7Q10 low flow at that gage, cfs. Absent means unpublished, never zero."

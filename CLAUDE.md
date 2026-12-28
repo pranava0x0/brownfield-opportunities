@@ -125,6 +125,7 @@ How to work in this repository. `README.md` says what the project is; `backlog.m
 - The last five kinds are built in `overlaySites()` and have no SiteRecord program. A join that measures them writes their rows under `overlay_sites` (see `county-workforce.json`, `water-bodies.json`); `loadCorpus()` reads that key from every enrichment file. The curated three carry `notes` to the site page.
 - A coal or nuclear plant counts its own switchyard as its substation (`substation_basis`). Other overlay sites need `scripts/build_overlay_substations.py`.
 - `landOf()` picks the area: program record, then EPA RE-Powering, then county parcel. It takes no parcel area when the point is only approximate. It sets a size aside when a brownfield record exceeds 640 acres and no parcel agrees within a factor of two (grantees type these in; one dry cleaner reads 13,000 acres), and when an agency boundary takes in 300 or more homes (`land-cover.json`).
+- `land-cover.json` (`scripts/build_land_cover.py`) takes its site list from the corpus and the corpus reads it back. A boundary set aside for its homes must stay in the file (`measurable()`), or the next build restores the size and the two flip.
 - A boundary named for a plume, waterway or study area is not a parcel, and no source's acreage for it may be used. `scripts/check_acreage_artifacts.py --write` flags these; rerun it after any inventory refresh.
 - `bandOf()` puts cleanup status on one 0 to 6 scale. An EPA "N" for ready means nobody has reported the property ready.
 
