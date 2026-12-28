@@ -191,7 +191,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 | `main.mjs` | Routes, top bar, search, theme, list and map switch on narrow screens |
 | `find.mjs` | `#/find/<use>?state=OH&first=land&only=ready&tab=open`: use picker, funnel, ranked cards |
 | `site.mjs` | `#/site/<id>?for=<use>`: aerial, cleanup status, what fits and why, facts with sources |
-| `topic.mjs` | `#/topic/<group>`: reference tables for Nuclear and Critical materials |
+| `topic.mjs` | `#/topic/<group>`: reference tables for Nuclear, Data, Industry and Critical materials |
 | `method.mjs` | `#/method`: every rule, read from the manifest |
 | `map.mjs` | MapLibre map with OpenFreeMap streets, state outlines as fallback, NAIP aerial tiles |
 | `worker.mjs` | Re-ranks one state, a filter or a changed first factor off the main thread |
@@ -295,6 +295,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 ## Lessons that still apply
 
 - After a rebuild, compare what each data file feeds before and after. Records and local news were written into every site file and drawn nowhere.
+- Curated rows belong in `docs/data/`, never in page code. Two state tables in the old `app.js` were deleted with it.
 - A checker must model the real object. One validator overwrote fields the site only fills when empty and reported 2,146 errors that did not exist.
 - Prove a guard fails before trusting it. Break the thing it protects, on the path the real command walks, and watch it go red.
 - A diagnosis filed in `backlog.md` or `issues.md` is a hypothesis. Read the code before building the fix it describes; two filed plans were already done.

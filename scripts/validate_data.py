@@ -119,6 +119,7 @@ OVERLAY_FILES = [
     "local-records.json",
     "local-news.json",
     "overlay-facts.json",
+    "state-datacenter-policy.json",
 ]
 
 STATES = set(
@@ -1801,6 +1802,7 @@ OVERLAY_SCHEMA_FILES = {
     "streamgages.json": ("Streamgage", "sites"),
     "nickel-anchors.json": ("NickelAnchor", "sites"),
     "manufacturing-facilities.json": ("ManufacturingFacility", "sites"),
+    "state-datacenter-policy.json": ("StateDatacenterIncentive", "incentives"),
     "overlay-facts.json": ("OverlayFacts", "sites"),
 }
 
@@ -1820,6 +1822,7 @@ CURATED_PROVENANCE_FILES = {
     "streamgages.json": ("sites", "source_url", "verified_at"),
     "nickel-anchors.json": ("sites", "source_url", "verified_at"),
     "manufacturing-facilities.json": ("sites", "source_url", "verified_at"),
+    "state-datacenter-policy.json": ("incentives", "source_url", "verified_at"),
 }
 
 

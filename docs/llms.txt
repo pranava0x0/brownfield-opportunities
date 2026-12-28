@@ -23,6 +23,8 @@ A site fails a use when it fails a screening requirement. It needs evidence when
 
 - [a/topic/nuclear.json](https://pranava0x0.github.io/brownfield-opportunities/a/topic/nuclear.json): 14 military bases by reactor size, the Army's microreactor decisions, environmental records around nine bases, 68 civilian nuclear sites by licensing stage, 12 microreactor designs, 32 commitments and typical loads.
 - [a/topic/materials.json](https://pranava0x0.github.io/brownfield-opportunities/a/topic/materials.json): the nickel supply chain, critical mineral plants and what published plants needed.
+- [a/topic/industry.json](https://pranava0x0.github.io/brownfield-opportunities/a/topic/industry.json): transformer, turbine and robot plants, what they needed, and shipyards.
+- [a/topic/data.json](https://pranava0x0.github.io/brownfield-opportunities/a/topic/data.json): data centers on reused land, federal land on offer, and state tax programs and limits with the date each was checked.
 - Each has `sections` with `head` and `rows`. A cell is text or `{t: text, sub: second line, site: site id, links: [{t, u}]}`.
 
 ## Every site
@@ -42,7 +44,7 @@ Inputs to the build, one JSON file each, under [data/](https://pranava0x0.github
 - Water and hazards: `water-proximity.json` (USGS streamgages and mean flow), `low-flow.json` (published 7Q10 low flow, about a third of gages), `water-bodies.json` (distance to lakes of 10 sq km or more, wide rivers and tidal water), `fema-nri.json`.
 - People and work: `population.json` (Census 2020 residents within 10 miles), `county-workforce.json` (BLS county jobs by industry; a missing industry count means BLS withheld it).
 - Status and money: `cleanup-status.json` (EPA ready-for-reuse and use-control flags), `opportunity-zone.json`, `opportunity-zone-2.json` (2027 map), `ira-energy-community.json`, `tribal-areas.json`.
-- Nuclear and critical materials: `microreactor-fleet.json`, `janus-nepa.json`, `nickel-anchors.json`, `nickel-anchor-proximity.json`, `manufacturing-facilities.json`, `streamgages.json` (also used to find rivers of 4,150 cfs or more).
+- Nuclear and critical materials: `microreactor-fleet.json`, `janus-nepa.json`, `nickel-anchors.json`, `nickel-anchor-proximity.json`, `manufacturing-facilities.json`, `shipyards.json`, `reference-campuses.json`, `federal-clean-energy.json`, `state-datacenter-policy.json` (state tax programs and limits for data centers), `streamgages.json` (also used to find rivers of 4,150 cfs or more).
 - Records: `epa-superfund-docs.json`, `epa-echo.json`, `site-research.json`.
 
 ## Limits

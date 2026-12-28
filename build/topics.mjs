@@ -93,7 +93,64 @@ function nuclear(site, uses) {
 
 const NICKEL_KIND = {feedstock_mine: "Mine or mill", feedstock_recycled: "Recycler", refinery_planned: "Refinery, planned", refinery_historic: "Refinery, closed",
   demand_battery: "Customer, batteries", demand_stainless: "Customer, stainless steel", reagent_acid: "Sulfuric acid"};
-const FACTOR = {land: "Land", power: "Power", water: "Water", rail: "Rail", workforce: "Jobs", reuse: "Reuse", other: "Other"};
+const FACTOR = {land: "Land", power: "Power", water: "Water", rail: "Rail", workforce: "Jobs", reuse: "Reuse", heavy_haul: "Heavy loads", port: "Port", other: "Other"};
+const SECTOR = {transformer: "Transformers", turbine: "Gas turbines", robotics: "Robots", minerals: "Critical minerals"};
+const usd = v => !isNum(v) ? null : v >= 1e9 ? `$${(v / 1e9).toFixed(1)} billion` : `$${Math.round(v / 1e6)} million`;
+
+/** The plant catalog and the published statements for some of its sectors, as two sections. */
+function plantSections(sectors, {title, intro}) {
+  if (!exists("manufacturing-facilities.json")) return [];
+  const d = read("manufacturing-facilities.json"), many = sectors.length > 1, mine = r => sectors.includes(r.sector);
+  const order = (a, b) => sectors.indexOf(a.sector) - sectors.indexOf(b.sector);
+  const award = s => s.federal_award ? {t: [usd(s.federal_award.amount_usd), s.federal_award.agency].filter(Boolean).join(", "), sub: s.federal_award.program,
+    links: sources([{label: "Award source", url: s.award_source_url}])} : "None on record";
+  return [
+    {id: "plants", title, intro: `${intro} Each plant is placed at its town, so distances are good to a few miles. Announced awards can be cancelled later.`,
+      head: ["Plant", ...(many ? ["Kind"] : []), "Product", "Status", "Size on record", "Federal award"],
+      rows: d.sites.filter(mine).sort((a, b) => order(a, b) || (a.name < b.name ? -1 : 1)).map(s => [{t: s.name, sub: `${s.city}, ${s.state}`, links: sources([{label: "Source", url: s.source_url}])},
+        ...(many ? [SECTOR[s.sector]] : []), s.product || "Not on record", {t: words(s.status), sub: s.brownfield ? `Reused site: ${s.former_use || "former use not on record"}` : null},
+        list([isNum(s.acres) && fmt.ac(s.acres), usd(s.investment_usd), isNum(s.jobs) && `${fmt.int(s.jobs)} jobs`]), award(s)])},
+    {id: "needs", title: "What published plants needed", intro: "Statements from companies, states and the trade press about land, power, transport, water and permits.",
+      head: [...(many ? ["Kind"] : []), "Subject", "Statement"],
+      rows: d.requirements.filter(mine).sort(order).map(r => [...(many ? [SECTOR[r.sector]] : []), FACTOR[r.factor] || words(r.factor), {t: r.claim, links: sources([{label: "Source", url: r.source_url}])}])},
+  ];
+}
+
+const YARD = {naval_repair: "Naval repair", heavy_module: "Heavy modules", large_hull: "Large hulls"};
+function industry() {
+  const sections = plantSections(["transformer", "turbine", "robotics"], {title: "Transformer, turbine and robot plants",
+    intro: "Plants running, growing or announced. The three plant rankings measure distance to these."});
+  if (exists("shipyards.json")) sections.push({id: "yards", title: "Shipyards and fabrication yards", intro: "Large U.S. yards that build or repair ships and offshore structures.",
+    head: ["Yard", "Work", "Notes"],
+    rows: read("shipyards.json").sites.map(y => [{t: y.name, sub: `${y.city}, ${y.state}`, links: sources([{label: "Source", url: y.source_url}])}, YARD[y.capability] || words(y.capability), y.note])});
+  return {title: "Industry: plants and what they needed", lede: "Who already makes this equipment, where, and what they said about their sites.", sections};
+}
+
+const TAX = {active: "In force", expanded: "In force, recently widened", under_reform: "In force, under review", paused: "Closed to new applicants for now", partially_repealed: "Partly repealed",
+  pending_legislation: "Bill pending", none: "No program", restrictive: "No program", no_state_sales_tax: "State has no sales tax"};
+const TECH = {datacenter_ai: "data center", nuclear_smr: "small reactor", nuclear_micro: "microreactor", solar_utility: "solar", battery_storage: "storage", gas_generation: "gas power"};
+function dataCenters() {
+  const sections = [];
+  if (exists("reference-campuses.json")) sections.push({id: "campuses", title: "Data centers on reused land", intro: "Projects announced or built on former power plants, mills and other used land.",
+    head: ["Project", "Former use", "Status", "Size", "Notes"],
+    rows: read("reference-campuses.json").campuses.map(c => [{t: c.name, sub: `${c.city}, ${c.state}`, links: sources([{label: "Source", url: c.source_url}])}, c.previous_use, {t: words(c.status), sub: `announced ${c.year_announced}`},
+      list([isNum(c.acreage) && fmt.ac(c.acreage), isNum(c.capacity_mw) && fmt.mw(c.capacity_mw), usd(c.investment_usd)]), c.notes])});
+  if (exists("federal-clean-energy.json")) sections.push({id: "federal", title: "Federal land offered for data centers and power", intro: "Energy Department sites and mine-land awards. Acres are the whole reservation unless an offered area is given.",
+    head: ["Place", "Offered for", "Stage", "Area", "Partner"],
+    rows: read("federal-clean-energy.json").sites.map(s => [{t: s.site_name, sub: `${s.county} County, ${s.state}`, links: sources([{label: "Source", url: s.solicitation_url}])},
+      list(s.target_technologies.map(x => TECH[x] || x.replace(/_/g, " ")), ", "), {t: words(s.program_stage), sub: `checked ${s.verified_at}`},
+      isNum(s.offered_acreage) ? {t: `${fmt.ac(s.offered_acreage)} offered`, sub: `of ${fmt.ac(s.available_acreage)}`} : fmt.ac(s.available_acreage), s.commercial_partner || "None on record"])});
+  if (exists("state-datacenter-policy.json")) {
+    const d = read("state-datacenter-policy.json");
+    sections.push({id: "rules", title: "State limits on data centers", intro: "States with a limit in force when last checked. This changes monthly, so check the current text.",
+      head: ["State", "Limit"], rows: d.rules.map(r => [{t: r.state, sub: `checked ${r.verified_at}`}, {t: r.note, links: sources([{label: "Source", url: r.source_url}])}])});
+    sections.push({id: "tax", title: "State tax programs for data centers", intro: "What each state offered when last checked, most of them in May 2026. Confirm with the state before relying on a row. No ranking reads this.",
+      head: ["State", "Program", "Status", "Minimum", "Ends"],
+      rows: d.incentives.map(r => [{t: r.state, sub: `checked ${r.verified_at}`}, {t: r.program || "None", links: sources([{label: "Source", url: r.source_url}])}, TAX[r.status] || words(r.status),
+        [usd(r.min_investment_usd), isNum(r.min_jobs) && `${fmt.int(r.min_jobs)} jobs`].filter(Boolean).join("; ") || "None on record", r.sunset ? String(r.sunset) : "No date on record"])});
+  }
+  return {title: "Data centers: projects, land and state rules", lede: "Where used land became a data center, which federal land is on offer, and what states allow.", sections};
+}
 
 function materials() {
   const sections = [];
@@ -105,23 +162,12 @@ function materials() {
       rows: [...read("nickel-anchors.json").sites].sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind) || (a.name < b.name ? -1 : 1))
         .map(a => [{t: a.name, sub: a.state, links: sources([{label: "Source", url: a.source_url}])}, NICKEL_KIND[a.kind] || words(a.kind), a.status, a.note])});
   }
-  if (exists("manufacturing-facilities.json")) {
-    const d = read("manufacturing-facilities.json");
-    const usd = v => !isNum(v) ? null : v >= 1e9 ? `$${(v / 1e9).toFixed(1)} billion` : `$${Math.round(v / 1e6)} million`;
-    sections.push({id: "plants", title: "Critical mineral plants",
-      intro: "Lithium, graphite, rare earth, antimony and battery recycling plants, running or announced. The minerals ranking measures distance to these, leaving out cancelled and paused ones.",
-      head: ["Plant", "Product", "Status", "Size on record"],
-      rows: d.sites.filter(s => s.sector === "minerals").sort((a, b) => a.name < b.name ? -1 : 1).map(s => [{t: s.name, sub: `${s.city}, ${s.state}`, links: sources([{label: "Source", url: s.source_url}])},
-        s.product || "Not on record", words(s.status), list([isNum(s.acres) && fmt.ac(s.acres), usd(s.investment_usd), isNum(s.jobs) && `${fmt.int(s.jobs)} jobs`])])});
-    sections.push({id: "needs", title: "What published plants needed",
-      intro: "Statements from companies, states and the trade press about land, power, water and permits.",
-      head: ["Subject", "Statement"],
-      rows: d.requirements.filter(r => r.sector === "minerals").map(r => [FACTOR[r.factor] || words(r.factor), {t: r.claim, links: sources([{label: "Source", url: r.source_url}])}])});
-  }
+  sections.push(...plantSections(["minerals"], {title: "Critical mineral plants",
+    intro: "Lithium, graphite, rare earth, antimony and battery recycling plants, running or announced. The minerals ranking measures distance to these, leaving out cancelled and paused ones."}));
   return {title: "Critical materials: mines, refineries and customers", lede: "The supply chain around the two critical materials uses. Every row links to its source.", sections};
 }
 
-const TOPICS = {nuclear, materials};
+const TOPICS = {nuclear, materials, industry, data: dataCenters};
 /** {group key: page} for every group that names a topic. `sites` are the facts as the browser reads them. */
 export function buildTopics(sites, uses, groups) {
   const byId = new Map(sites.map(s => [s.id, s]));

@@ -1462,6 +1462,20 @@ class FederalAward(BaseModel):
     amount_usd: Optional[float] = Field(default=None, ge=0)
 
 
+class StateDatacenterIncentive(BaseModel):
+    """One state's tax program for data centers (docs/data/state-datacenter-policy.json)."""
+    model_config = ConfigDict(extra="forbid")
+
+    state: str
+    program: Optional[str] = None
+    min_investment_usd: Optional[int] = None
+    min_jobs: Optional[int] = None
+    sunset: Optional[int] = None
+    status: Literal["active", "expanded", "under_reform", "paused", "restrictive", "partially_repealed", "pending_legislation", "none", "no_state_sales_tax"]
+    verified_at: str
+    source_url: str
+
+
 class ManufacturingFacility(BaseModel):
     """One named US plant. Coordinates are a Census place point, never a facility point."""
 

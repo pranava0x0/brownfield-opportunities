@@ -13,6 +13,8 @@ one Python test skipped. The top-50 audit covered 993 entries across 20 uses.
 
 | Date | Area | Description | Root cause | Status |
 |------|------|-------------|------------|--------|
+| 2026-12-28 | plant uses | 1,310 fits across four manufacturing uses were inside a flood zone, and transformer plants passed on a 115 kV line. | Code bug: the rebuild dropped the flood and 230 kV checks. | Fixed, with a test. |
+| 2026-12-28 | data | Data center tax programs (51 places) and siting limits (3 states) were deleted with the old page. | Data bug: curated rows lived in page code, outside `docs/data/`. | Fixed: `state-datacenter-policy.json`, with a schema and a test. |
 | 2026-12-28 | site page | County and city records and local news (142 facts) were in every site file and never shown. | Code bug: the rebuild wrote them to the detail files with no reader. | Fixed: a section on the site page, with a browser test. |
 | 2026-12-28 | coal plants | No coal plant could fit "Firm power near a retired plant". | Code bug: the use needs an acreage and EIA publishes none. | Fixed: `coal`, a use asked of coal plants only, with no acreage requirement. |
 | 2026-12-28 | military bases | Five Air Force bases were ranked on the whole buildable estimate instead of the parcel offered for lease (Arnold: 25,000 acres against 274). | Code bug: `af_rflp_acres` was not read. | Fixed, with a test. |

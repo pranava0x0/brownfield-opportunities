@@ -159,6 +159,14 @@ test("each group page has filled tables whose site links open a site", () => {
       }
     }
   }
+  // Every catalog row is on a page: the rebuild once left 43 plants and 34 statements out.
+  const D = f => JSON.parse(fs.readFileSync(new URL(`../../docs/data/${f}`, import.meta.url), "utf8"));
+  const rows = (g, id) => json(`topic/${g}.json`).sections.find(s => s.id === id).rows.length;
+  const catalog = D("manufacturing-facilities.json"), policy = D("state-datacenter-policy.json");
+  assert.equal(rows("industry", "plants") + rows("materials", "plants"), catalog.sites.length);
+  assert.equal(rows("industry", "needs") + rows("materials", "needs"), catalog.requirements.length);
+  assert.equal(rows("materials", "nickel"), D("nickel-anchors.json").sites.length);
+  assert.deepEqual([rows("data", "tax"), rows("data", "rules")], [51, policy.rules.length]);
   const raw = JSON.parse(fs.readFileSync(new URL("../../docs/data/nuclear-civilian-sites.json", import.meta.url), "utf8")).sites;
   for (const s of raw) assert.ok(LICENSE_STAGE.includes(s.status), `${s.status} has no place in the licensing order`);
 });

@@ -4,7 +4,7 @@ Compares the old site at `bdbd405` with the rebuild at `4ed415c`, and says what 
 
 ## Answer
 
-No data file was lost. The rebuild deleted one file, `infra-proximity-core.json`, a derived copy of `infra-proximity.json`.
+The rebuild deleted one data file, `infra-proximity-core.json`, a derived copy of `infra-proximity.json`. It also lost two curated tables that lived in the old page's code: tax programs for data centers in 51 places and siting limits in 3 states. Both are recovered in `docs/data/state-datacenter-policy.json`.
 
 What went missing was display and screening. The rebuild folded three reactor screens into one, left coal plants unrankable, and stopped showing several curated files. This change restores most of that. The last section lists what is still off the site and why.
 
@@ -12,7 +12,7 @@ What went missing was display and screening. The rebuild folded three reactor sc
 
 1. **Restore the old tabs beside the finder.** Closest to the old site. It brings back separate mechanics per tab, which the rebuild removed on purpose, and two places to keep each threshold.
 2. **Put everything into the ranking as uses.** One mechanism. It fails for facts that are not about a site: a reactor design, a commitment, a refinery elsewhere. An Army selection as a requirement would rule out 47,762 sites and rank five.
-3. **Chosen: uses for what can be measured, a reference page per group for the rest.** Nuclear and critical materials are groups with ranked uses. Each links to a page of tables built from the curated files. Facts about one place also go on its site page.
+3. **Chosen: uses for what can be measured, a reference page per group for the rest.** Nuclear and critical materials are groups with ranked uses. Each links to a page of tables built from the curated files, and so do Data and Industry. Facts about one place also go on its site page.
 
 ## Old screens
 
@@ -23,9 +23,9 @@ What went missing was display and screening. The rebuild folded three reactor sc
 | Port industry | `port`. Distance to a cargo dock replaces distance to a port center. Land floor 20 acres (was 100). Line is a factor, flood is not checked | Unchanged |
 | Nickel refinery | `nickel`. Same land and line limits. Rail, water and feed are ranked factors | Moved to Critical materials |
 | Critical mineral processing | `minerals`. Same land, line and flood limits. Rail and water are ranked factors | Moved to Critical materials |
-| Robot assembly | `robotics`. Same 20 acres. Adds a 115 kV line. Road, flood and the 100-mile plant check are no longer requirements | Covered. The nearest plant is named on the site page again |
-| Gas turbine plant | `turbine`. Same 50 acres and line. Rail is a factor, flood is not checked | Covered, as above |
-| Power transformer plant | `transformer`. Same 40 acres. The line is 115 kV (was 230 kV). Rail is a factor, flood is not checked | Covered, as above |
+| Robot assembly | `robotics`. Same 20 acres. Adds a 115 kV line. Road, flood and the 100-mile plant check are no longer requirements | Flood check restored: 431 fits were inside a flood zone. The nearest plant is named again |
+| Gas turbine plant | `turbine`. Same 50 acres and line. Rail is a factor, flood is not checked | Flood check restored (273 fits were in a flood zone). Rail within 1 mile stays a factor |
+| Power transformer plant | `transformer`. Same 40 acres. The line is 115 kV (was 230 kV). Rail is a factor, flood is not checked | 230 kV and flood checks restored. Fits fall from 2,786 to 1,393 |
 | Large reactor (AP1000) | Dropped | Restored as `large` |
 | Small modular reactor | `nuclear`, with no line, city or earthquake limit | Kept as `nuclear`, limits restored |
 | Microreactor (Army Janus) | Dropped | Restored as `micro`; the Army's choices are on the Nuclear page and the base's page |
@@ -33,7 +33,7 @@ What went missing was display and screening. The rebuild folded three reactor sc
 | Coal plant reuse | **Not covered.** `firm` needs an acreage and EIA publishes none, so all 244 coal plants could reach only its needs-evidence list | Restored as `coal`, 115 of 244 fit, the same count as the old checks |
 | Retired heavy industry | Dropped as a list. The 658 plants are in every use | Plant facts restored on the site page. The three checks were about the record, not a use |
 
-The task notes listed robot, turbine and transformer screens as missing. They are in `docs/engine/uses.mjs` at `4ed415c`.
+The robot, turbine and transformer screens survived the rebuild with fewer checks. The panel under each one did not: 43 plants, 34 statements of what plants needed, federal awards and reused buildings. Those are on the Industry and Critical materials pages. `mfg`, which the rebuild added, takes the same flood check.
 
 ## How the reactor limits changed
 
@@ -86,7 +86,10 @@ The task notes listed robot, turbine and transformer screens as missing. They ar
 | `janus-nepa.json` | Counts for the nine bases. Unused: species lists and map layers |
 | `nickel-anchors.json` | All 17, on the Critical materials page; names on site pages |
 | `nickel-anchor-proximity.json` | Feed distance ranks; customer and acid distance on site pages |
-| `manufacturing-facilities.json` | 19 minerals plants and 13 statements of need; nearest plant of each kind on site pages |
+| `manufacturing-facilities.json` | All 62 plants and 47 statements, with federal awards and reused sites; nearest plant of each kind on site pages |
+| `shipyards.json` | All 16, on the Industry page |
+| `reference-campuses.json`, `federal-clean-energy.json` | All 10 rows each, on the Data page |
+| `state-datacenter-policy.json` | New file, on the Data page with the date each row was checked. Most rows date from May 2026 and are due for a check. The old 1 to 3 rating of states is left out |
 | `coal-plants.json` | All fields except `balancing_authority` |
 | `streamgages.json` | Read by the build again, for large rivers |
 | `retired-industrial.json` | All fields except `naics` and `category` |
@@ -97,17 +100,36 @@ The task notes listed robot, turbine and transformer screens as missing. They ar
 |---|---|
 | DOE environmental screens, infrastructure tables, permitting paths, opportunities and decision documents (`*-e2e.json`) | Large, and a separate page to design. The four readings and land-use plans are shown |
 | `coal-conversions.json`, its proximity file, `coal-nepa.json` | Ten of the 18 projects carry their note on the plant's page. The rest are running plants outside the 244. The dollar values were modeled |
-| `federal-clean-energy.json`, `reference-campuses.json` | Lists of deals elsewhere. They would suit a page for the Data group |
-| `ports.json`, `shipyards.json` | Feed the port joins. Docks replaced ports |
+| `ports.json` | Feeds the port join. Docks replaced ports |
 | `planned-retirements.json` | Read through its proximity file |
 | `nuclear-brownfield-proximity.json` | Site pages already list nearby sites |
 | `iso-rto.json` | The join is wrong: it marks most Ohio sites as outside any grid operator. It needs a new source |
 | `climate-zone.json` | No use reads it, and its source needs replacing |
 | `ai-summary.json` | Repeats fields already on the page |
 | `site-evidence-pilots.json` | One site |
-| State data-center tax and rule tables | They lived in the old page code, with no data file |
+| Map markers for plants, nickel sites, commitments and deals | The map draws one use at a time. The same rows are in the tables |
 | Sortable table, CSV exports, filters for program, NPL status, minimum acreage and Opportunity Zone | Tools, not data. The files are public. No one has asked for them yet |
 | Site panel details: EPA region, NPL sub-sites, congressional district, informal actions and last inspection dates, record portals, notes on what was not found, open research questions | Low use. All remain in the data files |
+
+## Every earlier version
+
+A second pass read the full history of `main` from April 2026: each file in `docs/data/` at up to 14 versions before the rebuild, comparing ids and how many rows carry each field with today.
+
+| Difference | Reason |
+|---|---|
+| `tribal-areas.json` 46,759 rows to 2,283 | Only "yes" rows are kept |
+| `acreage-flags.json` 30 ids gone, `planned-retirements*.json` 3 plants and 8 sites | Recomputed from newer data |
+| `epa-redev.json` and `epa-superfund-docs.json`, 1 row each | A site id not in the inventory, and a site whose EPA index page is malformed |
+| City on 645 former defense sites | "No city" text turned into blank |
+| Low flow at Robins, one planned coal retirement, one plant award link | Corrected on purpose: a yearly mean, a changed plan, an award that belongs to another plant |
+
+No other file lost a row or a field.
+
+| Earlier view | Where it went |
+|---|---|
+| Generation and manufacturing lenses (June to September) | Firm power, storage and solar uses; `mfg` and the plant uses |
+| Microreactors, Coal Reinvestment, Nickel Refining and Maritime tabs (August to September) | Merged into other tabs in October. The nuclear, coal and nickel parts are above; `port` covers maritime |
+| Floating reactors, coastal power, isolation score for microreactors, stranded-asset dollars | Dropped in October after a review found the inputs too weak (`research/2026-10-18-audit/S-synthesis.md`). Not restored |
 
 ## Listing order
 
@@ -115,5 +137,5 @@ Uses are listed by how many sites fit. Energy uses are listed by estimated gigaw
 
 ## Status
 
-- Done: audit, nuclear group, critical materials group, coal plant reuse, two reference pages, restored site facts and records, tests.
+- Done: audit, nuclear group, critical materials group, coal plant reuse, four reference pages, a second pass over all earlier versions, restored site facts and records, tests.
 - Open: the rows under "Not restored". `backlog.md` carries the ones worth doing.

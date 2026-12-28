@@ -374,3 +374,13 @@ test("coal plant reuse is asked of coal plants only, and needs no acreage", () =
   assert.equal(evaluate({...plant, line230_mi: 3}, coal).verdict, "out");
   assert.deepEqual(usesForSite({program: "superfund"}, [coal]), []);
 });
+
+test("the plant uses keep off the flood zone, and a transformer plant needs a 230 kV line", () => {
+  const lot = {land: 300, sfha: false, protected: false, line_mi: 1, line115_mi: 1, line230_mi: 1};
+  for (const k of ["mfg", "transformer", "turbine", "robotics"]) {
+    assert.equal(evaluate(lot, USE_BY_KEY[k]).verdict, "fit", k);
+    assert.equal(evaluate({...lot, sfha: true}, USE_BY_KEY[k]).verdict, "out", k);
+    assert.equal(evaluate({...lot, sfha: null}, USE_BY_KEY[k]).verdict, "open", k);
+    assert.equal(evaluate({...lot, line230_mi: 9}, USE_BY_KEY[k]).verdict, k === "transformer" ? "out" : "fit", k);
+  }
+});

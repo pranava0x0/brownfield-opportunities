@@ -30,7 +30,7 @@ def test_energy_shows_its_estimated_gigawatts(open_page):
 
 
 @pytest.mark.parametrize("theme", ["light", "dark"])
-@pytest.mark.parametrize("group", ["nuclear", "materials"])
+@pytest.mark.parametrize("group", ["nuclear", "materials", "industry", "data"])
 def test_reference_page_opens_and_fits_a_phone(open_page, page, group, theme):
     from tests.e2e.test_smoke import CONTRAST_JS
     page.add_init_script(f"localStorage.setItem('theme', '{theme}')")

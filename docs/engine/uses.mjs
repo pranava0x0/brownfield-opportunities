@@ -156,8 +156,8 @@ export const GROUPS = [
   // `topic` names the group's reference page (build/topics.mjs) and is the text of the link to it.
   {key: "nuclear", label: "Nuclear", topic: "Army bases, licensed sites, reactor designs and commitments"},
   {key: "energy", label: "Energy", order: "mw"},
-  {key: "data", label: "Data"},
-  {key: "industry", label: "Industry and freight"},
+  {key: "data", label: "Data", topic: "Data centers on reused land, federal land on offer, and state tax and siting rules"},
+  {key: "industry", label: "Industry and freight", topic: "Transformer, turbine and robot plants, what they needed, and shipyards"},
   {key: "materials", label: "Critical materials", topic: "Mines, refineries, customers and plants already planned or running"},
   {key: "community", label: "Community"},
 ];
@@ -413,12 +413,12 @@ define({key: "logistics", label: "Logistics and distribution", group: "industry"
   ],
   unassessed: ["zoning", "truck route restrictions", "whether the railroad will grant a siding"]});
 
-const factory = (key, label, floor, blurb, sector, extra = {}) => define({key, label, group: "industry", fullAcres: floor * 4, blurb,
+const factory = (key, label, floor, blurb, sector, {kv = 115, kvNote = "Large process loads can require transmission service.", ...extra} = {}) => define({key, label, group: "industry", fullAcres: floor * 4, blurb,
   gates: [G.land(floor, SRC.mfgMemo, "ours", "The smallest recent plant of this kind in our catalog of announced projects."),
-    G.line(115, 5, SRC.hifldLines, "Large process loads can require transmission service.")],
+    G.flood, G.line(kv, 5, SRC.hifldLines, kvNote)],
   factors: [
     F.land(floor, floor * 4, SRC.mfgMemo),
-    F.grid(115, [5, 0.5], [5, 0.5]),
+    F.grid(kv, [5, 0.5], [5, 0.5]),
     F.near("rail", "rail_mi", "Rail line", 5, 0.25, SRC.narn),
     extra.trade ? F.trade(extra.trade[0], extra.trade[1]) : F.workers(1000, 25000),
     sector
@@ -430,7 +430,8 @@ const factory = (key, label, floor, blurb, sector, extra = {}) => define({key, l
 
 factory("mfg", "Advanced manufacturing", 40, "A plant of 500,000 square feet or more: batteries, semiconductors, vehicles, machinery. Transmission power, rail, and a county that already makes things.", null);
 factory("transformer", "Transformer and grid equipment plant", 40, "Power transformers and switchgear, in short supply nationwide. Heavy units leave by rail.", "transformer",
-  {trade: ["Electrical equipment workers", [["electrical_jobs", "Electrical equipment makers", 3000]]]});
+  {kv: 230, kvNote: "Plants that make extra-high-voltage units test them at up to 765 kV. A 230 kV line stands in for that test power.",
+    trade: ["Electrical equipment workers", [["electrical_jobs", "Electrical equipment makers", 3000]]]});
 factory("turbine", "Gas turbine and generator plant", 50, "Turbines, generators and their large castings. Needs heavy rail or water access for finished units.", "turbine",
   {trade: ["Machinery workers", [["machinery_jobs", "Machinery makers"]]]});
 factory("robotics", "Robotics and automation plant", 20, "Assembly of robots, drones and automated equipment: lighter loads and a smaller lot than process industry.", "robotics",

@@ -1,0 +1,540 @@
+{
+ "generated_at": "2026-09-25",
+ "source": "Curated from state statutes, agency pages and trackers. Carried over on 2026-12-28 from tables in the page code of the site before the December 2026 rebuild. Each row keeps its own check date.",
+ "source_url": "https://www.ncsl.org/fiscal/policy-snapshot-data-center-incentives",
+ "incentives": [
+  {
+   "state": "AK",
+   "program": null,
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "no_state_sales_tax",
+   "verified_at": "2026-05-08",
+   "source_url": "https://taxfoundation.org/location/alaska/"
+  },
+  {
+   "state": "AL",
+   "program": "DC Tax Abatement (30yr tier per HB 399 of 2025)",
+   "min_investment_usd": 400000000,
+   "min_jobs": 20,
+   "sunset": null,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.revenue.alabama.gov/tax-incentives/chapter-9b-abatements/"
+  },
+  {
+   "state": "AR",
+   "program": "Qualified DC Sales Tax Exemption (Act 548 of 2025)",
+   "min_investment_usd": 100000000,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "expanded",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.salestaxinstitute.com/resources/arkansas-data-center-tax-exemption-expansion-2025"
+  },
+  {
+   "state": "AZ",
+   "program": "Computer Data Center exemption (A.R.S. § 41-1519) PAUSED for new applicants 2026-07-01 → 2029-06-30; existing agreements honored",
+   "min_investment_usd": 25000000,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "paused",
+   "verified_at": "2026-07-26",
+   "source_url": "https://azcapitoltimes.com/news/2026/07/09/data-centers-dominated-2026-session-lawmakers-answered-with-3-year-tax-incentive-pause/"
+  },
+  {
+   "state": "CA",
+   "program": "None enacted (SB 58 stripped 2025)",
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "restrictive",
+   "verified_at": "2026-05-08",
+   "source_url": "https://news.bloombergtax.com/tax-insights-and-commentary/california-data-center-bill-shows-skepticism-of-development-costs"
+  },
+  {
+   "state": "CO",
+   "program": null,
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "pending_legislation",
+   "verified_at": "2026-05-08",
+   "source_url": "https://coloradonewsline.com/2026/01/21/tax-breaks-for-data-centers-colorado/"
+  },
+  {
+   "state": "CT",
+   "program": "Data Infrastructure Tax Incentive (≥$50M EZ / $200M general)",
+   "min_investment_usd": 200000000,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://portal.ct.gov/decd/content/business-development/data-infrastructure-administration-and-security/"
+  },
+  {
+   "state": "DC",
+   "program": "QHTC sales-tax exemption repealed 2019; no replacement",
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "none",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.salestaxinstitute.com/resources/district-of-columbia-repeals-sales-tax-exemption-for-qualified-high-technology-companies"
+  },
+  {
+   "state": "DE",
+   "program": null,
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "no_state_sales_tax",
+   "verified_at": "2026-05-08",
+   "source_url": "https://taxfoundation.org/location/delaware/"
+  },
+  {
+   "state": "FL",
+   "program": "DC Sales & Use Tax Exemption (≥100 MW per HB 7031)",
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "under_reform",
+   "verified_at": "2026-05-08",
+   "source_url": "https://ryan.com/about-ryan/news-and-insights/2025/florida-hb7031-data-center-tax/"
+  },
+  {
+   "state": "GA",
+   "program": "Data Center Sales & Use Tax Exemption",
+   "min_investment_usd": 100000000,
+   "min_jobs": 20,
+   "sunset": 2033,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://dor.georgia.gov/data-centers-sales-use-tax-exemption-aggregate-expenditures-county"
+  },
+  {
+   "state": "HI",
+   "program": null,
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "none",
+   "verified_at": "2026-05-08",
+   "source_url": "https://invest.hawaii.gov/"
+  },
+  {
+   "state": "IA",
+   "program": "Data Center Sales & Use Tax Exemption",
+   "min_investment_usd": 1000000,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "under_reform",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.ncsl.org/fiscal/policy-snapshot-data-center-incentives"
+  },
+  {
+   "state": "ID",
+   "program": "Data Center Sales Tax Exemption (HB 521 / 2024 refinements)",
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://commerce.idaho.gov/incentives/data-center-sales-tax-exemption/"
+  },
+  {
+   "state": "IL",
+   "program": "Data Center Investment Program PAUSED for new applications 2026-07-01 → 2028-07-01 (Gov. directive; existing agreements honored)",
+   "min_investment_usd": 250000000,
+   "min_jobs": 20,
+   "sunset": 2056,
+   "status": "paused",
+   "verified_at": "2026-07-26",
+   "source_url": "https://capitolnewsillinois.com/news/gov-jb-pritzker-to-suspend-tax-breaks-for-data-centers-urging-more-discussion/"
+  },
+  {
+   "state": "IN",
+   "program": "DC Gross Retail & Use Tax Exemption (county-pop tiered, $25M floor, IC 6-2.5-15-16)",
+   "min_investment_usd": 25000000,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://iedc.in.gov/indiana-advantages/investments/data-center-sales-tax-exemption/overview"
+  },
+  {
+   "state": "KS",
+   "program": "SB98 DC Sales & Use Tax Exemption (20yr, eff. July 2025)",
+   "min_investment_usd": 250000000,
+   "min_jobs": 20,
+   "sunset": null,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.kansascommerce.gov/program/business-incentives-and-services/sb-98-data-center-sales-tax-exemption/"
+  },
+  {
+   "state": "KY",
+   "program": "DC Sales & Use Tax Exemption (HB 775 of 2025; up to 50yr at $450M+)",
+   "min_investment_usd": 100000000,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "expanded",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.stites.com/resources/client-alerts/kentucky-vastly-expands-data-center-tax-incentives/"
+  },
+  {
+   "state": "LA",
+   "program": "DC Sales & Use Tax Rebate (Act 730 of 2024, 20yr + 10yr renewal)",
+   "min_investment_usd": 200000000,
+   "min_jobs": 50,
+   "sunset": null,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.opportunitylouisiana.gov/data-center"
+  },
+  {
+   "state": "MA",
+   "program": "Qualified DC Sales & Use Tax Exemption (Ch. 238 of 2024, 20yr, ≥100,000 sq ft)",
+   "min_investment_usd": 50000000,
+   "min_jobs": 100,
+   "sunset": null,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.mass.gov/info-details/notice-regarding-qualified-data-center-tax-exemption"
+  },
+  {
+   "state": "MD",
+   "program": "Data Center Maryland ($5M statewide / $2M Tier-1-Area)",
+   "min_investment_usd": 5000000,
+   "min_jobs": 5,
+   "sunset": null,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://commerce.maryland.gov/fund/data-center-maryland-sales-and-use-tax-exemption-incentive-program"
+  },
+  {
+   "state": "ME",
+   "program": "Maine Qualified Data Center Refund/Exemption (36 M.R.S. § 2021, ≥20,000 sq ft)",
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "under_reform",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.salestaxsolutions.us/data-center-tax-exemption-states/"
+  },
+  {
+   "state": "MI",
+   "program": "Enterprise DC Sales & Use Tax Exemption (sunset 2065 for brownfield sites)",
+   "min_investment_usd": 250000000,
+   "min_jobs": 30,
+   "sunset": 2050,
+   "status": "expanded",
+   "verified_at": "2026-05-08",
+   "source_url": "https://legislature.mi.gov/documents/2023-2024/billanalysis/Senate/htm/2023-SFA-0237-U.htm"
+  },
+  {
+   "state": "MN",
+   "program": null,
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "partially_repealed",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.ncsl.org/fiscal/policy-snapshot-data-center-incentives"
+  },
+  {
+   "state": "MO",
+   "program": "New / Existing DC Exemption (RSMo § 144.810, tiered)",
+   "min_investment_usd": 25000000,
+   "min_jobs": 10,
+   "sunset": null,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://revisor.mo.gov/main/OneSection.aspx?section=144.810"
+  },
+  {
+   "state": "MS",
+   "program": "DC Sales Tax Exemption (SB 3106 of 2024)",
+   "min_investment_usd": 20000000,
+   "min_jobs": 20,
+   "sunset": null,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.salestaxinstitute.com/resources/mississippi-amends-and-creates-data-center-exemptions"
+  },
+  {
+   "state": "MT",
+   "program": "Class 17 Property Tax Reduction (Mont. Code § 15-6-162)",
+   "min_investment_usd": 50000000,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "no_state_sales_tax",
+   "verified_at": "2026-05-08",
+   "source_url": "https://mca.legmt.gov/bills/mca/title_0150/chapter_0060/part_0010/section_0620/0150-0060-0010-0620.html"
+  },
+  {
+   "state": "NC",
+   "program": "Qualifying Data Center Sales Tax Exemption",
+   "min_investment_usd": 75000000,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://edpnc.com/incentives/data-centers-sales-use-tax-exemptions/"
+  },
+  {
+   "state": "ND",
+   "program": "DC Sales Tax Exemption (≥16,000 sq ft post-2020)",
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.ncsl.org/fiscal/policy-snapshot-data-center-incentives"
+  },
+  {
+   "state": "NE",
+   "program": "ImagiNE Nebraska (DC tier: $25M / 10 jobs entry → $400M premium)",
+   "min_investment_usd": 25000000,
+   "min_jobs": 10,
+   "sunset": null,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://revenue.nebraska.gov/sites/default/files/doc/incentives/annual_report/ImagiNE_Key_Employer_FYE_6-30-25_Final_Copy.pdf"
+  },
+  {
+   "state": "NH",
+   "program": null,
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "no_state_sales_tax",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.nheconomy.com/"
+  },
+  {
+   "state": "NJ",
+   "program": "None enacted (case-by-case via NJEDA Aspire/ERG)",
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "none",
+   "verified_at": "2026-05-08",
+   "source_url": "https://insideclimatenews.org/news/26022026/new-jersey-data-center-tax-break/"
+  },
+  {
+   "state": "NM",
+   "program": "None enacted (case-by-case via LEDA + Industrial Revenue Bonds)",
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "none",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.ncsl.org/fiscal/policy-snapshot-data-center-incentives"
+  },
+  {
+   "state": "NV",
+   "program": "Data Center Abatement (10yr / 20yr tiers, NRS § 360.754)",
+   "min_investment_usd": 25000000,
+   "min_jobs": 10,
+   "sunset": 2056,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://law.justia.com/codes/nevada/chapter-360/statute-360-754/"
+  },
+  {
+   "state": "NY",
+   "program": "Internet Data Center Sales Tax Exemption (NY Tax Law § 1115(a)(35)(37); Form ST-121.5)",
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.tax.ny.gov/pubs_and_bulls/tg_bulletins/st/internet_data_centers.htm"
+  },
+  {
+   "state": "OH",
+   "program": "Data Center Tax Abatement ($1.5M/yr payroll required)",
+   "min_investment_usd": 100000000,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://codes.ohio.gov/ohio-revised-code/section-122.175"
+  },
+  {
+   "state": "OK",
+   "program": "DC Equipment Sales Tax Exemption (out-of-state revenue gated)",
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "under_reform",
+   "verified_at": "2026-05-08",
+   "source_url": "https://stateline.org/2026/02/24/data-center-tax-breaks-are-on-the-chopping-block-in-some-states/"
+  },
+  {
+   "state": "OR",
+   "program": "Long-Term Rural Enterprise Zone (15yr property-tax abatement)",
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "no_state_sales_tax",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.oregon.gov/biz/programs/enterprisezones/long-termruralenterprisezone/pages/default.aspx"
+  },
+  {
+   "state": "PA",
+   "program": "Computer DC Equipment Sales & Use Tax Exemption ($75M / 25 jobs floor)",
+   "min_investment_usd": 75000000,
+   "min_jobs": 25,
+   "sunset": null,
+   "status": "under_reform",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.pa.gov/agencies/revenue/incentives-credits-and-programs/computer-data-center-equipment-program"
+  },
+  {
+   "state": "RI",
+   "program": null,
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "none",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.bostonglobe.com/2026/03/12/metro/ri-bills-tax-incentives-data-centers/"
+  },
+  {
+   "state": "SC",
+   "program": "Certified DC Sales & Use Tax Exemption (SC Code § 12-36-2120(79))",
+   "min_investment_usd": 50000000,
+   "min_jobs": 25,
+   "sunset": 2032,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://law.justia.com/codes/south-carolina/title-12/chapter-36/section-12-36-2120/"
+  },
+  {
+   "state": "SD",
+   "program": null,
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "none",
+   "verified_at": "2026-05-08",
+   "source_url": "https://southdakotasearchlight.com/2026/01/30/clock-is-ticking-on-data-center-incentive-proposal-as-elections-loom/"
+  },
+  {
+   "state": "TN",
+   "program": "Qualified Data Center Sales Tax Exemption (Tenn. Code § 67-6-206(c))",
+   "min_investment_usd": 100000000,
+   "min_jobs": 15,
+   "sunset": null,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.tn.gov/content/dam/tn/revenue/documents/forms/sales/f1325001.pdf"
+  },
+  {
+   "state": "TX",
+   "program": "Qualified Data Center (10-15yr per cert)",
+   "min_investment_usd": 200000000,
+   "min_jobs": 20,
+   "sunset": null,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://comptroller.texas.gov/taxes/data-centers/"
+  },
+  {
+   "state": "UT",
+   "program": "DC Sales & Use Tax Exemption (≥150,000 sq ft, since 2020)",
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.edcutah.org/recent-news/utah-levels-the-playing-field-for-data-centers-five-questions-for-thomas-wadsworth-of-goed"
+  },
+  {
+   "state": "VA",
+   "program": "Data Center Sales & Use Tax Exemption",
+   "min_investment_usd": 150000000,
+   "min_jobs": 50,
+   "sunset": 2035,
+   "status": "under_reform",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.vedp.org/incentive/data-center-retail-sales-use-tax-exemption"
+  },
+  {
+   "state": "VT",
+   "program": null,
+   "min_investment_usd": null,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "none",
+   "verified_at": "2026-05-08",
+   "source_url": "https://accd.vermont.gov/"
+  },
+  {
+   "state": "WA",
+   "program": "Rural DC Sales Tax Exemption (≥20,000 sq ft, RCW 82.08.986)",
+   "min_investment_usd": null,
+   "min_jobs": 35,
+   "sunset": 2035,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://dor.wa.gov/forms-publications/publications-subject/tax-topics/data-centers-sales-and-use-tax-exemption-eligibility"
+  },
+  {
+   "state": "WI",
+   "program": "Qualified DC Sales Tax Exemption (pop-tiered, $50M floor, Wis. Stat. § 238.40)",
+   "min_investment_usd": 50000000,
+   "min_jobs": null,
+   "sunset": null,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://wedc.org/programs/data-center-sales-and-use-tax-exemption/"
+  },
+  {
+   "state": "WV",
+   "program": "Mountaineer Flexible Tax Credit (HB 4013 of 2026)",
+   "min_investment_usd": 2500000,
+   "min_jobs": 10,
+   "sunset": null,
+   "status": "expanded",
+   "verified_at": "2026-05-08",
+   "source_url": "https://wvpolicy.org/house-moving-tax-credit-bill-with-big-tax-break-for-new-data-centers/"
+  },
+  {
+   "state": "WY",
+   "program": "DC Sales & Use Tax Exemption (Tier I $5M / Tier II $50M, Wyo. Stat. § 39-15-105)",
+   "min_investment_usd": 5000000,
+   "min_jobs": null,
+   "sunset": 2042,
+   "status": "active",
+   "verified_at": "2026-05-08",
+   "source_url": "https://www.businesswyoming.com/workforce/workforce-programs/p/item/1775/data-center-sales-tax-exemption"
+  }
+ ],
+ "rules": [
+  {
+   "state": "FL",
+   "climate": "cautionary",
+   "note": "SB 484 (eff. 2026-07-01) bars shifting data-center grid costs to other ratepayers AND affirmatively empowers localities to set stricter standards or deny projects outright; the state is otherwise pro-DC.",
+   "verified_at": "2026-09-25",
+   "source_url": "https://www.flsenate.gov/Session/Bill/2026/484"
+  },
+  {
+   "state": "NY",
+   "climate": "restrictive",
+   "note": "Executive Order 62 (2026-07-14) pauses DEC environmental permits for new 50 MW+ hyperscale data centers for up to a year — the first in-force statewide pause; the legislature's 20 MW+ Responsible Data Center Development Act passed both chambers and awaits signature.",
+   "verified_at": "2026-09-25",
+   "source_url": "https://www.governor.ny.gov/executive-order/no-62-establishing-temporary-moratorium-data-centers-new-york-while-state-develops"
+  },
+  {
+   "state": "VA",
+   "climate": "cautionary",
+   "note": "The statewide moratorium (HB1515) failed and carried to 2027. What's live is friction, not a block — HB153/SB94 require a noise/sound-profile assessment before local rezoning/SUP approval of high-energy-use facilities and HB507 sets generator standards (both eff. 2026-07-01).",
+   "verified_at": "2026-09-25",
+   "source_url": "https://www.multistate.us/insider/2026/3/30/virginia-lawmakers-pass-15-data-center-bills-as-tax-exemption-fight-looms"
+  }
+ ]
+}
