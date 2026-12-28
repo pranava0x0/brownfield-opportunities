@@ -81,6 +81,8 @@ ENRICHMENT_FILES = [
     "port-access.json",
     "water-bodies.json",
     "low-flow.json",
+    "overlay-substations.json",
+    "overlay-flood.json",
     "internet-exchange.json",
     "protected-land.json",
     "population.json",

@@ -14,7 +14,7 @@ export const DATA = process.env.ATLAS_DATA_DIR || path.join(ROOT, "docs", "data"
 const PROGRAM_FILES = ["sites.json", "epa-acres.json", "dod-fuds.json", "dod-brac.json"];
 // Enrichment files joined by site id. Optional ones are skipped when absent.
 const ENRICHMENT = [
-  ["infra-proximity.json", true], ["water-proximity.json", true], ["water-bodies.json", false], ["low-flow.json", false], ["overlay-substations.json", false], ["port-access.json", false], ["port-proximity.json", true],
+  ["infra-proximity.json", true], ["water-proximity.json", true], ["water-bodies.json", false], ["low-flow.json", false], ["overlay-substations.json", false], ["overlay-flood.json", false], ["port-access.json", false], ["port-proximity.json", true],
   ["parcel-owner.json", true], ["eia-retired-plants.json", true], ["planned-retirements-proximity.json", true],
   ["fema-nri.json", true], ["opportunity-zone.json", true], ["ira-energy-community.json", true],
   ["iso-rto.json", true], ["tribal-areas.json", true], ["coord-quality.json", true], ["acreage-flags.json", true],

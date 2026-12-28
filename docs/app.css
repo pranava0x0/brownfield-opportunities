@@ -253,7 +253,9 @@ details.use > div { padding-bottom: 18px; }
   h1 { font-size: 25px; }
 }
 @media (max-width: 560px) {
-  .top nav a.opt { display: none; }
+  /* The mark alone stands for the name, so both sections stay reachable. */
+  .brand .short { display: none; }
+  .top { gap: 8px; }
   .cardrow { grid-template-columns: 96px 1fr; gap: 12px; }
   .uses { grid-template-columns: 1fr 1fr; }
   dl.facts { grid-template-columns: 1fr; }
