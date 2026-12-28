@@ -5,6 +5,12 @@ requests, missing data sources, and source-access research belong in
 [`backlog.md`](backlog.md). When in doubt: if the description is "X is broken /
 behaving wrong" → here. If it's "we don't have X yet" → backlog.
 
+Commit `6459505` contains the December 28 siting follow-up: scoped DOE
+exclusions, availability normalization, cleanup/grant evidence, grid and
+threshold labels, missing-fact lists, coal lookup, freight evidence and mobile
+chip wrapping. Validation: 93 Node, 1,097 Python and 29 browser tests passed;
+one Python test skipped. The top-50 audit covered 993 entries across 20 uses.
+
 | Date | Area | Description | Root cause | Status |
 |------|------|-------------|------------|--------|
 | 2026-12-28 | mobile / status chips | The more precise cleanup label made finder cards extend 11 pixels beyond a phone viewport. | Code bug: status-chip text could not wrap. | Fixed: allow the text to wrap; the unchanged phone-width regression passes. |
