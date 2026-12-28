@@ -2,6 +2,7 @@
 // Loads the fact columns once (about 1 MB) and runs the same engine the build runs.
 import * as data from "./data.mjs";
 import {rankUse, factorOf, tieOrder, TOP_N, MAIN_N} from "../engine/engine.mjs";
+import {SUBSETS} from "../engine/subsets.mjs";
 import {activeUses} from "../engine/uses.mjs";
 import {decode, toSites} from "../engine/columns.mjs";
 
@@ -23,9 +24,7 @@ self.onmessage = async e => {
     const {sites, uses} = await (loaded = loaded || load().catch(err => { loaded = null; throw err; }));
     const u = uses.find(x => x.key === use);
     if (!u) throw new Error(`unknown use ${use}`);
-    // "ready" keeps bands 4 and up: an agency has reported the site ready for reuse.
-    // "open" drops sites EPA reports in use and federal facilities, which are seldom on the market.
-    const keep = only === "ready" ? s => s.band >= 4 : only === "open" ? s => !s.in_reuse && !s.fed : null;
+    const keep = Object.hasOwn(SUBSETS, only) ? SUBSETS[only].keep : null;
     const pool = state || keep ? sites.filter(s => (!state || s.state === state) && (!keep || keep(s))) : sites;
     const base = {tiebreak, order: first ? [[first]] : null};
     let opts = base;

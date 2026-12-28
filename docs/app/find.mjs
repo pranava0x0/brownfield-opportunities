@@ -2,6 +2,7 @@
 import * as data from "./data.mjs";
 import {h, mount, clear, icon, num, lower, shareText, ordinal} from "./ui.mjs";
 import {findHash, siteHash} from "./main.mjs";
+import {SUBSETS} from "../engine/subsets.mjs";
 
 const PAGE = 20;
 export const STATES = {AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut", DE: "Delaware",
@@ -136,8 +137,7 @@ export async function render(root, route, ctx) {
       use.factors.map(f => h("option", {value: f.id, selected: f.id === view.first}, `${f.label} counts most`))) : null;
     const readySel = h("select", {"aria-label": "Which sites", onchange: e => setView({only: e.target.value || null})},
       h("option", {value: ""}, "All sites"),
-      h("option", {value: "ready", selected: view.only === "ready"}, "Reported ready for reuse"),
-      h("option", {value: "open", selected: view.only === "open"}, "Not in use, not a federal facility"));
+      Object.entries(SUBSETS).map(([key, s]) => h("option", {value: key, selected: view.only === key}, s.label)));
     const tab = (key, label, count) => h("button", {type: "button", role: "tab", "aria-selected": String(view.tab === key), onclick: () => setView({tab: key})}, label, " ", h("span.num", num(count)));
 
     const cardCtx = {use: use.key, factors: use.factors, programs, bands: m.bands, n, chips, open: view.tab === "open"};
@@ -151,7 +151,7 @@ export async function render(root, route, ctx) {
       : `No site${where} meets every requirement for this use${r.counts.open ? `. ${num(r.counts.open)} could, once a missing fact is on record.` : "."}`;
 
     mount(results,
-      funnel(r, use, [view.only === "ready" ? "Sites reported ready for reuse" : view.only === "open" ? "Sites not in use and not federal" : view.state ? "Sites" : null,
+      funnel(r, use, [view.only ? SUBSETS[view.only].scope : view.state ? "Sites" : null,
         view.state ? `in ${STATES[view.state]}` : null].filter(Boolean).join(" ") || null),
       h("p.split",
         h("span", h("i.key.fit"), `${num(r.counts.fit)} fit`),

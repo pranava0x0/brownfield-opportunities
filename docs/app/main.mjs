@@ -1,6 +1,7 @@
 // Routing, the top bar, search, theme, and the hand-off between list and map.
 import * as data from "./data.mjs";
 import {h, mount, icon, debounce} from "./ui.mjs";
+import {SUBSETS} from "../engine/subsets.mjs";
 
 const main = document.getElementById("main");
 const shell = document.getElementById("shell");
@@ -18,7 +19,7 @@ export function parseRoute(hash = location.hash) {
   const q = new URLSearchParams(query);
   if (parts[0] === "site" && parts[1]) return {view: "site", id: parts.slice(1).join("/"), use: q.get("for")};
   if (parts[0] === "method") return {view: "method"};
-  return {view: "find", use: parts[0] === "find" ? parts[1] || null : null, state: q.get("state"), first: q.get("first"), only: ["ready", "open"].includes(q.get("only")) ? q.get("only") : null, tab: q.get("tab") === "open" ? "open" : "fit"};
+  return {view: "find", use: parts[0] === "find" ? parts[1] || null : null, state: q.get("state"), first: q.get("first"), only: Object.hasOwn(SUBSETS, q.get("only") || "") ? q.get("only") : null, tab: q.get("tab") === "open" ? "open" : "fit"};
 }
 export function findHash({use, state, first, tab, only}) {
   const q = new URLSearchParams();

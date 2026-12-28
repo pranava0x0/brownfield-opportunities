@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {rankUse, evaluate, valueOf, weightings, factorOf, usesForSite, factsUsed, FAR, WEIGHTINGS} from "../../docs/engine/engine.mjs";
 import {USES, USE_BY_KEY, activeUses, fmt} from "../../docs/engine/uses.mjs";
 import {SRC} from "../../docs/engine/sources.mjs";
+import {SUBSETS} from "../../docs/engine/subsets.mjs";
 
 const use3 = {
   key: "t", label: "Test", gates: [{id: "g", label: "Gate", test: s => s.ok == null ? null : s.ok}],
@@ -259,4 +260,13 @@ test("a plant search that never covered the site says so, and does not read as n
   assert.equal(gate.show({plants_checked: null}), "not fully searched");
   assert.equal(gate.test({plants_checked: true}), false);
   assert.equal(gate.show({plants_checked: true}), "none within 3 mi");
+});
+
+test("a subset keeps a site only on a report: no report is not available, and not ready", () => {
+  const {open, ready} = SUBSETS;
+  assert.equal(open.keep({in_reuse: false, fed: false}), true);
+  for (const s of [{in_reuse: null, fed: false}, {in_reuse: false, fed: null}, {in_reuse: true, fed: false}, {in_reuse: false, fed: true}, {}])
+    assert.equal(open.keep(s), false, JSON.stringify(s));
+  assert.equal(ready.keep({band: 4}), true);
+  for (const s of [{band: 3}, {band: null}, {}]) assert.equal(ready.keep(s), false, JSON.stringify(s));
 });
