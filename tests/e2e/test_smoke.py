@@ -41,3 +41,35 @@ def test_nothing_is_wider_than_a_phone(open_page, page, path):
     open_page(path)
     page.locator("#main .skel").first.wait_for(state="detached")
     assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0
+
+
+# Text against the nearest opaque background behind it. Text on a photograph is skipped:
+# its backdrop is the image, and the caption carries its own dark panel.
+CONTRAST_JS = """() => {
+  const lum = c => { const a = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; };
+  const parse = s => { const m = s.match(/[\\d.]+/g).map(Number); return {rgb: m.slice(0, 3), a: m[3] ?? 1}; };
+  const bgOf = el => { for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c.a > 0.95) return c.rgb; } return null; };
+  const low = [];
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const el = n.parentElement;
+    if (!n.textContent.trim() || !el || !el.offsetParent || el.closest("figure")) continue;
+    const cs = getComputedStyle(el), fg = parse(cs.color), bg = bgOf(el);
+    if (fg.a < 0.95 || !bg) continue;
+    const a = lum(fg.rgb), b = lum(bg), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const large = parseFloat(cs.fontSize) >= 24 || (parseFloat(cs.fontSize) >= 18.66 && +cs.fontWeight >= 700);
+    if (ratio < (large ? 3 : 4.5)) low.push(`${ratio.toFixed(2)} ${el.tagName}.${el.className} "${n.textContent.trim().slice(0, 30)}"`);
+  }
+  return [...new Set(low)];
+}"""
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("path", ["/#/find/dc", f"/#/site/{DC['fit'][0]['id']}?for=dc", "/#/method"])
+def test_text_meets_contrast_in_both_themes(open_page, page, path, theme):
+    page.add_init_script(f"localStorage.setItem('theme', '{theme}')")
+    open_page(path)
+    page.locator("#main .skel").first.wait_for(state="detached")
+    assert page.evaluate("document.documentElement.dataset.theme") == theme
+    assert page.evaluate(CONTRAST_JS) == []
