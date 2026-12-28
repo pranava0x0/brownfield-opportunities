@@ -1,7 +1,7 @@
 // Ranking off the main thread: one state at a time, or with one factor put first.
 // Loads the fact columns once (about 1 MB) and runs the same engine the build runs.
 import * as data from "./data.mjs";
-import {rankUse, factorOf, tieOrder, TOP_N, MAIN_N} from "../engine/engine.mjs";
+import {rankUse, factorOf, missingRequirements, tieOrder, MAIN_N} from "../engine/engine.mjs";
 import {SUBSETS} from "../engine/subsets.mjs";
 import {activeUses} from "../engine/uses.mjs";
 import {decode, toSites} from "../engine/columns.mjs";
@@ -38,7 +38,7 @@ self.onmessage = async e => {
       const s = pool[x.i];
       const f = u.factors.map(fc => { const v = factorOf(s, fc), p = v.limiting; return [r2(v.lo), r2(v.hi), p ? (v.parts.length > 1 ? `${p.label}: ${p.text}` : p.text) : ""]; });
       const out = {i: s.i, g: s.program, b: s.band, st: s.state, f, x: flags(s), c: [s.lat, s.lon], a: s.land, h: [r2(x.best[mi])]};
-      return open ? {...out, q: u.gates[x.gate]?.missing || "a required fact"} : {...out, r: x.rank, t: x.tied, w: [r2(x.worst[mi])]};
+      return open ? {...out, q: missingRequirements(s, u).join(", ")} : {...out, r: x.rank, t: x.tied, w: [r2(x.worst[mi])]};
     };
     const verdict = new Uint8Array(sites.length);
     pool.forEach((s, k) => { verdict[s.i] = r.verdict[k] | ((r.blocker[k] < 0 ? 7 : Math.min(6, r.blocker[k])) << 2); });

@@ -157,19 +157,33 @@ function landOf(s) {
 export const BANDS = [
   "Status not reported",
   "Cleanup open",
-  "Cleanup built, reuse not cleared",
+  "Cleanup completed, closed or NPL delisted",
   "No cleanup project identified",
-  "Ready, controls not reported",
-  "Ready, with use controls",
+  "Ready, controls unconfirmed",
+  "Ready, controls recorded",
   "Ready, no controls recorded",
 ];
-function bandOf(s) {
+function acresCleanupDate(s) {
+  const date = s.program === "brownfield" ? s.cleanup_complete_date : null;
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const time = Date.parse(date);
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === date ? date : null;
+}
+
+function bandOf(s, cleanupDate) {
   if (s.program === "superfund") {
-    if ((typeof s.rau_status === "string" && s.rau_status.startsWith("Meets")) || s.ready === "Y") return [5, "EPA: sitewide ready for anticipated use"];
-    if (s.npl_status_code === "D") return [2, "Deleted from the National Priorities List"];
-    if (s.npl_status_code === "F") return [1, "On the National Priorities List"];
-    if (s.npl_status_code === "P") return [1, "Proposed for the National Priorities List"];
-    return [0, s.npl_status || null];
+    const sitewide = /^Meets the Measure(?: \(Formerly Retracted\))?$/.test(s.rau_status || "");
+    const notSitewide = /^Does Not Meet the Measure(?: \(Retracted\))?$/.test(s.rau_status || "");
+    const conflict = (sitewide && s.ready === "N") || (notSitewide && s.ready === "Y");
+    if (!conflict && (sitewide || s.ready === "Y")) {
+      const engineeringControls = s.sf_engineering_controls === "Y";
+      return [engineeringControls ? 5 : 4, sitewide ? "EPA: sitewide ready for anticipated use" : "EPA reports ready for reuse"];
+    }
+    const status = conflict ? "EPA readiness indicators disagree" : null;
+    if (s.npl_status_code === "D") return [2, status || "Deleted from the National Priorities List"];
+    if (s.npl_status_code === "F") return [1, status || "On the National Priorities List"];
+    if (s.npl_status_code === "P") return [1, status || "Proposed for the National Priorities List"];
+    return [0, status || s.npl_status || null];
   }
   if (s.program === "fuds") {
     if (s.fuds_status === "Properties with all projects at site closeout") return [2, "All Army Corps cleanup projects closed out"];
@@ -179,9 +193,12 @@ function bandOf(s) {
     return [0, null];
   }
   if (s.program === "brownfield") {
-    if (s.ready === "Y") return s.controls === "N" ? [6, "Grantee reports ready for reuse, no use controls"]
-      : s.controls === "Y" ? [5, "Grantee reports ready for reuse, with use controls"] : [4, "Grantee reports ready for reuse"];
-    if (s.cleanup_done === true || s.cleanup_started === true) return [1, "Cleanup reported to EPA"];
+    if (s.ready === "Y") {
+      if (s.controls === "Y" || s.control_types?.length) return [5, "Grantee reports ready for reuse, with use controls"];
+      if (s.controls === "N") return [6, "Grantee reports ready for reuse, no use controls"];
+      return [4, "Grantee reports ready for reuse"];
+    }
+    if (cleanupDate) return [2, "EPA ACRES reports physical cleanup complete"];
     return [0, s.ready === "N" ? "Not reported ready for reuse" : null];
   }
   if (s.program === "brac") return [1, "Closed base in the defense cleanup program"];
@@ -211,13 +228,12 @@ const unsupported = status => status === "unsupported_region";
 const OVERLAY_CHECKED = ["transmission_mi", "transmission_69kv_mi", "transmission_115kv_mi", "transmission_230kv_mi", "rail_mi", "highway_mi",
   "gas_pipeline_mi", "power_plant_mi", "rail_net_mi", "class1_rail_mi", "intermodal_mi", "interstate_mi", "cargo_airport_mi", "ix_mi", "pop_center_mi", "dock_mi", "deep_dock_mi"];
 
-const DOE_TYPES = ["data_center", "lwr_pwr", "smr", "microreactor"];
-/** true when the unit's dossier precludes every listed type, false when it does not, null for a site with no dossier. */
-const doeFit = (s, types) => s.doe_fit && Object.keys(s.doe_fit).length ? types.every(t => s.doe_fit[t] === "precluded") : null;
+const doePrecludes = (s, type) => s.doe_fit?.[type] == null ? null : s.doe_fit[type] === "precluded";
 
 export function toFacts(s) {
   const L = landOf(s);
-  const [band, bandLabel] = bandOf(s);
+  const cleanupDate = acresCleanupDate(s);
+  const [band, bandLabel] = bandOf(s, cleanupDate);
   const approx = (s.coord_flags || []).some(f => APPROX_POINT.has(f));
   const I = "infra-proximity.json";
   const cleared = field => Boolean(s._cleared && s._cleared.has(field));
@@ -225,6 +241,7 @@ export function toFacts(s) {
   // the atlas, the same as a site with no coordinates, until its location is fixed.
   const misplaced = (s.coord_flags || []).includes("outside_us");
   const lineAny = far(s, I, "transmission_mi", s.transmission_mi);
+  const reuse = typeof s.in_reuse === "string" ? s.in_reuse.trim().toLowerCase() : null;
   const f = {
     id: s.id, program: s.program, kind_label: programLabel(s.program),
     name: titleCase(s.name) || s.id,
@@ -253,7 +270,7 @@ export function toFacts(s) {
     // Rail in use (FRA network) where that join ran; the older Census line layer otherwise.
     rail_mi: far(s, "rail-network.json", "rail_net_mi", s.rail_net_mi) ?? far(s, I, "rail_mi", s.rail_mi),
     road_mi: far(s, I, "highway_mi", s.highway_mi),
-    hwy_mi: far(s, "freight-access.json", "interstate_mi", s.interstate_mi) ?? far(s, I, "highway_mi", s.highway_mi),
+    hwy_mi: far(s, "freight-access.json", "interstate_mi", s.interstate_mi),
     rail1_mi: far(s, "rail-network.json", "class1_rail_mi", s.class1_rail_mi),
     rail_owner: (num(s.rail_net_mi) && num(s.class1_rail_mi) && s.class1_rail_mi <= s.rail_net_mi + 0.1 ? s.class1_rail_owner : s.rail_owner) || null,
     ramp_mi: far(s, "freight-access.json", "intermodal_mi", s.intermodal_mi), ramp_name: s.intermodal_name || null,
@@ -279,9 +296,10 @@ export function toFacts(s) {
     // Zone D is "hazard not determined" and open water is no building site: neither says the land is clear.
     sfha: typeof s.in_sfha === "boolean" && !(s.in_sfha === false && FLOOD_UNDETERMINED.test(s.flood_zone || "")) ? s.in_sfha : null, fz: s.flood_zone || null,
     nri: s.nri_risk_score, fire: RATING[s.nri_wildfire_rating] ?? null, drought: RATING[s.nri_drought_rating] ?? null,
-    // Our reading of an Energy Department unit's land-use plan. "Closed" means all four facility types are precluded.
-    doe_closed: doeFit(s, DOE_TYPES), doe_no_smr: doeFit(s, ["smr"]), doe_no_dc: doeFit(s, ["data_center"]),
+    // Keep the assessed uses separate from the land designation and the point overlay.
+    doe_no_smr: doePrecludes(s, "smr"), doe_no_dc: doePrecludes(s, "data_center"),
     protected: typeof s.in_protected_area === "boolean" ? s.in_protected_area : null, protected_name: s.protected_area_name || null,
+    conservation_designation: s.conservation_designation,
     // people and work
     pop10: s.pop_10mi, popd: num(s.pop_density_sqmi) ? Math.ceil(s.pop_density_sqmi) : null, town: s.pop_center_name || null, town_mi: far(s, "population.json", "pop_center_mi", s.pop_center_mi), town_pop: s.pop_center_pop,
     chem_jobs: s.county_chem_jobs, metal_jobs: s.county_metal_jobs, fabmetal_jobs: s.county_fabmetal_jobs, machinery_jobs: s.county_machinery_jobs,
@@ -298,8 +316,10 @@ export function toFacts(s) {
     tribal: s.in_aiannha_area === true,
     // cleanup and ownership
     band, band_label: bandLabel, ready: s.ready || null, controls: s.controls || null, control_types: s.control_types || null,
+    sf_engineering_controls: s.sf_engineering_controls, cleanup_complete_date: cleanupDate,
+    acres_grant_status: s.program === "brownfield" ? s.cleanup_status : null,
     npl: s.npl_status_code || null, rau: s.rau_status || null,
-    in_reuse: typeof s.in_reuse === "string" ? /^yes/i.test(s.in_reuse) : null,
+    in_reuse: reuse === "yes" ? true : reuse === "no" ? false : null,
     fed: s.federal_facility_code === "Y" ? true : s.federal_facility_code === "N" ? false : null,
     fuds_elig: s.eligibility || null, fuds_status: s.fuds_status || null, component: s.component || null,
     notes: s.notes && s.notes.length ? s.notes : null,
@@ -349,12 +369,17 @@ function overlaySites() {
   for (const [file, state] of [["hanford-e2e.json", "WA"], ["srs-e2e.json", "SC"], ["portsmouth-e2e.json", "OH"], ["paducah-e2e.json", "KY"], ["wipp-e2e.json", "NM"]]) {
     if (!exists(file)) continue;
     const d = read(file);
-    for (const u of d.parcels) out.push({
-      id: `DOE-${u.id}`, program: "doe", name: `${u.name.split(" — ")[0]} (${d.site_label})`, state, lat: u.lat, lon: u.lon,
-      acreage: u.approx_acres, federal_facility_code: "Y", coord_flags: ["low_precision"],
-      doe_fit: Object.fromEntries((u.facility_fit || []).map(f => [f.type, f.fit])),
-      notes: [note("Status", u.status, u.source_url), note("Availability", u.availability), note("Land-use plan", u.clup_note),
-        ...(u.facility_fit || []).map(f => note(`Our reading for a ${({data_center: "data center", lwr_pwr: "large reactor", smr: "small reactor", microreactor: "microreactor"})[f.type] || f.type}`, `${f.fit}. ${f.rationale || ""}`))].filter(Boolean)});
+    for (const u of d.parcels) {
+      const assessments = u.facility_fit || [];
+      out.push({
+        id: `DOE-${u.id}`, program: "doe", name: `${u.name.split(" — ")[0]} (${d.site_label})`, state, lat: u.lat, lon: u.lon,
+        acreage: u.approx_acres, federal_facility_code: "Y", coord_flags: ["low_precision"],
+        conservation_designation: u.kind === "conservation",
+        doe_fit: Object.fromEntries(assessments.map(f => [f.type, f.fit])),
+        notes: [note("Status", u.status, u.source_url), note("Availability", u.availability), note("Land-use plan", u.clup_note, u.source_url),
+          ...assessments.map(f => note(`Our reading for a ${({data_center: "data center", lwr_pwr: "large reactor", smr: "small reactor", microreactor: "microreactor"})[f.type] || f.type}`, `${f.fit}. ${f.rationale || ""}`, u.source_url))].filter(Boolean),
+      });
+    }
   }
   return out;
 }
@@ -365,14 +390,15 @@ export function haversineMi(lat1, lon1, lat2, lon2) {
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
-// The sites that join here were never run through the retired-plant connectors. The coal plants
-// are in hand, so the nearest one within 3 miles fills the same fields. Other fuels stay unknown.
-function nearCoal(extra) {
+// The coal inventory can fill gaps in the separate retired and retiring plant joins.
+// A miss in this catalog alone does not establish that other fuels were searched.
+function nearCoal(sites, extra) {
   const coal = extra.filter(s => s.program === "coal" && num(s.lat) && num(s.coal_mw));
-  for (const s of extra) {
-    s._late = true;
-    if (s.program === "coal" || !num(s.lat)) continue;
+  for (const s of sites) {
+    if (s.program === "coal" || !num(s.lat) || !num(s.lon)) continue;
     for (const kind of ["retired", "retiring"]) {
+      const field = kind === "retired" ? "retired_plant_mi" : "planned_retirement_mi";
+      if (s[field] != null || s._cleared?.has(field)) continue;
       let best = null;
       for (const p of coal) {
         if ((p.status === "retired") !== (kind === "retired") || !p.retire_year) continue;
@@ -380,9 +406,9 @@ function nearCoal(extra) {
         if (d <= 3 && (!best || d < best[0])) best = [d, p];
       }
       if (!best) continue;
-      const [d, p] = [Math.round(best[0] * 100) / 100, best[1]];
-      if (kind === "retired" && s.retired_plant_mi == null) Object.assign(s, {retired_plant_mi: d, retired_plant_mw: p.coal_mw, retired_plant_year: p.retire_year, retired_plant_name: p.name, retired_plant_fuel: "coal"});
-      if (kind === "retiring" && s.planned_retirement_mi == null) Object.assign(s, {planned_retirement_mi: d, planned_retirement_mw: p.coal_mw, planned_retirement_year: p.retire_year, planned_retirement_name: p.name});
+      const [d, p] = [Math.ceil(best[0] * 100) / 100, best[1]];
+      if (kind === "retired") Object.assign(s, {retired_plant_mi: d, retired_plant_mw: p.coal_mw, retired_plant_year: p.retire_year, retired_plant_name: p.name, retired_plant_fuel: "coal"});
+      else Object.assign(s, {planned_retirement_mi: d, planned_retirement_mw: p.coal_mw, planned_retirement_year: p.retire_year, planned_retirement_name: p.name});
     }
   }
 }
@@ -390,6 +416,7 @@ function nearCoal(extra) {
 export function loadCorpus() {
   const {sites, dates} = loadRaw();
   const extra = overlaySites();
+  for (const s of extra) s._late = true;
   // Overlay facts computed by the spatial joins (same field names as the site joins).
   if (exists("overlay-facts.json")) {
     const byId = new Map(extra.map(s => [s.id, s]));
@@ -413,8 +440,8 @@ export function loadCorpus() {
       for (const [k, v] of Object.entries(rec)) if (k !== "id" && s[k] == null && v != null) s[k] = v;
     }
   }
-  nearCoal(extra);
   const all = [...sites, ...extra];
+  nearCoal(all, extra);
   const facts = all.map(toFacts);
   // Distance to the nearest announced or operating plant of each sector.
   const plants = read("manufacturing-facilities.json").sites.filter(p => num(p.lat) && num(p.lon) && !/cancel|pause/i.test(p.status || ""));

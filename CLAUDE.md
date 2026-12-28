@@ -143,12 +143,13 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 - A **factor** has one or more **parts**, each mapped to 0..1 between `zero` and `full`. `combine: "min"` is for parts that need each other (a line and a substation); `"max"` is for parts that substitute.
 - There are no fixed weights. Fitting sites are ranked under 1,000 seeded weightings; the result is the share of weightings in which a site lands in the top 25, 50 and 100.
 - A missing part gives a low bound (counted as 0 while other sites get their best) and a high bound (the reverse). Sites equal on both bounds and the score share a rank.
-- Every threshold has `kind`: `rule` for an agency rule, `ours` for our judgment with a note, and a `source` from `docs/engine/sources.mjs`.
+- Every threshold has `kind`: `rule` for a criterion applied as published, `ours` for a threshold chosen or adapted by the atlas with a note, and a `source` from `docs/engine/sources.mjs`.
 - A use never reads cleanup status or incentives. They appear beside the result. Cleanup status only orders sites inside a tie.
 - Test the nearest asset that meets the threshold. The nearest line of any voltage may be 69 kV while a 230 kV line sits a mile further on, so use `line115_mi`, `line230_mi` and `river_mi` (nearest gage at 100 cfs or more).
 - Facts with no value anywhere are dropped by `activeUses()` through `needs` and listed as unassessed.
 - Rankings must be computed on the same rounded column values the browser decodes, or build and browser disagree. `build/atlas.mjs` encodes, decodes, then ranks.
-- Every use starts with the `plan` gate. It reads our dossier of an Energy Department unit and passes every other site.
+- Development uses exclude documented DOE conservation designations; park and habitat screening remains available. The `plan` gate applies only to the matching assessed facility type. Four precluded facility types do not establish a prohibition on every other use.
+- ACRES `cleanup_status` is the legacy key for cooperative-agreement status. It does not establish remediation progress. Use the distinct valid cleanup completion date for completed physical cleanup; keep readiness for reuse separate.
 - The finder's subsets (`docs/engine/subsets.mjs`) keep a site only on a report. No report is not "available".
 - Rounding can flip a requirement. A distance tested against a limit needs a column fine enough for it (`d100` for plant distances), and a ceiling test rounds up.
 - A fact is "searched" only for sites the join covered. Sites built in `overlaySites()` miss every connector that ran on the inventories, so `plants_checked` is null for them.

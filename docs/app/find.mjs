@@ -66,16 +66,16 @@ export function siteCard(row, {use, factors, programs, bands, n, chips, open}) {
 
 function funnel(r, useMeta, scope) {
   const total = r.funnel[0].left;
-  const w = v => `${Math.max(0.5, v / total * 100)}%`;
+  const w = v => total ? `${Math.max(0.5, v / total * 100)}%` : "0%";
   const steps = [h(".step", {style: {"--w": "100%"}}, h("span.what", scope || r.funnel[0].label), h("span.left.num", num(total)))];
   r.funnel.slice(1).forEach((g, k) => {
     const parts = [g.failed ? `${num(g.failed)} ruled out` : null, g.unknown ? `${num(g.unknown)} not on record` : null].filter(Boolean).join(" · ");
     const meta = useMeta.gates[k];
     steps.push(h(".step", {style: {"--w": w(g.left)}},
-      h("span.what", g.label, meta?.kind === "ours" ? h("span.tag", {title: "This level is our judgment, not an agency rule. See Method."}, "our threshold") : null, parts ? h("small", parts) : null),
+      h("span.what", g.label, meta?.kind === "ours" ? h("span.tag", {title: "See Method for the source and how the atlas applies it."}, "atlas threshold") : null, parts ? h("small", parts) : null),
       h("span.left.num", num(g.left))));
   });
-  steps.push(h(".step.final", {style: {"--w": w(r.counts.fit)}}, h("span.what", h("b", "Meets every requirement")), h("span.left.num", h("b", num(r.counts.fit)))));
+  steps.push(h(".step.final", {style: {"--w": w(r.counts.fit)}}, h("span.what", h("b", "Meets every screening requirement")), h("span.left.num", h("b", num(r.counts.fit)))));
   return h(".funnel", {role: "list", "aria-label": "How the inventory narrows"}, steps);
 }
 
@@ -147,18 +147,18 @@ export async function render(root, route, ctx) {
       : rows.length < total ? h("p.small.muted", {style: {marginTop: "14px"}}, `Showing the first ${num(rows.length)} of ${num(total)}. Pick a state to see further down the list.`) : null;
     const where = view.state ? ` in ${STATES[view.state]}` : "";
     const emptyText = view.tab === "open"
-      ? `No site${where} is one fact short of qualifying.`
-      : `No site${where} meets every requirement for this use${r.counts.open ? `. ${num(r.counts.open)} could, once a missing fact is on record.` : "."}`;
+      ? `No site${where} is waiting on required evidence.`
+      : `No site${where} meets every screening requirement for this use${r.counts.open ? `. ${num(r.counts.open)} need more evidence.` : "."}`;
 
     mount(results,
       funnel(r, use, [view.only ? SUBSETS[view.only].scope : view.state ? "Sites" : null,
         view.state ? `in ${STATES[view.state]}` : null].filter(Boolean).join(" ") || null),
       h("p.split",
         h("span", h("i.key.fit"), `${num(r.counts.fit)} fit`),
-        h("span", h("i.key.open"), `${num(r.counts.open)} are one fact short`),
+        h("span", h("i.key.open"), `${num(r.counts.open)} need evidence`),
         h("span", h("i.key.out"), `${num(r.counts.out)} ruled out`)),
       h(".controls",
-        h(".tabs", {role: "tablist"}, tab("fit", "Ranked", r.counts.fit), tab("open", "One fact short", r.counts.open)),
+        h(".tabs", {role: "tablist"}, tab("fit", "Ranked", r.counts.fit), tab("open", "Needs evidence", r.counts.open)),
         stateSel, readySel, firstSel),
       view.tab === "fit" && rows.length ? h("p.note",
         `Each site is ranked under ${num(m.engine.weightings)} different weightings of the ${use.factors.length === 1 ? "factor" : `${use.factors.length} factors`} below. The percentage is how often it lands in the top ${n}${view.state || view.only ? ` of the ${num(r.counts.fit)} shown` : ""}. `,

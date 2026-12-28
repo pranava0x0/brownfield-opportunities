@@ -21,30 +21,30 @@ export const fmt = {
 
 const tri = v => v === true ? true : v === false ? false : null;
 
-// The nearest line that meets a voltage, not the voltage of the nearest line.
-// Where a substation of that voltage is more than 2 miles closer than any
-// mapped line, the line layer has a gap there and the substation stands in.
+// A much closer high-voltage substation can stand in where mapped lines may have a gap.
 function lineBasis(s, kv) {
-  const d = isNum(s[`line${kv}_mi`]) ? s[`line${kv}_mi`] : (isNum(s.line_kv) && s.line_kv >= kv && isNum(s.line_mi) ? s.line_mi : null);
-  if (isNum(s.sub_mi) && isNum(s.sub_kv) && s.sub_kv >= kv && (d === null || d - s.sub_mi > 2)) return {d: s.sub_mi, sub: true};
-  return {d, sub: false};
-}
-const lineAt = (s, kv) => lineBasis(s, kv).d;
-// The text names what was measured: a line, or the substation standing in for one.
-function lineText(s, kv, short) {
-  const {d, sub} = lineBasis(s, kv);
-  if (!isNum(d)) return short ? "not on record" : "no line distance on record";
-  if (d >= FAR) return `no ${kv} kV or higher line in range`;
-  if (sub) return `${fmt.mi(d)} to a ${fmt.kv(s.sub_kv)} substation; no line of ${kv} kV or more is mapped nearer`;
-  return short ? fmt.mi(d) : `${fmt.mi(d)} to a ${kv} kV or higher line`;
+  const mapped = isNum(s[`line${kv}_mi`]) ? s[`line${kv}_mi`] : (isNum(s.line_kv) && s.line_kv >= kv && isNum(s.line_mi) ? s.line_mi : null);
+  const proxy = isNum(s.sub_mi) && s.sub_mi < FAR && isNum(s.sub_kv) && s.sub_kv >= kv && (mapped === null || mapped - s.sub_mi > 2)
+    ? s.sub_mi : null;
+  return {mapped, proxy};
 }
 function lineTest(s, kv, mi) {
-  const d = lineAt(s, kv);
+  const {mapped, proxy} = lineBasis(s, kv);
+  const d = proxy ?? mapped;
   if (isNum(d) && d <= mi) return true;
   if (isNum(s.line_unk_mi) && s.line_unk_mi <= mi) return null;      // a line of unreported voltage is inside the radius
   return isNum(d) ? false : (isNum(s.line_mi) && s.line_mi > mi ? false : null);
 }
-const lineShow = (s, kv) => lineText(s, kv, false);
+function lineShow(s, kv, cutoff) {
+  const {mapped, proxy} = lineBasis(s, kv);
+  const mappedText = mapped === null ? "qualifying line distance not on record"
+    : mapped >= FAR ? "no qualifying line mapped within range" : `${fmt.mi(mapped)} to a mapped ${kv} kV or higher line`;
+  // The gate prefers direct evidence when it already satisfies the cutoff.
+  if (proxy !== null && !(mapped !== null && mapped <= cutoff)) {
+    return `${fmt.mi(proxy)} to a ${fmt.kv(s.sub_kv)} substation proxy (${mappedText})`;
+  }
+  return mappedText;
+}
 
 const waterShow = (s, k) => { const d = s[k + "_mi"];
   if (!isNum(d)) return "not on record"; if (d >= FAR) return "none within 50 mi";
@@ -55,28 +55,33 @@ const G = {
   land: (min, src, kind = "ours", note) => ({id: "land", label: `At least ${min} acres`, kind, source: src, note,
     test: s => isNum(s.land) ? s.land >= min : null, show: s => landShow(s),
     fail: `under ${min} acres`, missing: "land area"}),
-  flood: {id: "flood", label: "Outside the mapped flood zone", kind: "rule", source: SRC.fema,
-    note: "FEMA's Special Flood Hazard Area is the 1-in-100-year floodplain. Building there needs elevation or flood-proofing and flood insurance.",
+  flood: {id: "flood", label: "Outside the mapped special flood hazard area", kind: "ours", source: SRC.fema,
+    note: "The atlas screens at the recorded site point using FEMA's Special Flood Hazard Area. A project assessment considers the whole parcel.",
     test: s => { const v = tri(s.sfha); return v === null ? null : !v; },
     show: s => s.sfha === true ? `in flood zone${s.fz ? " " + s.fz : ""}` : s.sfha === false ? (s.fz ? `zone ${s.fz}` : "") : /^D$/i.test(s.fz || "") ? "zone D: FEMA has not determined the hazard" : s.fz ? `FEMA maps this point as ${s.fz.toLowerCase()}` : "flood map not on record",
     fail: "inside the FEMA flood zone", missing: "flood zone"},
-  open: {id: "protected", label: "Not conservation land", kind: "rule", source: SRC.padus, needs: ["protected"],
-    note: "Land managed for biodiversity (GAP status 1 or 2) is closed to development.",
+  open: {id: "protected", label: "Outside mapped conservation land", kind: "ours", source: SRC.padus, needs: ["protected"],
+    note: "This gate checks the recorded site point against PAD-US GAP status 1 and 2.",
     test: s => { const v = tri(s.protected); return v === null ? null : !v; },
-    show: s => s.protected === true ? (s.protected_name || "inside a protected area") : s.protected === false ? "" : "not checked",
-    fail: "inside conservation land", missing: "conservation status"},
-  // Applies to the Energy Department land units, the only sites with a land-use plan read unit by unit.
-  // Every other site passes: the question does not arise for it.
-  plan: fact => ({id: "plan", label: "Not ruled out by the site's federal land-use plan", kind: "ours", source: SRC.doeSites, needs: ["doe_closed"],
-    note: "Each Energy Department land unit carries our reading of its land-use plan. A unit the plan closes to new building is out for every use; some are closed to reactors alone. The reading and its source are on the site page.",
-    test: s => !(s.doe_closed === true || (fact ? s[fact] === true : false)),
-    show: s => s.doe_closed === true ? "closed to new building" : fact && s[fact] === true ? "closed to this use" : "",
-    fail: "the federal land-use plan rules it out", missing: "federal land-use plan"}),
+    show: s => s.protected === true ? (s.protected_name || "inside a mapped protected area")
+      : s.protected === false ? "outside mapped GAP 1 or 2 at the recorded point" : "not checked",
+    fail: "inside mapped conservation land", missing: "conservation status"},
+  conservation: {id: "conservation", label: "No documented DOE conservation designation", kind: "ours", source: SRC.doeSites,
+    note: "The atlas excludes documented DOE conservation land units from development screens. See site notes for the designation.",
+    needs: ["conservation_designation"], test: s => s.conservation_designation !== true,
+    show: s => s.conservation_designation === true ? "DOE land unit designated for conservation" : "",
+    fail: "the DOE land unit is designated for conservation", missing: "DOE land designation"},
+  plan: fact => ({id: "plan", label: "No DOE parcel assessment ruling out this use", kind: "ours", source: SRC.doeSites,
+    note: "A documented parcel assessment can rule out this project type. A missing assessment gives no assurance of availability. See the site notes for the project-specific evidence.",
+    needs: [fact], test: s => s[fact] !== true, show: s => s[fact] === true ? "Ruled out in the parcel assessment. See the site notes." : "",
+    fail: "the DOE parcel assessment rules out this use", missing: "DOE parcel assessment"}),
   within: (fact, max, label, src, kind = "ours", note, extra = {}) => ({id: fact, label, kind, source: src, note,
     test: s => isNum(s[fact]) ? s[fact] <= max : null, show: s => fmt.mi(s[fact]),
     fail: `more than ${max} mi away`, missing: label.toLowerCase(), ...extra}),
-  line: (kv, mi, src, kind = "ours", note) => ({id: "line", label: `${kv} kV or higher line within ${mi} mi`, kind, source: src, note,
-    test: s => lineTest(s, kv, mi), show: s => lineShow(s, kv), fail: `no ${kv} kV line within ${mi} mi`, missing: `distance to a ${kv} kV line`}),
+  line: (kv, mi, src, note) => ({id: "line", label: `${kv} kV or higher line or substation proxy within ${mi} mi`, kind: "ours", source: src,
+    note: [note, "The atlas can use a qualifying substation where no qualifying line is mapped or the line is more than 2 miles farther away."].filter(Boolean).join(" "),
+    test: s => lineTest(s, kv, mi), show: s => lineShow(s, kv, mi),
+    fail: `no qualifying ${kv} kV line or substation proxy within ${mi} mi`, missing: `distance to a ${kv} kV line or substation proxy`}),
 };
 const landShow = s => !isNum(s.land) ? "area not on record" : s.land_basis === "open" ? `${fmt.ac(s.land)} open (of ${fmt.ac(s.acres)} recorded)`
   : s.land_basis === "paved" ? `${fmt.ac(s.land)} not under water (of ${fmt.ac(s.acres)} recorded)` : `${fmt.ac(s.land)} recorded`;
@@ -85,8 +90,8 @@ const landShow = s => !isNum(s.land) ? "area not on record" : s.land_basis === "
 const P = {
   near: (id, fact, label, zero, full, src, extra = {}) => ({id, label, zero, full, scale: "log", kind: "ours", source: src,
     value: s => s[fact], show: s => fmt.mi(s[fact]), ...extra}),
-  line: (kv, zero, full, src, extra = {}) => ({id: "line", label: `${kv} kV or higher line`, zero, full, scale: "log", kind: "ours", source: src,
-    value: s => lineAt(s, kv), show: s => lineText(s, kv, true), ...extra}),
+  line: (kv, zero, full, src, extra = {}) => ({id: "line", label: `${kv} kV or higher line or substation proxy`, zero, full, scale: "log", kind: "ours", source: src,
+    value: s => { const {mapped, proxy} = lineBasis(s, kv); return proxy ?? mapped; }, show: s => lineShow(s, kv), ...extra}),
   sub: (zero, full, src, extra = {}) => ({id: "sub", label: "Substation", zero, full, scale: "log", kind: "ours", source: src,
     value: s => s.sub_mi, show: s => isNum(s.sub_mi) && s.sub_mi < FAR && isNum(s.sub_kv) ? `${fmt.mi(s.sub_mi)} (${fmt.kv(s.sub_kv)})` : fmt.mi(s.sub_mi), ...extra}),
 };
@@ -95,7 +100,7 @@ const F = {
   land: (zero, full, src, extra = {}) => ({id: "land", label: "Land", zero, full, scale: "log", kind: "ours", source: src,
     value: s => s.land, show: s => landShow(s), ...extra}),
   grid: (kv, [lz, lf], [sz, sf], extra = {}) => ({id: "grid", label: "Grid connection", combine: "min",
-    why: "A connection needs both a line of the right voltage and a substation, so the farther of the two sets the value.",
+    why: "The score uses the weaker of line and substation proximity. A qualifying substation can substitute for missing or much farther mapped lines.",
     parts: [P.line(kv, lz, lf, SRC.hifldLines), P.sub(sz, sf, SRC.osmSub)], ...extra}),
   near: (id, fact, label, zero, full, src, extra = {}) => ({...P.near(id, fact, label, zero, full, src), ...extra}),
   hazard: (extra = {}) => ({id: "hazard", label: "Natural hazard risk", zero: 95, full: 40, kind: "ours", source: SRC.nri,
@@ -142,17 +147,21 @@ export const GROUPS = [
   {key: "community", label: "Community"},
 ];
 
-const POWER_NOTE = "Distance to the grid is measured. Available capacity is not: no public source reports it.";
+const POWER_NOTE = "Grid proximity uses mapped lines and substations. Available capacity and connection rights require utility confirmation.";
 export const USES = [];
-const define = ({plan, ...u}) => { USES.push({...u, gates: [G.plan(plan), ...u.gates]}); };
+const define = ({plan, ...u}) => {
+  const landGates = u.key === "park" ? [] : [G.conservation];
+  if (plan) landGates.push(G.plan(plan));
+  USES.push({...u, gates: [...landGates, ...u.gates]});
+};
 
 // ============================== Energy =============================================
 define({key: "solar", label: "Utility solar", group: "energy", fullAcres: 420,
   blurb: "Ground-mounted solar of 5 MW and up. Landfill caps and tailings suit it: panels sit on ballast and need no deep foundations.",
   gates: [
-    G.land(35, SRC.repower, "rule", "EPA's screening floor for utility-scale solar on contaminated land."),
-    G.line(69, 10, SRC.repower, "rule"),
-    G.within("road_mi", 10, "Primary road within 10 mi", SRC.repower, "rule"),
+    G.land(35, SRC.repower, "ours", "The atlas uses EPA's preliminary 35-acre screening threshold."),
+    G.line(69, 10, SRC.repower),
+    G.within("road_mi", 10, "Primary road within 10 mi", SRC.repower, "ours", "The atlas uses Census primary roads as a proxy for EPA's graded-road screening criterion."),
     G.open,
   ],
   factors: [
@@ -182,8 +191,8 @@ define({key: "storage", label: "Battery storage", group: "energy", fullAcres: 10
   ],
   unassessed: ["distance to occupied buildings (EPA advises a 330 ft isolation zone in an incident)", "local battery moratoria", POWER_NOTE]});
 
-define({key: "firm", label: "Power plant on a retired plant's connection", group: "energy", fullAcres: 200,
-  blurb: "Gas, storage or other firm power built where a coal or gas plant has closed or will close, reusing its grid connection instead of waiting in the queue.",
+define({key: "firm", label: "Firm power near a retired or retiring plant", group: "energy", fullAcres: 200,
+  blurb: "Land near a retired or retiring plant for gas, storage or other firm power. Reuse of grid infrastructure depends on the utility, the agreement and the status of the old connection.",
   gates: [
     {id: "plant", label: "Retired or retiring plant of 100 MW or more within 1 mile", kind: "ours", source: SRC.ferc2023,
       note: "Past a mile the project needs its own line to the old connection point.",
@@ -208,8 +217,8 @@ define({key: "nuclear", label: "Small modular reactor", group: "energy", plan: "
   gates: [
     G.land(50, SRC.inlC2N),
     G.flood,
-    {id: "density", label: "Under 500 people per square mile around the site", kind: "rule", source: SRC.rg47, needs: ["popd"],
-      note: "NRC guidance prefers sites where density, averaged out to 20 miles, stays under 500 people per square mile. This check uses 10 miles.",
+    {id: "density", label: "At most 500 people per square mile within 10 mi", kind: "ours", source: SRC.rg47, needs: ["popd"],
+      note: "This 10-mile screen is adapted from NRC guidance, which considers density averaged over any radial distance out to 20 miles.",
       test: s => isNum(s.popd) ? s.popd <= 500 : null, show: s => isNum(s.popd) ? `${n0(s.popd)} per sq mi` : "not on record",
       fail: "more than 500 people per square mile nearby", missing: "population density"},
     G.open,
@@ -237,7 +246,7 @@ define({key: "dc", label: "Data center campus", group: "data", plan: "doe_no_dc"
   gates: [
     G.land(50, SRC.afLease, "ours", "The Air Force's data-center lease parcels run from 73 to 560 acres."),
     G.flood,
-    G.line(115, 5, SRC.hifldLines, "ours", "Loads above 100 MW are served at transmission voltage."),
+    G.line(115, 5, SRC.hifldLines, "Large loads can require transmission service."),
     G.open,
   ],
   factors: [
@@ -270,7 +279,7 @@ define({key: "logistics", label: "Logistics and distribution", group: "industry"
   gates: [G.land(20, SRC.nhfn), G.flood],
   factors: [
     F.land(20, 150, SRC.nhfn, {note: "A one-million-square-foot building with trailer yards takes 60 to 100 acres."}),
-    F.near("road", "hwy_mi", "Interstate or freight highway", 5, 0.5, SRC.nhfn),
+    F.near("road", "hwy_mi", "Interstate highway", 5, 0.5, SRC.nhfn),
     {id: "rail", label: "Rail", combine: "max", why: "A siding on the property or a container terminal within a short dray both put freight on rail.",
       parts: [P.near("track", "rail_mi", "Rail line", 2, 0.25, SRC.narn), P.near("ramp", "ramp_mi", "Rail-truck terminal", 50, 10, SRC.intermodal, {needs: ["ramp_mi"]})]},
     F.people(250000, 3000000, {label: "Customers within 10 miles", id: "people"}),
@@ -279,7 +288,7 @@ define({key: "logistics", label: "Logistics and distribution", group: "industry"
 
 const factory = (key, label, floor, blurb, sector, extra = {}) => define({key, label, group: "industry", fullAcres: floor * 4, blurb,
   gates: [G.land(floor, SRC.mfgMemo, "ours", "The smallest recent plant of this kind in our catalog of announced projects."),
-    G.line(115, 5, SRC.hifldLines, "ours", "Process loads of tens of megawatts are served at transmission voltage.")],
+    G.line(115, 5, SRC.hifldLines, "Large process loads can require transmission service.")],
   factors: [
     F.land(floor, floor * 4, SRC.mfgMemo),
     F.grid(115, [5, 0.5], [5, 0.5]),
@@ -343,16 +352,16 @@ define({key: "port", label: "Port and marine industry", group: "industry", fullA
     F.near("deep", "deep_mi", "Dock with 30 ft or more of water", 25, 1, SRC.docks, {note: "The deepest surveyed berth at the dock. Most cargo docks are barge docks; seagoing ships need about 30 feet."}),
     F.land(20, 200, SRC.ports),
     F.near("rail", "rail_mi", "Rail line", 5, 0.25, SRC.narn),
-    {...P.line(115, 5, 0.5, SRC.hifldLines), id: "grid", label: "115 kV or higher line"},
+    {...P.line(115, 5, 0.5, SRC.hifldLines), id: "grid"},
   ],
   unassessed: ["whether the nearest dock is open, public or for hire: many dock records date from the 1990s", "channel depth today", "storm surge"]});
 
 define({key: "truck", label: "Truck parking and fleet charging", group: "industry", fullAcres: 10,
   blurb: "Overnight truck parking and charging for electric fleets beside a freight highway. Paving is also a cap, which suits sites that cannot be dug.",
-  gates: [G.land(5, SRC.fhwaTruck, "rule", "State programs in FHWA's handbook use five acres as a working minimum."),
-    G.within("hwy_mi", 1, "Interstate or freight highway within 1 mi", SRC.fhwaTruck, "rule")],
+  gates: [G.land(5, SRC.fhwaTruck, "ours", "The atlas uses five acres, a working minimum cited for some state programs in FHWA's handbook."),
+    G.within("hwy_mi", 1, "Interstate highway within 1 mi", SRC.fhwaTruck)],
   factors: [
-    F.near("road", "hwy_mi", "Interstate or freight highway", 1, 0.25, SRC.fhwaTruck),
+    F.near("road", "hwy_mi", "Interstate highway", 1, 0.25, SRC.fhwaTruck),
     F.land(5, 10, SRC.fhwaTruck, {note: "Ten acres holds about 200 spaces."}),
     {...P.sub(5, 1, SRC.osmSub), id: "grid", label: "Substation"},
   ],
@@ -372,7 +381,7 @@ define({key: "lightind", label: "Light industrial and small-bay", group: "indust
 
 // ============================== Community =============================================
 define({key: "housing", label: "Infill housing", group: "community", fullAcres: 3,
-  blurb: "Homes on a cleaned-up lot inside a town. Federal housing money requires a site free of contamination that could reach residents, so cleanup status matters most here.",
+  blurb: "A screen for housing on land near an existing population. Verify whether the cleanup remedy, use controls and environmental review allow homes.",
   gates: [
     {id: "land", label: "At least a quarter acre", kind: "ours", source: SRC.hudContam, test: s => isNum(s.acres) ? s.acres >= 0.25 : null,
       show: s => fmt.ac(s.acres), fail: "under a quarter acre", missing: "land area"},
@@ -384,8 +393,8 @@ define({key: "housing", label: "Infill housing", group: "community", fullAcres: 
     F.people(50000, 1000000),
     {id: "quiet", label: "Distance from highway and rail noise", combine: "min",
       why: "HUD requires a noise review within 1,000 feet of a major road or 3,000 feet of a railroad, so farther is better.",
-      parts: [{id: "road", label: "Primary highway", zero: 0, full: 0.2, kind: "rule", source: SRC.hudNoise, value: s => s.road_mi, show: s => fmt.mi(s.road_mi)},
-        {id: "rail", label: "Rail line", zero: 0, full: 0.6, kind: "rule", source: SRC.hudNoise, value: s => s.rail_mi, show: s => fmt.mi(s.rail_mi)}]},
+      parts: [{id: "road", label: "Primary highway", zero: 0, full: 0.2, kind: "ours", source: SRC.hudNoise, value: s => s.road_mi, show: s => fmt.mi(s.road_mi)},
+        {id: "rail", label: "Rail line", zero: 0, full: 0.6, kind: "ours", source: SRC.hudNoise, value: s => s.rail_mi, show: s => fmt.mi(s.rail_mi)}]},
     {id: "land", label: "Land", zero: 0.25, full: 3, scale: "log", kind: "ours", source: SRC.hudContam, value: s => s.acres, show: s => fmt.ac(s.acres)},
   ],
   unassessed: ["whether a recorded restriction bars homes", "soil and vapor conditions", "schools, transit and market demand"]});

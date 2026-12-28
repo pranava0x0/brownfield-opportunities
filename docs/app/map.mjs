@@ -1,5 +1,5 @@
 // The map. Loaded only when it will be seen. Sites are coloured by the answer
-// for the chosen use: fits, one fact short, ruled out.
+// for the chosen use: fits, needs evidence, ruled out.
 import * as data from "./data.mjs";
 import {h, mount, num} from "./ui.mjs";
 import {siteHash} from "./main.mjs";
@@ -115,7 +115,7 @@ function legend(want) {
   el.hidden = false;
   mount(el, h("li", h("b", want.label)),
     h("li", h("i.key.fit"), "Fits", h("span.num", num(want.counts.fit))),
-    h("li", h("i.key.open"), "One fact short", h("span.num", num(want.counts.open))),
+    h("li", h("i.key.open"), "Needs evidence", h("span.num", num(want.counts.open))),
     h("li", h("i.key.out"), "Ruled out", h("span.num", num(want.counts.out))));
 }
 

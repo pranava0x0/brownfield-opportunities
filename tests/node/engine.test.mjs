@@ -1,7 +1,7 @@
 // Run: node --test tests/node/
 import test from "node:test";
 import assert from "node:assert/strict";
-import {rankUse, evaluate, valueOf, weightings, factorOf, usesForSite, factsUsed, FAR, WEIGHTINGS} from "../../docs/engine/engine.mjs";
+import {rankUse, evaluate, valueOf, weightings, factorOf, usesForSite, factsUsed, missingRequirements, FAR, WEIGHTINGS} from "../../docs/engine/engine.mjs";
 import {USES, USE_BY_KEY, activeUses, fmt} from "../../docs/engine/uses.mjs";
 import {SRC} from "../../docs/engine/sources.mjs";
 import {SUBSETS} from "../../docs/engine/subsets.mjs";
@@ -182,7 +182,7 @@ test("activeUses drops gates and parts whose facts are nowhere in the corpus and
   const dc = none.find(u => u.key === "dc");
   assert.ok(!dc.gates.some(g => g.id === "protected"));
   assert.ok(!dc.factors.some(f => f.id === "network"));
-  assert.ok(dc.unassessed.includes("not conservation land") && dc.unassessed.includes("internet exchange"));
+  assert.ok(dc.unassessed.includes("outside mapped conservation land") && dc.unassessed.includes("internet exchange"));
   const all = activeUses(() => true).find(u => u.key === "dc");
   assert.equal(all.gates.length, USE_BY_KEY.dc.gates.length);
   const logistics = none.find(u => u.key === "logistics");
@@ -196,8 +196,37 @@ test("line gate: the nearest qualifying line counts, not the voltage of the near
   assert.equal(gate.test({line_mi: 0.4, line_kv: 69, line115_mi: 12, line_unk_mi: 2}), null, "an unreported-voltage line inside the radius keeps it open");
   assert.equal(gate.test({line_mi: FAR, line115_mi: FAR}), false);
   assert.equal(gate.test({}), null);
-  assert.equal(gate.test({line_mi: 30, line115_mi: 30, sub_mi: 1, sub_kv: 138}), true, "a 138 kV substation a mile away proves a line the layer lacks");
+  const proxy = {line_mi: 30, line115_mi: 30, sub_mi: 1, sub_kv: 138};
+  assert.equal(gate.test(proxy), true, "the screen accepts a qualifying substation proxy");
+  assert.match(gate.show(proxy), /substation proxy/i);
+  assert.match(gate.show(proxy), /30 mi.*mapped/i);
+  const measured = {...proxy, line115_mi: 4};
+  assert.doesNotMatch(gate.show(measured), /proxy/i);
+  assert.match(gate.show(measured), /4\.0 mi/);
   assert.equal(gate.test({line_mi: 30, line115_mi: 30, sub_mi: 1, sub_kv: 34.5}), false, "a distribution substation does not");
+});
+
+test("DOE parcel restrictions apply only to the assessed project type", () => {
+  const site = {doe_no_smr: true, land: 510, sfha: false, protected: false, popd: 50, line115_mi: 1};
+  assert.equal(evaluate(site, USE_BY_KEY.nuclear).verdict, "out");
+  assert.equal(evaluate(site, USE_BY_KEY.dc).verdict, "fit");
+  assert.equal(evaluate({...site, doe_no_smr: false, doe_no_dc: true}, USE_BY_KEY.dc).verdict, "out");
+  assert.equal(evaluate({...site, doe_no_smr: false, doe_no_dc: true, land: 25, ix_mi: 10}, USE_BY_KEY.edge).verdict, "out");
+  assert.equal(evaluate({...site, doe_no_dc: true, acres: 510}, USE_BY_KEY.park).verdict, "fit");
+});
+
+test("a documented DOE conservation designation rules out development across uses", () => {
+  const reserve = {conservation_designation: true, protected: false, acres: 300, land: 300};
+  for (const use of USES) {
+    const e = evaluate(reserve, use);
+    assert.equal(e.verdict, use.key === "park" ? "fit" : "out", use.key);
+    if (use.key !== "park") assert.equal(e.blocker.id, "conservation", use.key);
+  }
+});
+
+test("a card can name all missing required facts without including a passed gate or a factor", () => {
+  const site = {sfha: false, protected: false};
+  assert.deepEqual(missingRequirements(site, USE_BY_KEY.dc), ["land area", "distance to a 115 kV line or substation proxy"]);
 });
 
 test("housing treats road and rail as noise: farther is better", () => {
@@ -271,17 +300,18 @@ test("a subset keeps a site only on a report: no report is not available, and no
   for (const s of [{band: 3}, {band: null}, {}]) assert.equal(ready.keep(s), false, JSON.stringify(s));
 });
 
-test("the grid text names what was measured: a line, a substation standing in, or nothing in range", () => {
+test("grid text distinguishes a measured line, proxy, searched no-hit and unknown", () => {
   const solar = USE_BY_KEY.solar, gate = solar.gates.find(g => g.id === "line");
-  const part = USES.flatMap(u => u.factors).flatMap(f => f.parts || []).find(p => p.id === "line" && /^69 kV/.test(p.label));
-  const line = {line69_mi: 1.2, sub_mi: 0.9, sub_kv: 138};                     // the substation is nearer, by under 2 miles
-  assert.equal(gate.show(line), "1.2 mi to a 69 kV or higher line");
-  assert.equal(part.show(line), "1.2 mi");
-  const standIn = {line69_mi: 6, sub_mi: 0.4, sub_kv: 138};                    // a gap in the line layer
-  assert.match(gate.show(standIn), /^0\.4 mi to a 138 kV substation; no line of 69 kV or more is mapped nearer$/);
-  assert.match(part.show(standIn), /substation/);
-  assert.equal(gate.test(standIn), true, "the stand-in still counts; only the wording changes");
-  assert.equal(gate.show({line69_mi: FAR}), "no 69 kV or higher line in range");
-  assert.equal(part.show({line69_mi: FAR}), "no 69 kV or higher line in range");
-  assert.equal(gate.show({}), "no line distance on record");
+  const part = solar.factors.find(f => f.id === "grid").parts.find(p => p.id === "line");
+  const line = {line69_mi: 1.2, sub_mi: 0.9, sub_kv: 138};
+  for (const show of [gate.show, part.show]) {
+    assert.match(show(line), /1\.2 mi.*mapped.*69 kV/);
+    assert.doesNotMatch(show(line), /substation proxy/);
+    const standIn = {line69_mi: 12, sub_mi: 0.4, sub_kv: 138};
+    assert.match(show(standIn), /0\.4 mi.*138 kV.*substation proxy/);
+    assert.match(show(standIn), /12 mi.*mapped/);
+    assert.match(show({line69_mi: FAR}), /no qualifying line mapped within range/);
+    assert.match(show({}), /distance not on record/);
+  }
+  assert.equal(gate.test({line69_mi: 12, sub_mi: 0.4, sub_kv: 138}), true);
 });

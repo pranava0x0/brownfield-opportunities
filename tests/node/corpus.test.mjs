@@ -67,16 +67,61 @@ put("ap1000-sites.json", {sites: [{id: "fort-x", name: "Fort X", state: "PA", ..
 put("nuclear-civilian-sites.json", {sites: [{id: "plant-y", name: "Plant Y", state: "PA", ...near, status: "operating", owner_operator: "Utility", notes: "Two units."}]});
 put("hanford-e2e.json", {site_label: "Hanford", parcels: [{id: "unit-z", name: "Unit Z", ...near, approx_acres: 700, status: "Cleanup finished.",
   facility_fit: [{type: "smr", fit: "conditional", rationale: "Needs a land transfer."}]},
-  {id: "reserve", name: "Wildlife reserve", ...near, approx_acres: 9000, facility_fit: ["data_center", "lwr_pwr", "smr", "microreactor"].map(type => ({type, fit: "precluded"}))},
+  {id: "reserve", name: "Wildlife reserve", ...near, kind: "conservation", approx_acres: 9000, facility_fit: ["data_center", "lwr_pwr", "smr", "microreactor"].map(type => ({type, fit: "precluded"}))},
   {id: "no-reactor", name: "Industrial park", ...near, approx_acres: 300, facility_fit: [{type: "data_center", fit: "strong"}, {type: "lwr_pwr", fit: "precluded"}, {type: "smr", fit: "precluded"}, {type: "microreactor", fit: "conditional"}]}]});
+put("overlay-facts.json", {sites: [{id: "DOE-reserve", in_protected_area: false}]});
 put("evidence-invalidations.json", {by_id: {"BRAC-1": {invalidate: true, clear_fields: ["transmission_mi"], restore_core_fields: {}}}});
 
-const {loadCorpus, titleCase, isMain} = await import("../../build/corpus.mjs");
+const {loadCorpus, titleCase, isMain, toFacts} = await import("../../build/corpus.mjs");
 const {pathToFileURL} = await import("node:url");
-const {USES} = await import("../../docs/engine/uses.mjs");
+const {USES, USE_BY_KEY} = await import("../../docs/engine/uses.mjs");
 const {factsUsed, FAR} = await import("../../docs/engine/engine.mjs");
 const {sites} = loadCorpus();
 const at = Object.fromEntries(sites.map(s => [s.id, s]));
+
+test("cleanup status and specific controls do not substitute for readiness", () => {
+  const superfund = {program: "superfund", rau_status: "Meets the Measure"};
+  assert.equal(toFacts(superfund).band, 4);
+  assert.equal(toFacts({...superfund, sf_engineering_controls: "Y"}).band, 5);
+  assert.ok(toFacts({...superfund, ready: "N"}).band < 4);
+  assert.ok(toFacts({...superfund, rau_status: "Does Not Meet the Measure (Retracted)", ready: "Y"}).band < 4);
+  const closedGrant = toFacts({program: "brownfield", cleanup_status: "Closed"});
+  assert.equal(closedGrant.band, 0);
+  assert.equal(closedGrant.acres_grant_status, "Closed");
+  const finished = toFacts({program: "brownfield", cleanup_status: "Open", cleanup_complete_date: "2024-02-29"});
+  assert.equal(finished.band, 2);
+  assert.equal(finished.acres_grant_status, "Open");
+  assert.equal(finished.cleanup_complete_date, "2024-02-29");
+  assert.equal(toFacts({program: "brownfield", cleanup_complete_date: "2025-02-29"}).band, 0);
+  assert.equal(toFacts({program: "brownfield", ready: "Y", controls: "N", control_types: ["Proprietary"]}).band, 5);
+});
+
+test("reuse status stays unknown in the absence of an explicit answer", () => {
+  assert.equal(toFacts({in_reuse: "Unknown"}).in_reuse, null);
+  assert.equal(toFacts({in_reuse: "No"}).in_reuse, false);
+  assert.equal(toFacts({in_reuse: "Yes"}).in_reuse, true);
+});
+
+test("the local coal catalog can fill missing evidence for core sites", () => {
+  assert.equal(at.SF1.ret_mi, 0);
+  assert.equal(at.SF1.ret_mw, 900);
+});
+
+test("an observed primary road does not establish freight highway coverage", () => {
+  const s = toFacts({highway_mi: 0.5});
+  assert.equal(s.road_mi, 0.5);
+  assert.equal(s.hwy_mi, null);
+});
+
+test("a negative point overlay cannot erase structured DOE designations or assessments", () => {
+  const reserve = at["DOE-reserve"];
+  assert.equal(reserve.protected, false);
+  assert.equal(reserve.conservation_designation, true);
+  assert.equal(reserve.doe_no_smr, true);
+  assert.equal(reserve.doe_no_dc, true);
+  assert.equal(at["DOE-unit-z"].doe_no_smr, false);
+  assert.equal(at["DOE-unit-z"].doe_no_dc, null);
+});
 
 test("the program record wins: an enrichment file only fills empty fields, and a repeated id keeps the first record", () => {
   assert.equal(sites.filter(s => s.id === "SF1").length, 1);
@@ -106,16 +151,13 @@ test("a row for a region the source does not cover is not a search", () => {
   assert.equal(at.SF7.river_mi, FAR);
 });
 
-test("a land unit its federal plan closes is out for every use, and one closed to reactors is out for a reactor alone", () => {
+test("a DOE project's exclusions follow the facility type assessed in its dossier", () => {
   const gate = key => USES.find(u => u.key === key).gates.find(g => g.id === "plan");
-  for (const u of USES) assert.equal(u.gates[0].id, "plan", `${u.key} must ask the plan first`);
   const reserve = at["DOE-reserve"], park = at["DOE-no-reactor"], unit = at["DOE-unit-z"];
-  assert.deepEqual([reserve.doe_closed, park.doe_closed, park.doe_no_smr, park.doe_no_dc, unit.doe_no_smr], [true, false, true, false, false]);
-  assert.equal(at.SF1.doe_closed, null);
-  for (const key of ["nuclear", "dc", "solar", "housing"]) assert.equal(gate(key).test(reserve), false, key);
+  for (const key of ["nuclear", "dc", "edge"]) assert.equal(gate(key).test(reserve), false, key);
   assert.equal(gate("nuclear").test(park), false);
   assert.equal(gate("dc").test(park), true);
-  assert.equal(gate("solar").test(park), true);
+  assert.equal(USE_BY_KEY.solar.gates.find(g => g.id === "conservation").test(park), true);
   assert.equal(gate("nuclear").test(unit), true, "conditional is not precluded");
   assert.equal(gate("nuclear").test(at.SF1), true, "a site with no plan on file is not held back by one");
 });

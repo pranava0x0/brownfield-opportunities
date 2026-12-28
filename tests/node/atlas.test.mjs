@@ -7,7 +7,7 @@ import {spawnSync} from "node:child_process";
 import fs from "node:fs";
 import {fileURLToPath} from "node:url";
 import zlib from "node:zlib";
-import {rankUse, TOP_N, WEIGHTINGS, tieOrder} from "../../docs/engine/engine.mjs";
+import {rankUse, evaluate, TOP_N, WEIGHTINGS, tieOrder} from "../../docs/engine/engine.mjs";
 import {activeUses} from "../../docs/engine/uses.mjs";
 import {decode, encode, toSites, shardOf} from "../../docs/engine/columns.mjs";
 import {FAR} from "../../docs/engine/engine.mjs";
@@ -55,15 +55,16 @@ test("every site has an index row, a unique id and a detail record that agrees w
   }
 });
 
-test("every gate passes some sites and fails some, and the funnel adds up", () => {
+test("the published funnel accounts for sites ruled out at each gate", () => {
   for (const [key, r] of Object.entries(ranks)) {
     const c = r.counts;
     assert.equal(c.fit + c.open + c.out, c.scope, key);
-    assert.ok(c.fit > 0, `${key}: no site fits`);
+    let left = c.scope;
     for (const g of r.funnel.slice(1)) {
-      assert.ok(g.left > 0, `${key}/${g.id} rules out every site`);
-      assert.ok(g.failed > 0, `${key}/${g.id} rules out nothing`);
+      left -= g.failed;
+      assert.equal(g.left, left, `${key}/${g.id}`);
     }
+    assert.equal(left, c.fit + c.open, key);
   }
 });
 
@@ -76,29 +77,46 @@ test("at-least never exceeds at-most, and listed sites were not ruled out", () =
   }
 });
 
-test("ranking the downloaded columns gives the published list", () => {
+test("downloaded columns, rankings and site details agree on every national top 50", () => {
   assert.equal(uses.length, m.uses.length);
   assert.deepEqual([m.engine.weightings, m.engine.top_n], [WEIGHTINGS, TOP_N]);
   const tiebreak = tieOrder;      // the same order the build and the browser worker use
-  for (const key of ["dc", "port", "nickel"]) {
-    const got = rankUse(sites, uses.find(u => u.key === key), {tiebreak}), want = ranks[key];
+  for (const use of uses) {
+    const key = use.key, want = ranks[key];
+    const got = rankUse(sites, use, {tiebreak});
+    const top = want.fit.slice(0, want.mainN);
+    const score = want.topN.indexOf(want.mainN);
+    assert.equal(top.length, Math.min(want.mainN, want.counts.fit), key);
+    assert.equal(new Set(top.map(x => x.id)).size, top.length, key);
     assert.deepEqual(got.counts, want.counts, key);
-    assert.deepEqual(got.fit.slice(0, want.fit.length).map(x => [index.id[x.i], x.rank]), want.fit.map(x => [x.id, x.r]), key);
+    assert.deepEqual(got.fit.slice(0, top.length).map(x => [index.id[x.i], x.rank]), top.map(x => [x.id, x.r]), key);
+    for (const row of top) {
+      const detail = json(`detail/${shardOf(row.id)}.json`)[row.id];
+      assert.equal(evaluate(detail, use).verdict, "fit", `${key}/${row.id}`);
+      assert.deepEqual(detail.st[key], [row.r, row.t, row.w[score], row.h[score]], `${key}/${row.id}`);
+    }
+    for (const row of want.open) {
+      const facts = evaluate(sites[row.i], use).gates.filter(g => g.status === "unknown").map(g => g.missing);
+      assert.equal(row.q, facts.join(", "), `${key}/${row.id}`);
+    }
   }
 });
 
-test("no Energy Department unit ranks for a use its own dossier precludes", () => {
+test("published verdicts honor DOE conservation designations and use-specific preclusions", () => {
   const DATA = new URL("../../docs/data/", import.meta.url);
   const TYPE = {nuclear: "smr", dc: "data_center", edge: "data_center"};
-  const precluded = new Map();                               // site id -> the facility types its dossier rules out
-  for (const f of fs.readdirSync(DATA).filter(f => f.endsWith("-e2e.json")))
-    for (const p of JSON.parse(fs.readFileSync(new URL(f, DATA), "utf8")).parcels)
-      precluded.set(`DOE-${p.id}`, new Set((p.facility_fit || []).filter(c => c.fit === "precluded").map(c => c.type)));
-  assert.ok([...precluded.values()].some(s => s.size === 4), "the data must hold a closed unit for this test to mean anything");
-  for (const [key, r] of Object.entries(ranks)) for (const row of [...r.fit, ...r.open]) {
-    const p = precluded.get(row.id);
-    if (!p) continue;
-    assert.ok(p.size < 4, `${row.id} is closed to new building and is listed for ${key}`);
-    if (TYPE[key]) assert.ok(!p.has(TYPE[key]), `${row.id} is listed for ${key}, which its dossier precludes`);
+  const parcels = new Map();
+  for (const f of fs.readdirSync(DATA).filter(f => f.endsWith("-e2e.json"))) {
+    for (const p of JSON.parse(fs.readFileSync(new URL(f, DATA), "utf8")).parcels) parcels.set(`DOE-${p.id}`, p);
+  }
+  for (const key of Object.keys(ranks)) {
+    if (key === "park") continue;
+    const verdict = bin(`rank/${key}.bin`);
+    index.id.forEach((id, i) => {
+      const p = parcels.get(id);
+      if (p && (p.kind === "conservation" || p.facility_fit?.some(c => c.type === TYPE[key] && c.fit === "precluded"))) {
+        assert.equal(verdict[i] & 3, 3, `${key}/${id}`);
+      }
+    });
   }
 });

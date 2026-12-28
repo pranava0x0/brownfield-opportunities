@@ -5,17 +5,17 @@
 Site: https://pranava0x0.github.io/brownfield-opportunities/
 Code: https://github.com/pranava0x0/brownfield-opportunities
 
-A site fails a use when it misses a requirement, is "one fact short" when a required fact is not on record, and otherwise fits. Fitting sites are ranked under 1,000 weightings of two to five factors; the published figure is the share of weightings in which a site lands in the top 50. Cleanup status and incentives are reported but never ranked on.
+A site fails a use when it fails a screening requirement. It needs evidence when no requirement fails and one or more required facts are missing. The other sites fit. Fitting sites are ranked under 1,000 weightings of two to five factors. The published figure is the share of weightings in which a site lands in the top 50. Cleanup status can order sites within a tie. Cleanup status and tax incentives do not affect scores.
 
 ## Start here
 
-- [a/manifest.json](https://pranava0x0.github.io/brownfield-opportunities/a/manifest.json): everything needed to read the other files. `uses` lists each use with its requirements (`gates`) and ranked `factors`, every threshold with `kind` ("rule" for an agency rule, "ours" for our judgment), a `source` and a `note`. `engine` gives the ranking parameters. `programs`, `bands` (cleanup status scale 0 to 6) and `states` decode the coded columns. `coverage` counts the sites that carry each fact. `sources` gives the date each input file was compiled.
+- [a/manifest.json](https://pranava0x0.github.io/brownfield-opportunities/a/manifest.json): everything needed to read the other files. `uses` lists each use with its requirements (`gates`) and ranked `factors`, every threshold with `kind` ("rule" for a criterion applied as published, "ours" for a threshold chosen or adapted by the atlas), a `source` and a `note`. `engine` gives the ranking parameters. `programs`, `bands` (cleanup status scale 0 to 6) and `states` decode the coded columns. `coverage` counts the sites that carry each fact. `sources` gives the date each input file was compiled.
 
 ## Ranked lists, one per use
 
-- [a/rank/&lt;use&gt;.json](https://pranava0x0.github.io/brownfield-opportunities/a/rank/dc.json): `counts` (fit, open, out), `funnel` (sites left after each requirement, with how many failed and how many were not on record), `by_state` ([fit, open] per state), `fit` (the first 100 ranked sites) and `open` (the first 40 sites that are one fact short). Use keys: solar, csolar, storage, firm, nuclear, dc, edge, logistics, mfg, transformer, turbine, robotics, minerals, nickel, port, truck, lightind, housing, park, commercial.
+- [a/rank/&lt;use&gt;.json](https://pranava0x0.github.io/brownfield-opportunities/a/rank/dc.json): `counts` (fit, open, out), `funnel` (sites left after each requirement, with how many failed and how many were not on record), `by_state` ([fit, open] per state), `fit` (the first 100 ranked sites) and `open` (the first 40 sites that need evidence). An open row's `q` is the comma-separated text of all missing requirements. Use keys: solar, csolar, storage, firm, nuclear, dc, edge, logistics, mfg, transformer, turbine, robotics, minerals, nickel, port, truck, lightind, housing, park, commercial.
 - A `fit` row: `i` site index, `id`, `n` name, `p` place, `g` program, `b` cleanup band, `c` [lat, lon], `a` acres used, `r` rank, `t` number of sites sharing that rank, `w` and `h` low and high share of weightings in the top 25, 50 and 100, `f` one entry per factor as [low value, high value, measured text], `x` flags such as "in use".
-- [a/rank/&lt;use&gt;.bin](https://pranava0x0.github.io/brownfield-opportunities/a/rank/dc.bin): gzip stream, one byte per site in index order. Bits 0-1: 1 fits, 2 one fact short, 3 ruled out. Bits 2-4: index of the first failed requirement. Bit 7: in the national top 100.
+- [a/rank/&lt;use&gt;.bin](https://pranava0x0.github.io/brownfield-opportunities/a/rank/dc.bin): gzip stream, one byte per site in index order. Bits 0-1 encode verdict (1 fits, 2 needs evidence, 3 ruled out). Bits 2-4 identify the first failed or missing requirement. Bit 7 marks the national top 100.
 
 ## Every site
 

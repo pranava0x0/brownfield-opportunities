@@ -649,11 +649,13 @@ class SiteRecord(BaseModel):
     # Only populated for brownfield (ACRES) records; null for other programs.
     cleanup_status: Optional[str] = Field(
         default=None,
-        description="ACRES cleanup activity status: 'Completed', 'In Progress', or 'Not Started'.",
+        description="Legacy field for ACRES cooperative-agreement CA_Status (Open or Closed); "
+                    "not a measure of cleanup progress or readiness for reuse.",
     )
     cleanup_complete_date: Optional[str] = Field(
         default=None,
-        description="ISO date (YYYY-MM-DD) when cleanup was marked Completed.",
+        description="ISO date (YYYY-MM-DD) reported for completion of physical cleanup activities; "
+                    "separate from cooperative-agreement status and readiness for reuse.",
     )
     grant_total_usd: Optional[int] = Field(
         default=None,

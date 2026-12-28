@@ -11,12 +11,12 @@ The atlas holds 47,767 sites: EPA Superfund sites, EPA brownfield grant properti
 Each use has a short list of requirements (enough land, outside the flood zone, a transmission line within reach) and two to five factors that sites are compared on.
 
 - A site that fails a requirement is **ruled out**, and the page says which one.
-- A site missing a required fact is listed as **one fact short**, with the fact named. Missing data never passes.
-- A site that meets every requirement **fits** and is ranked.
+- A site with no failed requirement and gaps in the required data is listed under **needs evidence**, with the missing facts named.
+- A site that meets every screening requirement **fits** and is ranked.
 
 There are no fixed weights. The atlas ranks the fitting sites 1,000 times under different weightings of the factors and reports how often each site lands in the top 50. A site at 95% is strong however the factors are weighed. When a fact behind a factor is missing, the page shows a low and a high figure.
 
-Every threshold is tagged as an agency rule or as our judgment, with a source. Cleanup status and tax incentives are shown for every site but never enter a ranking. The method page on the site lists every rule, read from the same definitions the ranking runs on.
+Every threshold has a source. The method page distinguishes the published criteria used as written from thresholds chosen or adapted by the atlas. Cleanup status can order sites within a tie. Cleanup status and tax incentives do not affect scores.
 
 ## Run it
 

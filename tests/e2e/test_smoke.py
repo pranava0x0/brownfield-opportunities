@@ -34,6 +34,33 @@ def test_ready_filter_keeps_only_sites_an_agency_reported_ready(open_page):
     assert "No cleanup project identified" not in chips      # a former defense site nobody reported ready
 
 
+def test_non_reuse_filter_requires_both_explicit_negative_statuses(open_page):
+    page = open_page("/#/find/dc")
+    result = page.evaluate("""async () => {
+        const {data} = window.__atlas;
+        const {decode} = await import("./engine/columns.mjs");
+        const [manifest, bytes] = await Promise.all([data.manifest(), data.bytes("facts.bin")]);
+        const facts = decode(bytes, manifest.facts.columns, manifest.sites);
+        const worker = new Worker("./app/worker.mjs", {type: "module"});
+        try {
+          const verdict = await new Promise((resolve, reject) => {
+            worker.onmessage = event => event.data.error ? reject(new Error(event.data.error)) : resolve(event.data.result.verdict);
+            worker.onerror = event => reject(new Error(event.message));
+            worker.postMessage({job: 1, use: "dc", only: "open"});
+          });
+          let mismatches = 0;
+          for (let i = 0; i < verdict.length; i++) {
+            const explicit = facts.in_reuse[i] === 0 && facts.fed[i] === 0;
+            if (Boolean(verdict[i] & 3) !== explicit) mismatches++;
+          }
+          return mismatches;
+        } finally {
+          worker.terminate();
+        }
+    }""")
+    assert result == 0
+
+
 def test_site_page_opens_from_a_card_and_from_an_old_link(open_page):
     first = DC["fit"][0]
     page = open_page("/#/find/dc")

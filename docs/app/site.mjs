@@ -13,7 +13,7 @@ const year = d => (d || "").slice(0, 4);
 const src = s => !s || !s.url ? null : !isWebUrl(s.url) ? h("span.small.muted", ` Source: ${s.title}`)
   : h("a.src", {href: s.url, target: "_blank", rel: "noopener", title: `Source: ${s.title}`, "aria-label": `Source: ${s.title}`}, icon("link", 13));
 const ext = (url, text) => isWebUrl(url) ? h("a", {href: url, target: "_blank", rel: "noopener"}, text) : h("span", text);
-const VERDICT = {fit: ["check", "fit", "Fits"], open: ["question", "open", "One fact short"], out: ["x", "out", "Ruled out"]};
+const VERDICT = {fit: ["check", "fit", "Fits"], open: ["question", "open", "Needs evidence"], out: ["x", "out", "Ruled out"]};
 const mark = v => h("span.v", {class: VERDICT[v][1], title: VERDICT[v][2]}, icon(VERDICT[v][0], 14));
 
 function hero(s, chip) {
@@ -133,10 +133,13 @@ export async function render(root, route, ctx) {
       s.band === 0 && s.band_label ? h("div", h("strong", s.band_label))
         : h("div", h("strong", m.bands[s.band]), s.band_label && s.band_label !== m.bands[s.band] ? h("span.muted", ` · ${s.band_label}`) : null),
       s.control_types ? h("div.small", `Use controls on record: ${[].concat(s.control_types).join(", ").toLowerCase()}`) : null,
+      s.sf_engineering_controls === "Y" ? h("div.small", "EPA reports engineering controls.") : null,
+      s.cleanup_complete_date ? h("div.small", `EPA ACRES cleanup completion date: ${s.cleanup_complete_date}`) : null,
+      s.acres_grant_status ? h("div.small", `EPA ACRES cooperative agreement status: ${s.acres_grant_status}`) : null,
       fl.map(([label, note]) => h("div.small", h("b", label), note ? `. ${note}` : null))),
 
     h("section", h("h2", "What could go here"),
-      h("p.small.muted", `${fit.length} of ${all.length} uses fit on the facts on record${open.length ? `, ${open.length} more are one fact short` : ""}.`),
+      h("p.small.muted", `${fit.length} of ${all.length} uses pass the screen${open.length ? `, and ${open.length} need more evidence` : ""}.`),
       fit.length || open.length ? h(".fits", fit.map(row), open.map(row)) : h("p.empty", "No use fits on the facts on record. The reasons are below."),
       out.length ? h("details.ruled", h("summary", `${out.length} uses ruled out, and why`), h(".fits", out.map(row))) : null),
 

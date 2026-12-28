@@ -15,7 +15,7 @@ import path from "node:path";
 import zlib from "node:zlib";
 import crypto from "node:crypto";
 import {ROOT, loadCorpus, BANDS, programLabel, PROGRAMS, read, exists, isMain} from "./corpus.mjs";
-import {rankUse, factsUsed, factorOf, isNum, tieOrder, TOP_N, MAIN_N, WEIGHTINGS, SEED, VERSION} from "../docs/engine/engine.mjs";
+import {rankUse, factsUsed, factorOf, isNum, missingRequirements, tieOrder, TOP_N, MAIN_N, WEIGHTINGS, SEED, VERSION} from "../docs/engine/engine.mjs";
 import {USES, GROUPS, activeUses} from "../docs/engine/uses.mjs";
 import {encode, decode, toSites, kindOf, morton, shardOf} from "../docs/engine/columns.mjs";
 
@@ -91,7 +91,7 @@ export function build() {
       const fs_ = u.factors.map(f => { const v = factorOf(d, f); return [r2(v.lo), r2(v.hi), factorText(v)]; });
       const base = {i: x.i, id: s.id, n: s.name, p: [s.city, s.state].filter(Boolean).join(", "), g: s.program, b: s.band, f: fs_, x: flagsOf(s),
         c: [Math.round(s.lat * 1e4) / 1e4, Math.round(s.lon * 1e4) / 1e4], a: s.land};
-      return open ? {...base, h: x.best.map(r2), q: u.gates[x.gate]?.missing || "a required fact"}
+      return open ? {...base, h: x.best.map(r2), q: missingRequirements(d, u).join(", ")}
         : {...base, r: x.rank, t: x.tied, w: x.worst.map(r2), h: x.best.map(r2)};
     };
     const byState = {};

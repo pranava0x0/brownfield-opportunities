@@ -5,8 +5,8 @@ import {findHash} from "./main.mjs";
 
 const REPO = "https://github.com/pranava0x0/brownfield-opportunities";
 const ext = (url, text) => isWebUrl(url) ? h("a", {href: url, target: "_blank", rel: "noopener"}, text) : h("span", text);
-const tag = kind => kind === "rule" ? h("span.tag.rule", {title: "Set by an agency rule or published program criterion"}, "agency rule")
-  : h("span.tag", {title: "Our judgment, with the reasoning and source beside it"}, "our threshold");
+const tag = kind => kind === "rule" ? h("span.tag.rule", {title: "Applied as published by an agency or standards body"}, "published criterion")
+  : h("span.tag", {title: "The atlas chooses or adapts the cutoff using the cited source"}, "atlas threshold");
 const range = p => p.zero == null ? "" : `${num(p.zero)} counts for nothing, ${num(p.full)} or ${p.full > p.zero ? "more" : "less"} counts in full`;
 
 const FILES = {"sites.json": "EPA Superfund sites", "epa-acres.json": "EPA brownfield grant properties", "dod-fuds.json": "Army Corps former defense sites",
@@ -19,12 +19,13 @@ const FILES = {"sites.json": "EPA Superfund sites", "epa-acres.json": "EPA brown
   "fema-nri.json": "FEMA National Risk Index", "opportunity-zone.json": "Opportunity Zones, 2018", "opportunity-zone-2.json": "Opportunity Zones, 2027",
   "ira-energy-community.json": "Energy communities", "tribal-areas.json": "Census tribal areas", "coord-quality.json": "Location checks",
   "land-size.json": "EPA RE-Powering site sizes and landfill flags", "cleanup-status.json": "EPA Cleanups in My Community", "county-workforce.json": "BLS county employment and wages",
+  "acres-cleanup.json": "EPA ACRES cleanup completion dates and cooperative agreement status",
   "land-cover.json": "Land cover and building footprints", "rail-network.json": "Rail network and owners", "freight-access.json": "Rail-truck terminals, interstates, cargo airports",
   "internet-exchange.json": "Internet exchanges", "protected-land.json": "Protected areas", "population.json": "Census population", "site-research.json": "Per-site research notes",
   "epa-superfund-docs.json": "EPA Superfund documents", "epa-echo.json": "EPA enforcement records", "acreage-flags.json": "Boundary checks"};
 
 function useBlock(u) {
-  return h("details.use", h("summary", h("b", u.label), h("span.muted", ` ${num(u.counts.fit)} fit · ${num(u.counts.open)} one fact short`)),
+  return h("details.use", h("summary", h("b", u.label), h("span.muted", ` ${num(u.counts.fit)} fit · ${num(u.counts.open)} need evidence`)),
     h("p", u.blurb, " ", h("a", {href: findHash({use: u.key})}, "See the list")),
     h("h4", "Must have"),
     h("table", h("tbody", u.gates.map(g => h("tr", h("td", g.label, " ", tag(g.kind)), h("td", g.note || "", " ", g.source ? ext(g.source.url, g.source.title) : null))))),
@@ -48,29 +49,29 @@ export async function render(root, route, ctx) {
     h("p", "A site is a point and, where the source gives one, an area. Most brownfield grant properties are small lots in towns. Superfund sites and former defense sites can run to thousands of acres. Coal plants and closed industrial plants are included because their grid connections, rail spurs and water intakes are already built."),
 
     h("h2", "How a use is checked"),
-    h("p", "Each use has a short list of things it must have, such as enough land or a transmission line within reach. A site that fails one is ruled out, and the page says which. A site that passes all of them fits. A site where a required fact is not on record is listed apart as one fact short, with the fact named. Missing data never counts as a pass."),
+    h("p", "Each use has screening requirements, such as enough land or a grid connection within reach. The atlas lists a site that fails any requirement as ruled out. The ranked list contains sites that pass every requirement. When no requirement fails and evidence is missing, the atlas lists the missing facts separately."),
     h("p", "Sites that fit are then compared on two to five factors, such as distance to a substation. Each factor runs from 0 to 1 between a level that counts for nothing and a level that counts in full. Where a factor needs two things at once, the worse one sets its value."),
 
     h("h2", "How sites are ranked"),
     h("p", `There is no single right way to weigh land against power against rail, so the atlas does not pick one. It ranks the sites ${num(e.weightings)} times, each time with a different set of weights, and reports how often a site lands in the top ${e.main_n}. A site in the top ${e.main_n} under 95% of weightings is a strong candidate however you weigh the factors. One at 20% depends on a particular view of what matters.`),
     h("p", "When a site is missing a fact used in a factor, two shares are shown. The lower one assumes the missing fact is as bad as possible, the higher one that it is as good as possible. Sites are ordered by the lower share. Sites that tie on every measure share a rank. Inside a tie, sites further along in cleanup come first, then sites not already in use; neither changes a rank."),
-    h("p", "You can put one factor first. The weightings are then limited to those where that factor counts most. Choosing a state, only sites reported ready, or only sites reported not in use ranks that subset alone. A site with no report either way is left out of both. The cut-off then becomes the top 5% of its candidates, never fewer than 10 or more than 50."),
+    h("p", "You can put one factor first. The weightings are then limited to those where that factor counts most. Choosing a state, reported readiness or reported non-reuse and non-federal status ranks that subset alone. The non-reuse filter requires both statuses on record. The cut-off is the top 5% of the subset, with a floor of 10 and a ceiling of 50."),
     h("p", "Cleanup status and tax incentives are shown on every site but are not part of any ranking. A site's physical fit should not move because a program changed."),
 
     h("h2", "Cleanup status"),
     h("table", h("tbody",
       [[6, "The agency reports the site ready for its expected use and records no limits on that use."],
-        [5, "Ready for use, with recorded limits such as a ban on wells or on housing."],
-        [4, "Ready for use. Whether limits apply is not reported."],
+        [5, "Ready for the anticipated use, with use or engineering controls on record."],
+        [4, "Ready for the anticipated use. Controls remain unconfirmed."],
         [3, "The Army Corps found no cleanup project to carry out at a former defense site."],
-        [2, "The remedy is built. The agency has not yet reported the site ready for reuse."],
+        [2, "EPA ACRES records physical cleanup completion, the Army Corps closed all cleanup projects, or EPA removed the site from the National Priorities List."],
         [1, "Cleanup is still under way or has not started."],
         [0, "The agency does not report a status. This is most brownfield grant properties."]].map(([b, t]) => h("tr", h("td", h("b", m.bands[b])), h("td", t))))),
     h("p", "“Not reported ready” is not the same as “not ready”. EPA's brownfield records mark a site ready only when a grantee files that update, and many never do."),
 
     h("h2", "What it cannot tell you"),
     h("ul",
-      h("li", "Whether the grid has spare capacity. Distance to a line is measured; room on the line is not published anywhere."),
+      h("li", "Whether the grid has spare capacity or an interconnection can be reused. The atlas marks substation proxies and mapped line distances separately."),
       h("li", "Who owns the land or whether it is for sale, outside eleven states with public parcel records."),
       h("li", "How much of a large site is usable. Where land cover data exists the atlas leaves out water and wetland. It also leaves out built-up ground when roofs cover 5% or more of the site. Below that, pavement counts as land, because a cleared lot is still paved. Former defense sites are the exception: they passed to other owners decades ago, and pavement there is usually a road or a runway in use."),
       h("li", "What contamination remains, what cleanup would cost, or who is liable."),

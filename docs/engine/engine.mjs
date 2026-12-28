@@ -20,7 +20,7 @@
 //
 // The same file runs in node (build, command line, tests) and in the browser.
 
-export const VERSION = "engine-3";
+export const VERSION = "engine-4";
 export const WEIGHTINGS = 1000;
 export const TOP_N = [25, 50, 100];
 export const MAIN_N = 50;
@@ -123,6 +123,13 @@ export function factorOf(site, f) {
   }
   return {id: f.id, label: f.label, lo, hi, known: known === parts.length, parts, limiting,
     missing: parts.filter(p => p.u === null).map(p => p.label)};
+}
+
+export function missingRequirements(site, use) {
+  return use.gates.filter(g => {
+    const result = g.test(site);
+    return result !== true && result !== false;
+  }).map(g => g.missing || g.label);
 }
 
 export function evaluate(site, use) {
