@@ -93,6 +93,12 @@ The site was rebuilt in December 2026. The plan and its status are in `planning/
 ## 3. Next (this quarter)
 
 - Routine source access: Navy BRAC PMO pages (bracpmo.navy.mil) and media.defense.gov PDFs return 403 to WebFetch and curl, but bracpmo pages open in the in-app browser pane (verified 2026-11-22; PDFs still download-only). Give the routine a sanctioned PDF-text path (e.g. pypdf in the venv) so Navy RAB slides and fact sheets can be read for BRAC sites. Priority: medium.
+0. **[med]** Store gated distances to 0.01 mile. The joins (`build/join.mjs` `round1`, `connectors/infra_proximity.py`) round to 0.1 mile before a limit tests the value, so a site 1.04 miles from a highway passes "within 1 mile". Rerun the joins at 0.01 mile and give those columns `d100` in `kindOf()`. Changing the column type alone does nothing: the shipped JSON is already rounded.
+
+0. **[low]** Find why `eia-retired-plants.json` has no row for Harbor Beach (EIA-1731, 121 MW, retired 2013), which `coal-plants.json` lists. ACRES-241760 is 0.75 mi away and reads "none within 3 mi". Either fix the connector or run the `nearCoal()` fill on program sites too, without setting `_late`.
+
+0. **[low]** A boundary set aside for its homes drops every other size on record. 43 of the 112 such sites have an EPA figure under half the boundary (Washington County Landfill: 1,632 acres set aside, 35 acres from EPA, a 44-acre parcel). A fallback is safe only where the EPA and parcel figures agree within a factor of two; some EPA figures are district-sized.
+
 0. **[med]** `routine_ctl.resolve_merge_conflict` replay cannot delete items: when the branch removes a wrong development from a dossier and main edits a different site, the `site_research.merge()` union restores it (PR #44 review 2026-10-28). Needs an explicit removal path.
 
 1. **[med]** Research routine phase 2: dossiers for curated entities (coal plants, DOE parcels, civilian nuclear sites, microreactor commitments), not only corpus sites, so a tab row can show its latest cited developments. Today those rows are corrected by hand through their builder scripts (the 2026-09-25 fact-check changed eight of them).
