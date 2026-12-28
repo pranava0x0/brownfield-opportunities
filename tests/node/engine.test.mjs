@@ -270,3 +270,18 @@ test("a subset keeps a site only on a report: no report is not available, and no
   assert.equal(ready.keep({band: 4}), true);
   for (const s of [{band: 3}, {band: null}, {}]) assert.equal(ready.keep(s), false, JSON.stringify(s));
 });
+
+test("the grid text names what was measured: a line, a substation standing in, or nothing in range", () => {
+  const solar = USE_BY_KEY.solar, gate = solar.gates.find(g => g.id === "line");
+  const part = USES.flatMap(u => u.factors).flatMap(f => f.parts || []).find(p => p.id === "line" && /^69 kV/.test(p.label));
+  const line = {line69_mi: 1.2, sub_mi: 0.9, sub_kv: 138};                     // the substation is nearer, by under 2 miles
+  assert.equal(gate.show(line), "1.2 mi to a 69 kV or higher line");
+  assert.equal(part.show(line), "1.2 mi");
+  const standIn = {line69_mi: 6, sub_mi: 0.4, sub_kv: 138};                    // a gap in the line layer
+  assert.match(gate.show(standIn), /^0\.4 mi to a 138 kV substation; no line of 69 kV or more is mapped nearer$/);
+  assert.match(part.show(standIn), /substation/);
+  assert.equal(gate.test(standIn), true, "the stand-in still counts; only the wording changes");
+  assert.equal(gate.show({line69_mi: FAR}), "no 69 kV or higher line in range");
+  assert.equal(part.show({line69_mi: FAR}), "no 69 kV or higher line in range");
+  assert.equal(gate.show({}), "no line distance on record");
+});

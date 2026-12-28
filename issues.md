@@ -7,6 +7,7 @@ behaving wrong" → here. If it's "we don't have X yet" → backlog.
 
 | Date | Area | Description | Root cause | Status |
 |------|------|-------------|------------|--------|
+| 2026-12-28 | site text | The grid line read "0.4 mi to a 69 kV or higher line" when the distance was to a substation standing in for a missing line, and "none in range to a ... line" when nothing was found. 45 listed sites. | Code bug: the text printed the distance without its basis. | Fixed: the text names the substation and its voltage, with a test. |
 | 2026-12-28 | privacy | Owner names from county tax rolls and Army Corps records named private individuals: 1,681 parcel owners and personal details in 1,564 defense-site labels. | Design: the connectors published every owner string. | Fixed: a name ships only for an organization or a government (`connectors/owner_privacy.py`); others read "Private owner (name withheld)". The validator fails on a regression. Earlier commits still hold the old files. |
 | 2026-12-28 | ranking | Crackerneck (Savannah River) ranked 17th for a small reactor while its dossier marks reactor use precluded. | Code bug: no use read the dossier's land-use reading. | Fixed: every use asks the plan first. 12 closed units are out for all uses and one more for a reactor. |
 | 2026-12-28 | finder | "Not in use, not a federal facility" kept sites with no report either way: 1,338 of 1,463 data center fits. | Code bug: the filter dropped known cases and kept unknowns. | Fixed: the subset needs a report, and the label says "Reported not in use". |

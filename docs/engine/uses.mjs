@@ -24,10 +24,19 @@ const tri = v => v === true ? true : v === false ? false : null;
 // The nearest line that meets a voltage, not the voltage of the nearest line.
 // Where a substation of that voltage is more than 2 miles closer than any
 // mapped line, the line layer has a gap there and the substation stands in.
-function lineAt(s, kv) {
-  let d = isNum(s[`line${kv}_mi`]) ? s[`line${kv}_mi`] : (isNum(s.line_kv) && s.line_kv >= kv && isNum(s.line_mi) ? s.line_mi : null);
-  if (isNum(s.sub_mi) && isNum(s.sub_kv) && s.sub_kv >= kv && (d === null || d - s.sub_mi > 2)) d = s.sub_mi;
-  return d;
+function lineBasis(s, kv) {
+  const d = isNum(s[`line${kv}_mi`]) ? s[`line${kv}_mi`] : (isNum(s.line_kv) && s.line_kv >= kv && isNum(s.line_mi) ? s.line_mi : null);
+  if (isNum(s.sub_mi) && isNum(s.sub_kv) && s.sub_kv >= kv && (d === null || d - s.sub_mi > 2)) return {d: s.sub_mi, sub: true};
+  return {d, sub: false};
+}
+const lineAt = (s, kv) => lineBasis(s, kv).d;
+// The text names what was measured: a line, or the substation standing in for one.
+function lineText(s, kv, short) {
+  const {d, sub} = lineBasis(s, kv);
+  if (!isNum(d)) return short ? "not on record" : "no line distance on record";
+  if (d >= FAR) return `no ${kv} kV or higher line in range`;
+  if (sub) return `${fmt.mi(d)} to a ${fmt.kv(s.sub_kv)} substation; no line of ${kv} kV or more is mapped nearer`;
+  return short ? fmt.mi(d) : `${fmt.mi(d)} to a ${kv} kV or higher line`;
 }
 function lineTest(s, kv, mi) {
   const d = lineAt(s, kv);
@@ -35,7 +44,7 @@ function lineTest(s, kv, mi) {
   if (isNum(s.line_unk_mi) && s.line_unk_mi <= mi) return null;      // a line of unreported voltage is inside the radius
   return isNum(d) ? false : (isNum(s.line_mi) && s.line_mi > mi ? false : null);
 }
-const lineShow = (s, kv) => { const d = lineAt(s, kv); return isNum(d) ? `${fmt.mi(d)} to a ${kv} kV or higher line` : "no line distance on record"; };
+const lineShow = (s, kv) => lineText(s, kv, false);
 
 const waterShow = (s, k) => { const d = s[k + "_mi"];
   if (!isNum(d)) return "not on record"; if (d >= FAR) return "none within 50 mi";
@@ -77,7 +86,7 @@ const P = {
   near: (id, fact, label, zero, full, src, extra = {}) => ({id, label, zero, full, scale: "log", kind: "ours", source: src,
     value: s => s[fact], show: s => fmt.mi(s[fact]), ...extra}),
   line: (kv, zero, full, src, extra = {}) => ({id: "line", label: `${kv} kV or higher line`, zero, full, scale: "log", kind: "ours", source: src,
-    value: s => lineAt(s, kv), show: s => fmt.mi(lineAt(s, kv)), ...extra}),
+    value: s => lineAt(s, kv), show: s => lineText(s, kv, true), ...extra}),
   sub: (zero, full, src, extra = {}) => ({id: "sub", label: "Substation", zero, full, scale: "log", kind: "ours", source: src,
     value: s => s.sub_mi, show: s => isNum(s.sub_mi) && s.sub_mi < FAR && isNum(s.sub_kv) ? `${fmt.mi(s.sub_mi)} (${fmt.kv(s.sub_kv)})` : fmt.mi(s.sub_mi), ...extra}),
 };
