@@ -24,7 +24,7 @@ export const FACT_GROUPS = [
         ? `${fmt.ac(s.land)} (${Math.round(s.open_share * 100)}% is not built on, water or wetland)`
         : isNum(s.land) && s.land_basis === "paved"
         ? `${fmt.ac(s.land)} (few buildings stand here, so pavement counts as land; only water and wetland are left out)` : null},
-    {label: "Buildings inside the boundary", source: SRC.structures,
+    {label: "Buildings on the measured footprint", source: SRC.structures,
       value: s => isNum(s.structures) ? `${n0(s.structures)}${isNum(s.homes) && s.homes > 0 ? `, ${n0(s.homes)} of them homes` : ""}` : null},
     {label: "Owner on record", value: s => s.owner ? `${s.owner}${s.owner_src ? ` (${s.owner_src})` : ""}` : null},
     {label: "Conservation land", source: SRC.padus,
