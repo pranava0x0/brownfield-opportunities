@@ -32,7 +32,8 @@ export const isWebUrl = url => typeof url === "string" && /^https?:\/\//i.test(u
 export const num = v => Math.round(v).toLocaleString("en-US");
 export const pct = v => `${Math.round(v * 100)}%`;
 export const ordinal = n => { const t = n % 100, u = n % 10; return n + (t >= 11 && t <= 13 ? "th" : u === 1 ? "st" : u === 2 ? "nd" : u === 3 ? "rd" : "th"); };
-export const lower = s => s ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+// An acronym keeps its capitals: "NRC licensing", not "nRC licensing".
+export const lower = s => s && /^[A-Z][^A-Z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
 
 // Line icons, 16 px, drawn with the text colour.
 const PATHS = {

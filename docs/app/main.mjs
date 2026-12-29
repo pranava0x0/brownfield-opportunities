@@ -62,7 +62,7 @@ matchMedia("(min-width: 1001px)").addEventListener("change", e => { if (e.matche
 
 // ---- views ---------------------------------------------------------------------------
 const views = {find: () => import("./find.mjs"), site: () => import("./site.mjs"), method: () => import("./method.mjs"), topic: () => import("./topic.mjs")};
-let current = 0, scrollMemo = new Map();
+let current = 0, moved = false, scrollMemo = new Map();
 
 async function route() {
   const r = parseRoute();
@@ -85,6 +85,9 @@ async function route() {
   if (turn !== current) return;
   const y = scrollMemo.get(key);
   (wide() ? main : document.scrollingElement).scrollTop = y || 0;
+  // A link that opened this view is gone with the old one. Keyboard focus would restart at the top of the page.
+  if (document.activeElement === document.body && moved) main.focus({preventScroll: true});
+  moved = true;
   document.title = (main.querySelector("h1")?.textContent || "Brownfield Opportunities") + (r.view === "find" ? "" : " · Brownfield Opportunities");
 }
 function saveScroll() { scrollMemo.set(location.hash, (wide() ? main : document.scrollingElement).scrollTop); }
