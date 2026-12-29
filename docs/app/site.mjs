@@ -4,6 +4,7 @@ import * as data from "./data.mjs";
 import {h, mount, icon, num, shareText, ordinal, lower, isWebUrl} from "./ui.mjs";
 import {findHash, siteHash} from "./main.mjs";
 import {factorBar, STATES} from "./find.mjs";
+import {locator} from "./usmap.mjs";
 import {usesForSite} from "../engine/engine.mjs";
 import {activeUses} from "../engine/uses.mjs";
 import {FACT_GROUPS, MONEY} from "../engine/facts.mjs";
@@ -16,28 +17,35 @@ const ext = (url, text) => isWebUrl(url) ? h("a", {href: url, target: "_blank", 
 const VERDICT = {fit: ["check", "fit", "Fits"], open: ["question", "open", "Needs evidence"], out: ["x", "out", "Ruled out"]};
 const mark = v => h("span.v", {class: VERDICT[v][1], title: VERDICT[v][2]}, icon(VERDICT[v][0], 14));
 
-function hero(s, chip) {
-  const fig = h("figure.hero");
-  const cap = h("figcaption");
-  const img = h("img", {alt: `Aerial photograph of ${s.name}`, width: 560, height: 350, decoding: "async"});
-  const none = text => { img.remove(); cap.remove(); fig.querySelector(".years")?.remove(); fig.classList.add("empty"); fig.append(h("p.nophoto", text)); };
-  img.addEventListener("error", () => none("No aerial photograph could be loaded for this location."));
-  if (chip && !chip.none) {
+const WIDER = 4;
+const across = metres => { const mi = metres / 1609.34; return `${mi < 10 ? mi.toFixed(1) : Math.round(mi)} mi across`; };
+/** The photographs a site page can show, closest first: {key, button, caption, src}. */
+export function frames(s, chip) {
+  const place = {lat: s.lat, lon: s.lon, state: s.state, acres: s.land ?? s.acres}, from = data.aerialSource(s.state), out = [];
+  const stored = chip && !chip.none, metres = stored ? chip.m : data.frameMetres(place.acres);
+  const live = {naip: "USDA aerial, most recent", usgs: "USGS imagery, date varies"}[from];
+  if (stored) {
     const file = data.chipPath(s.id);
-    const show = early => { img.src = `${file}${early ? ".0" : ""}.avif`; cap.textContent = `USDA aerial, ${year(early ? chip.d0 : chip.d)}`; };
-    show(false);
-    fig.append(img, cap);
-    if (chip.d0 && year(chip.d0) !== year(chip.d)) {
-      const btn = early => h("button", {type: "button", "aria-pressed": String(!early), onclick: e => {
-        show(early); e.currentTarget.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget)));
-      }}, year(early ? chip.d0 : chip.d));
-      fig.append(h(".years", {role: "group", "aria-label": "Year of photograph"}, btn(true), btn(false)));
-    }
-  } else if (data.naipCovers(s.state)) {
-    img.src = data.naipUrl(s.lat, s.lon, s.land ?? s.acres, 560, 350);
-    cap.textContent = "USDA aerial, most recent";
-    fig.append(img, cap);
-  } else none("The USDA aerial survey does not cover this location.");
+    if (chip.d0 && year(chip.d0) !== year(chip.d)) out.push({key: "early", button: year(chip.d0), caption: `USDA aerial, ${year(chip.d0)}, ${across(metres)}`, src: `${file}.0.avif`});
+    out.push({key: "close", button: out.length ? year(chip.d) : "Close", caption: `USDA aerial, ${year(chip.d)}, ${across(metres)}`, src: `${file}.avif`});
+  } else if (from) out.push({key: "close", button: "Close", caption: `${live}, ${across(metres)}`, src: data.aerialUrl(place)});
+  if (from) out.push({key: "wide", button: "Wide", caption: `${live}, ${across(data.frameMetres(place.acres) * WIDER)}`, src: data.aerialUrl(place, {wider: WIDER})});
+  return out;
+}
+function hero(s, chip) {
+  const fig = h("figure.hero"), cap = h("figcaption"), all = frames(s, chip);
+  if (!all.length) { fig.classList.add("empty"); fig.append(h("p.nophoto", "No public aerial survey covers this location.")); return fig; }
+  const img = h("img", {alt: `Aerial photograph of ${s.name}`, width: 560, height: 350, decoding: "async"});
+  const none = h("p.nophoto", {hidden: true}, "This photograph could not be loaded.");
+  const buttons = all.map(f => h("button", {type: "button", "data-frame": f.key, onclick: () => show(f)}, f.button));
+  const show = f => {
+    none.hidden = true; img.hidden = false;
+    img.src = f.src; cap.textContent = f.caption;
+    buttons.forEach((b, k) => b.setAttribute("aria-pressed", String(all[k] === f)));
+  };
+  img.addEventListener("error", () => { img.hidden = true; none.hidden = false; });
+  show(all.find(f => f.key === "close"));
+  fig.append(img, none, cap, h(".years", {role: "group", "aria-label": "Choose a photograph"}, buttons));
   return fig;
 }
 
@@ -135,10 +143,13 @@ export async function render(root, route, ctx) {
         e.formal_actions_5yr ? `${e.formal_actions_5yr} formal actions` : null, e.penalties_5yr_usd ? `$${num(e.penalties_5yr_usd)} in penalties` : null].filter(Boolean).join(" · "))) : null,
   ].filter(Boolean);
 
+  const spot = await locator(STATES[s.state], s.lon, s.lat).catch(err => { console.error(err); return null; });   // the page stands without it
+  if (ctx.stale()) return;
+
   mount(root,
     h("a.back", {href: backUse ? findHash({use: backUse}) : "#/"}, icon("back"), backUse ? metaOf[backUse].label : "All sites"),
-    h("h1", s.name),
-    h("p.where", [[s.city, s.county && s.county !== s.city ? `${s.county} County` : null, STATES[s.state] || s.state].filter(Boolean).join(", "), program?.label].filter(Boolean).join(" · ")),
+    h("header.sitetop", h("div", h("h1", s.name),
+    h("p.where", [[s.city, s.county && s.county !== s.city ? `${s.county} County` : null, STATES[s.state] || s.state].filter(Boolean).join(", "), program?.label].filter(Boolean).join(" · "))), spot),
     hero(s, chips.sites?.[s.id]),
     h(".status",
       // Band 0 is "not reported"; where the record still says something, that leads.
@@ -179,5 +190,5 @@ export async function render(root, route, ctx) {
 
     h("section", h("h2", "Nearby sites"), h(".near", near(s).length ? near(s) : h("p.small.muted", "No other site within 30 miles."))));
 
-  ctx.map.show({kind: "site", id: s.id, lat: s.lat, lon: s.lon, acres: s.land ?? s.acres, state: s.state, use: backUse});
+  ctx.map.show({kind: "site", id: s.id, lat: s.lat, lon: s.lon, acres: s.land ?? s.acres, state: s.state, program: s.program, use: backUse});
 }

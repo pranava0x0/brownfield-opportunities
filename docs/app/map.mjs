@@ -3,6 +3,7 @@
 import * as data from "./data.mjs";
 import {h, mount, num} from "./ui.mjs";
 import {siteHash} from "./main.mjs";
+import {createLayers} from "./layers.mjs";
 import {Map as GLMap, Popup, NavigationControl, AttributionControl, setWorkerUrl} from "../vendor/maplibre/maplibre-gl.mjs";
 
 const css = document.createElement("link");
@@ -12,6 +13,7 @@ setWorkerUrl(new URL("../vendor/maplibre/maplibre-gl-worker.mjs", import.meta.ur
 
 const US = [[-125, 24.2], [-66.5, 49.6]];
 const NAIP_TILES = "https://imagery.geoplatform.gov/iipp/rest/services/NAIP/NAIP_plus/ImageServer/exportImage?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=512,512&format=jpgpng&f=image";
+const USGS_TILES = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}";
 const tone = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const dark = () => document.documentElement.dataset.theme === "dark";
 
@@ -30,13 +32,15 @@ async function baseStyle() {
   }
 }
 
-let map = null, starting = null, geo = null, shown = null, base = "plain", popup = null, hoverId = null;
+let map = null, starting = null, geo = null, shown = null, base = "plain", popup = null, hoverId = null, layers = null;
 
 function addLayers() {
   const fit = tone("--fit"), open = tone("--open"), out = tone("--out"), ink = tone("--ink"), paper = tone("--paper");
   map.addSource("aerial", {type: "raster", tiles: [NAIP_TILES], tileSize: 512, minzoom: 10, maxzoom: 18,
     attribution: "Aerial: USDA NAIP"});
-  map.addLayer({id: "aerial", type: "raster", source: "aerial", minzoom: 10, layout: {visibility: base === "aerial" ? "visible" : "none"}});
+  map.addSource("aerial-usgs", {type: "raster", tiles: [USGS_TILES], tileSize: 256, minzoom: 8, maxzoom: 16, attribution: "Aerial: USGS"});
+  for (const id of ["aerial", "aerial-usgs"]) map.addLayer({id, type: "raster", source: id, minzoom: 10, layout: {visibility: "none"}});
+  paintAerial();
   map.addSource("sites", {type: "geojson", data: {type: "FeatureCollection", features: []}});
   const r = (a, b, c) => ["interpolate", ["linear"], ["zoom"], 3, a, 8, b, 14, c];
   const top = ["==", ["get", "t"], 1];
@@ -53,6 +57,7 @@ function addLayers() {
   map.addSource("focus", {type: "geojson", data: {type: "FeatureCollection", features: []}});
   map.addLayer({id: "focus-halo", type: "circle", source: "focus", paint: {"circle-radius": 15, "circle-color": "transparent", "circle-stroke-color": paper, "circle-stroke-width": 5}});
   map.addLayer({id: "focus", type: "circle", source: "focus", paint: {"circle-radius": 15, "circle-color": "transparent", "circle-stroke-color": ink, "circle-stroke-width": 2.5}});
+  layers.add();
 }
 
 async function start() {
@@ -63,10 +68,12 @@ async function start() {
     map.touchZoomRotate.disableRotation();
     map.addControl(new AttributionControl({compact: true}), "bottom-right");
     map.addControl(new NavigationControl({showCompass: false}), "bottom-right");
+    layers = createLayers({map, tone, host: document.querySelector(".mapwrap")});
     await new Promise(resolve => map.once("load", resolve));
     addLayers();
   } catch (err) {                                      // leave an empty box for another try
     map?.remove(); map = null;
+    document.querySelector(".mapwrap .layers")?.remove();
     document.getElementById("map").replaceChildren();
     throw err;
   }
@@ -77,6 +84,12 @@ async function start() {
     map.on("mouseenter", layer, () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", layer, () => { map.getCanvas().style.cursor = ""; });
   }
+  map.on("click", e => {                               // a site dot under the pointer wins over a layer
+    if (map.queryRenderedFeatures(e.point, {layers: ["fit", "open", "out", "plain"]}).length) return;
+    const hit = layers.at(e.point);
+    if (hit) showPopup(e.lngLat, h("div", hit.url ? h("a", {href: hit.url, target: "_blank", rel: "noopener"}, hit.title) : h("b", hit.title), hit.detail ? h("p", hit.detail) : null));
+  });
+  map.on("moveend", paintAerial);
   document.getElementById("mapctl").addEventListener("click", e => {
     const b = e.target.closest("button[data-base]");
     if (b) setBase(b.dataset.base);
@@ -85,9 +98,17 @@ async function start() {
   window.__map = map;
 }
 
-function setBase(next) {
+// NAIP has no Alaska, Guam or Northern Marianas; the USGS basemap does.
+function paintAerial(at) {
+  const {lat, lng} = at?.lat === undefined ? map.getCenter() : at, usgs = lat > 50.5 || lng > 100;
+  for (const [id, mine] of [["aerial", !usgs], ["aerial-usgs", usgs]]) {
+    const want = base === "aerial" && mine ? "visible" : "none";
+    if (map.getLayer(id) && map.getLayoutProperty(id, "visibility") !== want) map.setLayoutProperty(id, "visibility", want);
+  }
+}
+function setBase(next, at) {
   base = next;
-  map.setLayoutProperty("aerial", "visibility", base === "aerial" ? "visible" : "none");
+  paintAerial(at);
   document.querySelectorAll("#mapctl button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.base === base)));
   if (base === "aerial" && map.getZoom() < 10.5) map.easeTo({zoom: 11});
 }
@@ -96,8 +117,11 @@ async function openPopup(i) {
   const [idx, m] = await Promise.all([data.index(), data.manifest()]);
   const label = m.programs.find(p => p.key === geo.program[i])?.label || "";
   const node = h("div", h("a", {href: siteHash(idx.id[i], shown?.use)}, idx.n[i]), h("p", [idx.c[i], geo.state[i]].filter(Boolean).join(", ")), h("p", label));
+  showPopup([geo.lon[i], geo.lat[i]], node);
+}
+function showPopup(at, node) {
   popup?.remove();
-  popup = new Popup({closeButton: false, offset: 10, maxWidth: "280px"}).setLngLat([geo.lon[i], geo.lat[i]]).setDOMContent(node).addTo(map);
+  popup = new Popup({closeButton: false, offset: 10, maxWidth: "280px"}).setLngLat(at).setDOMContent(node).addTo(map);
 }
 
 function features(verdict) {                       // no verdicts: every site as a plain dot
@@ -127,6 +151,7 @@ async function showUse(want) {
   painted = want.verdict ? null : want.use;
   map.getSource("focus").setData({type: "FeatureCollection", features: []});
   legend(want);
+  layers.outline(null);
   popup?.remove();
   if (want.state) {
     let b = [180, 90, -180, -90], any = false;
@@ -161,7 +186,8 @@ function showSite(want) {
   popup?.remove();
   const metres = data.frameMetres(want.acres);
   const zoom = Math.max(10.5, Math.min(16.5, Math.log2(40075016 * Math.cos(want.lat * Math.PI / 180) / (metres * 2.2)) - 1));
-  if (data.naipCovers(want.state)) setBase("aerial");
+  layers.outline(want.id, want.program);
+  if (data.aerialSource(want.state)) setBase("aerial", {lat: want.lat, lng: want.lon});
   map.flyTo({center: [want.lon, want.lat], zoom, duration: 900, essential: false});
 }
 
