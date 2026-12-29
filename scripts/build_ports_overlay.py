@@ -76,7 +76,7 @@ VERIFIED_AT = "2026-08-27"
 # Every NTAD PRINCIPAL_PORT name ends with its 2-letter state/territory code
 # ("Galveston, TX", "Honolulu, O'ahu, HI") — confirmed against all 108 kept
 # rows on 2026-08-28. Used only to remap AK/HI/PR/VI ports into the map's
-# cartographic insets (see applyInsetRemap() in app.js) — those markers use
+# cartographic insets (the old map moved Alaska and Hawaii into insets) — those markers use
 # raw coordinates otherwise and are unreachable outside the lower-48
 # US_BOUNDS (Codex review, this PR).
 _STATE_SUFFIX_RE = re.compile(r",\s*([A-Z]{2})$")

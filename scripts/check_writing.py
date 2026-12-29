@@ -57,7 +57,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # --------------------------------------------------------------------------
 COPY_GLOBS = (
     "docs/index.html",
-    "docs/app.js",
+    "docs/app/*.mjs",
+    "docs/engine/*.mjs",
+    "build/topics.mjs",
     "docs/llms.txt",
     "README.md",
     "docs/data/*e2e.json",
@@ -317,7 +319,7 @@ def scan_file(path: Path, rules: list[Rule]) -> Iterator[Hit]:
     text = path.read_text(encoding="utf-8")
     if path.suffix == ".html":
         yield from scan_text(rel, prose_lines_html(text), rules)
-    elif path.suffix == ".js":
+    elif path.suffix in (".js", ".mjs"):
         yield from scan_text(rel, prose_lines_js(text), rules)
     elif path.suffix == ".json":
         yield from scan_text(rel, prose_lines_json(text), rules)

@@ -24,14 +24,20 @@ A row ships only if a second model read it. Plants are mapped at their town's 20
 
 ## Robotics
 
-Robot and physical-AI assembly plants are light-industrial buildings near engineers and suppliers. No agency threshold exists; ours come from built plants.
+Assembly of robots, drones and automated equipment: lighter loads and a smaller lot than process industry.
 
-**Checks**
+**Requirements**
 
-- Land ≥20 acres (`acreage ≥ 20`, ours). Built robot plants run 70,000 to 800,000 sq ft of floor; 20 acres fits the middle of that range with parking and yard.
-- Primary road within 5 mi (`highway_mi ≤ 5`, ours).
-- Outside flood zone (`in_sfha = false`, agency).
-- Robot or AI-hardware plant within 100 mi (`mfg_robotics_mi ≤ 100`, ours). Distance to a Census place point for the nearest operating, building or announced plant of this kind: a proxy for suppliers and trained workers nearby. Plant points are good to a few miles.
+- At least 20 acres (ours). The smallest recent plant of this kind in our catalog of announced projects.
+- 115 kV or higher line within 5 mi (ours). Process loads of tens of megawatts are served at transmission voltage.
+
+**Ranked factors**
+
+- Land: counts for nothing at 20 and in full at 80.
+- Grid connection.
+- Rail line: counts for nothing at 5 and in full at 0.25.
+- Machinery and electronics workers.
+- Nearest plant of the same kind: counts for nothing at 150 and in full at 25. Announced and operating plants in our catalog. A plant nearby means suppliers and trained people.
 
 **What built plants show** (quotes as copied by the researcher; rows marked accepted_model_only were not matched on the page by code)
 
@@ -67,14 +73,20 @@ Robot and physical-AI assembly plants are light-industrial buildings near engine
 
 ## Gas turbines
 
-Turbine casings and rotors leave by rail, heavy-haul trailer or barge, and the plants that make them are large campuses. Test-stand gas supply is not assessed.
+Turbines, generators and their large castings. Needs heavy rail or water access for finished units.
 
-**Checks**
+**Requirements**
 
-- Land ≥50 acres (`acreage ≥ 50`, ours). Caterpillar's Lafayette engine campus is 1.6 million sq ft, about 37 acres of floor.
-- Rail within 1 mi (`rail_mi ≤ 1`, ours).
-- Line ≥115 kV within 5 mi (`transmission_115kv_mi ≤ 5`, ours).
-- Outside flood zone (`in_sfha = false`, agency).
+- At least 50 acres (ours). The smallest recent plant of this kind in our catalog of announced projects.
+- 115 kV or higher line within 5 mi (ours). Process loads of tens of megawatts are served at transmission voltage.
+
+**Ranked factors**
+
+- Land: counts for nothing at 50 and in full at 200.
+- Grid connection.
+- Rail line: counts for nothing at 5 and in full at 0.25.
+- Machinery workers.
+- Nearest plant of the same kind: counts for nothing at 150 and in full at 25. Announced and operating plants in our catalog. A plant nearby means suppliers and trained people.
 
 **What built plants show** (quotes as copied by the researcher; rows marked accepted_model_only were not matched on the page by code)
 
@@ -105,14 +117,20 @@ Turbine casings and rotors leave by rail, heavy-haul trailer or barge, and the p
 
 ## Transformers
 
-Large power transformers weigh hundreds of tons and leave by rail; extra-high-voltage plants test units at up to 765 kV, so a 230 kV or higher line nearby is our proxy for test power.
+Power transformers and switchgear, in short supply nationwide. Heavy units leave by rail.
 
-**Checks**
+**Requirements**
 
-- Land ≥40 acres (`acreage ≥ 40`, ours). Eaton's Jonesville transformer plant reuses an 861,000 sq ft building (about 20 acres of floor).
-- Rail within 1 mi (`rail_mi ≤ 1`, ours).
-- Line ≥230 kV within 5 mi (`transmission_230kv_mi ≤ 5`, ours).
-- Outside flood zone (`in_sfha = false`, agency).
+- At least 40 acres (ours). The smallest recent plant of this kind in our catalog of announced projects.
+- 115 kV or higher line within 5 mi (ours). Process loads of tens of megawatts are served at transmission voltage.
+
+**Ranked factors**
+
+- Land: counts for nothing at 40 and in full at 160.
+- Grid connection.
+- Rail line: counts for nothing at 5 and in full at 0.25.
+- Electrical equipment workers.
+- Nearest plant of the same kind: counts for nothing at 150 and in full at 25. Announced and operating plants in our catalog. A plant nearby means suppliers and trained people.
 
 **What built plants show** (quotes as copied by the researcher; rows marked accepted_model_only were not matched on the page by code)
 
@@ -158,15 +176,21 @@ Large power transformers weigh hundreds of tons and leave by rail; extra-high-vo
 
 ## Critical minerals
 
-Refining and separation plants need land for process and tailings areas, high power, process water, and rail for reagents and product.
+Refining, separation and battery-material plants. Process water, rail for bulk feed and reagents, and transmission power.
 
-**Checks**
+**Requirements**
 
-- Land ≥100 acres (`acreage ≥ 100`, ours). Albemarle's Kings Mountain lithium site is 1,200 acres; a magnet plant (e-VAC Sumter) took 85.
-- Rail within 1 mi (`rail_mi ≤ 1`, ours).
-- Line ≥115 kV within 5 mi (`transmission_115kv_mi ≤ 5`, ours).
-- Gaged river ≥100 cfs within 10 mi (`water_100cfs_gage_mi ≤ 10`, ours). Distance to a USGS gage on a river of that size, not a water right. No qualifying gage nearby is unknown, never a fail.
-- Outside flood zone (`in_sfha = false`, agency).
+- At least 100 acres (ours).
+- Outside the mapped flood zone (agency rule). FEMA's Special Flood Hazard Area is the 1-in-100-year floodplain. Building there needs elevation or flood-proofing and flood insurance.
+- 115 kV or higher line within 5 mi (ours).
+
+**Ranked factors**
+
+- Process water.
+- Rail line: counts for nothing at 5 and in full at 0.25.
+- Grid connection.
+- Land: counts for nothing at 100 and in full at 400.
+- Nearest minerals plant: counts for nothing at 150 and in full at 25.
 
 **What built plants show** (quotes as copied by the researcher; rows marked accepted_model_only were not matched on the page by code)
 

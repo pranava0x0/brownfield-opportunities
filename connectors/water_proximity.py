@@ -51,7 +51,7 @@ log = logging.getLogger("connector.water_proximity")
 # Catalog search radius only. Euclidean proximity never establishes that a
 # gage and site share a basin, intake, or available water supply.
 MAX_DISTANCE_MI = 50.0
-# Flow the nickel screen requires (docs/screens.js). The nearest gage is often
+# Flow the water factors require (docs/engine/uses.mjs). The nearest gage is often
 # a creek; the screen needs the nearest gage that meets the threshold.
 FLOW_THRESHOLD_CFS = 100.0
 UNSUPPORTED_REGIONS = frozenset({"VI", "GU", "MP", "AS", "FM", "PW", "MH"})

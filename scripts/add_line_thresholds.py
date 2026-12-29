@@ -8,7 +8,7 @@ measured from the site's assessed coordinates against the cached HIFLD
 transmission index. It calls the connector's own line_threshold_fields(), so a
 later full refresh produces the same values.
 
-  python3 scripts/add_line_thresholds.py     # then: python3 scripts/build_infra_core.py
+  python3 scripts/add_line_thresholds.py     # then: node build/atlas.mjs
 """
 from __future__ import annotations
 

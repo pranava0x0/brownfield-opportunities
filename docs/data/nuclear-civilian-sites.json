@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-18",
+  "generated_at": "2026-12-27",
   "sources": [
     "INL/MIS-24-80216 Rev 0 (Aug 2024): Opportunities for AP1000 Deployment at Existing and Planned Nuclear Sites \u2014 docs/data/references/INL-AP1000-Opportunities-Sort128167.pdf",
     "Idaho Advanced Nuclear Strategic Framework (Sep 2025) \u2014 docs/data/references/Idaho-Advanced-Nuclear-Strategic-Framework.pdf",
@@ -7,7 +7,8 @@
     "Utility 2025 Integrated Resource Plans and press releases",
     "Jul-2026 status refresh: V.C. Summer FID timeline (SC Daily Gazette 2026-07-07), Palisades/Crane restart milestones, TVA Clinch River CP recommendation (ANS Jun 2026), Duke Belews Creek ESP (Federal Register 2026-02-11)",
     "Sep-2026 status refresh: Palisades fuel-loading incident (The National, 2026-09-21), Crane final EA/FONSI (Federal Register, 2026-09-22), Clinch River mandatory hearing held (NRC PMNS 20260617), Belews Creek mandatory hearing held (NRC, 2026-09-17), Project Matador TensorWave lease + construction update (Fermi America IR, 2026-08-10), Kewaunee NOI clarified as new-build not restart (EnergySolutions, 2026-01-15)",
-    "Oct-2026 refresh: Kemmerer construction permit (World Nuclear News, 2026-03-05), Clinch River construction permit (World Nuclear News, 2026-09-30); population-center distances from Census Vintage 2024 place estimates"
+    "Oct-2026 refresh: Kemmerer construction permit (World Nuclear News, 2026-03-05), Clinch River construction permit (World Nuclear News, 2026-09-30); population-center distances from Census Vintage 2024 place estimates",
+    "Dec-2026 correction: coordinates of Arkansas Nuclear One, Dresden, Shearon Harris, North Anna, V.C. Summer and LaSalle set to their HIFLD Power Plants in the US positions (read 2026-12-27)"
   ],
   "sites": [
     {
@@ -225,8 +226,8 @@
       "state": "SC",
       "county": "Fairfield",
       "city": "Jenkinsville",
-      "lat": 34.3997,
-      "lon": -81.3224,
+      "lat": 34.2983,
+      "lon": -81.3153,
       "status": "partial_construction",
       "inl_category": "dark_green",
       "reactor_type": "AP1000",
@@ -243,7 +244,7 @@
       "notes": "Fastest AP1000 deployment path given prior licensing and ~40% construction. COL issued then terminated. Brookfield MOU Dec 2025 ($2.7B); The Nuclear Company joined the JV May 2026. Milestones: DOE loan application by end-2026, operator selection by Feb 2027, FID disclosed by 2028-03-31 (SC Daily Gazette, Jul 2026).",
       "nrc_url": "https://www.nrc.gov/reactors/new-reactors/large-lwr/col/summer.html",
       "reference_url": "https://www.world-nuclear-news.org/articles/brookfield-and-the-nuclear-company-target-vcsummer",
-      "pop_center_mi": 28.7,
+      "pop_center_mi": 21.8,
       "pop_center_name": "Lexington town, SC",
       "pop_center_pop": 25354
     },
@@ -377,8 +378,8 @@
       "state": "NC",
       "county": "Wake",
       "city": "New Hill",
-      "lat": 35.6311,
-      "lon": -79.0994,
+      "lat": 35.6334,
+      "lon": -78.9556,
       "status": "col_suspended",
       "inl_category": "light_green",
       "reactor_type": "AP1000",
@@ -391,9 +392,9 @@
       "water_source": "Harris Lake",
       "notes": "Existing PWR operating. Two-unit AP1000 COL application suspended. Duke's 2025 plan includes this site for potential large LWR. COL revision needed.",
       "nrc_url": "https://www.nrc.gov/reactors/new-reactors/large-lwr/col/harris.html",
-      "pop_center_mi": 10.4,
-      "pop_center_name": "Sanford city, NC",
-      "pop_center_pop": 32971
+      "pop_center_mi": 6.6,
+      "pop_center_name": "Holly Springs town, NC",
+      "pop_center_pop": 48674
     },
     {
       "id": "south-texas-tx",
@@ -425,8 +426,8 @@
       "state": "VA",
       "county": "Louisa",
       "city": "Mineral",
-      "lat": 37.953,
-      "lon": -77.7895,
+      "lat": 38.06,
+      "lon": -77.7897,
       "status": "col_issued",
       "inl_category": "light_green",
       "reactor_type": "AP1000 (original COL: ESBWR)",
@@ -439,7 +440,7 @@
       "water_source": "Lake Anna",
       "notes": "Two existing PWRs operating. Single-unit ESBWR COL issued. Dominion exploring advanced nuclear (Amazon SMR partnership 2024). AP1000 change feasible.",
       "nrc_url": "https://www.nrc.gov/reactors/new-reactors/large-lwr/col/north-anna.html",
-      "pop_center_mi": 29.0,
+      "pop_center_mi": 23.3,
       "pop_center_name": "Fredericksburg city, VA",
       "pop_center_pop": 29992
     },
@@ -1083,8 +1084,8 @@
       "state": "AR",
       "county": "Pope",
       "city": "Russellville",
-      "lat": 35.2267,
-      "lon": -92.9405,
+      "lat": 35.311,
+      "lon": -93.2351,
       "status": "operating_expansion",
       "inl_category": "yellow",
       "reactor_type": "AP1000",
@@ -1097,7 +1098,7 @@
       "land_concern": "may_be_limited",
       "water_source": "Lake Dardanelle (Arkansas River)",
       "notes": "Two PWRs operating. May be land limited.",
-      "pop_center_mi": 11.7,
+      "pop_center_mi": 5.9,
       "pop_center_name": "Russellville city, AR",
       "pop_center_pop": 29442
     },
@@ -1368,8 +1369,8 @@
       "state": "IL",
       "county": "LaSalle",
       "city": "Seneca",
-      "lat": 41.2022,
-      "lon": -88.7067,
+      "lat": 41.2455,
+      "lon": -88.6691,
       "status": "operating_expansion",
       "inl_category": "red",
       "reactor_type": "SMR only (IL policy)",
@@ -1381,7 +1382,7 @@
       "iso_rto": "PJM",
       "state_policy": "smr_only",
       "notes": "Illinois SMR-only policy.",
-      "pop_center_mi": 34.9,
+      "pop_center_mi": 31.3,
       "pop_center_name": "Yorkville city, IL",
       "pop_center_pop": 25986
     },
@@ -1415,7 +1416,7 @@
       "county": "Grundy",
       "city": "Morris",
       "lat": 41.39,
-      "lon": -88.0833,
+      "lon": -88.27,
       "status": "operating_expansion",
       "inl_category": "red",
       "reactor_type": "SMR only (IL policy)",
@@ -1427,7 +1428,7 @@
       "iso_rto": "PJM",
       "state_policy": "smr_only",
       "notes": "Illinois SMR-only policy. Previous retirement risk.",
-      "pop_center_mi": 9.4,
+      "pop_center_mi": 10.8,
       "pop_center_name": "Joliet city, IL",
       "pop_center_pop": 151837
     },

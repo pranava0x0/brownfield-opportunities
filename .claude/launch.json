@@ -5,7 +5,7 @@
       "name": "dashboard",
       "runtimeExecutable": "/Library/Developer/CommandLineTools/usr/bin/python3",
       "runtimeArgs": [
-        "$HOME/Projects/Brownfield Opportunities/scripts/serve.py",
+        "scripts/serve.py",
         "8765"
       ],
       "port": 8765

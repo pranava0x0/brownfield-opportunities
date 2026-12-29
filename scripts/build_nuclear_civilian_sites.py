@@ -215,7 +215,7 @@ SITES = [
         "id": "vc-summer-sc",
         "name": "V.C. Summer Units 2 & 3",
         "state": "SC", "county": "Fairfield", "city": "Jenkinsville",
-        "lat": 34.3997, "lon": -81.3224,
+        "lat": 34.2983, "lon": -81.3153,  # HIFLD Power Plants in the US, read 2026-12-27
         "status": "partial_construction",
         "inl_category": "dark_green",
         "reactor_type": "AP1000",
@@ -336,7 +336,7 @@ SITES = [
         "id": "harris-nc",
         "name": "Shearon Harris",
         "state": "NC", "county": "Wake", "city": "New Hill",
-        "lat": 35.6311, "lon": -79.0994,
+        "lat": 35.6334, "lon": -78.9556,  # HIFLD Power Plants in the US, read 2026-12-27
         "status": "col_suspended",
         "inl_category": "light_green",
         "reactor_type": "AP1000",
@@ -372,7 +372,7 @@ SITES = [
         "id": "north-anna-va",
         "name": "North Anna",
         "state": "VA", "county": "Louisa", "city": "Mineral",
-        "lat": 37.9530, "lon": -77.7895,
+        "lat": 38.0600, "lon": -77.7897,  # HIFLD Power Plants in the US, read 2026-12-27
         "status": "col_issued",
         "inl_category": "light_green",
         "reactor_type": "AP1000 (original COL: ESBWR)",
@@ -757,7 +757,7 @@ SITES = [
     {
         "id": "ano-ar", "name": "Arkansas Nuclear One (ANO)",
         "state": "AR", "county": "Pope", "city": "Russellville",
-        "lat": 35.2267, "lon": -92.9405,
+        "lat": 35.3110, "lon": -93.2351,  # HIFLD Power Plants in the US, read 2026-12-27
         "status": "operating_expansion", "inl_category": "yellow",
         "reactor_type": "AP1000", "units_planned": None, "mwe_per_unit": 1117,
         "col_status": "not_started", "owner_operator": "Entergy",
@@ -903,7 +903,7 @@ SITES = [
     {
         "id": "lasalle-il", "name": "LaSalle",
         "state": "IL", "county": "LaSalle", "city": "Seneca",
-        "lat": 41.2022, "lon": -88.7067,
+        "lat": 41.2455, "lon": -88.6691,  # HIFLD Power Plants in the US, read 2026-12-27
         "status": "operating_expansion", "inl_category": "red",
         "reactor_type": "SMR only (IL policy)", "units_planned": None, "mwe_per_unit": None,
         "col_status": "not_started",
@@ -927,7 +927,7 @@ SITES = [
     {
         "id": "dresden-il", "name": "Dresden",
         "state": "IL", "county": "Grundy", "city": "Morris",
-        "lat": 41.3900, "lon": -88.0833,
+        "lat": 41.3900, "lon": -88.2700,  # HIFLD Power Plants in the US, read 2026-12-27
         "status": "operating_expansion", "inl_category": "red",
         "reactor_type": "SMR only (IL policy)", "units_planned": None, "mwe_per_unit": None,
         "col_status": "not_started",
@@ -1139,7 +1139,7 @@ def main():
         s["pop_center_mi"], s["pop_center_name"], s["pop_center_pop"] = c["mi"], f"{c['name']}, {c['state']}", c["pop_2024"]
     # Write nuclear-civilian-sites.json
     payload = {
-        "generated_at": "2026-10-18",
+        "generated_at": "2026-12-27",
         "sources": [
             "INL/MIS-24-80216 Rev 0 (Aug 2024): Opportunities for AP1000 Deployment at Existing and Planned Nuclear Sites — docs/data/references/INL-AP1000-Opportunities-Sort128167.pdf",
             "Idaho Advanced Nuclear Strategic Framework (Sep 2025) — docs/data/references/Idaho-Advanced-Nuclear-Strategic-Framework.pdf",
@@ -1148,6 +1148,7 @@ def main():
             "Jul-2026 status refresh: V.C. Summer FID timeline (SC Daily Gazette 2026-07-07), Palisades/Crane restart milestones, TVA Clinch River CP recommendation (ANS Jun 2026), Duke Belews Creek ESP (Federal Register 2026-02-11)",
             "Sep-2026 status refresh: Palisades fuel-loading incident (The National, 2026-09-21), Crane final EA/FONSI (Federal Register, 2026-09-22), Clinch River mandatory hearing held (NRC PMNS 20260617), Belews Creek mandatory hearing held (NRC, 2026-09-17), Project Matador TensorWave lease + construction update (Fermi America IR, 2026-08-10), Kewaunee NOI clarified as new-build not restart (EnergySolutions, 2026-01-15)",
             "Oct-2026 refresh: Kemmerer construction permit (World Nuclear News, 2026-03-05), Clinch River construction permit (World Nuclear News, 2026-09-30); population-center distances from Census Vintage 2024 place estimates",
+            "Dec-2026 correction: coordinates of Arkansas Nuclear One, Dresden, Shearon Harris, North Anna, V.C. Summer and LaSalle set to their HIFLD Power Plants in the US positions (read 2026-12-27)",
         ],
         "sites": SITES,
         "site_count": len(SITES),

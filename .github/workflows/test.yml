@@ -5,49 +5,27 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # GITHUB_TOKEN data commits do not trigger push workflows. Check main
-  # after refresh completion; run the tests even if the refresh failed.
-  # Skipping every job could otherwise make an untested run look green.
+  # Commits made with GITHUB_TOKEN do not trigger push workflows, so check main
+  # after every data refresh, including a failed one. deploy.yml waits for this.
   workflow_run:
     workflows: ["Refresh site data"]
     types: [completed]
     branches: [main]
 
+# The steps of scripts/check.sh, split so they run side by side.
 jobs:
-  unit:
+  # One job, because the node and browser tests both read docs/a, which is not in git.
+  site:
+    name: Atlas build, node and browser tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-node@v6
         with:
-          python-version: "3.11"
-          cache: pip
-      - run: pip install -r requirements-dev.txt
-      - name: Unit tests
-        run: pytest tests/ --ignore=tests/e2e -v
-
-  # Validates the shipped docs/data/ corpus itself, not the code that builds
-  # it. Offline and ~5s, so it is nearly free. Gates on FAIL only: those are
-  # invariants WE own (schema, id uniqueness, join integrity, the Lipschitz
-  # property on every distance field). Upstream data-quality findings — bad
-  # source coordinates, sentinel strings — surface as WARN and are listed in
-  # the log without failing the build, because EPA and USACE control them.
-  data-integrity:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.11"
-          cache: pip
-      - run: pip install -r requirements-dev.txt
-      - name: Validate docs/data corpus
-        run: python3 scripts/validate_data.py --fail-on FAIL
-
-  e2e:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
+          node-version: "22"
+      - run: node build/atlas.mjs
+      - run: node --test tests/node/*.mjs tests/test_*.mjs
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
@@ -57,7 +35,33 @@ jobs:
         run: |
           sudo rm -f /etc/apt/sources.list.d/google-chrome.list
           python -m playwright install --with-deps chromium
-      - name: Smoke tests
-        # Four Chromium workers exceeded the runner's useful concurrency and
-        # produced late-suite visibility timeouts. Two matches the local gate.
-        run: pytest tests/e2e -v --browser chromium -n 2
+      - run: pytest tests/e2e -v --browser chromium
+
+  unit:
+    name: Python unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: pytest tests --ignore=tests/e2e -q --durations=10
+
+  # Fails only on rules this project owns (schema, unique ids, joins, distances).
+  # Errors in agency data are printed as warnings.
+  data-integrity:
+    name: Data validation and writing
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: python3 scripts/validate_data.py --fail-on FAIL
+      - run: python3 scripts/check_writing.py

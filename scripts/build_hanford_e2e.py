@@ -1014,13 +1014,11 @@ PARCELS = [
         "opportunities": [
             {
                 "kind": "solar_storage",
-                "fit": "anchored",
+                "fit": "strong",
                 "rationale": (
-                    "DOE selected the acreage and a developer, the first "
-                    "NEPA action (CX-034321) is complete, and the project "
-                    "traded to Savion at up-to-2-GW scale — the screening "
-                    "question is which footprint clears cultural and "
-                    "habitat review fastest."
+                    "DOE selected the acreage and a developer, the first NEPA "
+                    "action (CX-034321) is complete, and Savion bought the "
+                    "project. The DOE lease is still under negotiation."
                 ),
             },
             {

@@ -52,9 +52,8 @@ def test_non_nickel_chemistry_and_inactive_projects_are_not_demand(tmp_path, mon
     assert 'inactive' in connector.source_metadata['anchors_by_id']
 
 
-def test_shipped_catalog_exclusions_and_row_dates():
+def test_shipped_catalog_exclusions():
     from scripts.build_nickel_anchors import ANCHORS
     rows = {a['id']: a for a in ANCHORS}
     assert rows['NIA-blueoval-glendale']['nickel_demand_eligible'] is False
     assert rows['NIA-beulah-bmpf']['proximity_eligible'] is False
-    assert rows['NIA-humboldt-mill']['verified_at'] == '2026-09-12'

@@ -15,7 +15,7 @@ Two deterministic tests, both offline:
                   contamination, not developable land. Names that also name a
                   facility or a federal installation are not flagged.
 
-Flagged acreage is treated as unknown by the siting screens (docs/screens.js)
+Flagged acreage is treated as unknown by `landOf()` in build/corpus.mjs
 and noted in the detail panel. Nothing here edits a source value.
 
 Usage:
@@ -43,7 +43,12 @@ PROGRAM_FILES = ["superfund-npl.json", "epa-acres.json", "dod-fuds.json", "dod-b
 COUNTY_SHARE = 0.5        # site claims half its county or more
 REGION_ACRES = 100_000    # larger than any single industrial or military parcel we screen for
 # Name tests for Superfund polygons that trace water or a plume (see docstring).
-PLUME_WORDS = re.compile(r"\b(GROUND ?WATER|GW|PLUMES?|AQUIFER|SEDIMENTS?|WELLS?|WELL ?FIELD|WELLFIELD|NRDA|CONTAMINATION|CONTAMINATED)\b")
+PLUME_WORDS = re.compile(r"\b(GROUND ?WATER|GW|PLUMES?|AQUIFER|SEDIMENTS?|WELLS?|WELL ?FIELD|WELLFIELD|NRDA|CONTAMINATION|CONTAMINATED|"
+                         r"PCE|TCE|VOCS?)\b"
+                         # Named study areas and districts: "SAN GABRIEL VALLEY (AREA 2)", "NORTH PENN - AREA 6",
+                         # "ORANGE COUNTY NORTH BASIN", "COPPER BASIN MINING DISTRICT". These outline where
+                         # contamination was studied, across many owners, not a property.
+                         r"|\bAREA \d+\b|\bSTUDY AREA\b|\bBASIN$|\bMINING (AREA|DISTRICT)\b")
 # A water word counts only as the name's head noun: last in the name, before
 # punctuation, or before a word that keeps it a place ("HUDSON RIVER PCBS",
 # "LOWER DARBY CREEK AREA"). "PACIFIC SOUND RESOURCES" and "RIVER CITY METAL

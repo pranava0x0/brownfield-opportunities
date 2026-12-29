@@ -1,0 +1,1429 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-29",
+ "source": "Researched laws, zoning, projects and needs that shape siting (quote checked by code, re-read by a second model)",
+ "count": 60,
+ "findings": [
+  {
+   "id": "VA-amler-fy25-payment",
+   "state": "VA",
+   "theme": "funding",
+   "title": "Federal mine-land reuse payment to Virginia for FY2025",
+   "finding": "Virginia Energy says the 2025 Abandoned Mine Land Economic Revitalization (AMLER) payment to Virginia is $11 million. The program funds projects that develop and repurpose abandoned mine lands for economic and community uses, and applications were due December 18, 2025.",
+   "places": [],
+   "uses": [],
+   "effect": "supports",
+   "criterion": "Mined land projects with economic or community end uses can apply for AMLER money. The FY2025 application deadline was December 18, 2025.",
+   "source_url": "https://www.energy.virginia.gov/coal/mined-land-repurposing/AMLER.shtml",
+   "source_title": "Abandoned Mine Land Economic Revitalization Program",
+   "publisher": "Virginia Energy",
+   "quote": "Virginia's payment in FY2025 is $11 million.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-appalachian-power-large-load",
+   "state": "VA",
+   "theme": "grid",
+   "title": "Appalachian Power has 36 large-load prospects totaling about 25,000 MW",
+   "finding": "Appalachian Power told regulators it is in talks with 36 potential large-load customers in Virginia, mostly data centers, with combined demand of about 25,000 megawatts. Its recent peak was about 7,200 megawatts.",
+   "places": [],
+   "uses": [
+    "dc"
+   ],
+   "effect": "context",
+   "criterion": "It is not known how many prospects will connect. Treat the total as demand interest, not contracted load, when judging southwest Virginia grid capacity.",
+   "source_url": "https://cardinalnews.org/2026/07/31/appalachian-power-anticipates-explosive-growth-in-large-customers-primarily-data-centers/",
+   "source_title": "Appalachian Power anticipates explosive growth in large customers, primarily data centers",
+   "publisher": "Cardinal News",
+   "published": "2026-07-31",
+   "quote": "The electric utility recently told state regulators that it’s in talks with 36 potential large-load customers in Virginia whose combined power demand would total about 25,000 megawatts.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-battery-accessory-to-solar",
+   "state": "VA",
+   "theme": "solar-storage",
+   "title": "Battery storage can be added to an approved solar site without a new land-use approval",
+   "finding": "A battery storage project is a permitted accessory use on a parcel with an approved solar special exception. Its rated capacity must not exceed 100 percent of the solar facility's nameplate output. It must stay inside the parcel covered by the existing special exception. It must comply with fire and safety codes.",
+   "places": [],
+   "uses": [
+    "storage"
+   ],
+   "effect": "supports",
+   "criterion": "On a parcel already approved for solar, storage needs no new local land-use approval, but only up to the solar nameplate and inside the approved parcel. Safety and environmental codes still apply.",
+   "source_url": "https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2316.10/",
+   "source_title": "§ 15.2-2316.10. Battery energy storage projects as permitted accessory use to approved solar projects",
+   "publisher": "Code of Virginia",
+   "quote": "Such battery energy storage project shall not require a special exception or be subject to any other local land use approval.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-botetourt-google-injunction",
+   "state": "VA",
+   "theme": "data-centers",
+   "title": "Court halted Google data center work in Botetourt; county appeals and sets new hearing",
+   "finding": "A circuit judge ordered construction on the Google data center project to stop, ruling that the board of supervisors violated the Virginia Freedom of Information Act when it approved a performance agreement. On December 15, 2026 the board voted to start an appeal and set a new public hearing for December 28.",
+   "places": [
+    {
+     "fips": "51023",
+     "name": "Botetourt County"
+    }
+   ],
+   "uses": [
+    "dc"
+   ],
+   "effect": "limits",
+   "criterion": "The project's approval is in dispute. Check the result of the December 28 hearing and the appeal before relying on the campus going ahead.",
+   "source_url": "https://cardinalnews.org/2026/12/15/botetourt-board-sets-date-for-new-public-hearing-on-data-center-project/",
+   "source_title": "Botetourt board sets date for new public hearing on data center project",
+   "publisher": "Cardinal News",
+   "published": "2026-12-15",
+   "quote": "The public hearing, set for Dec. 28, passed 4-1",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-buchanan-united-coal-closure",
+   "state": "VA",
+   "theme": "coalfield",
+   "title": "United Coal to close all operations, including Buchanan County mines",
+   "finding": "The United Coal Co. is permanently closing its mines in Virginia, Tennessee and West Virginia. All 309 employees across the company will be laid off by February 13, 2027. The closures include mines in Buchanan County.",
+   "places": [
+    {
+     "fips": "51027",
+     "name": "Buchanan County"
+    }
+   ],
+   "uses": [],
+   "effect": "context",
+   "criterion": "The county is losing mining jobs. The source gives no reuse plan for the mines.",
+   "source_url": "https://cardinalnews.org/2026/12/18/buchanan-county-mines-impacted-as-united-coal-shutters-operations-in-virginia-tennessee-and-west-virginia/",
+   "source_title": "Buchanan County mines impacted as United Coal shutters operations in Virginia, Tennessee and West Virginia",
+   "publisher": "Cardinal News",
+   "published": "2026-12-18",
+   "quote": "All of its staff, totaling 309 employees across the company and its subsidiaries, will be laid off by Feb. 13, including executives at its Johnson City headquarters.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-budget-2026-sales-tax-kept",
+   "state": "VA",
+   "theme": "data-centers",
+   "title": "Budget keeps the data center sales tax exemption and adds an electricity tax",
+   "finding": "The 2026 budget keeps the sales and use tax exemption for data center equipment. It adds a tax of $.011 per kilowatt-hour, capped at $600 million a year, with any excess refunded.",
+   "places": [],
+   "uses": [
+    "dc"
+   ],
+   "effect": "context",
+   "criterion": "The exemption is still in force. Lawmakers have been studying changes, so it could still change in the January 2027 session.",
+   "source_url": "https://virginiamercury.com/2026/06/30/virginia-has-a-new-two-year-budget-heres-what-lawmakers-now-require-of-data-centers/",
+   "source_title": "Virginia has a new two-year budget. Here's what lawmakers now require of data centers.",
+   "publisher": "Virginia Mercury",
+   "published": "2026-06-30",
+   "quote": "The spending plan preserves data centers’ sales and use tax exemption, the focus of a protracted legislative fight over the past few months.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-by-right-commercial-multifamily-failed",
+   "state": "VA",
+   "theme": "housing",
+   "title": "Statewide by-right apartments in commercial zones failed in 2026",
+   "finding": "A 2026 proposal to allow multifamily and mixed-use housing by right across broad commercial areas failed late in the session after local-control objections. The affordable housing shortage is estimated at a minimum of 300,000 homes.",
+   "places": [],
+   "uses": [
+    "housing"
+   ],
+   "effect": "context",
+   "criterion": "Apartments on commercial land still need a local rezoning or special exception in much of Virginia.",
+   "source_url": "https://www.housingwire.com/articles/virginia-by-right-zoning-fails/",
+   "source_title": "Virginia's by-right zoning proposal falls short on local pushback",
+   "publisher": "The Builder's Daily",
+   "published": "2026-03-18",
+   "quote": "The failure of the by-right proposal leaves Virginia’s housing affordability strategy weighted toward subsidies and preservation, even as the state’s affordable housing shortage is estimated at a minimum of 300,000 homes.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-campbell-solar-denial",
+   "state": "VA",
+   "theme": "solar-storage",
+   "title": "Campbell County denied a Dominion solar farm 4-3",
+   "finding": "The Campbell County Board of Supervisors voted 4-3 to deny a Dominion Energy solar farm. The proposal was a 13.5-acre farm on Brookneal Highway.",
+   "places": [
+    {
+     "fips": "51031",
+     "name": "Campbell County"
+    }
+   ],
+   "uses": [
+    "solar",
+    "csolar"
+   ],
+   "effect": "limits",
+   "criterion": "A split board refused a 13.5-acre Dominion solar farm in January 2026.",
+   "source_url": "https://www.wdbj7.com/2026/01/07/campbell-county-denies-dominion-energy-solar-farm/",
+   "source_title": "Campbell County votes to deny Dominion Energy solar farm",
+   "publisher": "WDBJ7",
+   "published": "2026-01-06",
+   "quote": "The Campbell County Board of Supervisors voted 4-3 to deny a Dominion Energy solar farm.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-cfs-arc-chesterfield",
+   "state": "VA",
+   "theme": "nuclear",
+   "title": "Chesterfield approves permit for Commonwealth Fusion's ARC plant",
+   "finding": "The Chesterfield County Board of Supervisors unanimously approved a conditional-use permit in September 2025 for Commonwealth Fusion Systems' planned 400-megawatt fusion plant, ARC, on a 94-acre site in the James River Industrial Center.",
+   "places": [
+    {
+     "fips": "51041",
+     "name": "Chesterfield County"
+    }
+   ],
+   "uses": [
+    "firm"
+   ],
+   "effect": "supports",
+   "criterion": "The plant has local zoning approval. The permit does not show that the plant is built or has all state and federal approvals.",
+   "source_url": "https://virginiabusiness.com/chesterfield-commonwealth-fusion-systems-power-plant-permit",
+   "source_title": "Chesterfield approves fusion power plant permit",
+   "publisher": "Virginia Business",
+   "published": "2025-09-19",
+   "quote": "unanimously approved on Wednesday a conditional-use permit for a fusion facility",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-chesterfield-cerc-gas",
+   "state": "VA",
+   "theme": "grid",
+   "title": "Chesterfield gas peaker approved on a former coal plant site; air permit appealed",
+   "finding": "The SCC reasserted its approval of Dominion's 944 MW Chesterfield Energy Reliability Center in February 2026. Advocacy groups appealed the DEQ air permit in Richmond Circuit Court. The plant is slated for construction in 2026 and completion in 2029.",
+   "places": [
+    {
+     "fips": "51041",
+     "name": "Chesterfield County"
+    }
+   ],
+   "uses": [
+    "firm"
+   ],
+   "effect": "supports",
+   "criterion": "The plant is a peaking power project on a former coal plant site near the James River. The air permit appeal was pending in the source. Check the status of appeals.",
+   "source_url": "https://virginiamercury.com/2026/02/16/scc-declines-to-reconsider-chesterfield-gas-plant-approval-advocacy-groups-appeal-air-permit/",
+   "source_title": "SCC declines to reconsider Chesterfield gas plant approval, advocacy groups appeal air permit",
+   "publisher": "Virginia Mercury",
+   "published": "2026-02-16",
+   "quote": "The $1.47 billion project will be on the site of a former coal plant in Chesterfield just south of Richmond near the James River.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-chesterfield-cup-industrial",
+   "state": "VA",
+   "theme": "zoning",
+   "title": "Chesterfield's new ordinance ends by-right data centers on industrial land",
+   "finding": "Under Chesterfield's new zoning ordinance, data centers on industrial land need a conditional use permit, with public hearings and case-by-case review by supervisors. Before that, they could be built by right on industrially zoned land.",
+   "places": [
+    {
+     "fips": "51041",
+     "name": "Chesterfield County"
+    }
+   ],
+   "uses": [
+    "dc"
+   ],
+   "effect": "limits",
+   "criterion": "A site on industrial land is no longer a by-right use and needs a board decision. The county's Board of Zoning Appeals upheld the permit requirement against a developer's vested-rights appeal in October 2026.",
+   "source_url": "https://richmondbizsense.com/2026/10/13/data-center-developers-conditional-use-permit-appeal-denied-by-chesterfield-bza/",
+   "source_title": "Data center developer's conditional-use permit appeal denied by Chesterfield BZA",
+   "publisher": "Richmond BizSense",
+   "published": "2026-10-13",
+   "quote": "At issue were restrictions created by Chesterfield’s new zoning ordinance that took effect this year that force proposed data center developments on industrial properties to go through the CUP process",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-culpeper-cup-industrial",
+   "state": "VA",
+   "theme": "zoning",
+   "title": "Culpeper requires a conditional use permit for data centers on industrial land outside the Tech Zone",
+   "finding": "On Sept. 2, 2025, the Culpeper Board of Supervisors passed a zoning text amendment requiring a conditional use permit for all new data centers on industrially zoned land outside the Culpeper Tech Zone. Data centers had been by-right in industrial zones.",
+   "places": [
+    {
+     "fips": "51047",
+     "name": "Culpeper County"
+    }
+   ],
+   "uses": [
+    "dc"
+   ],
+   "effect": "limits",
+   "criterion": "Industrial land outside the Tech Zone now needs a board decision.",
+   "source_url": "https://www.pecva.org/region/culpeper/culpeper-quarterly-update-culpeper-puts-guardrails-on-data-centers/",
+   "source_title": "Culpeper Quarterly Update: Culpeper puts guardrails on data centers",
+   "publisher": "Piedmont Environmental Council",
+   "quote": "On Sept. 2, the Culpeper Board of Supervisors passed a zoning text amendment requiring a conditional use permit for all new data centers on industrially zoned land outside the Culpeper Tech Zone.",
+   "verified_at": "2026-12-29",
+   "published": "2025-09-17",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-cvow-status-2026",
+   "state": "VA",
+   "theme": "offshore-wind",
+   "title": "Coastal Virginia Offshore Wind completion moves to end of 2027",
+   "finding": "Dominion's Coastal Virginia Offshore Wind project was 81% complete in early August 2026, with 31 turbines installed. Completion is now expected at the end of 2027, six months later than before.",
+   "places": [],
+   "uses": [
+    "port"
+   ],
+   "effect": "context",
+   "criterion": "The construction schedule, not the power output, sets how long Hampton Roads port and staging land is needed for this wind work. The completion date has slipped, so check the latest company update.",
+   "published": "2026-08-04",
+   "source_url": "https://www.workboat.com/wind/dominion-says-offshore-wind-81-complete",
+   "source_title": "Dominion says Virginia offshore wind project 81% complete",
+   "publisher": "WorkBoat",
+   "quote": "Dominion Energy’s Coastal Virginia Offshore Wind project is 81% complete and anticipated for completion at the end of 2027",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-danville-morotock-lofts",
+   "state": "VA",
+   "theme": "housing",
+   "title": "Vacant Danville textile mill redeveloped as apartments",
+   "finding": "The historic Morotock Manufacturing Co. building in downtown Danville is being converted to mixed-use housing. Construction is underway on 41 apartments, community amenities and two leasable office spaces.",
+   "places": [
+    {
+     "fips": "51590",
+     "name": "Danville"
+    }
+   ],
+   "uses": [
+    "housing",
+    "commercial"
+   ],
+   "effect": "supports",
+   "criterion": "A long-vacant downtown textile mill is being converted to apartments and office space, so older mill buildings in Danville are a live housing reuse option.",
+   "source_url": "https://wset.com/news/local/long-vacant-morotock-building-in-downtown-danville-to-become-mixed-use-lofts-july-2026",
+   "source_title": "Long-vacant Morotock building in downtown Danville to become mixed-use lofts",
+   "publisher": "WSET",
+   "published": "2026-07-01",
+   "quote": "The historic Morotock Manufacturing Co. building is being transformed into a mixed-use development with 41 apartments, community amenities and two leasable office spaces.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-dominion-queue-energization",
+   "state": "VA",
+   "theme": "grid",
+   "title": "Dominion has dated 25 GW of data center load through 2031 and 45 GW is undated",
+   "finding": "Dominion has assigned energization dates to 25 gigawatts of data center load through 2031. For another 45 gigawatts of data center projects it has not yet offered connection dates.",
+   "places": [],
+   "uses": [
+    "dc"
+   ],
+   "effect": "context",
+   "criterion": "A site needing power before 2031 depends on the utility's assigned dates. Dominion says it updates the queue as infrastructure approved by the regional grid operator and the SCC is added, so check the dates before committing.",
+   "source_url": "https://sustainability.dominionenergy.com/GS-5 Large Load Rate Class Report.pdf",
+   "source_title": "GS-5 Large Load Rate Class Report",
+   "publisher": "Dominion Energy",
+   "quote": "For an additional 45 gigawatts of new data center projects, however, we have not yet offered future connection dates.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-emporia-plywood-closure",
+   "state": "VA",
+   "theme": "manufacturing",
+   "title": "Georgia-Pacific closes Emporia plywood mill, about 550 jobs",
+   "finding": "Georgia-Pacific closed its Emporia plywood mill on May 2, 2025, eliminating about 550 jobs, with the site to close permanently July 1. The company said it has not decided the future of the facility and property.",
+   "places": [
+    {
+     "fips": "51595",
+     "name": "Emporia"
+    }
+   ],
+   "uses": [],
+   "effect": "context",
+   "criterion": "A closed plywood mill's future use is undecided, so a buyer or reuse plan for the Emporia site depends on the owner's decision, which had not been made when the company announced the closure.",
+   "source_url": "https://news.gp.com/2025/05/georgia-pacific-to-close-emporia-plywood-facility",
+   "source_title": "Georgia-Pacific to Close Emporia Plywood Facility",
+   "publisher": "Georgia-Pacific",
+   "published": "2025-05-02",
+   "quote": "Georgia-Pacific will permanently close the plant, effective today. Approximately 550 jobs will be impacted.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-epa-giles-tannery-cleanup",
+   "state": "VA",
+   "theme": "funding",
+   "title": "EPA selects Giles County for former tannery cleanup grant",
+   "finding": "EPA selected Giles County for a $3,693,800 Cleanup Grant for the former Leas & McVitty / New River Tannery. It is part of the 2026 Brownfield MAC Grants. EPA says awards will be made once selected applicants satisfy all legal and administrative requirements.",
+   "places": [
+    {
+     "fips": "51071",
+     "name": "Giles County"
+    }
+   ],
+   "uses": [],
+   "effect": "supports",
+   "criterion": "Giles County was selected for federal cleanup money for this former tannery. The award still depends on legal and administrative requirements.",
+   "source_url": "https://www.epa.gov/newsreleases/epa-announces-over-101-million-brownfields-grants-revitalize-communities-virginia",
+   "source_title": "EPA Announces Over $10.1 Million in Brownfields Grants to Revitalize Communities in Virginia",
+   "publisher": "U.S. EPA",
+   "published": "2026-06-23",
+   "quote": "$3,693,800 to Giles County for Former Leas & McVitty/New River Tannery.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-fairfax-bess-zoning",
+   "state": "VA",
+   "theme": "solar-storage",
+   "title": "Fairfax County sets zoning rules for large battery systems",
+   "finding": "Fairfax County's zoning amendment took effect March 18, 2026. It defines large-scale battery storage as more than 600 kWh. Batteries in commercial districts need a special exception. In residential districts other than R-A, they need a special exception and must be beside a substation or solar facility.",
+   "places": [
+    {
+     "fips": "51059",
+     "name": "Fairfax County"
+    }
+   ],
+   "uses": [
+    "storage"
+   ],
+   "effect": "limits",
+   "criterion": "In Fairfax, a large battery in a commercial district needs a public hearing and special exception. Residential siting is limited to substation or solar co-location.",
+   "source_url": "https://www.mcguirewoods.com/client-resources/alerts/2026/3/fairfax-county-adopts-zoning-regulations-for-large-scale-battery-energy-storage-systems/",
+   "source_title": "Fairfax County Adopts Zoning Regulations for Large-Scale Battery Energy Storage Systems",
+   "publisher": "McGuireWoods",
+   "quote": "Commercial districts: Telecommunication facilities are permitted by right; all other light utility facilities, including large-scale BESS, require a special exception.",
+   "verified_at": "2026-12-29",
+   "published": "2026-03-26",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-faith-in-housing-by-right",
+   "state": "VA",
+   "theme": "housing",
+   "title": "Faith in Housing Act allows by-right affordable housing on church and nonprofit land",
+   "finding": "SB 388, signed April 30, 2026, eliminates the rezoning requirement for affordable housing on property owned by religious organizations and certain tax-exempt nonprofits. It takes effect January 1, 2027 and sunsets January 1, 2031 unless reenacted.",
+   "places": [],
+   "uses": [
+    "housing"
+   ],
+   "effect": "supports",
+   "criterion": "From January 1, 2027, some church and nonprofit parcels can take affordable housing without a rezoning. Conditions include five years of ownership, at least 60% affordable units and public water and sewer.",
+   "source_url": "https://www.mcguirewoods.com/client-resources/alerts/2026/5/virginias-new-faith-in-housing-act-to-facilitate-development-increase-affordable-housing/",
+   "source_title": "Virginia's New 'Faith in Housing Act' to Facilitate Development, Increase Affordable Housing",
+   "publisher": "McGuireWoods",
+   "published": "2026-05-11",
+   "quote": "which eliminates the rezoning requirement for affordable housing development on property owned by religious organizations and certain tax-exempt nonprofit organizations",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-fort-monroe-housing",
+   "state": "VA",
+   "theme": "housing",
+   "title": "Two Fort Monroe historic buildings to become housing",
+   "finding": "State and local officials announced in February 2026 that the old Fort Monroe hospital and arsenal will be converted to housing, with developer Echelon Resources. Fort Monroe is a National Historic Landmark and national monument.",
+   "places": [
+    {
+     "fips": "51650",
+     "name": "Hampton"
+    }
+   ],
+   "uses": [
+    "housing"
+   ],
+   "effect": "supports",
+   "criterion": "Fort Monroe is a National Historic Landmark and national monument, and this housing reuse is meant to preserve the buildings' history. Plan for preservation when reusing buildings there.",
+   "published": "2026-02-18",
+   "source_url": "https://www.wvtf.org/2026-02-18/spanberger-gives-blessing-to-turn-two-more-of-fort-monroes-buildings-into-housing",
+   "source_title": "Spanberger gives blessing to turn two more of Fort Monroe's buildings into housing",
+   "publisher": "WVTF (WHRO reprint)",
+   "quote": "State and local officials announced plans to redevelop the historic structures into housing Wednesday.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-gs5-rate-class",
+   "state": "VA",
+   "theme": "grid",
+   "title": "Dominion's GS-5 rate class: 25 MW and up at high load factor, with 14-year contracts",
+   "finding": "The SCC final order in Dominion's 2025 biennial review creates GS-5 for customers with 25 megawatts or more on a contiguous site and a load factor of at least 75%. Contracts signed on or after January 1, 2027 carry a 14-year term.",
+   "places": [],
+   "uses": [
+    "dc"
+   ],
+   "effect": "context",
+   "criterion": "A customer with 25 MW or more on one contiguous site and a load factor of at least 75% falls in GS-5. Plan for a 14-year contract term if service starts and the agreement is signed in 2027 or later.",
+   "source_url": "https://npr.brightspotcdn.com/b6/ac/706130b64d2b8eee6a9832b97e48/20251125-virginiascc-dominionenergyruling.pdf",
+   "source_title": "SCC final order, Virginia Electric and Power Company, Case PUR-2025-00058",
+   "publisher": "Virginia State Corporation Commission",
+   "published": "2025-11-25",
+   "quote": "25 megawatts (“MW”) or greater on a contiguous site; and (2) a measured or expected load",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-hampton-roads-warehouse-pause",
+   "state": "VA",
+   "theme": "port-logistics",
+   "title": "Developers pause speculative warehouses in Hampton Roads",
+   "finding": "Developers have paused speculative construction of large warehouse and logistics buildings in Hampton Roads as port-linked demand softens. Class A vacancy over 100,000 square feet ended 2025 at 14.6%, and a Thalhimer forecast expects leasing to rise in 2026.",
+   "places": [
+    {
+     "fips": "51650",
+     "name": "Hampton"
+    },
+    {
+     "fips": "51710",
+     "name": "Norfolk"
+    },
+    {
+     "fips": "51740",
+     "name": "Portsmouth"
+    },
+    {
+     "fips": "51550",
+     "name": "Chesapeake"
+    },
+    {
+     "fips": "51700",
+     "name": "Newport News"
+    },
+    {
+     "fips": "51800",
+     "name": "Suffolk"
+    },
+    {
+     "fips": "51810",
+     "name": "Virginia Beach"
+    }
+   ],
+   "uses": [
+    "logistics"
+   ],
+   "effect": "context",
+   "criterion": "Developers had paused speculative large warehouses as of April 2026, so check current vacancy and tenant demand before planning one.",
+   "published": "2026-04-29",
+   "source_url": "https://virginiabusiness.com/developers-pause-warehouse-construction-hampton-roads-port/",
+   "source_title": "Developers pause speculative warehouse construction in Hampton Roads amid port market shifts",
+   "publisher": "Virginia Business",
+   "quote": "Developers have paused speculative construction of large warehousing and logistics spaces in Hampton Roads, as the industrial market tied to the Port of Virginia adjusts to a recent wave of new supply.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-hb153-site-assessment",
+   "state": "VA",
+   "theme": "data-centers",
+   "title": "State law requires a sound and site assessment for data centers of 100 MW or more",
+   "finding": "From July 1, 2026, a locality must require a site assessment before approving a rezoning or special use permit for a new facility that will draw 100 megawatts or more. The assessment covers sound on homes and schools within 500 feet of the property boundary.",
+   "places": [],
+   "uses": [
+    "dc"
+   ],
+   "effect": "limits",
+   "criterion": "A rezoning, special exception or special use permit for a new 100 MW facility needs a sound assessment first. The law does not bar a site or change State Corporation Commission authority. Some expansions of approved facilities are exempt.",
+   "source_url": "https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2209.5/",
+   "source_title": "Va. Code 15.2-2209.5, Siting of data centers; site assessment (2026 cc. 567, 568)",
+   "publisher": "Virginia Legislative Information System",
+   "quote": "Prior to any approval of a rezoning application, special exception, or special use permit for the siting of a new HEUF, a locality shall require that an applicant perform and submit a site assessment",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-hb507-tier4-generators",
+   "state": "VA",
+   "theme": "data-centers",
+   "title": "New generator rule: Tier 4 equivalent emissions for data center air permits",
+   "finding": "Only part of HB 507 became law. It directs new data centers to use lower-emission Tier 4 backup generators rather than older Tier 2 units. State law applies a Tier 4 equivalent limit to data center air permit applications submitted on or after July 1, 2026. The budget added no diesel generator rules.",
+   "places": [],
+   "uses": [
+    "dc"
+   ],
+   "effect": "limits",
+   "criterion": "A data center air permit application filed on or after July 1, 2026 needs generators that meet Tier 4 equivalent emission limits (Va. Code 10.1-1322.6).",
+   "source_url": "https://www.canarymedia.com/articles/data-centers/virginia-data-centers-new-tax",
+   "source_title": "Virginia slaps data centers with big new tax, but no climate rules",
+   "publisher": "Canary Media",
+   "quote": "the portion directing brand-new data centers to use lower-emission",
+   "verified_at": "2026-12-29",
+   "published": "2026-06-23",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-henrico-pup-byright-ended",
+   "state": "VA",
+   "theme": "zoning",
+   "title": "Henrico ended by-right data centers in office, business and industrial districts",
+   "finding": "Since a June 2025 amendment, a new data center in Henrico's office, business or industrial districts needs a provisional use permit. Projects already approved or vested are exempt.",
+   "places": [
+    {
+     "fips": "51087",
+     "name": "Henrico County"
+    }
+   ],
+   "uses": [
+    "dc"
+   ],
+   "effect": "limits",
+   "criterion": "A new site needs a permit with public hearings, not a by-right approval. The revised ordinance also sets a minimum 500-foot setback and buffer from adjacent residential property lines, per Virginia Business.",
+   "source_url": "https://virginiabusiness.com/henrico-limits-new-data-centers-after-zoning-changes/",
+   "source_title": "Henrico rolls up red carpet for data centers",
+   "publisher": "Virginia Business",
+   "quote": "Only one developer, Centra Logistics, has applied for a provisional-use permit (PUP) for a data center project since the county Board of Supervisors amended a zoning ordinance in June 2025 to eliminate data centers’ by-right development in industrial, business and office districts.",
+   "verified_at": "2026-12-29",
+   "published": "2026-09-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-henry-county-district-ordinance",
+   "state": "VA",
+   "theme": "zoning",
+   "title": "Henry County requires a data center district, rezoning and three public hearings",
+   "finding": "Henry County's new ordinance allows data centers only in a data center district. A project needs a rezoning and special use permit, with three public hearings and six impact studies. No land in the county is zoned for that district yet.",
+   "places": [
+    {
+     "fips": "51089",
+     "name": "Henry County"
+    }
+   ],
+   "uses": [
+    "dc"
+   ],
+   "effect": "limits",
+   "criterion": "Any site must first be rezoned into the new district, and the county has no land there now. The approval path is long and heavily documented.",
+   "source_url": "https://cardinalnews.org/2026/08/26/stricter-data-center-regulations-approved-in-henry-county/",
+   "source_title": "Stricter data center regulations approved in Henry County",
+   "publisher": "Cardinal News",
+   "published": "2026-08-26",
+   "quote": "A new zoning ordinance in Henry County requires data center companies to go through three public hearing processes and meet an extensive list of application requirements, including six different impact studies.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-hii-distributed-shipbuilding",
+   "state": "VA",
+   "theme": "shipbuilding",
+   "title": "HII moves ship sections to outside partners",
+   "finding": "HII plans for 37 structural units per Arleigh Burke destroyer to be built by distributed partners before they reach the shipyard for integration. The page says historically fewer than five units were outsourced.",
+   "places": [],
+   "uses": [
+    "mfg"
+   ],
+   "effect": "context",
+   "criterion": "Outsourced ship units are built by partners outside the yard, so supplier demand for fabrication space depends on those partner awards rather than on the Virginia yard alone.",
+   "verified_at": "2026-12-29",
+   "source_url": "https://www.hii.com/news/at-sea-air-space-2026-hii-celebrates-manufacturing-job-creation-expansion-of-us-shipbuilding-industrial-base",
+   "source_title": "At Sea-Air-Space 2026 HII Celebrates Manufacturing Job Creation, Expansion of U.S. Shipbuilding Industrial Base",
+   "publisher": "HII",
+   "quote": "HII now plans for 37 units to be produced by distributed shipbuilding partners before arriving at the shipyard for integration.",
+   "published": "2026-04-20",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-hitachi-south-boston-expansion",
+   "state": "VA",
+   "theme": "manufacturing",
+   "title": "Hitachi Energy breaks ground on $457 million transformer plant in South Boston",
+   "finding": "Hitachi Energy broke ground on June 29, 2026 on an expansion of its South Boston campus. The $457 million project will bring about 825 new jobs to Halifax County.",
+   "places": [
+    {
+     "fips": "51083",
+     "name": "Halifax County"
+    }
+   ],
+   "uses": [
+    "transformer",
+    "mfg"
+   ],
+   "effect": "supports",
+   "criterion": "Large power transformer assembly is expanding on an existing campus in Halifax County, so transformer and heavy-equipment makers are a fit for sites near South Boston.",
+   "source_url": "https://www.hitachienergy.com/ca/en/news-and-events/press-releases/2026/06/hitachi-energy-breaks-ground-on-the-nation-s-largest-facility-for-the-production-of-large-power-transformers-in-south-boston-virginia",
+   "source_title": "Hitachi Energy breaks ground on the nation's largest facility for the production of large power transformers in South Boston, Virginia",
+   "publisher": "Hitachi Energy",
+   "published": "2026-06-29",
+   "quote": "The $457 million project will bring about 825 new jobs to Halifax County.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-jlarc-jobs",
+   "state": "VA",
+   "theme": "data-centers",
+   "title": "JLARC: data centers add 74,000 jobs, mostly during construction",
+   "finding": "JLARC estimates the industry supports 74,000 jobs, $5.5 billion in labor income and $9.1 billion in GDP a year. Most of these benefits come from the construction phase rather than ongoing operations.",
+   "places": [],
+   "uses": [
+    "dc"
+   ],
+   "effect": "context",
+   "criterion": "Expect the economic gain mostly during build-out. JLARC says a typical 250,000 square foot data center has about 50 full-time workers, about half of them contract workers.",
+   "source_url": "https://jlarc.virginia.gov/landing-2024-data-centers-in-virginia.asp",
+   "source_title": "Data Centers in Virginia (JLARC Report 598)",
+   "publisher": "Joint Legislative Audit and Review Commission (JLARC)",
+   "published": "2024-12-09",
+   "quote": "Overall, the data center industry is estimated to contribute 74,000 jobs, $5.5 billion in labor income, and $9.1 billion in GDP to Virginia’s economy annually.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-jlarc-noise",
+   "state": "VA",
+   "theme": "data-centers",
+   "title": "JLARC: constant data center noise near homes is a known problem, and some localities doubt their authority over it",
+   "finding": "JLARC reports that the constant noise of some data centers affects nearby residents, although it is rarely loud enough to break a noise ordinance. Some localities are unsure whether they can address it.",
+   "places": [],
+   "uses": [
+    "dc"
+   ],
+   "effect": "context",
+   "criterion": "A locality's noise ordinance may not reach constant low-frequency noise from a data center. Test the sound at the nearest homes, not only the ordinance limit.",
+   "source_url": "https://jlarc.virginia.gov/landing-2024-data-centers-in-virginia.asp",
+   "source_title": "Data Centers in Virginia (JLARC Report 598)",
+   "publisher": "Joint Legislative Audit and Review Commission (JLARC)",
+   "published": "2024-12-09",
+   "quote": "The constant nature of data center noise has sometimes been a problem when data centers are located near residential areas.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-jlarc-power-demand",
+   "state": "VA",
+   "theme": "grid",
+   "title": "JLARC forecast: unconstrained power demand would double within 10 years",
+   "finding": "An independent JLARC forecast shows unconstrained power demand in Virginia would double within 10 years, with data centers the main driver. JLARC's forecast largely matches PJM's most recent forecast.",
+   "places": [],
+   "uses": [
+    "dc"
+   ],
+   "effect": "context",
+   "criterion": "JLARC says utilities can delay new large loads until there is enough generation and transmission, so check the utility's connection timeline before choosing a site.",
+   "source_url": "https://jlarc.virginia.gov/landing-2024-data-centers-in-virginia.asp",
+   "source_title": "Data Centers in Virginia (JLARC Report 598)",
+   "publisher": "Joint Legislative Audit and Review Commission (JLARC)",
+   "published": "2024-12-09",
+   "quote": "However, an independent forecast commissioned by JLARC shows that unconstrained demand for power in Virginia would double within the next 10 years, with the data center industry being the main driver.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-joshua-falls-smr-costs",
+   "state": "VA",
+   "theme": "nuclear",
+   "title": "Appalachian Power asks to charge customers for Campbell County SMR site work",
+   "finding": "Appalachian Power has asked the State Corporation Commission to approve a $1.98 monthly charge on Virginia customers' bills to cover site development for a possible small modular reactor at Joshua Falls in Campbell County. The company says the filing would not approve building a reactor.",
+   "places": [
+    {
+     "fips": "51031",
+     "name": "Campbell County"
+    }
+   ],
+   "uses": [
+    "nuclear"
+   ],
+   "effect": "supports",
+   "criterion": "Joshua Falls is being studied for suitability. No reactor is approved, and the new charge was still a request in November 2026.",
+   "source_url": "https://wset.com/news/local/appalachian-power-seeks-increase-in-monthly-charge-for-smr-site-work-small-modular-reactor-november-2026",
+   "source_title": "Appalachian Power seeks increase in monthly charge for SMR site work",
+   "publisher": "WSET",
+   "published": "2026-11-19",
+   "quote": "approve a $1.98 additional charge",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-loudoun-pause-applications",
+   "state": "VA",
+   "theme": "zoning",
+   "title": "Loudoun pauses final votes on data center and substation applications for up to a year",
+   "finding": "The Board of Supervisors paused its public hearings and votes on legislative data center and substation applications for up to 12 months, retroactive to September 15, 2026. Developers may still file. The county says the pause could affect 33 active legislative applications. The Board may consider exceptions for applications that involve electric grid reliability or whose legal deadline for a decision is about to expire.",
+   "places": [
+    {
+     "fips": "51107",
+     "name": "Loudoun County"
+    }
+   ],
+   "uses": [
+    "dc"
+   ],
+   "effect": "limits",
+   "criterion": "A Board vote on a pending data center or substation application can wait. The pause is not a ban. It lasts up to 12 months and ends sooner if the county adopts its new data center standards, expected in summer 2027. It does not cover the Route 28 Tax District or administrative applications.",
+   "until": "2027-09-15",
+   "source_url": "https://www.loudoun.gov/m/newsflash/Home/Detail/10993",
+   "source_title": "Loudoun Board Pauses Legislative Data Center & Substation Applications",
+   "publisher": "Loudoun County",
+   "published": "2026-11-18",
+   "quote": "The Board’s pause will end when the Board adopts comprehensive plan and zoning ordinance amendments as part of the Data Center Standards and Locations project.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-ls-greenlink-waterfront-pier",
+   "state": "VA",
+   "theme": "offshore-wind",
+   "title": "LS GreenLink cable plant needs a river frontage and its own pier",
+   "finding": "LS GreenLink owns land on the Elizabeth River's Southern Branch in Chesapeake and would rely on a dedicated pier to move materials and equipment. The city council voted in May 2026 to back a federal port grant application, with the company asking for $50 million for the berthing area.",
+   "places": [
+    {
+     "fips": "51550",
+     "name": "Chesapeake"
+    }
+   ],
+   "uses": [
+    "mfg",
+    "port"
+   ],
+   "effect": "supports",
+   "criterion": "This submarine cable plant relies on its own pier to move materials and equipment, so a similar project should look for waterfront land with room for a pier and berth.",
+   "published": "2026-05-27",
+   "source_url": "https://www.whro.org/local-government/2026-05-27/chesapeake-city-council-approves-federal-grant-application-for-undersea-cable-plant",
+   "source_title": "Chesapeake City Council approves federal grant application for undersea cable plant",
+   "publisher": "WHRO",
+   "quote": "LS Greenlink owns property along the Elizabeth River’s Southern Branch and would rely on a dedicated pier to move materials and equipment.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-martinsville-lester-street-2026",
+   "state": "VA",
+   "theme": "housing",
+   "title": "Lester Street building plan scaled to 70-plus apartments",
+   "finding": "A WSET report from October 2026 says the 100,000-square-foot building at 51 Lester Street has been vacant since 2010. The Martinsville Economic Development Authority and Atlas Community Studios plan 70-plus apartments and retail there.",
+   "places": [
+    {
+     "fips": "51690",
+     "name": "Martinsville"
+    }
+   ],
+   "uses": [
+    "housing",
+    "commercial"
+   ],
+   "effect": "supports",
+   "criterion": "The current plan is for 70 to 72 apartments with commercial space. Use this figure for the site.",
+   "source_url": "https://wset.com/news/local/martinsville-plans-70-plus-apartments-retail-in-long-vacant-lester-street-building-october-2026",
+   "source_title": "Martinsville plans 70-plus apartments, retail in long-vacant Lester Street building",
+   "publisher": "WSET",
+   "published": "2026-10-19",
+   "quote": "The 100,000-square-foot building at 51 Lester St. has been vacant since 2010.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-martinsville-lester-street-grant",
+   "state": "VA",
+   "theme": "housing",
+   "title": "State grant backs conversion of Martinsville furniture factory to housing",
+   "finding": "A $1 million Virginia Tobacco Region Revitalization Commission grant backs reuse of the 98,000-square-foot former furniture factory at 51 Lester Street, which closed in 2010. The 2025 plan was a 100-unit mixed-use development. A 2026 report gives a smaller count.",
+   "places": [
+    {
+     "fips": "51690",
+     "name": "Martinsville"
+    }
+   ],
+   "uses": [
+    "housing",
+    "commercial"
+   ],
+   "effect": "supports",
+   "criterion": "A former furniture factory in downtown Martinsville has public grant money for housing and retail reuse, so a closed factory with a clear adaptive-reuse plan is a realistic housing site.",
+   "source_url": "https://www.wsls.com/news/local/2025/10/03/grant-to-help-martinsville-repurpose-old-factory-as-apartments-restaurants",
+   "source_title": "Grant to help Martinsville repurpose old factory as apartments, restaurants",
+   "publisher": "WSLS",
+   "published": "2025-10-03",
+   "quote": "The 98,000-square-foot former furniture factory, which closed in 2010, will become a 100-unit mixed-use development with street-level retail and community amenities.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-mecklenburg-solar-ban",
+   "state": "VA",
+   "theme": "solar-storage",
+   "title": "Mecklenburg County removed utility-scale solar as a future land use",
+   "finding": "In April 2025 the Mecklenburg County Board of Supervisors voted unanimously to remove utility-scale solar as a future allowed land use countywide. Three pending projects were allowed to continue through review.",
+   "places": [
+    {
+     "fips": "51117",
+     "name": "Mecklenburg County"
+    }
+   ],
+   "uses": [
+    "solar",
+    "csolar"
+   ],
+   "effect": "limits",
+   "criterion": "This county vote came before the 2026 state law against blanket solar bans. Check the current county code before ruling a site in or out.",
+   "source_url": "https://cardinalnews.org/2025/04/15/mecklenburg-county-blocks-future-large-scale-solar-development/",
+   "source_title": "Mecklenburg County blocks future large-scale solar development",
+   "publisher": "Cardinal News",
+   "published": "2025-04-15",
+   "quote": "voted unanimously to remove utility-scale solar as a future allowed land use countywide",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-microporous-berry-hill",
+   "state": "VA",
+   "theme": "manufacturing",
+   "title": "Microporous begins building battery separator plant on Berry Hill megasite",
+   "finding": "Construction of Microporous's battery component plant started in May 2026 at the Southern Virginia Megasite at Berry Hill in Pittsylvania County. WSLS reports a $1.6 billion facility expected to create 1,800 jobs, the first tenant at the megasite.",
+   "places": [
+    {
+     "fips": "51143",
+     "name": "Pittsylvania County"
+    }
+   ],
+   "uses": [
+    "mfg"
+   ],
+   "effect": "supports",
+   "criterion": "A prepared megasite whose first tenant is a large battery plant leaves the rest of the park for later recruits; the source gives no timing for other tenants.",
+   "source_url": "https://www.wsls.com/news/local/2026/05/22/microporous-groundbreaking-pittsylvania/",
+   "source_title": "Microporous groundbreaking in Pittsylvania",
+   "publisher": "WSLS",
+   "published": "2026-05-22",
+   "quote": "the first shovels hit the ground at the Southern Virginia Megasite at Berry Hill",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-military-circle-no-master-plan",
+   "state": "VA",
+   "theme": "housing",
+   "title": "Military Circle site has no master plan until after demolition",
+   "finding": "Norfolk plans a 15-month demolition of the 74-acre Military Circle Mall, starting around October 2026. The city says no master plan exists yet, and it expects one within a year after site studies finish.",
+   "places": [
+    {
+     "fips": "51710",
+     "name": "Norfolk"
+    }
+   ],
+   "uses": [
+    "commercial"
+   ],
+   "effect": "context",
+   "criterion": "The city owns much of the mall footprint but not all of it, and two parcels are under long-term lease. No master plan exists yet, so check what land is available and what uses the city will allow.",
+   "published": "2026-09-01",
+   "source_url": "https://www.wvtf.org/2026-09-01/260901-militarycircle-saunders",
+   "source_title": "Norfolk aims to start Military Circle Mall demolition in October",
+   "publisher": "WVTF (WHRO reprint)",
+   "quote": "no specific master plan is in place yet for the site following demolition and testing.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-norfolk-coastal-overlay-elevation",
+   "state": "VA",
+   "theme": "flood-parks",
+   "title": "Norfolk requires three-foot elevation in the coastal resilience overlay",
+   "finding": "Norfolk's 2018 zoning ordinance, as described in 2019, requires properties in the flood plain, which overlaps the Coastal Resilience Overlay, to be elevated at least three feet.",
+   "places": [
+    {
+     "fips": "51710",
+     "name": "Norfolk"
+    }
+   ],
+   "uses": [
+    "housing",
+    "commercial"
+   ],
+   "effect": "limits",
+   "criterion": "A flood plain property in the Coastal Resilience Overlay must be raised at least three feet and may not have a basement, which adds cost to building reuse. Check the current code, since this is the 2018 ordinance as described in 2019.",
+   "source_url": "https://www.pewtrusts.org/research-and-analysis/issue-briefs/2019/11/norfolks-revised-zoning-ordinance-aims-to-improve-flood-resilience",
+   "source_title": "Norfolk's Revised Zoning Ordinance Aims to Improve Flood Resilience",
+   "publisher": "The Pew Charitable Trusts",
+   "quote": "Properties in the flood plain—which overlaps with the CRO—are required to be elevated at least three feet.",
+   "verified_at": "2026-12-29",
+   "published": "2019-11-19",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-norfolk-harbor-deepening",
+   "state": "VA",
+   "theme": "port-logistics",
+   "title": "Norfolk Harbor deepening opens to full-laden ships",
+   "finding": "The $450 million Norfolk Harbor deepening reached substantial completion on February 28, 2026. It lets the largest cargo ships in the Atlantic trade transit Norfolk Harbor with full loads.",
+   "places": [
+    {
+     "fips": "51710",
+     "name": "Norfolk"
+    },
+    {
+     "fips": "51740",
+     "name": "Portsmouth"
+    }
+   ],
+   "uses": [
+    "port"
+   ],
+   "effect": "supports",
+   "criterion": "The deeper channel lets the largest cargo ships in the Atlantic trade pass through Norfolk Harbor with full loads.",
+   "verified_at": "2026-12-29",
+   "source_url": "https://www.freightwaves.com/news/after-450m-project-port-of-virginia-goes-deep-to-raise-the-bar-among-east-coast-container-gateways",
+   "source_title": "After $450M project, Port of Virginia goes deep to raise the bar among East Coast container gateways",
+   "publisher": "FreightWaves",
+   "quote": "This inauguration of the $450 million infrastructure project, which reached substantial completion on Feb. 28, allows the largest cargo ships in the Atlantic trade to transit Norfolk Harbor with full loads.",
+   "published": "2026-06-22",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-petersburg-civica-location",
+   "state": "VA",
+   "theme": "manufacturing",
+   "title": "Civica chose Petersburg for interstate and port access",
+   "finding": "Civica Rx opened its first in-house pharmaceutical manufacturing plant in Petersburg. The state's economic development agency says infrastructure, including interstate and Port of Virginia access, was key to the location decision.",
+   "places": [
+    {
+     "fips": "51730",
+     "name": "Petersburg"
+    }
+   ],
+   "uses": [
+    "mfg"
+   ],
+   "effect": "supports",
+   "criterion": "Civica's Petersburg plant cites access to I-85, I-95 and the Port of Virginia, so check that access when screening sites for a similar plant.",
+   "source_url": "https://vedp.org/success-story/national-problem-virginia-solution-civica-invests-essential-medicines-partnership",
+   "source_title": "A National Problem, a Virginia Solution: Civica Invests in Essential Medicines Partnership in Petersburg",
+   "publisher": "Virginia Economic Development Partnership",
+   "quote": "Infrastructure was key to location decision with proximity to interstates 85 and 95 and The Port of Virginia.",
+   "verified_at": "2026-12-29",
+   "published": "2026-07-09",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-pharma-cluster-16m-grant",
+   "state": "VA",
+   "theme": "manufacturing",
+   "title": "Central Virginia pharma hub receives $16 million federal grant",
+   "finding": "A $16 million federal grant from the EDA's Regional Technology and Innovation Hubs Program supports a pharma manufacturing and R&D cluster in Petersburg and Richmond, managed by the Virginia Biotechnology Research Partnership Authority.",
+   "places": [
+    {
+     "fips": "51730",
+     "name": "Petersburg"
+    },
+    {
+     "fips": "51760",
+     "name": "Richmond (city)"
+    }
+   ],
+   "uses": [
+    "mfg"
+   ],
+   "effect": "supports",
+   "criterion": "Federal cluster money for pharma manufacturing applies to the Petersburg and Richmond area, so pharma plant siting there is backed by a named program.",
+   "source_url": "https://mcclellan.house.gov/2026/07/22/central-virginia-pharma-hub-lands-16-million-federal-grant/",
+   "source_title": "Central Virginia pharma hub lands $16 million federal grant",
+   "publisher": "Office of Rep. Jennifer McClellan",
+   "quote": "Central Virginia pharma hub lands $16 million federal grant",
+   "published": "2026-07-22",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-pittsylvania-balico-denied",
+   "state": "VA",
+   "theme": "data-centers",
+   "title": "Pittsylvania supervisors deny gas plant and data center rezoning",
+   "finding": "The Pittsylvania County Board of Supervisors voted 6-1 on April 15, 2025 to deny Balico's rezoning of 750 acres of farmland for a hyperscale data center complex and a gas power plant. The company had to wait a year before applying again.",
+   "places": [
+    {
+     "fips": "51143",
+     "name": "Pittsylvania County"
+    }
+   ],
+   "uses": [
+    "dc",
+    "firm"
+   ],
+   "effect": "limits",
+   "criterion": "The county denied one rezoning for a gas plant and data center complex on farmland after strong public opposition. This was a decision on one application, not a county rule.",
+   "source_url": "https://vcnva.org/denying-balico-data-center-and-gas-plant/",
+   "source_title": "Pittsylvania County Denies Balico Data Center and Gas Plant Proposal",
+   "publisher": "Virginia Conservation Network",
+   "published": "2025-05-01",
+   "quote": "After hearing powerful public testimony on April 15, the Pittsylvania County Board of Supervisors voted 6-1 to deny Balico’s rezoning application to develop 750 acres of agricultural land for a hyperscale data center complex and an enormous gas power plant.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-pw-digital-gateway-dead",
+   "state": "VA",
+   "theme": "zoning",
+   "title": "Digital Gateway data center campus is dead after developer drops appeal",
+   "finding": "The PW Digital Gateway data center project is officially dead. Developer QTS withdrew its legal challenge at the Virginia Supreme Court on July 2, 2026.",
+   "places": [
+    {
+     "fips": "51153",
+     "name": "Prince William County"
+    }
+   ],
+   "uses": [
+    "dc"
+   ],
+   "effect": "context",
+   "criterion": "The Gateway campus is no longer a live project, so do not treat its land as an approved data center site.",
+   "source_url": "https://wtop.com/virginia/2026/07/digital-gateway-data-center-project-dies-after-final-developer-withdraws-appeal/",
+   "source_title": "Digital Gateway data center project dies after final developer withdraws appeal",
+   "publisher": "WTOP News",
+   "published": "2026-07-02",
+   "quote": "The massive PW Digital Gateway data center project is officially dead after developer QTS withdrew its legal challenge at the Virginia Supreme Court Thursday.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-richmond-code-refresh-draft3",
+   "state": "VA",
+   "theme": "zoning",
+   "title": "Richmond's Code Refresh Draft 3 is not yet adopted",
+   "finding": "The city released the third draft of its zoning rewrite on August 17, 2026. Council will vote later on whether to adopt the new code, so the draft's industrial district rules are not yet in force.",
+   "places": [
+    {
+     "fips": "51760",
+     "name": "Richmond (city)"
+    }
+   ],
+   "uses": [
+    "mfg",
+    "logistics"
+   ],
+   "effect": "context",
+   "criterion": "Industrial districts in Draft 3 can still change before council votes, so a site choice should use the adopted district, not the draft map.",
+   "published": "2026-08-18",
+   "source_url": "https://richmondbizsense.com/2026/08/18/richmond-rolls-out-third-draft-of-code-refresh-zoning-rewrite/",
+   "source_title": "Richmond rolls out third draft of Code Refresh zoning rewrite",
+   "publisher": "Richmond BizSense",
+   "quote": "The latest draft was shaped from feedback from citizens and members of Richmond City Council, which would vote at a later date on whether to adopt the new code.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-richmond-commerce-road-industrial-mixed-use",
+   "state": "VA",
+   "theme": "zoning",
+   "title": "2025 draft zoning maps showed industrial mixed use near Commerce Road",
+   "finding": "In July 2025, draft citywide zoning maps classified the area northwest of Commerce Road and Ingram Avenue as industrial mixed use, with buildings six to 13 stories tall. The planning director said industrial use would remain to the east.",
+   "places": [
+    {
+     "fips": "51760",
+     "name": "Richmond (city)"
+    }
+   ],
+   "uses": [
+    "housing",
+    "commercial"
+   ],
+   "effect": "context",
+   "criterion": "These were 2025 drafts and a newer draft followed in August 2026. Check the adopted zoning for any Commerce Road parcel.",
+   "source_url": "https://www.richmonder.org/developer-eyes-former-southside-industrial-sites-for-generational-redevelopment/",
+   "source_title": "Developer eyes former Southside industrial sites for 'generational' redevelopment",
+   "publisher": "The Richmonder",
+   "quote": "Draft maps of new citywide zoning that are under consideration would classify the area as industrial mixed use, with buildings rising six to 13 stories high depending on their proximity to Commerce.",
+   "verified_at": "2026-12-29",
+   "published": "2025-07-27",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-richmond-ingram-light-industrial-rezoning",
+   "state": "VA",
+   "theme": "zoning",
+   "title": "Developer asked Richmond to rezone 47 light-industrial acres on Ingram Avenue",
+   "finding": "As of July 2025, Harper Associates sought to rezone 47 acres at 1220 and 1260 Ingram Avenue from light industrial to TOD-1 and B-5, which allow high density and mixed uses. The Planning Commission had cleared it and a City Council vote was pending. The site holds 1940s tobacco storage warehouses and laydown yards.",
+   "places": [
+    {
+     "fips": "51760",
+     "name": "Richmond (city)"
+    }
+   ],
+   "uses": [
+    "housing",
+    "commercial"
+   ],
+   "effect": "context",
+   "criterion": "Check the current zoning of these parcels. A rezoning to mixed use was pending in July 2025.",
+   "source_url": "https://www.richmonder.org/developer-eyes-former-southside-industrial-sites-for-generational-redevelopment/",
+   "source_title": "Developer eyes former Southside industrial sites for 'generational' redevelopment",
+   "publisher": "The Richmonder",
+   "quote": "The rezoning of the Harper properties, which cleared the Planning Commission July 15 and is expected to come before City Council on Monday, would change the classification of the parcels from light industrial to transit-oriented nodal (TOD-1) and central business (B-5), two districts that allow high density and mixed uses.",
+   "verified_at": "2026-12-29",
+   "published": "2025-07-27",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-richmond-south-industrial-keep",
+   "state": "VA",
+   "theme": "zoning",
+   "title": "Richmond planners see the Ingram industrial area as logistics, not hard manufacturing",
+   "finding": "Richmond's planning director said the Ingram area has a lot of warehousing, storage and transportation logistics, and some but not much hard manufacturing that is hard to relocate. The city's concern about losing industrial space is weighed against that.",
+   "places": [
+    {
+     "fips": "51760",
+     "name": "Richmond (city)"
+    }
+   ],
+   "uses": [
+    "logistics",
+    "mfg"
+   ],
+   "effect": "context",
+   "criterion": "In 2025 the planning director described the Ingram area as mostly warehousing and logistics. Check current zoning before assuming industrial land there will stay industrial.",
+   "source_url": "https://www.richmonder.org/developer-eyes-former-southside-industrial-sites-for-generational-redevelopment/",
+   "source_title": "Developer eyes former Southside industrial sites for 'generational' redevelopment",
+   "publisher": "The Richmonder",
+   "quote": "there’s a lot of warehousing, there's a lot of storage, transportation logistics. There’s some, but not a ton of hard manufacturing that could be hard to relocate or move.",
+   "verified_at": "2026-12-29",
+   "published": "2025-07-27",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-roanoke-affordable-housing-need",
+   "state": "VA",
+   "theme": "housing",
+   "title": "Roanoke task force cites about 5,000 affordable units needed",
+   "finding": "Roanoke's Hope and Home Task Force says a housing study found the city needs around 5,000 more affordable housing units. The task force recommends targeting vacant, public and tax-delinquent properties for new housing.",
+   "places": [
+    {
+     "fips": "51770",
+     "name": "Roanoke (city)"
+    }
+   ],
+   "uses": [
+    "housing"
+   ],
+   "effect": "context",
+   "criterion": "A Roanoke task force recommends using vacant property, public land and tax-delinquent property for new housing. This is a recommendation, not a zoning rule.",
+   "source_url": "https://www.wdbj7.com/2026/11/09/roanoke-mayor-outlines-plans-homelessness-task-force-recommendations/",
+   "source_title": "Roanoke mayor outlines plans from homelessness task force recommendations",
+   "publisher": "WDBJ",
+   "published": "2026-11-09",
+   "quote": "The task force said a housing study determined Roanoke needs around 5,000 more affordable housing units.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-s23-newport-news-expansion",
+   "state": "VA",
+   "theme": "shipbuilding",
+   "title": "S23 plans a $180 million ship repair expansion in Newport News",
+   "finding": "S23 Holdings plans to invest $180 million and create 414 jobs at its River Port facility in Newport News. The expansion adds about 48,000 square feet of production space and a new shiplift for Navy and commercial work.",
+   "places": [
+    {
+     "fips": "51700",
+     "name": "Newport News"
+    }
+   ],
+   "uses": [
+    "mfg"
+   ],
+   "effect": "supports",
+   "criterion": "This ship repair expansion includes a new shiplift, so similar projects need waterfront land that can take one.",
+   "published": "2026-09-25",
+   "source_url": "https://news.clearancejobs.com/2026/09/25/s23-holdings-adding-414-jobs-in-virginia-and-spacex-lands-946m-nasa-contract-mod/",
+   "source_title": "S23 Holdings Adding 414 Jobs in Virginia and SpaceX Lands $946M NASA Contract Mod",
+   "publisher": "ClearanceJobs",
+   "quote": "S23 Holdings is making a major expansion in Newport News, Virginia, with plans to invest $180 million and create 414 new jobs.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-scc-transmission-cost-tariff",
+   "state": "VA",
+   "theme": "grid",
+   "title": "SCC orders Dominion to draft a tariff assigning transmission costs to data centers",
+   "finding": "The State Corporation Commission has ordered Dominion Energy to develop a policy to directly assign the cost of transmission infrastructure to data centers and other large-load users. Valley Link, a 765 kV line from Lynchburg to Culpeper, is named as a possible example.",
+   "places": [],
+   "uses": [
+    "dc"
+   ],
+   "effect": "context",
+   "criterion": "A large-load customer may pay for the transmission upgrades it triggers, which adds cost to a site. The tariff is not final, and the commission said it may not capture every case.",
+   "source_url": "https://wtop.com/virginia/2026/08/scc-orders-dominion-to-develop-tariff-to-assign-more-transmission-costs-to-data-centers/",
+   "source_title": "SCC orders Dominion to develop tariff to assign more transmission costs to data centers",
+   "publisher": "WTOP News",
+   "quote": "The State Corporation Commission has ordered Dominion Energy to develop a policy to directly assign the cost of transmission infrastructure to data centers and other large-load users",
+   "verified_at": "2026-12-29",
+   "published": "2026-08-05",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-smr-cost-recovery-statute",
+   "state": "VA",
+   "theme": "nuclear",
+   "title": "State law lets a Phase II utility recover SMR development costs",
+   "finding": "Section 56-585.1:14 lets a Phase II utility (Dominion, not Appalachian Power) petition the SCC to recover small modular reactor development costs, for up to one SMR facility. The section is effective until December 31, 2029.",
+   "places": [],
+   "uses": [
+    "nuclear"
+   ],
+   "effect": "supports",
+   "criterion": "Cost recovery is available for one SMR facility, subject to SCC review of whether the costs are reasonable.",
+   "source_url": "https://law.lis.virginia.gov/vacode/title56/chapter23/section56-585.1:14/",
+   "source_title": "§ 56-585.1:14. (Effective until December 31, 2029) Recovery of development costs associated with small modular reactor",
+   "publisher": "Code of Virginia",
+   "quote": "The utility may petition the Commission for up to one SMR facility pursuant to this section.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-solar-blanket-bans-voided",
+   "state": "VA",
+   "theme": "solar-storage",
+   "title": "State law voids county-wide bans on solar; denials need written reasons",
+   "finding": "A 2026 law prohibits blanket bans on solar development but lets localities reject individual projects. Denials must come with a written explanation.",
+   "places": [],
+   "uses": [
+    "solar",
+    "csolar"
+   ],
+   "effect": "limits",
+   "criterion": "A county can still deny a specific solar project, but it cannot ban solar outright. The law took effect July 1, 2026. Check the county's current ordinance.",
+   "source_url": "https://www.wvtf.org/news/2026-06-22/new-clean-energy-laws-to-bring-more-solar-battery-power-to-virginia",
+   "source_title": "New clean energy laws to bring more solar, battery power to Virginia",
+   "publisher": "WVTF / Radio IQ",
+   "published": "2026-06-22",
+   "quote": "This new law prohibits blanket bans on solar development. But it still allows local government to reject projects on a case-by-case basis.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-storage-model-ordinance",
+   "state": "VA",
+   "theme": "solar-storage",
+   "title": "State must issue model storage ordinances for localities",
+   "finding": "By December 1, 2026, the Department of Energy must develop model ordinances for localities regulating energy storage projects. They must set minimum safety standards from NFPA 855 and be updated every three years. The model is advisory.",
+   "places": [],
+   "uses": [
+    "storage"
+   ],
+   "effect": "context",
+   "criterion": "The state model is advisory and was due December 1, 2026. Check whether it has been published and what the locality has adopted.",
+   "source_url": "https://law.lis.virginia.gov/vacode/title45.2/chapter22/section45.2-2200/",
+   "source_title": "§ 45.2-2200. Model ordinances for energy storage resources",
+   "publisher": "Code of Virginia",
+   "quote": "shall develop model ordinances suggested for use by localities in their regulation of energy storage projects",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-storage-targets-2026",
+   "state": "VA",
+   "theme": "solar-storage",
+   "title": "2026 law raises Virginia storage procurement targets above 20 GW",
+   "finding": "HB 895 and SB 448, signed in April 2026, expand the storage that Dominion Energy Virginia and Appalachian Power must procure. Targets are split into short- and long-duration storage.",
+   "places": [],
+   "uses": [
+    "storage"
+   ],
+   "effect": "supports",
+   "criterion": "Utility storage solicitations are expected to rise to the new targets, which favors sites that can host utility-scale batteries. Long-duration targets depend on a 2031 SCC finding.",
+   "source_url": "https://www.williamsmullen.com/insights/news/legal-news/virginia-enacts-landmark-energy-storage-expansion-bills",
+   "source_title": "Virginia Enacts Landmark Energy Storage Expansion Bills",
+   "publisher": "Williams Mullen",
+   "quote": "The aggregate statewide targets now exceed 20 gigawatts of storage capacity",
+   "verified_at": "2026-12-29",
+   "published": "2026-05-26",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-vbaf-remediation-cap",
+   "state": "VA",
+   "theme": "funding",
+   "title": "VBAF site remediation grants capped at $500,000 with a 100 percent local match",
+   "finding": "VBAF Site Remediation Grants are available up to $500,000 for remediation, demolition and site work. The local match must be at least 100 percent.",
+   "places": [],
+   "uses": [],
+   "effect": "supports",
+   "criterion": "A locality can seek up to $500,000 if it matches at least dollar for dollar. The grant does not repay costs already incurred. FY 2026 applications closed October 17, 2025.",
+   "source_url": "https://www.vedp.org/sites/default/files/incentives/VBAF%20Site%20Remediation%20Grant%20Guidelines%20FY%2026.pdf",
+   "source_title": "VBAF Site Remediation Grant Guidelines FY 26",
+   "publisher": "Virginia Economic Development Partnership",
+   "quote": "VBAF Site Remediation Grants are available, in amounts of up to $500,000, to assist with the costs of:",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-voluntary-remediation-restricted-use",
+   "state": "VA",
+   "theme": "zoning",
+   "title": "Voluntary remediation sites with restricted use cannot take homes as certified",
+   "finding": "The Voluntary Remediation Program defines restricted use as any use other than residential. A site earns unrestricted status only if the remediation levels are met throughout without ongoing land use controls. Use restrictions are recorded with the certificate.",
+   "places": [],
+   "uses": [
+    "housing"
+   ],
+   "effect": "limits",
+   "criterion": "A site certified only for restricted use cannot take homes without a change to that certificate. Read the certificate and covenant before proposing homes.",
+   "source_url": "https://law.lis.virginia.gov/admincodeexpand/title9/agency20/chapter160/",
+   "source_title": "9VAC20-160 Voluntary Remediation Program regulations",
+   "publisher": "Virginia Administrative Code",
+   "quote": "\"Restricted use\" means any use other than residential.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-wise-data-center-ridge",
+   "state": "VA",
+   "theme": "coalfield",
+   "title": "Data Center Ridge proposed on former mine land in Wise County",
+   "finding": "The Energy DELTA Lab's Data Center Ridge project in Wise County is pitched for about 10 to 12 hyperscale data centers on a 400-acre site. The developers plan to build power generation alongside them to create long-term operating jobs.",
+   "places": [
+    {
+     "fips": "51195",
+     "name": "Wise County"
+    }
+   ],
+   "uses": [
+    "dc",
+    "firm"
+   ],
+   "effect": "context",
+   "criterion": "A former mine site in Wise County is being marketed for hyperscale data centers and new generation; the pitch is not yet an approval, so check the status of the site and its permits before relying on it.",
+   "source_url": "https://virginiamercury.com/2024/07/15/data-centers-proliferating-statewide-could-soon-be-built-on-mined-lands-in-southwest-virginia/",
+   "source_title": "Data centers, proliferating statewide, could soon be built on mined lands in Southwest Virginia",
+   "publisher": "Virginia Mercury",
+   "published": "2024-07-15",
+   "quote": "The pitch for the project includes the potential to host about 10-12 hyperscale data centers on a 400-acre site.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  },
+  {
+   "id": "VA-wise-microreactor-feasibility",
+   "state": "VA",
+   "theme": "nuclear",
+   "title": "Wise County studying whether a microreactor is feasible",
+   "finding": "Wise County is running a microreactor feasibility study, with support from the Virginia Department of Energy and GO Virginia, and held public information sessions in May 2026. The county says the study is meant to set criteria for future decisions on advanced nuclear.",
+   "places": [
+    {
+     "fips": "51195",
+     "name": "Wise County"
+    }
+   ],
+   "uses": [
+    "micro",
+    "nuclear"
+   ],
+   "effect": "context",
+   "criterion": "No microreactor site or design is approved. The study is meant to identify criteria for judging future projects.",
+   "source_url": "https://cardinalnews.org/2026/05/18/wise-countys-prospects-for-small-nuclear-power-projects-will-be-discussed-during-information-meeting-tuesday-and-wednesday/",
+   "source_title": "Small nuclear power projects will be subject of 2 public meetings in Wise County",
+   "publisher": "Cardinal News",
+   "published": "2026-05-18",
+   "quote": "This initiative does not represent approval of a specific project, site, or reactor design.",
+   "verified_at": "2026-12-29",
+   "check": "accepted"
+  }
+ ]
+}
