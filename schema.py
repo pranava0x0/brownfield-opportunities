@@ -1476,6 +1476,17 @@ class StateDatacenterIncentive(BaseModel):
     source_url: str
 
 
+class StateDatacenterRule(BaseModel):
+    """One state's limit on data centers (`rules` in docs/data/state-datacenter-policy.json)."""
+    model_config = ConfigDict(extra="forbid")
+
+    state: str = Field(pattern=r"^[A-Z]{2}$")
+    climate: Literal["cautionary", "restrictive"]
+    note: str = Field(min_length=1)
+    verified_at: str = Field(pattern=ISO_DAY)
+    source_url: str = Field(pattern=r"^https://")
+
+
 class ManufacturingFacility(BaseModel):
     """One named US plant. Coordinates are a Census place point, never a facility point."""
 

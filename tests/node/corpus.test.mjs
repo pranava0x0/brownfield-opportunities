@@ -28,13 +28,19 @@ const FIXTURE = {
     {id: "SF7", frame: "boundary", frame_acres: 100, open_acres: 12, open_share: 0.12, water_wetland_share: 0.1, built_footprint_share: 0.02},
     {id: "SF8", frame: "boundary", frame_acres: 100, open_acres: 12, open_share: 0.12, water_wetland_share: 0.1, built_footprint_share: 0.3},
     {id: "FUDS-2", frame: "circle", frame_acres: 100, open_acres: 12, open_share: 0.12, water_wetland_share: 0.1, built_footprint_share: 0.02}],
+  // Real ids from Puerto Rico and Alaska. population.json has a row for each and no city in range.
+  "population.json": [{id: "ACRES-10144"}, {id: "ACRES-122841", pop_center_mi: 12.5}, {id: "ACRES-102061"}, {id: "FUDS-H09HI0004"}],
   "epa-acres.json": [
+    {id: "ACRES-10144", program: "brownfield", name: "Puerto Rico site", state: "PR", lat: 18.4, lon: -66.1},
+    {id: "ACRES-122841", program: "brownfield", name: "Puerto Rico site with a distance", state: "PR", lat: 18.4, lon: -66.1},
+    {id: "ACRES-102061", program: "brownfield", name: "Alaska site", state: "AK", lat: 64, lon: -150},
     {id: "ACRES-1", program: "brownfield", name: "Mill", state: "PA", ...near},
     {id: "ACRES-2", program: "brownfield", name: "Shared point", state: "PA", ...near},
     {id: "SF1", program: "brownfield", name: "Repeated id", state: "OH", lat: 1, lon: 1},
     {id: "ACRES-9", program: "brownfield", name: "Dry cleaner", state: "PA", ...near, acreage: 13000},
     {id: "ACRES-8", program: "brownfield", name: "Airfield", state: "PA", ...near, acreage: 900}],
   "dod-fuds.json": [{id: "FUDS-1", program: "fuds", name: "Range", state: "PA", ...near, acreage: 9e6, acreage_flag: "county_outline"},
+    {id: "FUDS-H09HI0004", program: "fuds", name: "Island site", state: "HI", lat: 20, lon: -156},
     {id: "FUDS-2", program: "fuds", name: "Airfield now a highway", state: "PA", ...near, acreage: 100}],
   "dod-brac.json": [{id: "BRAC-1", program: "brac", name: "Moved base", state: "PA", ...near, acreage: 0}],
   "infra-proximity.json": [
@@ -299,4 +305,14 @@ test("coal plans, other running units and the names of nearby plants are kept", 
   assert.deepEqual(p.notes, [{label: "What is planned here", text: "A gas plant is planned.", url: "https://example.org/deal"}]);
   assert.equal(at.SF1.near_turbine_name, "Turbine works");
   assert.equal(at.SF1.feed_name, "Feed mine");
+});
+
+test("a territory with no Census places has an unknown distance to a city, and Alaska keeps none in range", () => {
+  assert.equal(at["ACRES-10144"].town_mi, null);
+  assert.equal(at["ACRES-122841"].town_mi, 12.5, "a recorded distance stays");
+  assert.equal(at["ACRES-102061"].town_mi, FAR);
+  assert.equal(at["FUDS-H09HI0004"].town_mi, FAR);
+  for (const state of ["PR", "GU", "VI", "MP", "AS"]) assert.equal(toFacts({state, _joined: new Set(["population.json"])}).town_mi, null, state);
+  const town = USE_BY_KEY.large.gates.find(g => g.id === "town");
+  assert.equal(town.test(at["ACRES-10144"]), null, "San Juan's own sites cannot pass the city gate");
 });

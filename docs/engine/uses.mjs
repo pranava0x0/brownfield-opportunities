@@ -104,6 +104,7 @@ const P = {
   line: (kv, zero, full, src, extra = {}) => ({id: "line", label: `${kv} kV or higher line or substation proxy`, zero, full, scale: "log", kind: "ours", source: src,
     value: s => { const {mapped, proxy} = lineBasis(s, kv); return proxy ?? mapped; }, show: s => lineShow(s, kv), ...extra}),
   sub: (zero, full, src, extra = {}) => ({id: "sub", label: "Substation", zero, full, scale: "log", kind: "ours", source: src,
+    note: "This is the nearest substation on the map. Its voltage is not checked.",
     value: s => s.sub_mi, show: s => isNum(s.sub_mi) && s.sub_mi < FAR && isNum(s.sub_kv) ? `${fmt.mi(s.sub_mi)} (${fmt.kv(s.sub_kv)})` : fmt.mi(s.sub_mi), ...extra}),
 };
 // ---- factors -----------------------------------------------------------------------
@@ -209,7 +210,7 @@ define({key: "micro", label: "Microreactor", group: "nuclear", plan: "doe_no_mic
       value: s => s.popd, show: s => isNum(s.popd) ? `${n0(s.popd)} per sq mi` : "not on record"},
     F.hazard(),
   ],
-  unassessed: ["the power demand on or beside the site, which decides whether a microreactor is worth building", EARTHQUAKE_GAP,
+  unassessed: ["the power demand on or beside the site, which decides whether a microreactor is worth building", "earthquake ground motion, which this use does not test",
     "approval by the NRC, the Energy Department or the Army", "cooling, which differs by design", POWER_NOTE]});
 
 // The key stays "nuclear": it is in published links and file names.
@@ -264,12 +265,14 @@ define({key: "large", label: "Large reactor", group: "nuclear", plan: "doe_no_lw
   factors: [
     {id: "water", label: "Cooling water", combine: "max", why: "A large river or tidal water. Either can cool a plant.",
       parts: [
-        {id: "river", label: "River", zero: 0, full: 1, kind: "ours", source: SRC.vogtleEis,
+        {id: "river", label: "River", zero: 0, full: 1, kind: "ours", source: SRC.vogtleEis, needs: ["bigriver_mi"],
           note: "The weaker of distance to the gage (none at 20 mi, full at 1 mi) and mean flow (none at 415 cfs, where one AP1000 would take 10%; full at 8,300 cfs, where two would take 1%). Low flow can be ten times smaller than the mean.",
           value: s => riverValue(s.bigriver_mi, s.bigriver_cfs, {zero: 415, full: 2 * LARGE_RIVER_CFS, scale: "log"}),
           show: s => gageShow(s.bigriver_mi, s.bigriver_cfs)},
         {id: "coast", label: "Tidal water", zero: 20, full: 1, scale: "log", kind: "ours", source: SRC.nhd,
-          value: s => s.water_kind === "coast" ? s.water_mi : isNum(s.water_mi) ? FAR : null, show: s => s.water_kind === "coast" ? waterShow(s, "water") : "not the nearest large water"},
+          // The data names only the nearest large water. Tidal water may lie just past a lake or river nearer than 20 mi.
+          value: s => s.water_kind === "coast" ? s.water_mi : isNum(s.water_mi) && s.water_mi >= 20 ? FAR : null,
+          show: s => s.water_kind === "coast" ? waterShow(s, "water") : isNum(s.water_mi) && s.water_mi >= 20 ? "not the nearest large water" : "distance to tidal water not on record"},
       ]},
     F.grid(230, [5, 0.5], [5, 0.5]),
     inheritPart,
@@ -316,6 +319,11 @@ define({key: "coal", label: "Coal plant reuse", group: "energy", fullAcres: 200,
       note: "A gas unit or a new plant on the property usually holds the grid connection.",
       test: s => isNum(s.other_mw) ? s.other_mw < 50 : null, show: s => !isNum(s.other_mw) ? "not on record" : s.other_mw > 0 ? `${fmt.mw(s.other_mw)} running` : "none running",
       fail: "50 MW or more of other units still running", missing: "other units on the property"},
+    {id: "beside", label: "No other running plant of 50 MW or more within 0.1 mi", kind: "ours", source: SRC.hifldPlants, needs: ["plant_mi"],
+      note: "EIA gives a new gas plant on an old coal property its own plant number, so the check above misses it. This one reads the nearest plant on the map of running plants. A plant listed there as coal may be the closed plant itself and does not count.",
+      test: s => { if (!isNum(s.plant_mi)) return null; if (s.plant_mi > 0.1 || s.plant_fuel === "coal") return true; return isNum(s.plant_mw) ? s.plant_mw < 50 : null; },
+      show: s => !isNum(s.plant_mi) ? "not on record" : s.plant_mi > 0.1 ? "none" : `${isNum(s.plant_mw) ? fmt.mw(s.plant_mw) : "a plant of unknown size"}${s.plant_fuel ? ` ${s.plant_fuel}` : ""} at ${fmt.mi(s.plant_mi)}`,
+      fail: "another plant of 50 MW or more is running on the same ground", missing: "the nearest running plant"},
     G.line(230, 2, SRC.hifldLines),
   ],
   factors: [

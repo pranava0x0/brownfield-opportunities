@@ -259,6 +259,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 - TIGERweb with geometry fails above 1,000 records a page, whatever `maxRecordCount` says.
 - Run `infra-proximity` with no `--infra-skip-*` flag for a real write; a skipped layer loses its fields. Sites with nothing in range still get a row. If a use needs a new voltage, add it to `LINE_KV_THRESHOLDS`; `scripts/add_line_thresholds.py` fills it without a full run.
 - Flood zones are one FEMA query per site, about 20 hours in total. `--infra-flood-budget N` caps new queries, prior answers are carried forward, and the cache survives a stopped run.
+- EIA gives a new plant built on an old coal property its own plant id, so `other_operating_mw` misses it (Chalk Point: 0 MW on record, 1,614 MW of gas on site). The `coal` use also reads the nearest running plant from the HIFLD layer.
 - EIA-860M: the pinned workbook is in `connectors/eia860m_source.py`, under `/xls/`. Recent months return 503 under `/archive/xls/`, and the index page lists months that do not exist yet. Confirm the download is an XLSX, move the pin, then rebuild both retired-plant products and the coal plants.
 - EIA refuses scripted downloads of state power prices with a 403. Save `avgprice_annual.xlsx` by hand and run `python3 scripts/build_county_context.py --only power --eia-file PATH`.
 - ISO/RTO regions now need a token. `iso-rto.json` is frozen at its last good pull.
@@ -273,6 +274,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 
 **Transport, people, plants**
 - Port distance measured to a polygon's center was off by about 10 miles. `port-access.json` measures to cargo docks and to docks recorded at 30 ft or more (`cargo-dock` in `build/layers.mjs`). Most docks are barge docks, and many records date from the 1990s.
+- `population.json` takes cities from Census place estimates, which hold no place in Puerto Rico or the island territories. `town_mi` is null there (`NO_CENSUS_PLACES`), never "none in range". Check a source's coverage before a missing row reads as a searched miss.
 - BLS suppresses small county industry counts. A missing count is unknown and never zero. `county_mfg_wage` is annual pay.
 - `census-workforce` needs `CENSUS_API_KEY`. Without it the connector must fail; it must never write zeros.
 - Port Nickel, Louisiana: the first nickel refinery closed in 1959. AMAX refined nickel and cobalt there from 1974 to 1985, and the plant then processed spent catalysts until 2000 (`research/nickel-anchors-audit-2026-12.md`).

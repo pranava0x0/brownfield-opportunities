@@ -99,6 +99,28 @@ The site was rebuilt in December 2026. The plan and its status are in `planning/
 - Routine source access: Navy BRAC PMO pages (bracpmo.navy.mil) and media.defense.gov PDFs return 403 to WebFetch and curl, but bracpmo pages open in the in-app browser pane (verified 2026-11-22; PDFs still download-only). Give the routine a sanctioned PDF-text path (e.g. pypdf in the venv) so Navy RAB slides and fact sheets can be read for BRAC sites. Priority: medium.
 0. **[med]** Store gated distances to 0.01 mile. The joins (`build/join.mjs` `round1`, `connectors/infra_proximity.py`) round to 0.1 mile before a limit tests the value, so a site 1.04 miles from a highway passes "within 1 mile". Rerun the joins at 0.01 mile and give those columns `d100` in `kindOf()`. Changing the column type alone does nothing: the shipped JSON is already rounded.
 
+0. **[med]** Add a nearest-substation-at-voltage fact (`sub115_mi`, `sub230_mi`) so the grid factor scores a substation that meets the use's voltage. The substation part (`P.sub` in `docs/engine/uses.mjs`) scores the nearest substation of any voltage, even when the use asks for 115 or 230 kV. For 39 of 42 large-reactor fits the nearest substation is under 230 kV or of unknown voltage, and 34 of them take credit for it.
+
+0. **[med]** Coal plant reuse now rules out a plant with another running plant of 50 MW or more within 0.1 mile, read from the HIFLD plant layer (12 fail, fits fall from 115 to 105). Two things are unchecked: the date of that layer, and a nearby entry listed as coal, which passes because it may be the closed plant itself (ACE Cogeneration, 57 MW). Confirm both against EIA-860M by plant position.
+
+0. **[high]** A former defense site with no polygon is measured as a circle around its point, and the 300-homes rule applies only to a boundary. Camp Davis (4,922 homes, 13,867 acres), Baywood Park (3,251) and New York Ordnance Works (2,324) are in the large reactor's first ten. Sites with 300 or more homes in a first 25: large 9, turbine 6, robotics 3, transformer 3, nuclear 2, micro 1. Decide whether a circle with that many homes keeps its recorded size.
+
+0. **[med]** The Savannah River Site Superfund record (SC1890008989) is one fit for a large reactor at 167,744 acres, the whole reservation, and carries none of the Energy Department unit assessments. Decide whether a Superfund record that covers a DOE reservation defers to the DOE land units.
+
+0. **[med]** One place can fill several slots of a first 25. Beech Bottom takes four for a small reactor (ACRES-219586, -175600, -26703, -26722) and Osawatomie Northland four for a microreactor. Avtex Fibers appears as a Superfund site and a former defense site 0.11 mile apart, West Virginia Ordnance Works likewise. Group records that share a point or a name in the listing.
+
+0. **[med]** A landfill has no requirement in the factory and reactor uses. Westlake Landfill is sixth for a transformer plant, Butterworth #2 and Joliet are in the turbine first ten, and five are in the microreactor first 25. `landfill: true` is on record.
+
+0. **[med]** No fact says a military base is active. Bangor Naval Submarine Base is fourth for a large reactor; Dahlgren and Whiting Field also rank. Find a source for installation status before adding a requirement.
+
+0. **[low]** Coal plant reuse lists "whether a new project has already claimed it" as unchecked, and `deal_note` says so for Conesville (data center campus announced) and Homer City (gas campus). Show the note on the card.
+
+0. **[low]** Three sizes to check by hand: Fort Bragg counts 23,475 acres under the few-roofs rule with about 6,600 homes in its circle; Umatilla Army Depot uses 33,130 acres where EPA says 19,728 and the polygon measures 16,084; Havenwoods (FUDS-E05WI1065) is a state nature preserve outside PAD-US GAP 1 and 2 and is first for robot assembly.
+
+0. **[low]** The large reactor's tidal-water part is now unknown when a lake or river is nearer than 20 miles, so 30 of 42 fits show a range. The high bound assumes tidal water at the site. A nearest-tidal-water distance for every site would remove the range; `water-bodies.json` holds it only without the lake and river cases split out.
+
+0. **[low]** Backfill `nrc_url` for the 47 civilian nuclear rows that state a licensing stage with no link, starting with rows that claim a pending filing. Re-check the 8 reused-land campus rows dated 2026-06-08. Make the validator fail when a roster's list key is missing from a file, instead of reading it as empty.
+
 0. **[low]** Find why `eia-retired-plants.json` has no row for Harbor Beach (EIA-1731, 121 MW, retired 2013), which `coal-plants.json` lists. ACRES-241760 is 0.75 mi away and reads "none within 3 mi". Either fix the connector or run the `nearCoal()` fill on program sites too, without setting `_late`.
 
 0. **[low]** A boundary set aside for its homes drops every other size on record. 43 of the 112 such sites have an EPA figure under half the boundary (Washington County Landfill: 1,632 acres set aside, 35 acres from EPA, a 44-acre parcel). A fallback is safe only where the EPA and parcel figures agree within a factor of two; some EPA figures are district-sized.

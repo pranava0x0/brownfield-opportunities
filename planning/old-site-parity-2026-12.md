@@ -30,7 +30,7 @@ What went missing was display and screening. The rebuild folded three reactor sc
 | Small modular reactor | `nuclear`, with no line, city or earthquake limit | Kept as `nuclear`, limits restored |
 | Microreactor (Army Janus) | Dropped | Restored as `micro`; the Army's choices are on the Nuclear page and the base's page |
 | Civilian nuclear sites | Dropped as an ordered list. The 68 sites were in the atlas, with status in a note | Restored as a table by licensing stage |
-| Coal plant reuse | **Not covered.** `firm` needs an acreage and EIA publishes none, so all 244 coal plants could reach only its needs-evidence list | Restored as `coal`, 115 of 244 fit, the same count as the old checks |
+| Coal plant reuse | **Not covered.** `firm` needs an acreage and EIA publishes none, so all 244 coal plants could reach only its needs-evidence list | Restored as `coal`. 115 of 244 fit the old checks. A later check for another plant running on the same ground leaves 105 |
 | Retired heavy industry | Dropped as a list. The 658 plants are in every use | Plant facts restored on the site page. The three checks were about the record, not a use |
 
 The robot, turbine and transformer screens survived the rebuild with fewer checks. The panel under each one did not: 43 plants, 34 statements of what plants needed, federal awards and reused buildings. Those are on the Industry and Critical materials pages. `mfg`, which the rebuild added, takes the same flood check.

@@ -209,3 +209,43 @@ def test_a_requirement_label_and_its_tag_are_separate_words(open_page):
       .filter(el => el.querySelector('.tag')).map(el => el.textContent)
       .filter(text => !/\\s(atlas threshold)/.test(text))""")
     assert joined == []
+
+
+def test_an_acronym_keeps_its_capitals_in_the_unchecked_list(open_page):
+    # "NRC licensing" was printed as "nRC licensing".
+    page = open_page("/#/find/large")
+    note = page.locator("#main p.small.muted", has_text="Not checked for this use").inner_text()
+    assert "NRC licensing" in note and "nRC" not in note
+
+
+def test_the_state_picker_shows_a_state_with_no_sites(open_page):
+    # The page said "Sites in Hawaii" while the picker said "All states".
+    page = open_page("/#/find/large?state=HI")
+    page.locator("#main", has_text="Hawaii").wait_for()
+    assert page.locator('select[aria-label="State"]').input_value() == "HI"
+
+
+def test_opening_a_site_by_keyboard_keeps_focus_in_the_page(open_page):
+    # The card that was focused is removed with the list, and focus fell back to the body.
+    page = open_page("/#/find/dc")
+    card = page.locator("#main a[href^='#/site/']").first
+    card.focus()
+    page.keyboard.press("Enter")
+    page.wait_for_function("location.hash.startsWith('#/site/') && document.querySelector('#main h1')")
+    page.wait_for_function("document.activeElement.id === 'main'")
+
+
+def test_the_list_and_map_switch_comes_before_the_results_for_a_keyboard(open_page):
+    # On a phone it took 39 presses of Tab to reach the switch, past every result.
+    page = open_page("/#/find/large")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_selector("#main a.cardrow")
+    page.locator("#theme").focus()
+    page.keyboard.press("Tab")
+    assert page.evaluate("document.activeElement.closest('.viewswitch') !== null")
+    page.keyboard.press("Tab")
+    page.keyboard.press("Enter")
+    page.wait_for_function("document.body.dataset.show === 'map'")
+    box = page.locator("#map").bounding_box()
+    assert box and box["width"] > 300 and box["height"] > 300
+

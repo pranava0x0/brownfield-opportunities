@@ -226,6 +226,8 @@ const far = (s, file, field, v) => num(v) ? v
   : (((s._joined && s._joined.has(file)) || (s._checked && s._checked.has(field))) && !(s._cleared && s._cleared.has(field)) ? FAR : null);
 // A join writes a row for a site in a region its source does not cover (Guam, the Marianas). That row is not a search.
 const unsupported = status => status === "unsupported_region";
+// population.json is built from Census incorporated places and holds none in these territories, so its empty row is not a search.
+const NO_CENSUS_PLACES = new Set(["PR", "GU", "VI", "MP", "AS", "FM", "PW", "MH"]);
 const OVERLAY_CHECKED = ["transmission_mi", "transmission_69kv_mi", "transmission_115kv_mi", "transmission_230kv_mi", "rail_mi", "highway_mi",
   "gas_pipeline_mi", "power_plant_mi", "rail_net_mi", "class1_rail_mi", "intermodal_mi", "interstate_mi", "cargo_airport_mi", "ix_mi", "pop_center_mi", "dock_mi", "deep_dock_mi"];
 
@@ -305,7 +307,7 @@ export function toFacts(s) {
     protected: typeof s.in_protected_area === "boolean" ? s.in_protected_area : null, protected_name: s.protected_area_name || null,
     conservation_designation: s.conservation_designation,
     // people and work
-    pop10: s.pop_10mi, popd: num(s.pop_density_sqmi) ? Math.ceil(s.pop_density_sqmi) : null, town: s.pop_center_name || null, town_mi: far(s, "population.json", "pop_center_mi", s.pop_center_mi), town_pop: s.pop_center_pop,
+    pop10: s.pop_10mi, popd: num(s.pop_density_sqmi) ? Math.ceil(s.pop_density_sqmi) : null, town: s.pop_center_name || null, town_mi: !num(s.pop_center_mi) && NO_CENSUS_PLACES.has(s.state) ? null : far(s, "population.json", "pop_center_mi", s.pop_center_mi), town_pop: s.pop_center_pop,
     chem_jobs: s.county_chem_jobs, metal_jobs: s.county_metal_jobs, fabmetal_jobs: s.county_fabmetal_jobs, machinery_jobs: s.county_machinery_jobs,
     electronics_jobs: s.county_electronics_jobs, electrical_jobs: s.county_electrical_jobs, vehicle_jobs: s.county_transport_equip_jobs,
     warehouse_jobs: s.county_warehouse_jobs, truck_jobs: s.county_truck_jobs, hosting_jobs: s.county_datacenter_jobs,

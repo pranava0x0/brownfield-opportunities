@@ -136,8 +136,10 @@ export async function render(root, route, ctx) {
 
     const stateSel = h("select", {"aria-label": "State", onchange: e => setView({state: e.target.value || null})},
       h("option", {value: ""}, "All states"),
-      Object.keys(byState).filter(s => STATES[s] && (byState[s][0] + byState[s][1]) > 0).sort((a, b) => STATES[a].localeCompare(STATES[b]))
-        .map(s => h("option", {value: s, selected: s === view.state}, `${STATES[s]} (${num(byState[s][0])})`)));
+      // The chosen state stays in the list when it has no sites, so the control shows what the page shows.
+      [...new Set([...Object.keys(byState), ...(view.state ? [view.state] : [])])]
+        .filter(s => STATES[s] && (s === view.state || (byState[s]?.[0] || 0) + (byState[s]?.[1] || 0) > 0)).sort((a, b) => STATES[a].localeCompare(STATES[b]))
+        .map(s => h("option", {value: s, selected: s === view.state}, `${STATES[s]} (${num(byState[s]?.[0] || 0)})`)));
     const firstSel = use.factors.length > 1 ? h("select", {"aria-label": "Which factor counts most", onchange: e => setView({first: e.target.value || null})},
       h("option", {value: ""}, "No factor favored"),
       use.factors.map(f => h("option", {value: f.id, selected: f.id === view.first}, `${f.label} counts most`))) : null;

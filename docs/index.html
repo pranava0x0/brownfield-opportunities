@@ -60,6 +60,11 @@
   <button class="iconbtn" id="theme" type="button" aria-label="Switch between light and dark"></button>
 </header>
 <div class="shell" id="shell">
+  <!-- Before the list in page order, so a keyboard reaches it without tabbing through every result. It is fixed to the bottom of a phone screen. -->
+  <div class="viewswitch" role="group" aria-label="List or map">
+    <button type="button" data-show="list" aria-pressed="true">List</button>
+    <button type="button" data-show="map" aria-pressed="false">Map</button>
+  </div>
   <main class="pane" id="main" tabindex="-1">
     <div class="skel" style="height:34px;width:70%;margin-top:0"></div>
     <div class="skel" style="height:18px;width:90%"></div>
@@ -74,10 +79,6 @@
       <button type="button" data-base="aerial" aria-pressed="false">Aerial</button>
     </div>
   </aside>
-  <div class="viewswitch" role="group" aria-label="List or map">
-    <button type="button" data-show="list" aria-pressed="true">List</button>
-    <button type="button" data-show="map" aria-pressed="false">Map</button>
-  </div>
 </div>
 <noscript><p style="padding:24px">This site needs JavaScript. The data is also published as plain files: see <a href="llms.txt">llms.txt</a>.</p></noscript>
 </body>

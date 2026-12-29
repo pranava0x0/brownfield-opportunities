@@ -58,12 +58,12 @@ function nuclear(site, uses) {
   }
 
   const stage = s => { const i = LICENSE_STAGE.indexOf(s.status); return i < 0 ? 99 : i; };
-  const civil = exists("nuclear-civilian-sites.json") ? read("nuclear-civilian-sites.json").sites : [];
+  const civilFile = exists("nuclear-civilian-sites.json") ? read("nuclear-civilian-sites.json") : {sites: []}, civil = civilFile.sites;
   sections.push({id: "licensed", title: "Civilian nuclear sites by licensing stage",
-    intro: "Existing plants, stopped projects and announced ones, furthest along first. Most have no area on record, so the reactor rankings list them under needs evidence.",
+    intro: `Existing plants, stopped projects and announced ones, furthest along first. Stages come from NRC records, utility plans and an Idaho National Laboratory study${civilFile.generated_at ? `, last reviewed ${civilFile.generated_at}` : ""}. A row with no link has no single page on record for its stage. Most have no area on record, so the reactor rankings list them under needs evidence.`,
     head: ["Site", "Stage", "Reactor", "Nearest city of 25,000", "Limits on record"],
     rows: [...civil].sort((a, b) => stage(a) - stage(b) || (a.name < b.name ? -1 : 1)).map(s => [{t: s.name, site: `NPP-${s.id}`, sub: list([s.state, s.owner_operator], ", ")},
-      {t: stageText(s.status), links: sources([{label: "Source", url: s.nrc_url}])},
+      {t: stageText(s.status), sub: s.nrc_url ? null : "source link not on record", links: sources([{label: "Source", url: s.nrc_url}])},
       {t: s.reactor_type, sub: isNum(s.mwe_per_unit) ? `${isNum(s.units_planned) ? `${s.units_planned} × ` : ""}${fmt.mw(s.mwe_per_unit)}` : null}, town(site.get(`NPP-${s.id}`)),
       [s.land_concern && `land ${s.land_concern.replace(/_/g, " ")}`, s.water_concern && `water ${s.water_concern.replace(/_/g, " ")}`,
         s.state_policy && `state policy: ${s.state_policy.replace(/_/g, " ")}`].filter(Boolean).join("; ") || "None noted"])});
@@ -98,6 +98,9 @@ const SECTOR = {transformer: "Transformers", turbine: "Gas turbines", robotics: 
 const usd = v => !isNum(v) ? null : v >= 1e9 ? `$${(v / 1e9).toFixed(1)} billion` : `$${Math.round(v / 1e6)} million`;
 
 /** The plant catalog and the published statements for some of its sectors, as two sections. */
+// A missing program name means "none" only where the status says the state has none.
+const NO_PROGRAM = new Set(["none", "no_state_sales_tax", "pending_legislation", "restrictive"]);
+
 function plantSections(sectors, {title, intro}) {
   if (!exists("manufacturing-facilities.json")) return [];
   const d = read("manufacturing-facilities.json"), many = sectors.length > 1, mine = r => sectors.includes(r.sector);
@@ -142,11 +145,11 @@ function dataCenters() {
       isNum(s.offered_acreage) ? {t: `${fmt.ac(s.offered_acreage)} offered`, sub: `of ${fmt.ac(s.available_acreage)}`} : fmt.ac(s.available_acreage), s.commercial_partner || "None on record"])});
   if (exists("state-datacenter-policy.json")) {
     const d = read("state-datacenter-policy.json");
-    sections.push({id: "rules", title: "State limits on data centers", intro: "States with a limit in force when last checked. This changes monthly, so check the current text.",
-      head: ["State", "Limit"], rows: d.rules.map(r => [{t: r.state, sub: `checked ${r.verified_at}`}, {t: r.note, links: sources([{label: "Source", url: r.source_url}])}])});
+    sections.push({id: "rules", title: "State rules on new data centers", intro: "State rules that limit new data centers or add steps for them, as last checked. Each note says whether the rule stops a project. This changes monthly, so check the current text.",
+      head: ["State", "Rule"], rows: d.rules.map(r => [{t: r.state, sub: `checked ${r.verified_at}`}, {t: r.note, links: sources([{label: "Source", url: r.source_url}])}])});
     sections.push({id: "tax", title: "State tax programs for data centers", intro: "What each state offered when last checked, most of them in May 2026. Confirm with the state before relying on a row. No ranking reads this.",
       head: ["State", "Program", "Status", "Minimum", "Ends"],
-      rows: d.incentives.map(r => [{t: r.state, sub: `checked ${r.verified_at}`}, {t: r.program || "None", links: sources([{label: "Source", url: r.source_url}])}, TAX[r.status] || words(r.status),
+      rows: d.incentives.map(r => [{t: r.state, sub: `checked ${r.verified_at}`}, {t: r.program || (NO_PROGRAM.has(r.status) ? "None" : "Not on record"), links: sources([{label: "Source", url: r.source_url}])}, TAX[r.status] || words(r.status),
         [usd(r.min_investment_usd), isNum(r.min_jobs) && `${fmt.int(r.min_jobs)} jobs`].filter(Boolean).join("; ") || "None on record", r.sunset ? String(r.sunset) : "No date on record"])});
   }
   return {title: "Data centers: projects, land and state rules", lede: "Where used land became a data center, which federal land is on offer, and what states allow.", sections};

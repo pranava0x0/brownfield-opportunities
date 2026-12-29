@@ -20,7 +20,8 @@
       "year_operational": 2019,
       "status": "operational",
       "notes": "Built on 360 ac of a 2,000-ac TVA site; powered by dedicated solar/renewables via TVA PPA; campus expanded to 2+ buildings.",
-      "source_url": "https://blog.google/inside-google/infrastructure/a-power-plant-for-internet-our-newest/"
+      "source_url": "https://blog.google/inside-google/infrastructure/a-power-plant-for-internet-our-newest/",
+      "verified_at": "2026-06-08"
     },
     {
       "id": "aligned-conesville-oh",
@@ -39,7 +40,8 @@
       "year_operational": null,
       "status": "under development",
       "notes": "Multi-billion-dollar phased campus; first DC delivery expected mid-2026; PJM interconnect inherited from plant retirement; Coshocton County.",
-      "source_url": "https://aligneddc.com/blog/aligned-data-centers-expands-in-ohio-with-new-mega-scale-ai-campus/"
+      "source_url": "https://aligneddc.com/blog/aligned-data-centers-expands-in-ohio-with-new-mega-scale-ai-campus/",
+      "verified_at": "2026-06-08"
     },
     {
       "id": "homer-city-energy-campus-pa",
@@ -58,7 +60,8 @@
       "year_operational": null,
       "status": "under development",
       "notes": "4.4 GW new natural gas plant (7x GE Vernova hydrogen-capable turbines) + co-located hyperscale DC campus; dual PJM + NYISO interconnect; ~10,000 construction jobs; first gas power ~2027–2028.",
-      "source_url": "https://www.homercityredevelopment.com/project-overview"
+      "source_url": "https://www.homercityredevelopment.com/project-overview",
+      "verified_at": "2026-06-08"
     },
     {
       "id": "aws-susquehanna-pa",
@@ -77,7 +80,8 @@
       "year_operational": 2023,
       "status": "operational",
       "notes": "AWS acquired campus from Talen Energy for $650M; 17-year 1.92 GW nuclear PPA signed 2025 through 2042; 1,200-ac campus; FERC blocked direct behind-the-fence co-location but PPA approved. Note: nuclear plant remains operational (not brownfield).",
-      "source_url": "https://www.talen.com/news/amazon-susquehanna-campus-deal"
+      "source_url": "https://www.talen.com/news/amazon-susquehanna-campus-deal",
+      "verified_at": "2026-06-08"
     },
     {
       "id": "northpoint-fairless-works-pa",
@@ -96,7 +100,8 @@
       "year_operational": null,
       "status": "under construction (AWS)",
       "notes": "10 DC buildings (~2M sqft total) on 247-ac phase of 1,850-ac master site; legacy industrial microgrid with >2,000 MW capacity; Bucks County. Confirmed tenant is Amazon Web Services (Falls Township Innovation Campus); construction was more than half complete as of June 2026 under Pennsylvania's Fast-Track permitting program, with opening expected late summer/early fall 2026. Keystone NAP colocation (2 MW, operational) already on-site.",
-      "source_url": "https://www.buckscountyherald.com/news/business/state-fast-tracking-amazons-data-center-campus-in-lower-bucks/article_7912581e-1b2d-4a65-8f56-5dfd95e97598.html"
+      "source_url": "https://www.buckscountyherald.com/news/business/state-fast-tracking-amazons-data-center-campus-in-lower-bucks/article_7912581e-1b2d-4a65-8f56-5dfd95e97598.html",
+      "verified_at": "2026-09-25"
     },
     {
       "id": "project-marvel-bessemer-al",
@@ -115,7 +120,8 @@
       "year_operational": null,
       "status": "rezoning approved — pre-development",
       "notes": "18 buildings; 4.5M sqft; campus expanded to ~1,607 ac (673 ac original rezoning plus a further ~900 ac sought/approved by early 2026); near I-459/I-20/59 interchange; 2M gal/day water from Warrior River. QTS Data Centers was publicly confirmed as the tenant/developer 2026-07-01/02, ending the prior NDA. Jefferson County.",
-      "source_url": "https://www.wbrc.com/2026/07/02/qts-confirms-plans-proposed-data-center-campus-bessemer/"
+      "source_url": "https://www.wbrc.com/2026/07/02/qts-confirms-plans-proposed-data-center-campus-bessemer/",
+      "verified_at": "2026-09-25"
     },
     {
       "id": "meta-forest-city-nc",
@@ -134,7 +140,8 @@
       "year_operational": 2012,
       "status": "operational",
       "notes": "First campus online 2012; now 1.3M sqft across 3 buildings; EPA brownfields assessment funds used for site cleanup; Meta is largest single tax contributor to Rutherford County (~14% of county revenue).",
-      "source_url": "https://www.epa.gov/brownfields/reuse-considerations-data-centers-brownfield-sites"
+      "source_url": "https://www.epa.gov/brownfields/reuse-considerations-data-centers-brownfield-sites",
+      "verified_at": "2026-06-08"
     },
     {
       "id": "qts-richmond-va",
@@ -153,7 +160,8 @@
       "year_operational": 2011,
       "status": "operational + expanding",
       "notes": "Richmond 1: 1.3M sqft, 110 MW; 2024 expansion: 622-ac White Oak Technology Park (Richmond 2+3). Strongest semiconductor-fab-to-DC precedent in the US.",
-      "source_url": "https://www.datacenterdynamics.com/en/news/qts-confirmed-as-customer-for-620-acre-data-center-campus-outside-richmond-virginia/"
+      "source_url": "https://www.datacenterdynamics.com/en/news/qts-confirmed-as-customer-for-620-acre-data-center-campus-outside-richmond-virginia/",
+      "verified_at": "2026-06-08"
     },
     {
       "id": "cheswick-springdale-pa",
@@ -172,7 +180,8 @@
       "year_operational": null,
       "status": "site acquired — permitting",
       "notes": "47-ac riverfront parcel acquired Nov 2025 for $14.3M; 180 MW planned; Allegheny County. Compact coal-to-DC conversion.",
-      "source_url": "https://www.post-gazette.com/business/development/2025/12/03/cheswick-data-center-coal-plant-springdale/stories/202512020097"
+      "source_url": "https://www.post-gazette.com/business/development/2025/12/03/cheswick-data-center-coal-plant-springdale/stories/202512020097",
+      "verified_at": "2026-06-08"
     },
     {
       "id": "microsoft-mount-pleasant-wi",
@@ -191,7 +200,8 @@
       "year_operational": null,
       "status": "under construction",
       "notes": "$3.3B Phase 1 + $4B+ additional approved Jan 2026; 15 buildings approved; Racine County; reuses stranded Foxconn high-voltage electrical infrastructure. Quasi-brownfield (stranded industrial, not contaminated).",
-      "source_url": "https://blogs.microsoft.com/on-the-issues/2025/09/18/made-in-wisconsin-the-worlds-most-powerful-ai-datacenter/"
+      "source_url": "https://blogs.microsoft.com/on-the-issues/2025/09/18/made-in-wisconsin-the-worlds-most-powerful-ai-datacenter/",
+      "verified_at": "2026-06-08"
     }
   ]
 }

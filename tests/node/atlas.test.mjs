@@ -141,6 +141,28 @@ test("estimated megawatts count a shared plant once", () => {
   assert.equal(totalMw([{p: "X", v: 500}, {p: "X", v: 500}, {p: null, v: 20}, {p: null, v: 30}], {mw: s => [s.v, s.p]}), 550);
 });
 
+test("a group page prints no research note, and no unknown as a known", () => {
+  const cells = (g, id) => json(`topic/${g}.json`).sections.find(s => s.id === id).rows.flat().map(c => typeof c === "string" ? {t: c} : c);
+  // "Not named on the fetched page" was printed as a federal award program.
+  for (const g of ["industry", "materials"]) for (const c of cells(g, "plants")) {
+    assert.doesNotMatch(`${c.t} ${c.sub || ""}`, /fetched|not (named|stated)|on (the )?(page|article)/i, JSON.stringify(c));
+  }
+  // Minnesota repealed part of its program. A missing program name there is unknown, and the page said "None".
+  const tax = json("topic/data.json").sections.find(s => s.id === "tax").rows;
+  const policy = JSON.parse(fs.readFileSync(new URL("../../docs/data/state-datacenter-policy.json", import.meta.url), "utf8"));
+  const none = new Set(["none", "no_state_sales_tax", "pending_legislation", "restrictive"]);
+  policy.incentives.forEach((r, i) => {
+    if (!r.program) assert.equal(tax[i][1].t, none.has(r.status) ? "None" : "Not on record", r.state);
+  });
+  assert.ok(policy.incentives.some(r => !r.program && !none.has(r.status)), "the case is still in the data");
+  // The intro once said every listed state had a limit in force. Virginia's own note says it has none.
+  assert.doesNotMatch(json("topic/data.json").sections.find(s => s.id === "rules").intro, /limit in force/);
+  // A licensing stage with no link says so.
+  for (const r of json("topic/nuclear.json").sections.find(s => s.id === "licensed").rows) {
+    assert.ok((r[1].links || []).length || r[1].sub === "source link not on record", JSON.stringify(r[0]));
+  }
+});
+
 test("counts by site type add up to the totals", () => {
   for (const [key, r] of Object.entries(ranks)) {
     const sum = k => Object.values(r.by_program).reduce((s, v) => s + v[k], 0);
