@@ -31,7 +31,7 @@ export function photoIds(sites, ranks, {lead = 0, kinds = [], perState = 0, uses
 // buildings. With no area on record it gets the frame of a 500-acre site, 2.3 miles across.
 const FRAME_ACRES = {nuclear: 500};
 
-// Recorded points that miss the place by a mile or more (issues.md, 2026-12-29). A photograph there
+// Recorded points that fall outside the base or away from the plant (issues.md, 2026-12-29). A photograph there
 // shows somewhere else. Take an id out when its point is corrected.
 const WRONG_POINT = new Set(["MIL-arnold-afb-tn", "MIL-fort-campbell-ky", "MIL-fort-hood-tx", "NPP-clinton-il", "NPP-grand-gulf-ms", "NPP-quad-cities-il"]);
 
