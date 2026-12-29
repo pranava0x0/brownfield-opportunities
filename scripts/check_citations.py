@@ -27,7 +27,8 @@ INCONCLUSIVE = {403, 429, 502, 503, 504}
 OVERLAYS = [("coal-conversions.json", "assets", "source_url"), ("federal-clean-energy.json", "sites", "solicitation_url"),
             ("ports.json", "sites", "source_url"), ("shipyards.json", "sites", "source_url"), ("nickel-anchors.json", "sites", "source_url"),
             ("manufacturing-facilities.json", "sites", "source_url"), ("manufacturing-facilities.json", "requirements", "source_url"),
-            ("manufacturing-facilities.json", "sites", "award_source_url")]
+            ("manufacturing-facilities.json", "sites", "award_source_url"),
+            ("state-datacenter-policy.json", "incentives", "source_url"), ("state-datacenter-policy.json", "rules", "source_url")]
 
 
 REPO_PREFIX_END = "/blob/main/"

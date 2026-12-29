@@ -32,7 +32,7 @@ The site was rebuilt in December 2026. The plan and its status are in `planning/
 | retired-industrial | 2026-07-02 | annual (October) | Due |
 | nickel-anchors | 2026-12-27 | quarterly | Current |
 | manufacturing-facilities | 2026-11-03 | quarterly | Due about 2027-02 |
-| DOE dossiers, microreactor-fleet, nuclear-civilian-sites, coal-conversions | 2026-07 to 2026-10 | quarterly | Due for a re-check; the new site does not show them |
+| DOE dossiers, microreactor-fleet, nuclear-civilian-sites, coal-conversions | 2026-07 to 2026-10 | quarterly | Due for a re-check. The Nuclear page shows the fleet and civilian sites |
 
 **Pipeline:** the weekly refresh workflow still commits nothing when any requested source fails. See Now #3.
 
@@ -77,7 +77,7 @@ The site was rebuilt in December 2026. The plan and its status are in `planning/
 
 13. **[low]** Fix the ~38 static summaries that omit acreage for sub-1-acre sites. Formatter bug in `build_static_summary()` (treats 0.1–0.9 ac as falsy), reproduces byte-for-byte on regen. Open since 2026-08-11. Size: S.
 
-14. ~~Moot: the tax-incentive tables were in the old page and are gone.~~
+14. **[med]** Re-check `state-datacenter-policy.json`: 49 of 51 tax rows date from May 2026. The tables were lost in the rebuild and recovered from history.
 
 15. ~~Done 2026-10-19: the daily task reads its prompt from origin/main.~~
 16. **[high]** Rebuild `evidence-invalidations.json` after the 2026-10-18 polygon-join rebuilds (FEMA NRI, OZ, IRA, tribal, coord-quality were recomputed at current coordinates, but the manifest still withholds them for the 25 moved sites). Needs the pre-refresh snapshots (`--before-dir`).
@@ -92,6 +92,10 @@ The site was rebuilt in December 2026. The plan and its status are in `planning/
 
 ## 3. Next (this quarter)
 
+- **[med]** Decide on the pieces of the old site still missing (`planning/old-site-parity-2026-12.md`, "Not restored"): a page for the DOE environmental screens and permitting paths, CSV export, and an acreage filter.
+- **[med]** Give the 1,010 late-joining sites (coal, industrial, bases, nuclear, DOE) a distance to the nearest river gage of 100 cfs or more. `nearBigRiver()` already searches gages for them at 4,150 cfs.
+- **[med]** Ground motion for every site from the USGS design-maps service, so the reactor uses can test it everywhere.
+- **[low]** Aerial photographs for the top sites of `micro`, `large` and `coal`; they load live until then.
 - Routine source access: Navy BRAC PMO pages (bracpmo.navy.mil) and media.defense.gov PDFs return 403 to WebFetch and curl, but bracpmo pages open in the in-app browser pane (verified 2026-11-22; PDFs still download-only). Give the routine a sanctioned PDF-text path (e.g. pypdf in the venv) so Navy RAB slides and fact sheets can be read for BRAC sites. Priority: medium.
 0. **[med]** Store gated distances to 0.01 mile. The joins (`build/join.mjs` `round1`, `connectors/infra_proximity.py`) round to 0.1 mile before a limit tests the value, so a site 1.04 miles from a highway passes "within 1 mile". Rerun the joins at 0.01 mile and give those columns `d100` in `kindOf()`. Changing the column type alone does nothing: the shipped JSON is already rounded.
 

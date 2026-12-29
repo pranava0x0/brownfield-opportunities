@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {rankUse, evaluate, valueOf, weightings, factorOf, usesForSite, factsUsed, missingRequirements, FAR, WEIGHTINGS} from "../../docs/engine/engine.mjs";
-import {USES, USE_BY_KEY, activeUses, fmt} from "../../docs/engine/uses.mjs";
+import {USES, USE_BY_KEY, GROUPS, activeUses, fmt} from "../../docs/engine/uses.mjs";
 import {SRC} from "../../docs/engine/sources.mjs";
 import {SUBSETS} from "../../docs/engine/subsets.mjs";
 
@@ -154,7 +154,7 @@ test("every use: unique key, known group, at most five factors, sourced levels",
   const keys = new Set();
   for (const u of USES) {
     assert.ok(!keys.has(u.key), u.key); keys.add(u.key);
-    assert.ok(["energy", "data", "industry", "community"].includes(u.group), u.key);
+    assert.ok(GROUPS.some(g => g.key === u.group), u.key);
     assert.ok(u.factors.length >= 1 && u.factors.length <= 5, `${u.key} has ${u.factors.length} factors`);
     assert.ok(u.blurb && u.blurb.length > 40);
     for (const g of u.gates) {
@@ -217,7 +217,7 @@ test("DOE parcel restrictions apply only to the assessed project type", () => {
 
 test("a documented DOE conservation designation rules out development across uses", () => {
   const reserve = {conservation_designation: true, protected: false, acres: 300, land: 300};
-  for (const use of USES) {
+  for (const use of USES.filter(u => !u.scope)) {          // a scoped use is never asked of DOE land
     const e = evaluate(reserve, use);
     assert.equal(e.verdict, use.key === "park" ? "fit" : "out", use.key);
     if (use.key !== "park") assert.equal(e.blocker.id, "conservation", use.key);
@@ -314,4 +314,73 @@ test("grid text distinguishes a measured line, proxy, searched no-hit and unknow
     assert.match(show({}), /distance not on record/);
   }
   assert.equal(gate.test({line69_mi: 12, sub_mi: 0.4, sub_kv: 138}), true);
+});
+
+// ---- nuclear by size, critical materials, coal ------------------------------------------------
+test("nuclear is its own group with three reactor sizes, and critical materials is its own group", () => {
+  const keys = g => USES.filter(u => u.group === g).map(u => u.key).sort();
+  assert.deepEqual(keys("nuclear"), ["large", "micro", "nuclear"]);
+  assert.deepEqual(keys("materials"), ["minerals", "nickel"]);
+  assert.equal(GROUPS[0].key, "nuclear");
+  assert.ok(GROUPS.find(g => g.key === "nuclear").topic && GROUPS.find(g => g.key === "materials").topic);
+});
+
+test("the three reactor sizes split on land, line voltage, city distance and water", () => {
+  const verdicts = s => ["micro", "nuclear", "large"].map(k => evaluate(s, USE_BY_KEY[k]).verdict).join(" ");
+  const big = {land: 900, sfha: false, protected: false, popd: 40, town_mi: 25, line_mi: 1, line69_mi: 1, line115_mi: 1, line230_mi: 1, bigriver_mi: 4, bigriver_cfs: 9000, water_mi: 30, water_kind: "lake"};
+  assert.equal(verdicts(big), "fit fit fit");
+  assert.equal(verdicts({...big, land: 200}), "fit fit out");
+  assert.equal(verdicts({...big, land: 10}), "fit out out");
+  assert.equal(verdicts({...big, land: 4}), "out out out");
+  assert.equal(verdicts({...big, line230_mi: 30}), "fit fit out");
+  assert.equal(verdicts({...big, line230_mi: 30, line115_mi: 30}), "fit out out");
+  assert.equal(verdicts({...big, town_mi: 10}), "fit fit out", "ten miles exactly is not more than ten");
+  assert.equal(verdicts({...big, popd: 900}), "fit out out", "a dense area lowers a microreactor and rules out the larger ones");
+  assert.equal(verdicts({...big, doe_no_lwr: true}), "fit fit out");
+  assert.equal(verdicts({...big, doe_no_micro: true}), "out fit fit");
+});
+
+test("a large reactor needs a measured river or tidal water; an unmeasured lake leaves it open", () => {
+  const gate = USE_BY_KEY.large.gates.find(g => g.id === "supply");
+  assert.equal(gate.test({bigriver_mi: 20, water_mi: FAR}), true);
+  assert.equal(gate.test({bigriver_mi: FAR, water_mi: 6, water_kind: "coast"}), true);
+  assert.equal(gate.test({bigriver_mi: FAR, water_mi: 6, water_kind: "lake"}), null);
+  assert.equal(gate.test({bigriver_mi: 20.1, water_mi: 20.1, water_kind: "coast"}), false);
+  assert.equal(gate.test({bigriver_mi: null, water_mi: FAR}), null, "no gage search is not a miss");
+  assert.equal(gate.test({}), null);
+});
+
+test("recorded ground motion rules a reactor out above its limit; no record claims nothing and says so", () => {
+  const quake = k => USE_BY_KEY[k].gates.find(g => g.id === "quake");
+  assert.equal(quake("large").test({pgam: 0.3}), true);
+  assert.equal(quake("large").test({pgam: Math.fround(0.3)}), true, "the stored value of 0.30 is a hair above it");
+  assert.equal(quake("large").test({pgam: 0.37}), false);
+  assert.equal(quake("nuclear").test({pgam: 0.37}), true);
+  assert.equal(quake("nuclear").test({pgam: 0.59}), false);
+  assert.match(quake("large").show({}), /unchecked/);
+  for (const k of ["micro", "nuclear", "large"]) assert.ok(USE_BY_KEY[k].unassessed.some(x => /earthquake/.test(x)), k);
+});
+
+test("a use never reads what the Army or the NRC decided", () => {
+  for (const u of USES) for (const f of factsUsed(u)) assert.ok(!["janus", "license", "reactor", "reactor_policy"].includes(f), `${u.key} reads ${f}`);
+});
+
+test("coal plant reuse is asked of coal plants only, and needs no acreage", () => {
+  const coal = USE_BY_KEY.coal, plant = {program: "coal", plant_status: "retired", retire_year: 2020, own_mw: 900, other_mw: 0, line230_mi: 0.2, land: null};
+  assert.equal(evaluate(plant, coal).verdict, "fit");
+  assert.equal(evaluate({...plant, plant_status: "retiring"}, coal).verdict, "out");
+  assert.equal(evaluate({...plant, other_mw: 50}, coal).verdict, "out");
+  assert.equal(evaluate({...plant, other_mw: null}, coal).verdict, "open");
+  assert.equal(evaluate({...plant, line230_mi: 3}, coal).verdict, "out");
+  assert.deepEqual(usesForSite({program: "superfund"}, [coal]), []);
+});
+
+test("the plant uses keep off the flood zone, and a transformer plant needs a 230 kV line", () => {
+  const lot = {land: 300, sfha: false, protected: false, line_mi: 1, line115_mi: 1, line230_mi: 1};
+  for (const k of ["mfg", "transformer", "turbine", "robotics"]) {
+    assert.equal(evaluate(lot, USE_BY_KEY[k]).verdict, "fit", k);
+    assert.equal(evaluate({...lot, sfha: true}, USE_BY_KEY[k]).verdict, "out", k);
+    assert.equal(evaluate({...lot, sfha: null}, USE_BY_KEY[k]).verdict, "open", k);
+    assert.equal(evaluate({...lot, line230_mi: 9}, USE_BY_KEY[k]).verdict, k === "transformer" ? "out" : "fit", k);
+  }
 });

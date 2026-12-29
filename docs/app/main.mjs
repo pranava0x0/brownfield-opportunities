@@ -11,6 +11,7 @@ const DEFAULT_USE = "dc";
 //   #/                      finder, last use chosen
 //   #/find/<use>?state=OH&first=land&tab=open
 //   #/site/<id>?for=<use>
+//   #/topic/<group>          reference tables of a use group
 //   #/method
 const decode = part => { try { return decodeURIComponent(part); } catch { return part; } };   // a stray % stays as typed
 export function parseRoute(hash = location.hash) {
@@ -19,6 +20,7 @@ export function parseRoute(hash = location.hash) {
   const q = new URLSearchParams(query);
   if (parts[0] === "site" && parts[1]) return {view: "site", id: parts.slice(1).join("/"), use: q.get("for")};
   if (parts[0] === "method") return {view: "method"};
+  if (parts[0] === "topic") return {view: "topic", topic: parts[1] || null};
   return {view: "find", use: parts[0] === "find" ? parts[1] || null : null, state: q.get("state"), first: q.get("first"), only: Object.hasOwn(SUBSETS, q.get("only") || "") ? q.get("only") : null, tab: q.get("tab") === "open" ? "open" : "fit"};
 }
 export function findHash({use, state, first, tab, only}) {
@@ -59,7 +61,7 @@ export const map = {
 matchMedia("(min-width: 1001px)").addEventListener("change", e => { if (e.matches && map.wanted && map.wanted !== map.shown) map.show(map.wanted); });
 
 // ---- views ---------------------------------------------------------------------------
-const views = {find: () => import("./find.mjs"), site: () => import("./site.mjs"), method: () => import("./method.mjs")};
+const views = {find: () => import("./find.mjs"), site: () => import("./site.mjs"), method: () => import("./method.mjs"), topic: () => import("./topic.mjs")};
 let current = 0, scrollMemo = new Map();
 
 async function route() {
@@ -74,7 +76,7 @@ async function route() {
   document.querySelectorAll("[data-nav]").forEach(a => {
     if (a.dataset.nav === (r.view === "method" ? "method" : "find")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
-  shell.toggleAttribute("data-wide", r.view === "method");
+  shell.toggleAttribute("data-wide", r.view === "method" || r.view === "topic");
   if (r.view !== "find") setShow("list");
   const mod = await views[r.view]();
   if (turn !== current) return;

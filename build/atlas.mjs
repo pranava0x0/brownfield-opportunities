@@ -5,6 +5,7 @@
 //   docs/a/facts.bin          every fact a use reads, one column each (gzip)
 //   docs/a/rank/<use>.json    funnel, first rows of the ranked and open lists
 //   docs/a/rank/<use>.bin     one byte per site: verdict and the gate that decided it (gzip)
+//   docs/a/topic/<group>.json  reference tables of a use group (build/topics.mjs)
 //   docs/a/index.json         id, name and town of every site, for search and lists
 //   docs/a/detail/<xx>.json   everything on record for the sites in one of 1,024 groups
 //
@@ -17,6 +18,7 @@ import crypto from "node:crypto";
 import {ROOT, loadCorpus, BANDS, programLabel, PROGRAMS, read, exists, isMain} from "./corpus.mjs";
 import {rankUse, factsUsed, factorOf, isNum, missingRequirements, tieOrder, TOP_N, MAIN_N, WEIGHTINGS, SEED, VERSION} from "../docs/engine/engine.mjs";
 import {USES, GROUPS, activeUses} from "../docs/engine/uses.mjs";
+import {buildTopics} from "./topics.mjs";
 import {encode, decode, toSites, kindOf, morton, shardOf} from "../docs/engine/columns.mjs";
 
 const OUT = path.join(ROOT, "docs", "a");
@@ -43,6 +45,24 @@ function flagsOf(s) {
   if (s.mine_land) x.push("mine land");
   if (s.approx) x.push("location approximate");
   return x;
+}
+
+/** Estimated megawatts across the sites that fit. Sites beside the same plant count it once, at its largest. */
+export function totalMw(fits, use) {
+  const plants = new Map();
+  let sum = 0;
+  for (const s of fits) {
+    const [mw, plant] = use.mw(s);
+    if (plant) plants.set(plant, Math.max(plants.get(plant) || 0, mw)); else sum += mw;
+  }
+  for (const mw of plants.values()) sum += mw;
+  return sum;
+}
+/** The order uses are listed in: by group, then uses marked listLast after the rest, then the group's measure. */
+export function listOrder(uses, groups) {
+  const at = new Map(groups.map((g, i) => [g.key, i]));
+  const size = u => groups[at.get(u.group)].order === "mw" ? u.mw : u.counts.fit;
+  return [...uses].sort((a, b) => at.get(a.group) - at.get(b.group) || (a.list_last ? 1 : 0) - (b.list_last ? 1 : 0) || size(b) - size(a));
 }
 
 export function build() {
@@ -111,6 +131,7 @@ export function build() {
         by_state: byState, fit: r.fit.slice(0, ROWS_FIT).map(x => row(x, false)), open: r.open.slice(0, ROWS_OPEN).map(x => row(x, true))},
       bin: bytes};
     useMeta.push({key: u.key, label: u.label, group: u.group, blurb: u.blurb, counts: r.counts, full_acres: u.fullAcres,
+      ...(u.mw ? {mw: Math.round(totalMw(r.fit.map(x => full[x.i]), u)), mw_basis: u.mwBasis} : {}), ...(u.listLast ? {list_last: true} : {}),
       gates: u.gates.map(g => ({id: g.id, label: g.label, kind: g.kind, fail: g.fail, note: g.note || null, source: g.source})),
       factors: u.factors.map(f => ({id: f.id, label: f.label, combine: f.combine || null, why: f.why || null,
         parts: (f.parts || [f]).map(p => ({id: p.id, label: p.label, zero: p.zero, full: p.full, scale: p.scale || "linear", kind: p.kind, note: p.note || null, source: p.source}))})),
@@ -164,13 +185,14 @@ export function build() {
     version: VERSION, generated_at: new Date().toISOString().slice(0, 10), sites: n, without_coordinates: dropped,
     engine: {weightings: WEIGHTINGS, top_n: TOP_N, main_n: MAIN_N, seed: SEED},
     programs: PROGRAMS.map(p => ({key: p, label: programLabel(p), sites: count(s => s.program)[p] || 0})),
-    bands: BANDS, states, land_known: landKnown, groups: GROUPS, uses: useMeta,
+    bands: BANDS, states, land_known: landKnown, groups: GROUPS, uses: listOrder(useMeta, GROUPS),
     geo: {columns: geo.columns}, facts: {columns: facts.columns},
     coverage: Object.fromEntries(facts.columns.map(c => [c.name, cover[c.name] || 0])),
     sources: corpus.dates,
   };
   const index = {id: full.map(s => s.id), n: full.map(s => s.name), c: full.map(s => s.city || "")};
-  return {manifest, geo: geo.bytes, facts: facts.bytes, rankFiles, shards, index, n, ms: Date.now() - t0};
+  const topics = buildTopics(full.map(s => ({...s, ...sites[s.i]})), uses, GROUPS);
+  return {manifest, topics, geo: geo.bytes, facts: facts.bytes, rankFiles, shards, index, n, ms: Date.now() - t0};
 }
 
 function loadExtras() {
@@ -202,6 +224,7 @@ export function files(b) {
   out.set("facts.bin", gz(b.facts));
   out.set("index.json", json(b.index));
   for (const [k, f] of Object.entries(b.rankFiles)) { out.set(`rank/${k}.json`, json(f.json)); out.set(`rank/${k}.bin`, gz(f.bin)); }
+  for (const [k, t] of Object.entries(b.topics)) out.set(`topic/${k}.json`, json(t));
   for (const [k, s] of Object.entries(b.shards)) out.set(`detail/${k}.json`, json(s));
   return out;
 }
@@ -223,7 +246,7 @@ if (isMain(import.meta.url)) {
     if (stale) { console.error(`${stale} files differ. Run: node build/atlas.mjs`); process.exit(1); }
     console.log(`docs/a matches the data (${out.size} files)`);
   } else {
-    for (const dir of ["rank", "detail"]) fs.rmSync(path.join(OUT, dir), {recursive: true, force: true});
+    for (const dir of ["rank", "detail", "topic"]) fs.rmSync(path.join(OUT, dir), {recursive: true, force: true});
     let total = 0;
     for (const [name, buf] of out) {
       const p = path.join(OUT, name);

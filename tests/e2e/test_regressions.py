@@ -199,3 +199,13 @@ def test_a_half_built_map_is_cleared_before_the_next_try(open_page, page):
     page.evaluate("window.__breakLayers = false; location.hash = '#/find/solar'")
     page.wait_for_function("!!window.__map", timeout=10000)
     assert page.locator("#map canvas").count() == 1
+
+
+def test_a_requirement_label_and_its_tag_are_separate_words(open_page):
+    # Copied text and screen readers ran the two together: "...designationatlas threshold".
+    page = open_page("/#/find/dc")
+    page.wait_for_selector(".step .tag")
+    joined = page.evaluate("""() => [...document.querySelectorAll('.step .what')]
+      .filter(el => el.querySelector('.tag')).map(el => el.textContent)
+      .filter(text => !/\\s(atlas threshold)/.test(text))""")
+    assert joined == []
