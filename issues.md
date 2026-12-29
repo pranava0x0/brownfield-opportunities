@@ -13,6 +13,7 @@ one Python test skipped. The top-50 audit covered 993 entries across 20 uses.
 
 | Date | Area | Description | Root cause | Status |
 |------|------|-------------|------------|--------|
+| 2026-12-29 | keyboard | On a phone the list and map switch came after every result in page order: 39 presses of Tab on the large reactor list. | Code bug: the switch was the last element of the page. | Fixed: it sits before the list in page order. Browser test added. |
 | 2026-12-29 | coal plant reuse | Ten closed coal plants ranked as free for reuse with a gas plant running on the same ground: Chalk Point (1,614 MW), F J Gannon (1,974 MW), J T Deely (830 MW). | Code bug: the running-units check read only units under the coal plant's own EIA number, and a new plant gets its own. | Fixed: a second requirement reads the nearest running plant. Fits fall from 115 to 105. |
 | 2026-12-29 | finder | "NRC licensing" was printed as "nRC licensing" in the list of what a use does not check. | Code bug: `lower()` lower-cased the first letter of an acronym. | Fixed, with a browser test. |
 | 2026-12-29 | finder | With `?state=HI` the page listed Hawaii and the state picker said "All states". | Code bug: a state with no sites was left out of the picker even when it was the chosen one. | Fixed, with a browser test. |

@@ -233,3 +233,19 @@ def test_opening_a_site_by_keyboard_keeps_focus_in_the_page(open_page):
     page.keyboard.press("Enter")
     page.wait_for_function("location.hash.startsWith('#/site/') && document.querySelector('#main h1')")
     page.wait_for_function("document.activeElement.id === 'main'")
+
+
+def test_the_list_and_map_switch_comes_before_the_results_for_a_keyboard(open_page):
+    # On a phone it took 39 presses of Tab to reach the switch, past every result.
+    page = open_page("/#/find/large")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_selector("#main a.cardrow")
+    page.locator("#theme").focus()
+    page.keyboard.press("Tab")
+    assert page.evaluate("document.activeElement.closest('.viewswitch') !== null")
+    page.keyboard.press("Tab")
+    page.keyboard.press("Enter")
+    page.wait_for_function("document.body.dataset.show === 'map'")
+    box = page.locator("#map").bounding_box()
+    assert box and box["width"] > 300 and box["height"] > 300
+
