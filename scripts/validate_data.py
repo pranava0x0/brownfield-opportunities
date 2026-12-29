@@ -120,6 +120,7 @@ OVERLAY_FILES = [
     "local-news.json",
     "overlay-facts.json",
     "state-datacenter-policy.json",
+    "map-substations.json",
 ]
 
 STATES = set(
