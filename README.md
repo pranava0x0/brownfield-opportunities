@@ -37,10 +37,10 @@ bash scripts/check.sh --browser   # also opens the site in Chromium
 | Path | What it holds |
 |---|---|
 | `docs/engine/` | The uses, their thresholds and sources (`uses.mjs`, `sources.mjs`), the ranking (`engine.mjs`), the site-page fact rows (`facts.mjs`), the column format (`columns.mjs`). Runs in Node and in the browser. |
-| `build/` | `corpus.mjs` joins the data files into one record per site. `atlas.mjs` ranks every use and writes `docs/a`. `topics.mjs` builds the reference pages of four groups and `map_points.mjs` the points on their maps. `join.mjs` and `layers.mjs` compute distance and containment facts from public map layers. |
+| `build/` | `corpus.mjs` joins the data files into one record per site. `atlas.mjs` ranks every use and writes `docs/a`. `topics.mjs` builds the reference pages of four groups and `map_points.mjs` the points on their maps. `places.mjs` works out the best reuse of every site in a state (Virginia so far). `join.mjs` and `layers.mjs` compute distance and containment facts from public map layers. |
 | `docs/app/` | The site: finder, site page, reference pages, map, method page, and a worker that re-ranks for one state or a changed weighting. Plain ES modules, no bundler. |
 | `docs/data/` | Source data as JSON, one file per program or join. Inputs to the build and open to anyone. |
-| `docs/img/s/` | Aerial photographs (USDA NAIP) for the top sites of each use, coal and nuclear plants, bases and Energy Department land. Other sites load theirs live. |
+| `docs/img/s/` | Aerial photographs (USDA NAIP) for the top sites of each use, most of the bases and part of the coal plants. Other sites load theirs live. |
 | `connectors/`, `refresh.py` | Fetch and normalize the program inventories and the older joins. `schema.py` is the record contract. |
 | `scripts/` | Builders for the newer data files, validators, the imagery builder, the research routine. |
 | `tests/` | `tests/node` for the engine and build, `tests/*.py` for connectors and data, `tests/e2e` for the site in a browser. |

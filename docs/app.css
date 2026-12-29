@@ -257,6 +257,26 @@ details.use > div { padding-bottom: 18px; }
 .csv:disabled { opacity: 0.6; cursor: progress; }
 .srcs { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 2px; }
 
+/* ---- best reuse in a state ------------------------------------------------------------------- */
+.tabs.wrap { flex-wrap: wrap; }
+.bests { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 28px; margin-top: 20px; }
+.bestlist { margin-top: 6px; }
+.bestlist li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--line-2); font-size: 14px; }
+.bestlist button { text-align: left; }
+.bestlist button:hover { text-decoration: underline; }
+.measures { display: grid; gap: 8px; margin: 10px 0; padding-left: 14px; border-left: 2px solid var(--line); font-size: 14px; }
+.pane > details.use { margin-top: 14px; }
+.pane > details.use p + p { margin-top: 8px; }
+.placerow { padding: 14px 0; border-bottom: 1px solid var(--line-2); }
+.placerow summary { cursor: pointer; list-style: none; }
+.placerow summary::-webkit-details-marker { display: none; }
+.placerow summary:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+.placerow .where { color: var(--ink-2); font-size: 13.5px; }
+.placerow .view { margin-top: 6px; font-size: 14px; }
+.placerow .view .tag { margin-left: 0; color: var(--ink-2); }
+.placerow .inner { display: grid; gap: 10px; margin-top: 12px; padding-left: 14px; border-left: 2px solid var(--line); }
+.placerow a { text-decoration: underline; }
+
 /* ---- map popup --------------------------------------------------------------------------------- */
 .maplibregl-popup-content { background: var(--raise); color: var(--ink); border-radius: var(--r); box-shadow: var(--shadow); padding: 12px 14px; font: 400 14px/1.45 var(--sans); border: 1px solid var(--line); max-width: 260px; }
 .maplibregl-popup-tip { display: none; }

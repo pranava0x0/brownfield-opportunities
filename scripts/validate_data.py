@@ -90,6 +90,7 @@ ENRICHMENT_FILES = [
     "population.json",
     "county-workforce.json",
     "power-price.json",
+    "community-context.json",
 ]
 
 # Overlay files: NOT SiteRecords, own shapes, validated separately.
@@ -120,6 +121,8 @@ OVERLAY_FILES = [
     "local-news.json",
     "overlay-facts.json",
     "state-datacenter-policy.json",
+    "siting-findings.json",
+    "state-program-sites.json",
 ]
 
 # Listed files that are allowed to be absent, each with the reason.
@@ -375,7 +378,7 @@ def _all_rows(c: "Corpus", fname: str) -> list[dict]:
 def _records_of(payload: Any) -> list[dict]:
     if isinstance(payload, list):
         return payload
-    for key in ("sites", "records", "campuses", "data", "matches", "assets"):
+    for key in ("sites", "records", "campuses", "data", "matches", "assets", "findings"):
         val = payload.get(key)
         if isinstance(val, list):
             return val
@@ -1819,6 +1822,8 @@ OVERLAY_SCHEMA_FILES = {
     "manufacturing-facilities.json": ("ManufacturingFacility", "sites"),
     "state-datacenter-policy.json": [("StateDatacenterIncentive", "incentives"),
                                      ("StateDatacenterRule", "rules")],
+    "siting-findings.json": ("SitingFinding", "findings"),
+    "state-program-sites.json": ("StateProgramSite", "sites"),
     "overlay-facts.json": ("OverlayFacts", "sites"),
 }
 
@@ -1842,6 +1847,8 @@ CURATED_PROVENANCE_FILES = {
     "state-datacenter-policy.json": [("incentives", "source_url", "verified_at"),
                                      ("rules", "source_url", "verified_at")],
     "reference-campuses.json": ("campuses", "source_url", "verified_at"),
+    "siting-findings.json": ("findings", "source_url", "verified_at"),
+    "state-program-sites.json": ("sites", "source_url", "verified_at"),
 }
 
 

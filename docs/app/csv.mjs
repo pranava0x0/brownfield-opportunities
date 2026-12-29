@@ -1,5 +1,5 @@
 // The list on screen as a CSV file, every row of it. Loaded when the button is pressed.
-const quote = v => {
+export const quote = v => {
   if (v === null || v === undefined) return "";
   if (typeof v === "number") return Number.isFinite(v) ? String(v) : "";
   // A spreadsheet runs a cell that starts with one of these as a formula. Names come from outside.

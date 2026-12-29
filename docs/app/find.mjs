@@ -100,6 +100,7 @@ export async function render(root, route, ctx) {
   mount(root,
     h("h1", "What could this land become?"),
     h("p.lede", `${num(m.sites)} cleanup sites, closed plants and retiring coal plants in the United States, checked against what ${m.uses.length} kinds of project need.`),
+    (m.places || []).map(st => h("p.small.topiclink", h("a", {href: `#/place/${st}`}, `Best reuse for every ${STATES[st]} site`))),
     h(".groups", {role: "group", "aria-label": "Kind of project"}, m.groups.map(groupBtn)),
     h(".uses", {role: "group", "aria-label": "Project"}, m.uses.filter(u => u.group === use.group).map(useBtn)),
     [group.topic && [group.key, group.topic], ...(m.pages || []).filter(p => p.groups.includes(group.key)).map(p => [p.key, p.link])].filter(Boolean)

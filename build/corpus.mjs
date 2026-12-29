@@ -24,6 +24,7 @@ const ENRICHMENT = [
   ["internet-exchange.json", false], ["county-workforce.json", false], ["power-price.json", false],
   ["land-cover.json", false], ["protected-land.json", false], ["population.json", false],
   ["solar-resource.json", false], ["cleanup-status.json", false], ["opportunity-zone-2.json", false],
+  ["community-context.json", false],
 ];
 
 /** Whether a module is the script node was started with. Compares real file paths, so a folder name with a space
@@ -313,6 +314,8 @@ export function toFacts(s) {
     warehouse_jobs: s.county_warehouse_jobs, truck_jobs: s.county_truck_jobs, hosting_jobs: s.county_datacenter_jobs,
     mfg_jobs: s.county_mfg_jobs, mfg_wage: s.county_mfg_wage, mfg_share: s.county_mfg_share, labor: s.county_labor_force,
     jobless: s.county_unemployment_rate, fips: s.county_fips || null,
+    // The place around the site, on record for states that have a Best reuse page.
+    homes_near: s.homes_half_mi, homes_mile: s.homes_1mi, rent_burden: s.county_rent_burden, median_income: s.county_median_income,
     ix_mi: far(s, "internet-exchange.json", "ix_mi", s.ix_mi), ix_name: s.ix_name || null, ix_nets: s.ix_net_count,
     ghi: s.ghi ?? s.solar_ghi, feed_mi: far(s, "nickel-anchor-proximity.json", "nickel_feedstock_mi", s.nickel_feedstock_mi),
     feed_id: s.nickel_feedstock_id || null,
