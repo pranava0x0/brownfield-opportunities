@@ -13,6 +13,7 @@ one Python test skipped. The top-50 audit covered 993 entries across 20 uses.
 
 | Date | Area | Description | Root cause | Status |
 |------|------|-------------|------------|--------|
+| 2026-12-29 | DOE land units | Paducah's data center campus was rated as signed with 600 acres leased, and Hanford's Cereza solar project as signed. | Data: selection was read as a lease. The developers' release says the Paducah agreements still have to be negotiated. | Fixed in the builders and the files, with a test. |
 | 2026-12-28 | plant uses | 1,310 fits across four manufacturing uses were inside a flood zone, and transformer plants passed on a 115 kV line. | Code bug: the rebuild dropped the flood and 230 kV checks. | Fixed, with a test. |
 | 2026-12-28 | data | Data center tax programs (51 places) and siting limits (3 states) were deleted with the old page. | Data bug: curated rows lived in page code, outside `docs/data/`. | Fixed: `state-datacenter-policy.json`, with a schema and a test. |
 | 2026-12-28 | site page | County and city records and local news (142 facts) were in every site file and never shown. | Code bug: the rebuild wrote them to the detail files with no reader. | Fixed: a section on the site page, with a browser test. |

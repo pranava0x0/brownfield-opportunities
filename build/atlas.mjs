@@ -18,7 +18,7 @@ import crypto from "node:crypto";
 import {ROOT, loadCorpus, BANDS, programLabel, PROGRAMS, read, exists, isMain} from "./corpus.mjs";
 import {rankUse, factsUsed, factorOf, isNum, missingRequirements, tieOrder, TOP_N, MAIN_N, WEIGHTINGS, SEED, VERSION} from "../docs/engine/engine.mjs";
 import {USES, GROUPS, activeUses} from "../docs/engine/uses.mjs";
-import {buildTopics} from "./topics.mjs";
+import {buildTopics, PAGES} from "./topics.mjs";
 import {encode, decode, toSites, kindOf, morton, shardOf} from "../docs/engine/columns.mjs";
 
 const OUT = path.join(ROOT, "docs", "a");
@@ -114,12 +114,13 @@ export function build() {
       return open ? {...base, h: x.best.map(r2), q: missingRequirements(d, u).join(", ")}
         : {...base, r: x.rank, t: x.tied, w: x.worst.map(r2), h: x.best.map(r2)};
     };
-    const byState = {};
+    const byState = {}, byProgram = {};
     for (let i = 0; i < n; i++) {
       const v = r.verdict[i];
       if (!v) continue;
       const st = full[i].state || "--";
       (byState[st] = byState[st] || [0, 0, 0])[v - 1]++;
+      (byProgram[full[i].program] = byProgram[full[i].program] || [0, 0, 0])[v - 1]++;
     }
     const bytes = new Uint8Array(n);
     for (let i = 0; i < n; i++) bytes[i] = r.verdict[i] | ((r.blocker[i] < 0 ? 7 : Math.min(6, r.blocker[i])) << 2);
@@ -128,7 +129,7 @@ export function build() {
     r.open.forEach(x => { if (x.best[mi] > 0) standing[x.i][u.key] = [0, 0, 0, r2(x.best[mi])]; });
     rankFiles[u.key] = {
       json: {use: u.key, version: VERSION, weightings: r.weightings, topN: r.topN, mainN: r.mainN, counts: r.counts, funnel: r.funnel,
-        by_state: byState, fit: r.fit.slice(0, ROWS_FIT).map(x => row(x, false)), open: r.open.slice(0, ROWS_OPEN).map(x => row(x, true))},
+        by_state: byState, by_program: byProgram, fit: r.fit.slice(0, ROWS_FIT).map(x => row(x, false)), open: r.open.slice(0, ROWS_OPEN).map(x => row(x, true))},
       bin: bytes};
     useMeta.push({key: u.key, label: u.label, group: u.group, blurb: u.blurb, counts: r.counts, full_acres: u.fullAcres,
       ...(u.mw ? {mw: Math.round(totalMw(r.fit.map(x => full[x.i]), u)), mw_basis: u.mwBasis} : {}), ...(u.listLast ? {list_last: true} : {}),
@@ -185,7 +186,7 @@ export function build() {
     version: VERSION, generated_at: new Date().toISOString().slice(0, 10), sites: n, without_coordinates: dropped,
     engine: {weightings: WEIGHTINGS, top_n: TOP_N, main_n: MAIN_N, seed: SEED},
     programs: PROGRAMS.map(p => ({key: p, label: programLabel(p), sites: count(s => s.program)[p] || 0})),
-    bands: BANDS, states, land_known: landKnown, groups: GROUPS, uses: listOrder(useMeta, GROUPS),
+    bands: BANDS, states, land_known: landKnown, groups: GROUPS, pages: PAGES, uses: listOrder(useMeta, GROUPS),
     geo: {columns: geo.columns}, facts: {columns: facts.columns},
     coverage: Object.fromEntries(facts.columns.map(c => [c.name, cover[c.name] || 0])),
     sources: corpus.dates,

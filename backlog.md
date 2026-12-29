@@ -92,7 +92,7 @@ The site was rebuilt in December 2026. The plan and its status are in `planning/
 
 ## 3. Next (this quarter)
 
-- **[med]** Decide on the pieces of the old site still missing (`planning/old-site-parity-2026-12.md`, "Not restored"): a page for the DOE environmental screens and permitting paths, CSV export, and an acreage filter.
+- **[med]** Re-check the Energy Department land units (`*-e2e.json`), last checked 2026-08-24 except Paducah's campus (2026-12-29). Watch: the Savannah River and Paducah leases, and the Ohio Power Siting Board decision on the Portsmouth gas plant.
 - **[med]** Give the 1,010 late-joining sites (coal, industrial, bases, nuclear, DOE) a distance to the nearest river gage of 100 cfs or more. `nearBigRiver()` already searches gages for them at 4,150 cfs.
 - **[med]** Ground motion for every site from the USGS design-maps service, so the reactor uses can test it everywhere.
 - **[low]** Aerial photographs for the top sites of `micro`, `large` and `coal`; they load live until then.

@@ -13,7 +13,7 @@ A site fails a use when it fails a screening requirement. It needs evidence when
 
 ## Ranked lists, one per use
 
-- [a/rank/&lt;use&gt;.json](https://pranava0x0.github.io/brownfield-opportunities/a/rank/dc.json): `counts` (fit, open, out), `funnel` (sites left after each requirement, with how many failed and how many were not on record), `by_state` ([fit, open] per state), `fit` (the first 100 ranked sites) and `open` (the first 40 sites that need evidence). An open row's `q` is the comma-separated text of all missing requirements. Use keys: micro (microreactor), nuclear (small modular reactor), large (large reactor), coal (coal plant reuse, asked of the 244 coal plants only), storage, firm, solar, csolar, dc, edge, logistics, mfg, transformer, turbine, robotics, minerals, nickel, port, truck, lightind, housing, park, commercial.
+- [a/rank/&lt;use&gt;.json](https://pranava0x0.github.io/brownfield-opportunities/a/rank/dc.json): `counts` (fit, open, out), `funnel` (sites left after each requirement, with how many failed and how many were not on record), `by_state` ([fit, open] per state), `by_program` ([fit, open, out] per site type), `fit` (the first 100 ranked sites) and `open` (the first 40 sites that need evidence). An open row's `q` is the comma-separated text of all missing requirements. Use keys: micro (microreactor), nuclear (small modular reactor), large (large reactor), coal (coal plant reuse, asked of the 244 coal plants only), storage, firm, solar, csolar, dc, edge, logistics, mfg, transformer, turbine, robotics, minerals, nickel, port, truck, lightind, housing, park, commercial.
 - A `fit` row: `i` site index, `id`, `n` name, `p` place, `g` program, `b` cleanup band, `c` [lat, lon], `a` acres used, `r` rank, `t` number of sites sharing that rank, `w` and `h` low and high share of weightings in the top 25, 50 and 100, `f` one entry per factor as [low value, high value, measured text], `x` flags such as "in use".
 - [a/rank/&lt;use&gt;.bin](https://pranava0x0.github.io/brownfield-opportunities/a/rank/dc.bin): gzip stream, one byte per site in index order. Bits 0-1 encode verdict (1 fits, 2 needs evidence, 3 ruled out). Bits 2-4 identify the first failed or missing requirement. Bit 7 marks the national top 100.
 
@@ -25,6 +25,7 @@ A site fails a use when it fails a screening requirement. It needs evidence when
 - [a/topic/materials.json](https://pranava0x0.github.io/brownfield-opportunities/a/topic/materials.json): the nickel supply chain, critical mineral plants and what published plants needed.
 - [a/topic/industry.json](https://pranava0x0.github.io/brownfield-opportunities/a/topic/industry.json): transformer, turbine and robot plants, what they needed, and shipyards.
 - [a/topic/data.json](https://pranava0x0.github.io/brownfield-opportunities/a/topic/data.json): data centers on reused land, federal land on offer, and state tax programs and limits with the date each was checked.
+- [a/topic/doe.json](https://pranava0x0.github.io/brownfield-opportunities/a/topic/doe.json): reuse options and permits for Energy Department land at Hanford, Savannah River, Portsmouth, Paducah and WIPP.
 - Each has `sections` with `head` and `rows`. A cell is text or `{t: text, sub: second line, site: site id, links: [{t, u}]}`.
 
 ## Every site

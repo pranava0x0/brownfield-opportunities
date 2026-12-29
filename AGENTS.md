@@ -156,7 +156,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 - Rankings must be computed on the same rounded column values the browser decodes, or build and browser disagree. `build/atlas.mjs` encodes, decodes, then ranks.
 - Development uses exclude documented DOE conservation designations; park and habitat screening remains available. The `plan` gate applies only to the matching assessed facility type. Four precluded facility types do not establish a prohibition on every other use.
 - ACRES `cleanup_status` is the legacy key for cooperative-agreement status. It does not establish remediation progress. Use the distinct valid cleanup completion date for completed physical cleanup; keep readiness for reuse separate.
-- The finder's subsets (`docs/engine/subsets.mjs`) keep a site only on a report. No report is not "available".
+- The finder's filters (`narrow()` in `docs/engine/subsets.mjs`) keep a site only on a record: a site with no acreage fails any size filter. No report is not "available".
 - Rounding can flip a requirement. A distance tested against a limit needs a column fine enough for it (`d100` for plant distances), and a ceiling test rounds up.
 - A fact is "searched" only for sites the join covered. Sites built in `overlaySites()` miss every connector that ran on the inventories, so `plants_checked` is null for them.
 - A site's low bound is compared with the other sites' high bounds, never its own.
@@ -181,7 +181,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 - `manifest.json`: uses with thresholds, column layout, coverage, source dates.
 - `geo.bin`, `facts.bin`: one typed column per fact, gzipped.
 - `rank/<use>.json`: counts, funnel, first 100 fits, first 40 open. `rank/<use>.bin`: one verdict byte per site.
-- `topic/<group>.json`: reference tables for a group that has `topic` text in `GROUPS`, built by `build/topics.mjs`. Curated rows that do not describe one site go here.
+- `topic/<group>.json`: reference tables for a group that has `topic` text in `GROUPS`, built by `build/topics.mjs`. Curated rows that do not describe one site go here. A page for several groups goes in `PAGES` there (`doe`).
 - `index.json`: id, name and town for search. `detail/<xxx>.json`: 1,024 groups of full site records, keyed by `shardOf(id)`.
 
 ## Frontend modules
@@ -189,7 +189,8 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 | File in `docs/app/` | Job |
 |---|---|
 | `main.mjs` | Routes, top bar, search, theme, list and map switch on narrow screens |
-| `find.mjs` | `#/find/<use>?state=OH&first=land&only=ready&tab=open`: use picker, funnel, ranked cards |
+| `find.mjs` | `#/find/<use>?state=OH&first=land&only=ready&acres=100&kind=superfund&tab=open`: use picker, funnel, ranked cards |
+| `csv.mjs` | The whole list on screen as a CSV file, ranked by the worker |
 | `site.mjs` | `#/site/<id>?for=<use>`: aerial, cleanup status, what fits and why, facts with sources |
 | `topic.mjs` | `#/topic/<group>`: reference tables for Nuclear, Data, Industry and Critical materials |
 | `method.mjs` | `#/method`: every rule, read from the manifest |
@@ -280,6 +281,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 
 **Curated files**
 - The DOE dossiers, `ap1000-sites.json` and `nuclear-civilian-sites.json` supply sites and notes to the atlas. The reactor fleet, Janus screen and nickel anchors feed the reference pages. `coal-conversions.json`, `coal-nepa.json` and the DOE environmental screens are not shown; they remain as public data and are still validated. `planning/old-site-parity-2026-12.md` lists every file and why.
+- In the DOE files, `anchored` needs a signed lease, an award or a use in operation. A company selected to negotiate is `strong`.
 - A base with an Air Force lease offer uses the offered parcel as its land, never the whole installation.
 - A partial Hanford or DOE rebuild needs `--parcel <id>` for every parcel touched. `--skip-screening` alone wipes the stored screening.
 - NEPA screens run through `scripts/nepa_screening.py` with `nepa-mcp` pinned at 0.1.1 in a separate Python 3.12 environment. Run one builder at a time. Each server ships its own `src` package, so `purge_server_src_namespace()` must run between loads. Failed screens are cached; delete them before a retry.

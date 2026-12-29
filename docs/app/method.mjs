@@ -56,7 +56,7 @@ export async function render(root, route, ctx) {
     h("h2", "How sites are ranked"),
     h("p", `There is no single right way to weigh land against power against rail, so the atlas does not pick one. It ranks the sites ${num(e.weightings)} times, each time with a different set of weights, and reports how often a site lands in the top ${e.main_n}. A site in the top ${e.main_n} under 95% of weightings is a strong candidate however you weigh the factors. One at 20% depends on a particular view of what matters.`),
     h("p", "When a site is missing a fact used in a factor, two shares are shown. The lower one assumes the missing fact is as bad as possible, the higher one that it is as good as possible. Sites are ordered by the lower share. Sites that tie on every measure share a rank. Inside a tie, sites further along in cleanup come first, then sites not already in use; neither changes a rank."),
-    h("p", "You can put one factor first. The weightings are then limited to those where that factor counts most. Choosing a state, reported readiness or reported non-reuse and non-federal status ranks that subset alone. The non-reuse filter requires both statuses on record. The cut-off is the top 5% of the subset, with a floor of 10 and a ceiling of 50."),
+    h("p", "You can put one factor first. The weightings are then limited to those where that factor counts most. Choosing a state, a site type, a smallest size, reported readiness or reported non-reuse and non-federal status ranks that subset alone. A size filter leaves out sites with no usable acreage on record. The non-reuse filter requires both statuses on record. The cut-off is the top 5% of the subset, with a floor of 10 and a ceiling of 50."),
     h("p", "Cleanup status and tax incentives are shown on every site but are not part of any ranking. A site's physical fit should not move because a program changed."),
 
     h("h2", "Cleanup status"),
@@ -82,7 +82,8 @@ export async function render(root, route, ctx) {
 
     h("h2", "Every use and its thresholds"),
     h("p", "Uses are listed by how many sites fit. Energy uses are listed by estimated gigawatts across those sites, with the two solar uses after the others. The gigawatts are rough, come from plant sizes or acres, and affect no ranking."),
-    m.groups.map(g => [h("h3", g.label), g.topic ? h("p.small", h("a", {href: `#/topic/${g.key}`}, g.topic)) : null, group(g.key).map(useBlock)]),
+    m.groups.map(g => [h("h3", g.label), g.topic ? h("p.small", h("a", {href: `#/topic/${g.key}`}, g.topic)) : null,
+      (m.pages || []).filter(p => p.groups[0] === g.key).map(p => h("p.small", h("a", {href: `#/topic/${p.key}`}, p.link))), group(g.key).map(useBlock)]),
 
     h("h2", "Sources and dates"),
     h("table", h("thead", h("tr", h("th", "Data"), h("th", "Compiled"))),

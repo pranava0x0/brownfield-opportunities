@@ -2,7 +2,7 @@
 import * as data from "./data.mjs";
 import {h, mount, clear, icon, num, lower, shareText, ordinal} from "./ui.mjs";
 import {findHash, siteHash} from "./main.mjs";
-import {SUBSETS} from "../engine/subsets.mjs";
+import {SUBSETS, MIN_ACRES} from "../engine/subsets.mjs";
 
 const PAGE = 20;
 export const STATES = {AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut", DE: "Delaware",
@@ -87,7 +87,7 @@ export async function render(root, route, ctx) {
   const use = m.uses.find(u => u.key === route.use);
   const group = m.groups.find(g => g.key === use.group);
   const programs = Object.fromEntries(m.programs.map(p => [p.key, p.label]));
-  const view = {only: route.only, state: route.state && Object.hasOwn(STATES, route.state) ? route.state : null, first: use.factors.some(f => f.id === route.first) ? route.first : null, tab: route.tab, shown: PAGE};
+  const view = {only: route.only, acres: route.acres, kind: Object.hasOwn(programs, route.kind || "") ? route.kind : null, state: route.state && Object.hasOwn(STATES, route.state) ? route.state : null, first: use.factors.some(f => f.id === route.first) ? route.first : null, tab: route.tab, shown: PAGE};
   const results = h("div", {"aria-live": "polite"});
 
   const groupBtn = g => h("button", {type: "button", "aria-pressed": String(g.key === use.group), onclick: () => {
@@ -102,17 +102,19 @@ export async function render(root, route, ctx) {
     h("p.lede", `${num(m.sites)} cleanup sites, closed plants and retiring coal plants in the United States, checked against what ${m.uses.length} kinds of project need.`),
     h(".groups", {role: "group", "aria-label": "Kind of project"}, m.groups.map(groupBtn)),
     h(".uses", {role: "group", "aria-label": "Project"}, m.uses.filter(u => u.group === use.group).map(useBtn)),
-    group.topic ? h("p.small.topiclink", h("a", {href: `#/topic/${group.key}`}, group.topic)) : null,
+    [group.topic && [group.key, group.topic], ...(m.pages || []).filter(p => p.groups.includes(group.key)).map(p => [p.key, p.link])].filter(Boolean)
+      .map(([key, text]) => h("p.small.topiclink", h("a", {href: `#/topic/${key}`}, text))),
     h(".usehead", h("h2", use.label), h("p", use.blurb)),
     results);
 
   const paint = async () => {
     const turn = paint.turn = (paint.turn || 0) + 1;
-    const custom = view.state || view.first || view.only;
+    const narrowed = view.state || view.only || view.acres || view.kind, custom = narrowed || view.first;
+    const ask = {use: use.key, state: view.state, first: view.first, only: view.only, acres: view.acres, kind: view.kind};
     if (custom) mount(results, h(".skel"), h("p.small.muted", {style: {marginTop: "10px"}}, "Ranking in your browser")); else if (!results.firstChild) mount(results, h(".skel"), h(".skel"));
     let r, chips, names = null;
     try {
-      [r, chips] = await Promise.all([custom ? compute({use: use.key, state: view.state, first: view.first, only: view.only}) : data.rank(use.key), data.imagery()]);
+      [r, chips] = await Promise.all([custom ? compute(ask) : data.rank(use.key), data.imagery()]);
       if (custom) names = await data.index();
     } catch (err) {
       console.error(err);
@@ -128,7 +130,7 @@ export async function render(root, route, ctx) {
     const rows = view.tab === "open" ? open : fit;
     const total = view.tab === "open" ? r.counts.open : r.counts.fit;
     const national = custom ? null : r;
-    const byState = (national || await data.rank(use.key)).by_state;
+    const {by_state: byState, by_program: byProgram} = national || await data.rank(use.key);
     if (turn !== paint.turn || ctx.stale()) return;
     const setView = patch => { Object.assign(view, patch, patch.shown ? {} : {shown: PAGE}); history.replaceState(null, "", findHash({use: use.key, ...view})); paint(); };
 
@@ -142,31 +144,55 @@ export async function render(root, route, ctx) {
     const readySel = h("select", {"aria-label": "Which sites", onchange: e => setView({only: e.target.value || null})},
       h("option", {value: ""}, "All sites"),
       Object.entries(SUBSETS).map(([key, s]) => h("option", {value: key, selected: view.only === key}, s.label)));
+    const acresSel = h("select", {"aria-label": "Smallest size", onchange: e => setView({acres: Number(e.target.value) || null})},
+      h("option", {value: ""}, "Any size"),
+      MIN_ACRES.map(a => h("option", {value: a, selected: a === view.acres}, `${num(a)} acres or more`)));
+    const kinds = m.programs.filter(p => byProgram[p.key] && byProgram[p.key][0] + byProgram[p.key][1] > 0);
+    const kindSel = kinds.length > 1 || view.kind ? h("select", {"aria-label": "Site type", onchange: e => setView({kind: e.target.value || null})},
+      h("option", {value: ""}, "All site types"),
+      m.programs.filter(p => kinds.includes(p) || p.key === view.kind).map(p => h("option", {value: p.key, selected: p.key === view.kind}, `${p.label} (${num(byProgram[p.key]?.[0] || 0)})`))) : null;
+    const isOpen = view.tab === "open";
+    const save = total ? h("button.more.csv", {type: "button", onclick: async e => {
+      const b = e.currentTarget, text = b.textContent;
+      b.disabled = true; b.textContent = "Preparing the file";
+      try {
+        const [all, idx, csv] = await Promise.all([compute({...ask, rows: 1e9}), data.index(), import("./csv.mjs")]);
+        const list = (isOpen ? all.open : all.fit).map(x => ({...x, id: idx.id[x.i], n: idx.n[x.i], town: idx.c[x.i]}));
+        csv.download(["brownfields", use.key, isOpen ? "needs-evidence" : "ranked", view.state, view.kind, view.acres && `${view.acres}-acres`, view.only].filter(Boolean).join("-") + ".csv",
+          csv.toCsv(list, {use, topN: all.n, programs, bands: m.bands, open: isOpen, siteUrl: id => new URL(siteHash(id, use.key), location.href).href}));
+        b.textContent = text;
+      } catch (err) { console.error(err); b.textContent = "The file did not download. Try again"; }
+      b.disabled = false;
+    }}, `Download all ${num(total)} as CSV`) : null;
     const tab = (key, label, count) => h("button", {type: "button", role: "tab", "aria-selected": String(view.tab === key), onclick: () => setView({tab: key})}, label, " ", h("span.num", num(count)));
 
     const cardCtx = {use: use.key, factors: use.factors, programs, bands: m.bands, n, chips, open: view.tab === "open"};
     const list = h(".cards", rows.slice(0, view.shown).map(row => siteCard(row, cardCtx)));
     const more = view.shown < rows.length
       ? h("button.more", {type: "button", onclick: () => { view.shown += PAGE; paint(); }}, `Show ${Math.min(PAGE, rows.length - view.shown)} more`)
-      : rows.length < total ? h("p.small.muted", {style: {marginTop: "14px"}}, `Showing the first ${num(rows.length)} of ${num(total)}. Pick a state to see further down the list.`) : null;
+      : rows.length < total ? h("p.small.muted", {style: {marginTop: "14px"}}, `Showing the first ${num(rows.length)} of ${num(total)}. Pick a state, or download the whole list.`) : null;
     const where = view.state ? ` in ${STATES[view.state]}` : "";
+    const type = view.kind ? programs[view.kind] : null;
+    const scope = [view.only ? SUBSETS[view.only].scope : narrowed ? "Sites" : null, type ? `listed as ${lower(type)}` : null,
+      view.acres ? `of ${num(view.acres)} acres or more` : null, view.state ? `in ${STATES[view.state]}` : null].filter(Boolean).join(" ") || null;
     const emptyText = view.tab === "open"
       ? `No site${where} is waiting on required evidence.`
       : `No site${where} meets every screening requirement for this use${r.counts.open ? `. ${num(r.counts.open)} need more evidence.` : "."}`;
 
     mount(results,
-      funnel(r, use, [view.only ? SUBSETS[view.only].scope : view.state ? "Sites" : null,
-        view.state ? `in ${STATES[view.state]}` : null].filter(Boolean).join(" ") || null),
+      funnel(r, use, scope),
       h("p.split",
         h("span", h("i.key.fit"), `${num(r.counts.fit)} fit`),
         h("span", h("i.key.open"), `${num(r.counts.open)} need evidence`),
         h("span", h("i.key.out"), `${num(r.counts.out)} ruled out`)),
       h(".controls",
         h(".tabs", {role: "tablist"}, tab("fit", "Ranked", r.counts.fit), tab("open", "Needs evidence", r.counts.open)),
-        stateSel, readySel, firstSel),
+        stateSel, kindSel, acresSel, readySel, firstSel),
+      view.acres ? h("p.small.muted", {style: {marginTop: "10px"}}, "Sites with no usable acreage on record are left out.") : null,
       view.tab === "fit" && rows.length ? h("p.note",
-        `Each site is ranked under ${num(m.engine.weightings)} different weightings of the ${use.factors.length === 1 ? "factor" : `${use.factors.length} factors`} below. The percentage is how often it lands in the top ${n}${view.state || view.only ? ` of the ${num(r.counts.fit)} shown` : ""}. `,
+        `Each site is ranked under ${num(m.engine.weightings)} different weightings of the ${use.factors.length === 1 ? "factor" : `${use.factors.length} factors`} below. The percentage is how often it lands in the top ${n}${narrowed ? ` of the ${num(r.counts.fit)} shown` : ""}. `,
         h("a", {href: "#/method"}, "How this works")) : null,
+      save ? h("div", save) : null,
       rows.length ? list : h("p.empty", emptyText),
       more,
       use.unassessed.length ? h("p.small.muted", {style: {marginTop: "22px"}}, `Not checked for this use: ${use.unassessed.map(lower).join("; ").replace(/\.;/g, ";")}`) : null);

@@ -98,7 +98,7 @@ The robot, turbine and transformer screens survived the rebuild with fewer check
 
 | What | Why |
 |---|---|
-| DOE environmental screens, infrastructure tables, permitting paths, opportunities and decision documents (`*-e2e.json`) | Large, and a separate page to design. The four readings and land-use plans are shown |
+| DOE environmental screens and infrastructure tables (`*-e2e.json`) | Mostly counts for 26 land units. The page links the files. The 28 permitting paths and 42 reuse options are on the Energy Department page |
 | `coal-conversions.json`, its proximity file, `coal-nepa.json` | Ten of the 18 projects carry their note on the plant's page. The rest are running plants outside the 244. The dollar values were modeled |
 | `ports.json` | Feeds the port join. Docks replaced ports |
 | `planned-retirements.json` | Read through its proximity file |
@@ -108,7 +108,7 @@ The robot, turbine and transformer screens survived the rebuild with fewer check
 | `ai-summary.json` | Repeats fields already on the page |
 | `site-evidence-pilots.json` | One site |
 | Map markers for plants, nickel sites, commitments and deals | The map draws one use at a time. The same rows are in the tables |
-| Sortable table, CSV exports, filters for program, NPL status, minimum acreage and Opportunity Zone | Tools, not data. The files are public. No one has asked for them yet |
+| Sortable table, filters for NPL status, grid operator and Opportunity Zone | A CSV of the whole list, a site type filter and a smallest size filter are back. A spreadsheet sorts better than a page. NPL status covers 1,908 sites, zone status is on each site page, and the grid operator data is wrong |
 | Site panel details: EPA region, NPL sub-sites, congressional district, informal actions and last inspection dates, record portals, notes on what was not found, open research questions | Low use. All remain in the data files |
 
 ## Every earlier version
@@ -138,4 +138,5 @@ Uses are listed by how many sites fit. Energy uses are listed by estimated gigaw
 ## Status
 
 - Done: audit, nuclear group, critical materials group, coal plant reuse, four reference pages, a second pass over all earlier versions, restored site facts and records, tests.
+- Done later: CSV download, size and site type filters, the Energy Department page.
 - Open: the rows under "Not restored". `backlog.md` carries the ones worth doing.
