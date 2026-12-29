@@ -228,6 +228,8 @@ details.use > div { padding-bottom: 18px; }
 .topic .lede { margin-bottom: 18px; }
 .topic details.use > div > p { color: var(--ink-2); max-width: 74ch; }
 .topic .tablewrap table { min-width: 760px; }
+.topic td { overflow-wrap: break-word; }
+.csv:disabled { opacity: 0.6; cursor: progress; }
 .srcs { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 2px; }
 
 /* ---- map popup --------------------------------------------------------------------------------- */
