@@ -161,3 +161,18 @@ All probes keyless unless noted. "Edited" is the service's dataLastEditDate. Thi
 14. NRCS SDA slope and farmland class.
 15. PeeringDB nearest-facility distance (derived only; AUP).
 Next: NMTC 2025, state inventories (NY, MI, PA, CA, NJ), LMOP, ARC, critical habitat.
+
+## Map layer services, probed 2026-12-29
+
+Read by the browser when a reader switches a layer on (`docs/app/layers.mjs`). All answered a plain client with the project's User-Agent and allow requests from any page. Counts are for one web map cell.
+
+| Layer | Source | Result | Verdict |
+|---|---|---|---|
+| Power lines | HIFLD Electric_Power_Transmission_Lines | 842 lines at 500 kV or more in the country; at most 1,295 lines in a dense zoom 7 cell (204 KB); no object id in GeoJSON | **USE** |
+| Rail | NTAD North American Rail Network Lines | Chicago: 1,576 main lines at zoom 8 (234 KB), 2,451 at zoom 7, over the 2,000 limit | **USE** from zoom 8 |
+| Flood zones | FEMA NFHL layer 28 | Houston: 263 shapes at zoom 11 (135 KB). Some requests fail and work when repeated. The picture export is blank below about 1:36,000 | **USE** the query from zoom 11 |
+| Protected land | PAD-US by GAP status | 361 shapes at zoom 8 (277 KB), 3,084 at zoom 7 | **USE** from zoom 8 |
+| Boundaries | EPA Superfund, Army Corps FUDS layer 4, milbases | 381 at zoom 5, 209 at zoom 6; one site by id works | **USE** |
+| Imagery outside NAIP | https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer | Good frames for Alaska, Guam and Saipan; American Samoa mostly blank | **USE** for AK, GU, MP |
+| NAIP wide frames | imagery.geoplatform.gov NAIP_plus | 16 and 32 km frames in 1.6 to 5.6 s. A plain client gets the picture; a headless browser is refused | **USE** live |
+| Substations | Overpass | overpass-api.de reset the connection. overpass.private.coffee and overpass.kumi.systems answer small tiles and return 429 or 504 when busy | **USE** in 5-degree tiles, cached |

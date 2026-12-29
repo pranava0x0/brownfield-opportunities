@@ -30,6 +30,7 @@ A site fails a use when it fails a screening requirement. It needs evidence when
 
 ## Every site
 
+- [a/places.json](https://pranava0x0.github.io/brownfield-opportunities/a/places.json): points for the maps on the reference pages. `g` and `s` name the page and table, `k` the map layer, `t` the row, `at` is [longitude, latitude].
 - [a/index.json](https://pranava0x0.github.io/brownfield-opportunities/a/index.json): parallel arrays `id`, `n` (name), `c` (city), one entry per site. A site's position is its index `i` everywhere.
 - [a/geo.bin](https://pranava0x0.github.io/brownfield-opportunities/a/geo.bin) and [a/facts.bin](https://pranava0x0.github.io/brownfield-opportunities/a/facts.bin): gzip streams of typed columns, laid out in `manifest.geo.columns` and `manifest.facts.columns` (name, kind, offset, length, and `values` for coded columns). `docs/engine/columns.mjs` in the repository decodes them in about 60 lines. Distances are miles; 9999 means the join searched and found nothing in range; a missing value means not on record.
 - [a/detail/&lt;xxx&gt;.json](https://pranava0x0.github.io/brownfield-opportunities/a/detail/000.json): 1,024 files keyed by a hash of the site id (FNV-1a, low 10 bits, three hex digits; see `shardOf` in `columns.mjs`). Each maps site id to its full record: every fact, `st` (its standing per use as [rank, tied, low share, high share]), `near` (up to six other sites within 30 miles as [id, name, miles]), `docs` (EPA documents), `echo` (EPA enforcement summary), `research` (dated notes with their sources, where a site has been researched).
@@ -47,6 +48,7 @@ Inputs to the build, one JSON file each, under [data/](https://pranava0x0.github
 - Status and money: `cleanup-status.json` (EPA ready-for-reuse and use-control flags), `opportunity-zone.json`, `opportunity-zone-2.json` (2027 map), `ira-energy-community.json`, `tribal-areas.json`.
 - Nuclear and critical materials: `microreactor-fleet.json`, `janus-nepa.json`, `nickel-anchors.json`, `nickel-anchor-proximity.json`, `manufacturing-facilities.json`, `shipyards.json`, `reference-campuses.json`, `federal-clean-energy.json`, `state-datacenter-policy.json` (state tax programs and limits for data centers), `streamgages.json` (also used to find rivers of 4,150 cfs or more).
 - Records: `epa-superfund-docs.json`, `epa-echo.json`, `site-research.json`.
+- Map only: `map-substations.json` (OpenStreetMap substations of 100 kV and up, ODbL; `rows` are [longitude, latitude, kV]). No use reads it.
 
 ## Limits
 
