@@ -367,7 +367,7 @@
    "state": "VA",
    "theme": "funding",
    "title": "EPA selects Giles County for former tannery cleanup grant",
-   "finding": "EPA selected Giles County for a $3,693,800 Cleanup Grant for the former Leas & McVitty / New River Tannery. The grant is part of the FY 2026 Brownfield MAC round, which EPA says is not finalized until legal and administrative requirements are met.",
+   "finding": "EPA selected Giles County for a $3,693,800 Cleanup Grant for the former Leas & McVitty / New River Tannery. It is part of the 2026 Brownfield MAC Grants. EPA says awards will be made once selected applicants satisfy all legal and administrative requirements.",
    "places": [
     {
      "fips": "51071",
@@ -377,7 +377,7 @@
    "uses": [],
    "effect": "supports",
    "criterion": "Giles County was selected for federal cleanup money for this former tannery. The award still depends on legal and administrative requirements.",
-   "source_url": "https://www.epa.gov/node/300476",
+   "source_url": "https://www.epa.gov/newsreleases/epa-announces-over-101-million-brownfields-grants-revitalize-communities-virginia",
    "source_title": "EPA Announces Over $10.1 Million in Brownfields Grants to Revitalize Communities in Virginia",
    "publisher": "U.S. EPA",
    "published": "2026-06-23",
@@ -749,7 +749,7 @@
    "state": "VA",
    "theme": "zoning",
    "title": "Loudoun pauses final votes on data center and substation applications for up to a year",
-   "finding": "The Board of Supervisors paused its final votes on legislative data center and substation applications for up to 12 months, retroactive to September 15, 2026. Developers may still file, and the pause affects 33 active applications.",
+   "finding": "The Board of Supervisors paused its public hearings and votes on legislative data center and substation applications for up to 12 months, retroactive to September 15, 2026. Developers may still file. The county says the pause could affect 33 active legislative applications. The Board may consider exceptions for applications that involve electric grid reliability or whose legal deadline for a decision is about to expire.",
    "places": [
     {
      "fips": "51107",
@@ -760,7 +760,7 @@
     "dc"
    ],
    "effect": "limits",
-   "criterion": "A pending application can wait up to a year. The pause is not a ban: it ends when the county adopts its data center standards, expected to wrap up in summer 2027. It does not cover the Route 28 Tax District or administrative applications.",
+   "criterion": "A Board vote on a pending data center or substation application can wait. The pause is not a ban. It lasts up to 12 months and ends sooner if the county adopts its new data center standards, expected in summer 2027. It does not cover the Route 28 Tax District or administrative applications.",
    "until": "2027-09-15",
    "source_url": "https://www.loudoun.gov/m/newsflash/Home/Detail/10993",
    "source_title": "Loudoun Board Pauses Legislative Data Center & Substation Applications",
@@ -970,9 +970,9 @@
     "port"
    ],
    "effect": "supports",
-   "criterion": "Deeper channel access makes the harbor usable by the largest Atlantic cargo ships, which matters for any terminal or warehouse that depends on port volume.",
+   "criterion": "The deeper channel lets the largest cargo ships in the Atlantic trade pass through Norfolk Harbor with full loads.",
    "verified_at": "2026-12-29",
-   "source_url": "https://www.freightwaves.com/?p=574205",
+   "source_url": "https://www.freightwaves.com/news/after-450m-project-port-of-virginia-goes-deep-to-raise-the-bar-among-east-coast-container-gateways",
    "source_title": "After $450M project, Port of Virginia goes deep to raise the bar among East Coast container gateways",
    "publisher": "FreightWaves",
    "quote": "This inauguration of the $450 million infrastructure project, which reached substantial completion on Feb. 28, allows the largest cargo ships in the Atlantic trade to transit Norfolk Harbor with full loads.",
@@ -1050,8 +1050,8 @@
     "firm"
    ],
    "effect": "limits",
-   "criterion": "A rezoning for a gas-fired plant plus data centers on farmland was denied after strong public opposition, so a large gas-and-data-center use on rural agricultural land faces a hard test in this county.",
-   "source_url": "https://vcnva.org/?p=23010",
+   "criterion": "The county denied one rezoning for a gas plant and data center complex on farmland after strong public opposition. This was a decision on one application, not a county rule.",
+   "source_url": "https://vcnva.org/denying-balico-data-center-and-gas-plant/",
    "source_title": "Pittsylvania County Denies Balico Data Center and Gas Plant Proposal",
    "publisher": "Virginia Conservation Network",
    "published": "2025-05-01",
@@ -1076,7 +1076,7 @@
    ],
    "effect": "context",
    "criterion": "The Gateway campus is no longer a live project, so do not treat its land as an approved data center site.",
-   "source_url": "https://wtop.com/?p=29400462",
+   "source_url": "https://wtop.com/virginia/2026/07/digital-gateway-data-center-project-dies-after-final-developer-withdraws-appeal/",
    "source_title": "Digital Gateway data center project dies after final developer withdraws appeal",
    "publisher": "WTOP News",
    "published": "2026-07-02",
@@ -1204,8 +1204,8 @@
     "housing"
    ],
    "effect": "context",
-   "criterion": "Vacant and tax-delinquent properties are a stated target for new housing, so an old building in Roanoke has a documented housing need behind its reuse.",
-   "source_url": "https://www.wdbj7.com/2026/11/09/roanoke-mayor-outlines-plans-homelessness-task-force-recommendations/?outputType=amp",
+   "criterion": "A Roanoke task force recommends using vacant property, public land and tax-delinquent property for new housing. This is a recommendation, not a zoning rule.",
+   "source_url": "https://www.wdbj7.com/2026/11/09/roanoke-mayor-outlines-plans-homelessness-task-force-recommendations/",
    "source_title": "Roanoke mayor outlines plans from homelessness task force recommendations",
    "publisher": "WDBJ",
    "published": "2026-11-09",

@@ -125,7 +125,7 @@ export async function render(root, route, ctx) {
     h("details.use", h("summary", "How the best use is chosen"), h("div",
       h("p", h("b", "Land. "), "The fitting use for which the site stands highest among all the sites in the country that fit it."),
       h("p", h("b", "Community. "), `The fitting use that does most for the place, on the five measures below. They have no fixed weights: ${num(m.engine.weightings)} weightings are tried and the use that comes first most often is named.`),
-      h("p", h("b", "Order. "), `A site leads when both views rank it high: the weaker of its two ranks counts. A site EPA reports in use goes last. The community rank is how often the site lands in the state's top ${t.topN} on the same five measures.`),
+      h("p", h("b", "Order. "), `A site leads when both views rank it high: the weaker of its two ranks counts. The two views may name different uses. A site EPA reports in use goes last. The community rank is how often the site lands in the state's top ${t.topN} on the same five measures.`),
       h("ul.measures", t.factors.map(f => h("li", h("b", f.label), ` ${f.why} Counts for nothing at ${f.zero} and in full at ${f.full}. `, ext(f.source.url, f.source.title), " ", h("span.tag", "atlas threshold")))),
       h("p", "The jobs, revenue and nuisance each use brings are the atlas's own three-step estimates. Cleanup status, Opportunity Zones and energy community credits are shown and never counted. School needs, parks already nearby, local opinion and zoning maps are not on record."),
       h("p.small.muted", `The two views name the same use at ${num(t.counts.agree)} sites.`))),

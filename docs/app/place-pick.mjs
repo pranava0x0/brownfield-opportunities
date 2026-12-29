@@ -1,5 +1,5 @@
 // Order and filters of the Best reuse list, free of the page so they can be tested in node.
-export const SORTS = {first: ["Both views agree first", s => s.o], land: ["Best for the land first", s => s.s?.rk], community: ["Best for the community first", s => s.m?.rk], name: ["By name", null]};
+export const SORTS = {first: ["High in both views first", s => s.o], land: ["Best for the land first", s => s.s?.rk], community: ["Best for the community first", s => s.m?.rk], name: ["By name", null]};
 
 /** The rows a view shows, in order. A row with no rank for the chosen order goes last. */
 export function choose(sites, v) {

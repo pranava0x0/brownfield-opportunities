@@ -47,6 +47,8 @@ PAGE_CACHE = ROOT / ".cache" / "siting-findings"
 USER_AGENT = "BrownfieldOpportunities/0.2 (siting research; public data)"
 REQUEST_DELAY_S = 1.5
 SOURCE_LABEL = "Researched laws, zoning, projects and needs that shape siting (quote checked by code, re-read by a second model)"
+# A shortlink or a second rendering of a page. Cite the address the page gives as canonical.
+SHORTLINK = re.compile(r"[?&](p=\d+|outputType=)|/node/\d+$")
 log = logging.getLogger("siting_findings")
 
 
@@ -131,6 +133,8 @@ def check_payload(payload: dict[str, Any], today: Optional[dt.date] = None) -> i
     for f in model.findings:
         if f.verified_at > today_s or (f.published and f.published > today_s):
             raise ValueError(f"{f.id}: date in the future")
+        if SHORTLINK.search(f.source_url):
+            raise ValueError(f"{f.id}: cite the page's canonical address, not {f.source_url}")
         if not f.id.startswith(f.state + "-"):
             raise ValueError(f"{f.id}: id must start with its state")
     return len(ids)

@@ -135,7 +135,8 @@ export function bestReuse(site, evaluated, standing, counts, findings = [], toda
  * Which sites go first. rows: [{site, best}] with status "fit". Adds to each row:
  *   siteRank       by how high the site stands for its best use
  *   communityRank  the engine's ranking over the five measures of its best community use
- *   first          by the weaker of the two ranks, so a site leads only when both views agree. A site
+ *   first          by the weaker of the two ranks, so a site leads only when both views rank it high. The two
+ *                  views may still name different uses. A site
  *                  EPA reports in use goes after the rest: it already has its reuse.
  */
 export function prioritize(rows) {

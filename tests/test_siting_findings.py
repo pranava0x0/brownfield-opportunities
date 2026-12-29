@@ -48,6 +48,7 @@ def test_adding_twice_replaces_and_keeps_other_rows(tmp_path):
 
 
 @pytest.mark.parametrize("over", [{"verified_at": "2027-01-02"}, {"published": "2027-01"}, {"state": "NC"}, {"source_url": "http://example.org"},
+                                  {"source_url": "https://example.org/?p=574205"}, {"source_url": "https://example.org/node/300476"}, {"source_url": "https://example.org/a/?outputType=amp"},
                                   {"effect": "forbids"}, {"places": [{"fips": "155", "name": "Pulaski"}]}, {"extra": 1}])
 def test_a_bad_row_stops_the_write(tmp_path, over):
     with pytest.raises(ValueError):
