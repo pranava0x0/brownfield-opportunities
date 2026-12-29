@@ -384,3 +384,37 @@ test("the plant uses keep off the flood zone, and a transformer plant needs a 23
     assert.equal(evaluate({...lot, line230_mi: 9}, USE_BY_KEY[k]).verdict, k === "transformer" ? "out" : "fit", k);
   }
 });
+
+test("large reactor: a nearer lake or river leaves the distance to tidal water unknown", () => {
+  const water = USE_BY_KEY.large.factors.find(f => f.id === "water"), coast = water.parts.find(p => p.id === "coast");
+  assert.equal(coast.value({water_kind: "lake", water_mi: 5}), null);
+  assert.equal(coast.show({water_kind: "lake", water_mi: 5}), "distance to tidal water not on record");
+  assert.equal(coast.value({water_kind: "river", water_mi: 19.9}), null);
+  assert.equal(coast.value({water_kind: "lake", water_mi: 20}), FAR);
+  assert.equal(coast.value({water_kind: "lake", water_mi: 25}), FAR);
+  assert.equal(coast.value({water_kind: "coast", water_mi: 3}), 3);
+  assert.equal(coast.value({water_kind: null, water_mi: FAR}), FAR, "searched, no large water in range");
+  assert.equal(coast.value({}), null);
+});
+
+test("the microreactor use does not claim an earthquake check it never runs", () => {
+  const micro = USE_BY_KEY.micro;
+  assert.ok(!micro.gates.some(g => g.id === "quake"));
+  assert.ok(!micro.unassessed.some(x => /except at/.test(x)));
+  assert.ok(micro.unassessed.includes("earthquake ground motion, which this use does not test"));
+});
+
+test("the substation part says its voltage is not checked", () => {
+  for (const k of ["nuclear", "large"]) {
+    const sub = USE_BY_KEY[k].factors.find(f => f.id === "grid").parts.find(p => p.id === "sub");
+    assert.match(sub.note, /voltage is not checked/, k);
+  }
+});
+
+test("large reactor: the river part goes when no site has a large-river distance", () => {
+  const parts = has => activeUses(has).find(u => u.key === "large").factors.flatMap(f => f.parts || []).map(p => p.id);
+  assert.ok(parts(() => true).includes("river"));
+  const without = parts(f => f !== "bigriver_mi");
+  assert.ok(!without.includes("river"));
+  assert.ok(without.includes("coast"), "tidal water still counts");
+});

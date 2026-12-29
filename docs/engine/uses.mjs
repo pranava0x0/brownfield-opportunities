@@ -104,6 +104,7 @@ const P = {
   line: (kv, zero, full, src, extra = {}) => ({id: "line", label: `${kv} kV or higher line or substation proxy`, zero, full, scale: "log", kind: "ours", source: src,
     value: s => { const {mapped, proxy} = lineBasis(s, kv); return proxy ?? mapped; }, show: s => lineShow(s, kv), ...extra}),
   sub: (zero, full, src, extra = {}) => ({id: "sub", label: "Substation", zero, full, scale: "log", kind: "ours", source: src,
+    note: "This is the nearest substation on the map. Its voltage is not checked.",
     value: s => s.sub_mi, show: s => isNum(s.sub_mi) && s.sub_mi < FAR && isNum(s.sub_kv) ? `${fmt.mi(s.sub_mi)} (${fmt.kv(s.sub_kv)})` : fmt.mi(s.sub_mi), ...extra}),
 };
 // ---- factors -----------------------------------------------------------------------
@@ -209,7 +210,7 @@ define({key: "micro", label: "Microreactor", group: "nuclear", plan: "doe_no_mic
       value: s => s.popd, show: s => isNum(s.popd) ? `${n0(s.popd)} per sq mi` : "not on record"},
     F.hazard(),
   ],
-  unassessed: ["the power demand on or beside the site, which decides whether a microreactor is worth building", EARTHQUAKE_GAP,
+  unassessed: ["the power demand on or beside the site, which decides whether a microreactor is worth building", "earthquake ground motion, which this use does not test",
     "approval by the NRC, the Energy Department or the Army", "cooling, which differs by design", POWER_NOTE]});
 
 // The key stays "nuclear": it is in published links and file names.
@@ -264,12 +265,14 @@ define({key: "large", label: "Large reactor", group: "nuclear", plan: "doe_no_lw
   factors: [
     {id: "water", label: "Cooling water", combine: "max", why: "A large river or tidal water. Either can cool a plant.",
       parts: [
-        {id: "river", label: "River", zero: 0, full: 1, kind: "ours", source: SRC.vogtleEis,
+        {id: "river", label: "River", zero: 0, full: 1, kind: "ours", source: SRC.vogtleEis, needs: ["bigriver_mi"],
           note: "The weaker of distance to the gage (none at 20 mi, full at 1 mi) and mean flow (none at 415 cfs, where one AP1000 would take 10%; full at 8,300 cfs, where two would take 1%). Low flow can be ten times smaller than the mean.",
           value: s => riverValue(s.bigriver_mi, s.bigriver_cfs, {zero: 415, full: 2 * LARGE_RIVER_CFS, scale: "log"}),
           show: s => gageShow(s.bigriver_mi, s.bigriver_cfs)},
         {id: "coast", label: "Tidal water", zero: 20, full: 1, scale: "log", kind: "ours", source: SRC.nhd,
-          value: s => s.water_kind === "coast" ? s.water_mi : isNum(s.water_mi) ? FAR : null, show: s => s.water_kind === "coast" ? waterShow(s, "water") : "not the nearest large water"},
+          // The data names only the nearest large water. Tidal water may lie just past a lake or river nearer than 20 mi.
+          value: s => s.water_kind === "coast" ? s.water_mi : isNum(s.water_mi) && s.water_mi >= 20 ? FAR : null,
+          show: s => s.water_kind === "coast" ? waterShow(s, "water") : isNum(s.water_mi) && s.water_mi >= 20 ? "not the nearest large water" : "distance to tidal water not on record"},
       ]},
     F.grid(230, [5, 0.5], [5, 0.5]),
     inheritPart,
