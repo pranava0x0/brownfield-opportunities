@@ -163,9 +163,28 @@ test("a group page prints no research note, and no unknown as a known", () => {
   }
 });
 
+test("counts by site type add up to the totals", () => {
+  for (const [key, r] of Object.entries(ranks)) {
+    const sum = k => Object.values(r.by_program).reduce((s, v) => s + v[k], 0);
+    assert.deepEqual([sum(0), sum(1), sum(2)], [r.counts.fit, r.counts.open, r.counts.out], key);
+  }
+});
+
+test("the Energy Department page has every option and permit, and calls nothing signed that is only selected", () => {
+  const files = ["hanford", "srs", "portsmouth", "paducah", "wipp"].map(f => JSON.parse(fs.readFileSync(new URL(`../../docs/data/${f}-e2e.json`, import.meta.url), "utf8")));
+  const t = json("topic/doe.json"), rows = id => t.sections.find(s => s.id === id).rows;
+  assert.equal(rows("options").length, files.flatMap(d => d.parcels.flatMap(p => p.opportunities || [])).length);
+  assert.equal(rows("permits").length, files.flatMap(d => d.permitting_pathways).length);
+  const standing = (id, use) => rows("options").find(r => r[0].site === id && r[1] === use)[2].t;
+  assert.match(standing("DOE-paducah-ai-campus", "Data center"), /nothing signed/);
+  assert.match(standing("DOE-hanford-clean-energy-reservation", "Solar and storage"), /nothing signed/);
+  assert.match(standing("DOE-ports-technology-campus", "Data center"), /^Signed/);
+  for (const p of m.pages) for (const g of p.groups) assert.ok(m.groups.some(x => x.key === g), g);
+});
+
 test("each group page has filled tables whose site links open a site", () => {
   const ids = new Set(index.id);
-  for (const g of GROUPS.filter(g => g.topic)) {
+  for (const g of [...GROUPS.filter(g => g.topic), ...m.pages]) {
     const t = json(`topic/${g.key}.json`);
     assert.ok(t.title && t.lede && t.sections.length >= 3, g.key);
     for (const s of t.sections) {

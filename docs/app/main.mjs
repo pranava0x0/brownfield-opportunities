@@ -1,7 +1,7 @@
 // Routing, the top bar, search, theme, and the hand-off between list and map.
 import * as data from "./data.mjs";
 import {h, mount, icon, debounce} from "./ui.mjs";
-import {SUBSETS} from "../engine/subsets.mjs";
+import {SUBSETS, MIN_ACRES} from "../engine/subsets.mjs";
 
 const main = document.getElementById("main");
 const shell = document.getElementById("shell");
@@ -9,7 +9,7 @@ const DEFAULT_USE = "dc";
 
 // ---- routes -----------------------------------------------------------------------
 //   #/                      finder, last use chosen
-//   #/find/<use>?state=OH&first=land&tab=open
+//   #/find/<use>?state=OH&first=land&only=ready&acres=100&kind=superfund&tab=open
 //   #/site/<id>?for=<use>
 //   #/topic/<group>          reference tables of a use group
 //   #/method
@@ -21,12 +21,15 @@ export function parseRoute(hash = location.hash) {
   if (parts[0] === "site" && parts[1]) return {view: "site", id: parts.slice(1).join("/"), use: q.get("for")};
   if (parts[0] === "method") return {view: "method"};
   if (parts[0] === "topic") return {view: "topic", topic: parts[1] || null};
-  return {view: "find", use: parts[0] === "find" ? parts[1] || null : null, state: q.get("state"), first: q.get("first"), only: Object.hasOwn(SUBSETS, q.get("only") || "") ? q.get("only") : null, tab: q.get("tab") === "open" ? "open" : "fit"};
+  return {view: "find", use: parts[0] === "find" ? parts[1] || null : null, state: q.get("state"), first: q.get("first"), only: Object.hasOwn(SUBSETS, q.get("only") || "") ? q.get("only") : null,
+    acres: MIN_ACRES.includes(Number(q.get("acres"))) ? Number(q.get("acres")) : null, kind: q.get("kind"), tab: q.get("tab") === "open" ? "open" : "fit"};
 }
-export function findHash({use, state, first, tab, only}) {
+export function findHash({use, state, first, tab, only, acres, kind}) {
   const q = new URLSearchParams();
   if (only) q.set("only", only);
   if (state) q.set("state", state);
+  if (acres) q.set("acres", acres);
+  if (kind) q.set("kind", kind);
   if (first) q.set("first", first);
   if (tab === "open") q.set("tab", "open");
   const s = q.toString();

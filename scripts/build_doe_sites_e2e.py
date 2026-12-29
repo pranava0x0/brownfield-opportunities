@@ -1804,7 +1804,7 @@ PADUCAH_SITE = {
             "approx_acres": 600,
             "corpus_site_id": "KY8890008982",
             "clup_designation": None,
-            "clup_note": "~600 acres reported leased for the data-center campus within the 3,556-acre reservation.",
+            "clup_note": "About 600 acres reported for the data-center campus within the 3,556-acre reservation.",
             "status": (
                 "Announced July 29, 2026: Brookfield develops and operates "
                 "a 1.8 GW AI/HPC campus; NextEra builds ~2 GW of new gas "
@@ -1816,12 +1816,18 @@ PADUCAH_SITE = {
                 "Sources give completion as either 2031 or 2032."
             ),
             "availability": (
-                "Committed under the July 2026 award (following DOE's "
-                "April 2025 RFI and January 2026 RFO); Kentucky PSC "
-                "approval of the power-service agreement remains pending."
+                "Selected July 29, 2026 (after DOE's April 2025 RFI and its"
+                " request for offers). The developers say the agreements "
+                "still have to be negotiated and signed. The Kentucky "
+                "Public Service Commission must also approve the "
+                "power-service agreement."
             ),
             "source_url": "https://www.energy.gov/em/articles/us-energy-department-seeks-proposals-ai-data-centers-energy-projects-paducah-site",
             "extra_sources": [
+                {
+                    "label": "NextEra and Brookfield release: agreements still to be negotiated",
+                    "url": "https://www.prnewswire.com/news-releases/doe-site-in-western-kentucky-revitalized-with-data-center-campus-and-dedicated-energy-project-creating-jobs-and-protecting-residents-and-businesses-from-costs-302837752.html",
+                },
                 {
                     "label": "NextEra — Paducah American Energy Hub",
                     "url": "https://www.project.nexteraenergyresources.com/paducah-american-energy-hub",
@@ -1831,15 +1837,15 @@ PADUCAH_SITE = {
                     "url": "https://www.lpm.org/news/2026-07-30/100b-data-center-gas-fired-power-plant-to-be-developed-around-paducah-doe-site",
                 },
             ],
-            "verified_at": VERIFIED_AT,
+            "verified_at": "2026-12-29",
             "opportunities": [
                 {
                     "kind": "ai_datacenter",
-                    "fit": "anchored",
+                    "fit": "strong",
                     "rationale": (
-                        "A formal DOE RFO produced the award, ~600 acres "
-                        "are reported leased, and the utility partners are "
-                        "named — the furthest-along federal AI-DC site."
+                        "DOE selected Brookfield and NextEra through a formal "
+                        "request for offers and the utility partners are named. No "
+                        "lease has been announced as signed."
                     ),
                 },
                 {
@@ -1860,13 +1866,12 @@ PADUCAH_SITE = {
             "facility_fit": [
                 {
                     "type": "data_center",
-                    "fit": "anchored",
+                    "fit": "strong",
                     "constraint": "power",
                     "rationale": (
-                        "Committed, awarded project with ~600 acres "
-                        "reported leased and dedicated generation planned; "
-                        "the pending KY PSC service approval is the "
-                        "remaining formal step."
+                        "DOE selected the developer and dedicated generation is "
+                        "planned. The final agreements and the Kentucky PSC "
+                        "approval of the power service are still open."
                     ),
                 },
                 {

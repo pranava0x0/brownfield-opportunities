@@ -1,8 +1,9 @@
 // Ranking off the main thread: one state at a time, or with one factor put first.
+// `rows` caps the lists; the CSV download asks for all of them.
 // Loads the fact columns once (about 1 MB) and runs the same engine the build runs.
 import * as data from "./data.mjs";
 import {rankUse, factorOf, missingRequirements, tieOrder, MAIN_N} from "../engine/engine.mjs";
-import {SUBSETS} from "../engine/subsets.mjs";
+import {narrow} from "../engine/subsets.mjs";
 import {activeUses} from "../engine/uses.mjs";
 import {decode, toSites} from "../engine/columns.mjs";
 
@@ -19,16 +20,16 @@ const r2 = v => Math.round(v * 100) / 100;
 const flags = s => [s.in_reuse && "in use", s.fed && "federal facility", s.landfill && "landfill", s.mine_land && "mine land", s.approx && "location approximate"].filter(Boolean);
 
 self.onmessage = async e => {
-  const {job, use, state, first, only, rows = 200} = e.data;
+  const {job, use, state, first, only, acres, kind, rows = 200} = e.data;
   try {
     const {sites, uses} = await (loaded = loaded || load().catch(err => { loaded = null; throw err; }));
     const u = uses.find(x => x.key === use);
     if (!u) throw new Error(`unknown use ${use}`);
-    const keep = Object.hasOwn(SUBSETS, only) ? SUBSETS[only].keep : null;
-    const pool = state || keep ? sites.filter(s => (!state || s.state === state) && (!keep || keep(s))) : sites;
+    const keep = narrow({state, only, acres, kind});
+    const pool = keep ? sites.filter(keep) : sites;
     const base = {tiebreak, order: first ? [[first]] : null};
     let opts = base;
-    if (state || keep) {                          // in a subset the cut-off is 5% of the candidates, between 10 and 50
+    if (keep) {                          // in a subset the cut-off is 5% of the candidates, between 10 and 50
       const n = Math.min(MAIN_N, Math.max(10, Math.ceil(rankUse(pool, u, {...base, count: 1}).counts.fit * 0.05)));
       opts = {...base, topN: [n], mainN: n};
     }

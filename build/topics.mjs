@@ -170,9 +170,35 @@ function materials() {
   return {title: "Critical materials: mines, refineries and customers", lede: "The supply chain around the two critical materials uses. Every row links to its source.", sections};
 }
 
+// Pages that serve several groups. Each is linked from the groups it names.
+export const PAGES = [{key: "doe", label: "Energy Department land", link: "Energy Department land: reuse options and permits", groups: ["data", "nuclear", "energy"]}];
+const DOE_FILES = ["hanford", "srs", "portsmouth", "paducah", "wipp"];
+const STANDING = {anchored: "Signed, awarded or in use", strong: "Selected or planned, nothing signed", conditional: "Possible, with one thing to settle", precluded: "Ruled out"};
+const OPTION = {solar_storage: "Solar and storage", advanced_nuclear: "Advanced nuclear", ai_datacenter: "Data center", advanced_manufacturing: "Manufacturing", battery_storage: "Battery storage",
+  research_campus: "Research campus", conservation: "Conservation", heritage_tourism: "Historic site", gas_generation: "Gas power", hydrogen_ammonia: "Hydrogen and ammonia", nuclear_fuel_cycle: "Nuclear fuel", waste_disposal: "Waste disposal"};
+function doeLand() {
+  const files = DOE_FILES.filter(f => exists(`${f}-e2e.json`)).map(f => [f, read(`${f}-e2e.json`)]);
+  const order = Object.keys(STANDING);
+  return {title: "Energy Department land: reuse options and permits",
+    lede: "Five cleanup sites, split into land units. What each unit could host, what stands in the way, and who has to approve it. The ratings are ours, from the linked sources.",
+    sections: [
+      {id: "options", title: "Reuse options by land unit", intro: "Leases and selections change. Each row shows when it was last checked.",
+        head: ["Land unit", "Use", "Where it stands", "What decides it"],
+        rows: files.flatMap(([, d]) => d.parcels.flatMap(p => [...(p.opportunities || [])].sort((a, b) => order.indexOf(a.fit) - order.indexOf(b.fit))
+          .map(o => [{t: p.name.split(" — ")[0], site: `DOE-${p.id}`, sub: [d.site_label, isNum(p.approx_acres) && `about ${fmt.ac(p.approx_acres)}`].filter(Boolean).join(", ")}, OPTION[o.kind] || words(o.kind),
+            {t: STANDING[o.fit] || words(o.fit), sub: `checked ${p.verified_at}`}, {t: o.rationale, links: sources([{label: "Source", url: p.source_url}, ...(p.extra_sources || [])])}])))},
+      {id: "permits", title: "Permits and approvals", intro: "The main reviews a project on each site would go through. A project may need others.",
+        head: ["Site", "Approval", "When it applies", "Who decides"],
+        rows: files.flatMap(([, d]) => d.permitting_pathways.map(p => [d.site_label, p.regime, p.applies, {t: p.authority || "Not on record", links: sources([{label: "Source", url: p.url}])}]))},
+      {id: "records", title: "Environmental records", intro: "Species, wetlands, historic places, flood zones and tribal areas near each unit, from federal databases. They describe the area around a point and are not a permit finding.",
+        head: ["Site", "Land units", "Read on", "Data file"],
+        rows: files.map(([f, d]) => [d.site_label, String(d.parcels.length), String(d.generated_at).slice(0, 10), {t: `${f}-e2e.json`, links: [{t: "Open", u: `https://pranava0x0.github.io/brownfield-opportunities/data/${f}-e2e.json`}]}])},
+    ]};
+}
+
 const TOPICS = {nuclear, materials, industry, data: dataCenters};
 /** {group key: page} for every group that names a topic. `sites` are the facts as the browser reads them. */
 export function buildTopics(sites, uses, groups) {
   const byId = new Map(sites.map(s => [s.id, s]));
-  return Object.fromEntries(groups.filter(g => g.topic).map(g => [g.key, TOPICS[g.key](byId, uses)]));
+  return {...Object.fromEntries(groups.filter(g => g.topic).map(g => [g.key, TOPICS[g.key](byId, uses)])), doe: doeLand()};
 }

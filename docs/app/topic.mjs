@@ -1,4 +1,4 @@
-// The reference page of a use group: tables built by build/topics.mjs.
+// The reference page of a use group, or one that serves several groups (manifest.pages): tables built by build/topics.mjs.
 import * as data from "./data.mjs";
 import {h, mount, isWebUrl, num} from "./ui.mjs";
 import {findHash, siteHash} from "./main.mjs";
@@ -12,16 +12,19 @@ function cell(c, first) {
 }
 
 export async function render(root, route, ctx) {
-  const group = ctx.manifest.groups.find(g => g.key === route.topic && g.topic);
+  const m = ctx.manifest;
+  const page = (m.pages || []).find(p => p.key === route.topic);
+  const group = page || m.groups.find(g => g.key === route.topic && g.topic);
   if (!group) { mount(root, h("h1", "No page with that name"), h("a.more", {href: "#/"}, "Back to the list")); return; }
   mount(root, h("h1", group.label), h(".skel"), h(".skel"));
   let t;
   try { t = await data.topic(group.key); }
   catch (err) { console.error(err); if (ctx.stale()) return; mount(root, h("h1", "This page did not load"), h("p.lede", "Check the connection and try again."), h("a.more", {href: "#/"}, "Back to the list")); return; }
   if (ctx.stale()) return;
-  const first = ctx.manifest.uses.find(u => u.group === group.key);
+  const back = page ? m.groups.find(g => page.groups.includes(g.key)) : group;
+  const first = m.uses.find(u => u.group === back.key);
   mount(root, h("article.topic",
-    h("a.back", {href: findHash({use: first.key})}, `Ranked sites: ${group.label}`),
+    h("a.back", {href: findHash({use: first.key})}, `Ranked sites: ${back.label}`),
     h("h1", t.title), h("p.lede", t.lede),
     t.sections.map((s, k) => h("details.use", {open: k === 0, id: `t-${s.id}`},
       h("summary", h("b", s.title), h("span.num", num(s.rows.length))),
