@@ -37,7 +37,7 @@ import sys
 from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Iterable, Optional
+from typing import Any, Callable, Iterable, Iterator, Optional
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
@@ -1788,6 +1788,7 @@ def c_freshness(c: Corpus):
 # Overlay files with a live Pydantic contract in schema.py. A schema class
 # that nothing validates against is documentation pretending to be a guard —
 # this check is what makes the classes load-bearing (spec 04/08 lesson).
+# A file with several row lists maps to a list of entries, one per key.
 OVERLAY_SCHEMA_FILES = {
     "coal-conversions.json": ("CoalConversionAsset", "assets"),
     "coal-conversions-proximity.json": ("CoalConversionProximityRecord", "matches"),
@@ -1802,13 +1803,15 @@ OVERLAY_SCHEMA_FILES = {
     "streamgages.json": ("Streamgage", "sites"),
     "nickel-anchors.json": ("NickelAnchor", "sites"),
     "manufacturing-facilities.json": ("ManufacturingFacility", "sites"),
-    "state-datacenter-policy.json": ("StateDatacenterIncentive", "incentives"),
+    "state-datacenter-policy.json": [("StateDatacenterIncentive", "incentives"),
+                                     ("StateDatacenterRule", "rules")],
     "overlay-facts.json": ("OverlayFacts", "sites"),
 }
 
 # Curated overlays whose every row must carry the provenance pair
 # (source_url-ish citation + verified_at audit stamp) — the
-# STATE_DC_INCENTIVES discipline applied to overlay data files.
+# STATE_DC_INCENTIVES discipline applied to overlay data files. As above, a
+# file with several row lists maps to a list of entries.
 CURATED_PROVENANCE_FILES = {
     "coal-conversions.json": ("assets", "source_url", "verified_at"),
     "federal-clean-energy.json": ("sites", "solicitation_url", "verified_at"),
@@ -1822,8 +1825,17 @@ CURATED_PROVENANCE_FILES = {
     "streamgages.json": ("sites", "source_url", "verified_at"),
     "nickel-anchors.json": ("sites", "source_url", "verified_at"),
     "manufacturing-facilities.json": ("sites", "source_url", "verified_at"),
-    "state-datacenter-policy.json": ("incentives", "source_url", "verified_at"),
+    "state-datacenter-policy.json": [("incentives", "source_url", "verified_at"),
+                                     ("rules", "source_url", "verified_at")],
+    "reference-campuses.json": ("campuses", "source_url", "verified_at"),
 }
+
+
+def roster_entries(roster: dict[str, Any]) -> Iterator[tuple[str, ...]]:
+    """Yield (file, *entry) for each entry; a file holds one tuple or a list of them."""
+    for fname, entry in roster.items():
+        for one in entry if isinstance(entry, list) else [entry]:
+            yield (fname, *one)
 
 
 @check("overlay-pydantic-schema", "struct")
@@ -1836,7 +1848,7 @@ def c_overlay_schema(c: Corpus):
                       f"pydantic import failed: {exc}")
         return
     bad, examples, checked = 0, [], 0
-    for fname, (cls_name, key) in OVERLAY_SCHEMA_FILES.items():
+    for fname, cls_name, key in roster_entries(OVERLAY_SCHEMA_FILES):
         payload = c.raw.get(fname)
         cls = getattr(schema_mod, cls_name, None)
         if payload is None or cls is None:
@@ -1851,7 +1863,7 @@ def c_overlay_schema(c: Corpus):
                 bad += 1
                 if len(examples) < 200:
                     msg = str(exc).splitlines()[1] if "\n" in str(exc) else str(exc)
-                    examples.append(f"{fname}:{rec.get('plant_name') or rec.get('site_id') or rec.get('id')}:{msg[:70]}")
+                    examples.append(f"{fname}:{rec.get('plant_name') or rec.get('site_id') or rec.get('id') or rec.get('state')}:{msg[:70]}")
     yield Finding(
         "overlay-pydantic-schema", "struct", verdict(bad), checked, bad,
         "coal/federal overlay records validate against their schema.py classes (extra=forbid)",
@@ -1866,13 +1878,13 @@ def c_curated_provenance(c: Corpus):
     re-audit cadence is visible in CI, not just in CLAUDE.md."""
     bad, stale, examples, stale_ex, checked = 0, 0, [], [], 0
     today = datetime.now().date()
-    for fname, (key, url_field, date_field) in CURATED_PROVENANCE_FILES.items():
+    for fname, key, url_field, date_field in roster_entries(CURATED_PROVENANCE_FILES):
         payload = c.raw.get(fname)
         if payload is None:
             continue
         for rec in payload.get(key, []) or []:
             checked += 1
-            label = rec.get("plant_name") or rec.get("site_id") or rec.get("id")
+            label = rec.get("plant_name") or rec.get("site_id") or rec.get("id") or rec.get("state")
             url = rec.get(url_field)
             stamp = rec.get(date_field)
             if not (isinstance(url, str) and url.startswith("https://")):
