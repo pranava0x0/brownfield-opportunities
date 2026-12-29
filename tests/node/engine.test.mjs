@@ -365,8 +365,24 @@ test("a use never reads what the Army or the NRC decided", () => {
   for (const u of USES) for (const f of factsUsed(u)) assert.ok(!["janus", "license", "reactor", "reactor_policy"].includes(f), `${u.key} reads ${f}`);
 });
 
+test("coal plant reuse: a plant running on the same ground under another EIA number rules the site out", () => {
+  // Chalk Point: 728 MW of coal retired, no other unit under its number, and 1,614 MW of gas running at the same point.
+  const coal = USE_BY_KEY.coal, plant = {program: "coal", plant_status: "retired", retire_year: 2021, own_mw: 728, other_mw: 0, line230_mi: 0.2, land: null};
+  const verdict = more => evaluate({...plant, ...more}, coal).verdict;
+  assert.equal(verdict({plant_mi: 0, plant_mw: 1614.3, plant_fuel: "natural gas"}), "out");
+  assert.equal(verdict({plant_mi: 0.1, plant_mw: 58, plant_fuel: "natural gas"}), "out");
+  assert.equal(verdict({plant_mi: 0.1, plant_mw: 49, plant_fuel: "solar"}), "fit");
+  assert.equal(verdict({plant_mi: 0.2, plant_mw: 900, plant_fuel: "natural gas"}), "fit");
+  // A coal entry at the same point may be the closed plant's own stale record.
+  assert.equal(verdict({plant_mi: 0, plant_mw: 728, plant_fuel: "coal"}), "fit");
+  // Unknown is never a pass.
+  assert.equal(verdict({}), "open");
+  assert.equal(verdict({plant_mi: 0, plant_fuel: "natural gas"}), "open");
+  assert.equal(verdict({plant_mi: 9999}), "fit");
+});
+
 test("coal plant reuse is asked of coal plants only, and needs no acreage", () => {
-  const coal = USE_BY_KEY.coal, plant = {program: "coal", plant_status: "retired", retire_year: 2020, own_mw: 900, other_mw: 0, line230_mi: 0.2, land: null};
+  const coal = USE_BY_KEY.coal, plant = {program: "coal", plant_status: "retired", retire_year: 2020, own_mw: 900, other_mw: 0, plant_mi: 4, line230_mi: 0.2, land: null};
   assert.equal(evaluate(plant, coal).verdict, "fit");
   assert.equal(evaluate({...plant, plant_status: "retiring"}, coal).verdict, "out");
   assert.equal(evaluate({...plant, other_mw: 50}, coal).verdict, "out");
