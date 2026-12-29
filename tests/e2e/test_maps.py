@@ -39,7 +39,7 @@ def _press(page, key):
 def test_a_layer_is_fetched_only_when_switched_on(open_page, page):
     asked = _answer(page, r"Electric_Power_Transmission_Lines", [LINE])
     small = []
-    page.on("request", lambda r: small.append(r.url) if r.url.endswith("places.json") else None)
+    page.on("request", lambda r: small.append(r.url) if r.url.endswith("points.json") else None)
     open_page("/#/find/dc")
     _map_ready(page)
     page.wait_for_timeout(500)
@@ -163,8 +163,8 @@ def test_reference_pages_map_their_rows(open_page, page, topic):
     page.locator(".usmap svg").first.wait_for()
     dot = page.locator(".usmap .dots circle").first
     dot.dispatch_event("click")
-    places = json.loads((DOCS / "a" / "places.json").read_text())["places"]
-    assert any(p["t"] in page.locator(".usmap figcaption").first.inner_text() for p in places if p["g"] == topic)
+    points = json.loads((DOCS / "a" / "points.json").read_text())["points"]
+    assert any(p["t"] in page.locator(".usmap figcaption").first.inner_text() for p in points if p["g"] == topic)
 
 
 def test_nothing_with_a_map_is_wider_than_a_phone(open_page, page):

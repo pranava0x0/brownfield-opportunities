@@ -10,7 +10,7 @@ import {fileURLToPath} from "node:url";
 import {LAYERS, cellsFor, cellUrl, readAnswer, mergeCells, boundaryUrl, minKv} from "../../docs/app/layers.mjs";
 import {project, locatorShape} from "../../docs/app/projection.mjs";
 import {aerialSource, aerialUrl} from "../../docs/app/data.mjs";
-import {buildPlaces} from "../../build/places.mjs";
+import {buildMapPoints} from "../../build/map_points.mjs";
 import {photoIds, photoLines} from "../../build/photo_sites.mjs";
 
 const root = new URL("../../", import.meta.url);
@@ -108,9 +108,9 @@ test("Alaska, Guam and the Northern Marianas use USGS imagery, and the wide fram
 });
 
 test("every point on a reference map is a row of the table it sits above", () => {
-  const {places} = read("docs/a/places.json"), ids = new Set(read("docs/a/index.json").id), topics = {};
-  assert.ok(places.length > 200);
-  for (const p of places) {
+  const {points} = read("docs/a/points.json"), ids = new Set(read("docs/a/index.json").id), topics = {};
+  assert.ok(points.length > 200);
+  for (const p of points) {
     topics[p.g] ??= read(`docs/a/topic/${p.g}.json`);
     const s = topics[p.g].sections.find(x => x.id === p.s);
     assert.ok(s, `${p.g} has no table ${p.s}`);
@@ -118,14 +118,14 @@ test("every point on a reference map is a row of the table it sits above", () =>
     assert.ok(!p.site || ids.has(p.site), `${p.site} is not in the atlas`);
     assert.ok(!p.k || layer(p.k), `no map layer ${p.k}`);
   }
-  assert.equal(places.find(p => p.site === "NPP-calvert-cliffs-md").d, "MD, License application withdrawn");
-  for (const l of LAYERS.filter(x => ["plants", "nickel", "projects"].includes(x.key))) assert.ok(places.some(p => p.k === l.key), `${l.key} is empty`);
+  assert.equal(points.find(p => p.site === "NPP-calvert-cliffs-md").d, "MD, License application withdrawn");
+  for (const l of LAYERS.filter(x => ["plants", "nickel", "projects"].includes(x.key))) assert.ok(points.some(p => p.k === l.key), `${l.key} is empty`);
 });
 
 test("a row with no coordinates is left off the map, and zero is a coordinate", () => {
   const rows = [{lat: null, lon: -80, n: "a"}, {lat: 40, lon: undefined, n: "b"}, {latitude: 0, longitude: 0, n: "c"}, {lat: 40.123456, lon: -80, n: "d"}];
-  const {places} = buildPlaces([{g: "x", s: "y", file: "f", rows: d => d, row: r => ({t: r.n})}, {g: "x", s: "z", file: "gone", rows: d => d, row: r => r}], () => rows, f => f === "f");
-  assert.deepEqual(places.map(p => [p.t, ...p.at]), [["c", 0, 0], ["d", -80, 40.1235]]);
+  const {points} = buildMapPoints([{g: "x", s: "y", file: "f", rows: d => d, row: r => ({t: r.n})}, {g: "x", s: "z", file: "gone", rows: d => d, row: r => r}], () => rows, f => f === "f");
+  assert.deepEqual(points.map(p => [p.t, ...p.at]), [["c", 0, 0], ["d", -80, 40.1235]]);
 });
 
 test("the photograph list takes leaders, whole kinds and a few per state, once each", () => {

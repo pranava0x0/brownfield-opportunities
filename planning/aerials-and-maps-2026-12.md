@@ -28,7 +28,7 @@ Started 2026-12-29. The owner asked for more aerials, GIS and maps.
 | Which sites need a photograph | `build/photo_sites.mjs` |
 | Photographs | `scripts/build_site_imagery.py` |
 | Map layers and their panel | `docs/app/layers.mjs` |
-| Points of the curated tables | `build/places.mjs`, `docs/a/places.json` |
+| Points of the curated tables | `build/map_points.mjs`, `docs/a/points.json` |
 | Drawn maps | `docs/app/usmap.mjs`, `docs/app/projection.mjs` |
 
 ## Status

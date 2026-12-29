@@ -11,7 +11,7 @@ const pathsOf = fc => fc.features.map(f => pathOf(f.geometry, (x, y) => project(
 
 /** A map of the points filed under one table, or null when none has a place on the sheet. */
 export async function tableMap(topic, section, title, rows) {
-  const points = (await data.places()).places.filter(p => p.g === topic && p.s === section).map(p => ({...p, xy: project(...p.at)})).filter(p => p.xy);
+  const points = (await data.points()).points.filter(p => p.g === topic && p.s === section).map(p => ({...p, xy: project(...p.at)})).filter(p => p.xy);
   if (points.length < 2) return null;
   const paths = await outlines();
   const label = h("p.small.muted", points.length < rows ? `${points.length} of ${rows} rows have a point on record. Pick a dot to see its name.` : "Pick a dot to see its name.");

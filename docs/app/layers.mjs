@@ -39,13 +39,13 @@ export const LAYERS = [
     parts: [{url: NPL, where: () => "1=1", fields: ["EPA_ID", "SITE_NAME"], name: p => [clean(p.SITE_NAME) || p.EPA_ID, "Superfund boundary, EPA"]},
       {url: FUDS, where: () => "1=1", fields: ["DODFUDSPROPERTYIDPK", "FEATURENAME"], name: p => [clean(p.FEATURENAME) || p.DODFUDSPROPERTYIDPK, "Former defense site boundary, Army Corps"]},
       {url: BASES, where: () => "BRAC_SITE='YES'", fields: ["SITE_NAME"], name: p => [clean(p.SITE_NAME) || "Closed base", "Closed base boundary, Defense Department"]}]},
-  {key: "plants", label: "Plants and shipyards", tone: "--ly-plant", draw: "diamond", from: 0, file: () => places("plants")},
-  {key: "nickel", label: "Nickel supply chain", tone: "--ly-nickel", draw: "diamond", from: 0, file: () => places("nickel")},
-  {key: "projects", label: "Announced projects", tone: "--ly-project", draw: "diamond", from: 0, note: () => "Data centers, microreactors, federal land offers", file: () => places("projects")},
+  {key: "plants", label: "Plants and shipyards", tone: "--ly-plant", draw: "diamond", from: 0, file: () => curated("plants")},
+  {key: "nickel", label: "Nickel supply chain", tone: "--ly-nickel", draw: "diamond", from: 0, file: () => curated("nickel")},
+  {key: "projects", label: "Announced projects", tone: "--ly-project", draw: "diamond", from: 0, note: () => "Data centers, microreactors, federal land offers", file: () => curated("projects")},
 ];
 
 const point = (at, properties) => ({type: "Feature", geometry: {type: "Point", coordinates: at}, properties});
-const places = async kind => (await data.places()).places.filter(p => p.k === kind).map(p => point(p.at, {t: p.t, d: p.d || "", u: p.u || ""}));
+const curated = async kind => (await data.points()).points.filter(p => p.k === kind).map(p => point(p.at, {t: p.t, d: p.d || "", u: p.u || ""}));
 
 // ---- cells ------------------------------------------------------------------------
 const col = (lon, z) => Math.floor((lon + 180) / 360 * 2 ** z);

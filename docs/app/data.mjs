@@ -34,7 +34,7 @@ export const geo = () => once("geo", async () => {
   return decode(await bytes("geo.bin"), m.geo.columns, m.sites);
 });
 
-export const places = () => json("places.json");
+export const points = () => json("points.json");
 export const states = () => once("states", () => fetchOk("../data/us-states.json").then(r => r.json()));
 
 // Aerial photo for a site: a stored chip when we have one, otherwise a request to a

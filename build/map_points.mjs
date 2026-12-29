@@ -1,8 +1,8 @@
 // Points for the reference maps: every row of a curated file that has coordinates, filed under
 // the page and table it appears in. The map's "Plants" and "Projects" layers and the maps on the
-// reference pages (docs/app/usmap.mjs) read the one file this builds, docs/a/places.json.
+// reference pages (docs/app/usmap.mjs) read the one file this builds, docs/a/points.json.
 //
-// Shape: {places: [{g: page, s: table id in build/topics.mjs, k: map layer or null, t: name, d: detail, at: [lon, lat], site?, u?}]}
+// Shape: {points: [{g: page, s: table id in build/topics.mjs, k: map layer or null, t: name, d: detail, at: [lon, lat], site?, u?}]}
 // `t` is the first cell of the table row, so a dot and its row carry the same name.
 import {read, exists} from "./corpus.mjs";
 import {stageText} from "./topics.mjs";
@@ -27,16 +27,16 @@ const TABLES = [
     row: (p, d) => ({t: p.name.split(" — ")[0], d: d.site_label, site: `DOE-${p.id}`})})),
 ];
 
-export function buildPlaces(tables = TABLES, load = read, has = exists) {
-  const places = [];
+export function buildMapPoints(tables = TABLES, load = read, has = exists) {
+  const points = [];
   for (const {g, s, k = null, file, rows, row} of tables) {
     if (!has(file)) continue;
     const d = load(file);
     for (const r of rows(d)) {
       const lat = r.lat ?? r.latitude, lon = r.lon ?? r.longitude;
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;      // no point on record: the table still lists it
-      places.push({g, s, k, ...row(r, d), at: [r4(lon), r4(lat)]});
+      points.push({g, s, k, ...row(r, d), at: [r4(lon), r4(lat)]});
     }
   }
-  return {places};
+  return {points};
 }
