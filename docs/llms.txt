@@ -28,6 +28,11 @@ A site fails a use when it fails a screening requirement. It needs evidence when
 - [a/topic/doe.json](https://pranava0x0.github.io/brownfield-opportunities/a/topic/doe.json): reuse options and permits for Energy Department land at Hanford, Savannah River, Portsmouth, Paducah and WIPP.
 - Each has `sections` with `head` and `rows`. A cell is text or `{t: text, sub: second line, site: site id, links: [{t, u}]}`.
 
+## Best reuse in a state
+
+- [a/place/VA.json](https://pranava0x0.github.io/brownfield-opportunities/a/place/VA.json): every Virginia site. `k` is `fit`, `open` (a fact is missing, named in `q`) or `none` (reasons in `no`). `s` is the land's view: `u` best use, `pl` share of fitting sites nationwide ranked above it, `rk` rank in the state. `m` is the community's view: `u` best use, `w` low and high share of weightings in which it comes first, `v` the five measures, `rk` rank. `o` orders sites by the weaker of the two ranks. `findings` are sourced laws, projects and decisions.
+- [a/place/VA-tracked.json](https://pranava0x0.github.io/brownfield-opportunities/a/place/VA-tracked.json): sites on Virginia's cleanup program or EPA's current list that the atlas does not hold. They are not ranked.
+
 ## Every site
 
 - [a/index.json](https://pranava0x0.github.io/brownfield-opportunities/a/index.json): parallel arrays `id`, `n` (name), `c` (city), one entry per site. A site's position is its index `i` everywhere.
@@ -43,10 +48,10 @@ Inputs to the build, one JSON file each, under [data/](https://pranava0x0.github
 - Power: `infra-proximity.json` (transmission lines by voltage, substations, power plants, gas pipelines, flood zone), `eia-retired-plants.json`, `planned-retirements-proximity.json`, `overlay-flood.json` and `overlay-substations.json` (flood zone and nearest substation for sites outside the four program inventories, under `overlay_sites`), `overlay-facts.json` (the same facts for coal and industrial plants).
 - Transport: `rail-network.json`, `freight-access.json` (rail-truck terminals, Interstates, cargo airports), `port-access.json` (cargo docks and docks with 30 ft of water), `port-proximity.json` (shipyards), `internet-exchange.json` (Packet Clearing House directory, CC BY-NC-SA 4.0).
 - Water and hazards: `water-proximity.json` (USGS streamgages and mean flow), `low-flow.json` (published 7Q10 low flow, about a third of gages), `water-bodies.json` (distance to lakes of 10 sq km or more, wide rivers and tidal water), `fema-nri.json`.
-- People and work: `population.json` (Census 2020 residents within 10 miles), `county-workforce.json` (BLS county jobs by industry; a missing industry count means BLS withheld it).
+- People and work: `population.json` (Census 2020 residents within 10 miles), `county-workforce.json` (BLS county jobs by industry; a missing industry count means BLS withheld it), `community-context.json` (homes nearby, rent burden and median income, for states with a Best reuse page).
 - Status and money: `cleanup-status.json` (EPA ready-for-reuse and use-control flags), `opportunity-zone.json`, `opportunity-zone-2.json` (2027 map), `ira-energy-community.json`, `tribal-areas.json`.
 - Nuclear and critical materials: `microreactor-fleet.json`, `janus-nepa.json`, `nickel-anchors.json`, `nickel-anchor-proximity.json`, `manufacturing-facilities.json`, `shipyards.json`, `reference-campuses.json`, `federal-clean-energy.json`, `state-datacenter-policy.json` (state tax programs and limits for data centers), `streamgages.json` (also used to find rivers of 4,150 cfs or more).
-- Records: `epa-superfund-docs.json`, `epa-echo.json`, `site-research.json`.
+- Records: `epa-superfund-docs.json`, `epa-echo.json`, `site-research.json`, `siting-findings.json` (sourced findings on siting by state), `state-program-sites.json` (state and EPA lists compared with the atlas).
 
 ## Limits
 

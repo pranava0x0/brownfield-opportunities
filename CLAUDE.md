@@ -159,6 +159,13 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 - A fact is "searched" only for sites the join covered. Sites built in `overlaySites()` miss every connector that ran on the inventories, so `plants_checked` is null for them.
 - A site's low bound is compared with the other sites' high bounds, never its own.
 
+## Best reuse in a state
+
+- `docs/engine/reuse.mjs` holds the rules and `planning/virginia-best-reuse-2026-12.md` the reasons. The land's view reads the published ranks. The community's view compares the fitting uses at one site on five shared measures under the engine's weightings. They change no national ranking.
+- A new use needs a row in `PROFILES`; a test fails without it.
+- A finding with effect `bars` takes a use out of the community view in the places it names, until its `until` date. `limits` and `supports` are only shown.
+- To add a state: `scripts/build_community_context.py --state XX --with <neighbors>`, a row in `STATE_LAYERS` (`scripts/build_state_program_sites.py`), then findings through `scripts/siting_findings.py`. The page appears once the state has findings.
+
 ## Adding things
 
 **A use.** Add a `define({...})` block in `uses.mjs`: `key`, `label`, `group`, `blurb`, `fullAcres`, `gates`, 2 to 5 `factors`, `unassessed`. Give every gate and part a source. Set `needs` on anything that reads an optional file. Update the use list in `docs/llms.txt` and the counts in `README.md` and `docs/index.html`.
@@ -180,6 +187,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 - `geo.bin`, `facts.bin`: one typed column per fact, gzipped.
 - `rank/<use>.json`: counts, funnel, first 100 fits, first 40 open. `rank/<use>.bin`: one verdict byte per site.
 - `topic/<group>.json`: reference tables for a group that has `topic` text in `GROUPS`, built by `build/topics.mjs`. Curated rows that do not describe one site go here. A page for several groups goes in `PAGES` there (`doe`).
+- `place/<ST>.json`: best reuse of every site in a state, and `<ST>-tracked.json`, sites on state and EPA lists that the atlas lacks. Built by `build/places.mjs`, which is also the command line: `node build/places.mjs VA`.
 - `index.json`: id, name and town for search. `detail/<xxx>.json`: 1,024 groups of full site records, keyed by `shardOf(id)`.
 
 ## Frontend modules
@@ -191,6 +199,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 | `csv.mjs` | The whole list on screen as a CSV file, ranked by the worker |
 | `site.mjs` | `#/site/<id>?for=<use>`: aerial, cleanup status, what fits and why, facts with sources |
 | `topic.mjs` | `#/topic/<group>`: reference tables for Nuclear, Data, Industry and Critical materials |
+| `place.mjs` | `#/place/<ST>`: best reuse in a state. `place-pick.mjs` holds order and filters, `place-csv.mjs` the download |
 | `method.mjs` | `#/method`: every rule, read from the manifest |
 | `map.mjs` | MapLibre map with OpenFreeMap streets, state outlines as fallback, NAIP aerial tiles |
 | `worker.mjs` | Re-ranks one state, a filter or a changed first factor off the main thread |
