@@ -23,3 +23,11 @@ def test_bad_overlay_rows_fail_each_check(tmp_path, monkeypatch):
                                        {"id": "EIA-2", "program": "bogus"}])
     assert [out[k].level for k in ("schema", "id-unique", "numeric-ranges")] == ["FAIL"] * 3
     assert out["schema"].bad == 2
+
+
+def test_a_listed_file_that_is_missing_fails(monkeypatch):
+    corpus = vd.Corpus()
+    assert [f.level for f in vd.c_roster_files(corpus)] == ["PASS"]
+    monkeypatch.setattr(vd, "OVERLAY_FILES", vd.OVERLAY_FILES + ["gone.json"])
+    found = next(iter(vd.c_roster_files(corpus)))
+    assert (found.level, found.bad, found.examples) == ("FAIL", 1, ["gone.json"])

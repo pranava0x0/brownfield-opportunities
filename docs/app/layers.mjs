@@ -117,7 +117,7 @@ export function createLayers({map, tone, host}) {
   const on = new Set(), answers = new Map(), status = new Map(), parts = new Map();
   let waiting = [], busy = 0, outlined = null;
 
-  // One request at a time per slot; the newest view goes first and views already left are dropped.
+  // First in, first out, AT_ONCE at a time. refresh() takes out what a view the reader has left still had waiting.
   function pump() {
     while (busy < AT_ONCE && waiting.length) {
       const job = waiting.shift();

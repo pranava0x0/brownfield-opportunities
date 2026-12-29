@@ -3,6 +3,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import {spawnSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
 import {LAYERS, cellsFor, cellUrl, readAnswer, mergeCells, boundaryUrl, minKv} from "../../docs/app/layers.mjs";
 import {project, locatorShape} from "../../docs/app/projection.mjs";
 import {aerialSource, aerialUrl} from "../../docs/app/data.mjs";
@@ -132,4 +136,12 @@ test("the photograph list takes leaders, whole kinds and a few per state, once e
   assert.deepEqual(photoIds(sites, ranks), []);
   assert.deepEqual(photoLines([{id: "MIL-fort-hood-tx", program: "military", lat: 31, lon: -97.7, land: 1}], ["MIL-fort-hood-tx"], {}), []);      // its point is off the base
   assert.deepEqual(photoLines(sites, ["A", "B", "C", "D", "gone"], {A: {none: true}}), ["B\t500\t1\t2", "D\t0\t3\t4"]);
+});
+
+test("the photograph list names a use it does not know and writes nothing", () => {
+  const out = path.join(os.tmpdir(), `photo-sites-${process.pid}.tsv`);
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL("build/photo_sites.mjs", root)), "--output", out, "--per-state", "1", "--uses", "dc,nosuch"], {encoding: "utf8"});
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /^no use named nosuch\./);
+  assert.equal(fs.existsSync(out), false);
 });

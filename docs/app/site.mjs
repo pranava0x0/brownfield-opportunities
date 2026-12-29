@@ -143,8 +143,7 @@ export async function render(root, route, ctx) {
         e.formal_actions_5yr ? `${e.formal_actions_5yr} formal actions` : null, e.penalties_5yr_usd ? `$${num(e.penalties_5yr_usd)} in penalties` : null].filter(Boolean).join(" · "))) : null,
   ].filter(Boolean);
 
-  const spot = await locator(STATES[s.state], s.lon, s.lat).catch(err => { console.error(err); return null; });   // the page stands without it
-  if (ctx.stale()) return;
+  const spot = h("span.locator");                         // holds the place until the outline arrives
 
   mount(root,
     h("a.back", {href: backUse ? findHash({use: backUse}) : "#/"}, icon("back"), backUse ? metaOf[backUse].label : "All sites"),
@@ -190,5 +189,7 @@ export async function render(root, route, ctx) {
 
     h("section", h("h2", "Nearby sites"), h(".near", near(s).length ? near(s) : h("p.small.muted", "No other site within 30 miles."))));
 
+  // The state map comes after the page, which reads whole without it.
+  locator(STATES[s.state], s.lon, s.lat).then(map => { if (!ctx.stale()) map ? spot.replaceWith(map) : spot.remove(); }, err => { console.error(err); spot.remove(); });
   ctx.map.show({kind: "site", id: s.id, lat: s.lat, lon: s.lon, acres: s.land ?? s.acres, state: s.state, program: s.program, use: backUse});
 }

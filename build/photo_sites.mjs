@@ -54,7 +54,10 @@ if (isMain(import.meta.url)) {
   const output = arg("--output", null);
   if (!output) { console.error("give --output FILE"); process.exit(2); }
   const load = f => JSON.parse(fs.readFileSync(path.join(ATLAS, f), "utf8"));
-  const manifest = load("manifest.json"), sites = loadCorpus().sites, perState = Number(arg("--per-state", 0)), uses = list("--uses");
+  const manifest = load("manifest.json"), perState = Number(arg("--per-state", 0)), uses = list("--uses");
+  const unknown = uses.filter(k => !manifest.uses.some(u => u.key === k));
+  if (unknown.length) { console.error(`no use named ${unknown.join(", ")}. Uses: ${manifest.uses.map(u => u.key).join(", ")}`); process.exit(2); }
+  const sites = loadCorpus().sites;
   const ranks = Object.fromEntries(manifest.uses.map(u => [u.key, load(`rank/${u.key}.json`)]));
   if (perState && uses.length) {
     const standing = new Map();

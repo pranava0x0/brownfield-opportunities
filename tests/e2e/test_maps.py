@@ -179,3 +179,15 @@ def test_nothing_with_a_map_is_wider_than_a_phone(open_page, page):
     page.locator(".layers > button").click()
     box = page.locator("#layerlist").bounding_box()
     assert box["x"] >= 0 and box["x"] + box["width"] <= 375 and page.evaluate(wide) <= 0
+
+
+@pytest.mark.parametrize("answer", ["never", "fails"])
+def test_a_site_page_does_not_wait_for_the_state_map(open_page, page, answer):
+    page.set_viewport_size({"width": 375, "height": 740})            # no map pane, so only the locator asks
+    asked = []
+    page.route("**/data/us-states.json", lambda r: (asked.append(1), r.abort() if answer == "fails" else None))
+    open_page("/#/site/OHD980794630")
+    page.locator("#main h2", has_text="What could go here").wait_for(timeout=5000)
+    assert asked and page.locator("svg.locator").count() == 0
+    if answer == "fails":
+        page.locator("span.locator").wait_for(state="detached")
