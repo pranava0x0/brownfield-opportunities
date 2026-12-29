@@ -25,6 +25,7 @@ export const bytes = path => once(path, async () => {
 export const manifest = () => json("manifest.json");
 export const rank = use => json(`rank/${use}.json`);
 export const topic = group => json(`topic/${group}.json`);
+export const place = state => json(`place/${state}.json`);
 export const verdicts = use => bytes(`rank/${use}.bin`);
 export const index = () => json("index.json");
 export const imagery = () => once("imagery", () => fetchOk("../img/index.json").then(r => r.json()).catch(() => ({sites: {}})));

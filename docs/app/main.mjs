@@ -12,6 +12,7 @@ const DEFAULT_USE = "dc";
 //   #/find/<use>?state=OH&first=land&only=ready&acres=100&kind=superfund&tab=open
 //   #/site/<id>?for=<use>
 //   #/topic/<group>          reference tables of a use group
+//   #/place/<state>?sort=community&county=Pulaski   best reuse of every site in a state
 //   #/method
 const decode = part => { try { return decodeURIComponent(part); } catch { return part; } };   // a stray % stays as typed
 export function parseRoute(hash = location.hash) {
@@ -20,6 +21,7 @@ export function parseRoute(hash = location.hash) {
   const q = new URLSearchParams(query);
   if (parts[0] === "site" && parts[1]) return {view: "site", id: parts.slice(1).join("/"), use: q.get("for")};
   if (parts[0] === "method") return {view: "method"};
+  if (parts[0] === "place") return {view: "place", state: (parts[1] || "").toUpperCase(), ...Object.fromEntries(["sort", "kind", "use", "county", "idle", "tab"].map(k => [k, q.get(k)]))};
   if (parts[0] === "topic") return {view: "topic", topic: parts[1] || null};
   return {view: "find", use: parts[0] === "find" ? parts[1] || null : null, state: q.get("state"), first: q.get("first"), only: Object.hasOwn(SUBSETS, q.get("only") || "") ? q.get("only") : null,
     acres: MIN_ACRES.includes(Number(q.get("acres"))) ? Number(q.get("acres")) : null, kind: q.get("kind"), tab: q.get("tab") === "open" ? "open" : "fit"};
@@ -64,7 +66,7 @@ export const map = {
 matchMedia("(min-width: 1001px)").addEventListener("change", e => { if (e.matches && map.wanted && map.wanted !== map.shown) map.show(map.wanted); });
 
 // ---- views ---------------------------------------------------------------------------
-const views = {find: () => import("./find.mjs"), site: () => import("./site.mjs"), method: () => import("./method.mjs"), topic: () => import("./topic.mjs")};
+const views = {find: () => import("./find.mjs"), site: () => import("./site.mjs"), method: () => import("./method.mjs"), topic: () => import("./topic.mjs"), place: () => import("./place.mjs")};
 let current = 0, moved = false, scrollMemo = new Map();
 
 async function route() {
