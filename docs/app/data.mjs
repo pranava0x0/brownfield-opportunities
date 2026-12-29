@@ -35,20 +35,27 @@ export const geo = () => once("geo", async () => {
   return decode(await bytes("geo.bin"), m.geo.columns, m.sites);
 });
 
-// Aerial photo for a site: a stored chip when we have one, otherwise a
-// request to the USDA NAIP image service for a frame sized to the site.
+export const points = () => json("points.json");
+export const states = () => once("states", () => fetchOk("../data/us-states.json").then(r => r.json()));
+
+// Aerial photo for a site: a stored chip when we have one, otherwise a request to a
+// public image service for a frame sized to the site. USDA NAIP covers the lower 48 states,
+// Hawaii, Puerto Rico and the Virgin Islands. The USGS basemap covers Alaska, Guam and the
+// Northern Marianas. `wider` multiplies the width of the frame.
 const NAIP = "https://imagery.geoplatform.gov/iipp/rest/services/NAIP/NAIP_plus/ImageServer/exportImage";
 export function frameMetres(acres) {
   const side = Number.isFinite(acres) && acres > 0 ? 2.6 * Math.sqrt(acres * 4046.86) : 900;
   return Math.max(700, Math.min(8000, side));
 }
-export function naipUrl(lat, lon, acres, w = 560, h = 350) {
+const USGS = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export";
+export function aerialUrl({lat, lon, state, acres}, {w = 560, h = 350, wider = 1} = {}) {
   const R = 6378137, rad = Math.PI / 180;
   const x = lon * rad * R, y = Math.log(Math.tan(Math.PI / 4 + lat * rad / 2)) * R;
   const k = 1 / Math.cos(lat * rad);                       // web-mercator metres per ground metre
-  const halfW = frameMetres(acres) * k / 2, halfH = halfW * h / w;
+  const halfW = frameMetres(acres) * wider * k / 2, halfH = halfW * h / w;
   const bbox = [x - halfW, y - halfH, x + halfW, y + halfH].map(v => v.toFixed(1)).join(",");
-  return `${NAIP}?bbox=${bbox}&bboxSR=3857&imageSR=3857&size=${w},${h}&format=jpgpng&f=image`;
+  const usgs = aerialSource(state) === "usgs";
+  return `${usgs ? USGS : NAIP}?bbox=${bbox}&bboxSR=3857&imageSR=3857&size=${w},${h}&format=${usgs ? "jpg" : "jpgpng"}&f=image`;
 }
 export const chipPath = id => `img/s/${id.replace(/[^A-Za-z0-9_-]/g, "_")}`;
-export const naipCovers = state => !["AK", "GU", "MP", "AS", "FM", "MH", "PW"].includes(state);
+export const aerialSource = state => ["AK", "GU", "MP"].includes(state) ? "usgs" : ["AS", "FM", "MH", "PW"].includes(state) ? null : "naip";

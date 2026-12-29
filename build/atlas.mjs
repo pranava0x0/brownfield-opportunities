@@ -6,6 +6,7 @@
 //   docs/a/rank/<use>.json    funnel, first rows of the ranked and open lists
 //   docs/a/rank/<use>.bin     one byte per site: verdict and the gate that decided it (gzip)
 //   docs/a/topic/<group>.json  reference tables of a use group (build/topics.mjs)
+//   docs/a/points.json         points for the reference maps and the map's plant layers (build/map_points.mjs)
 //   docs/a/place/<ST>.json    best reuse of every site in one state (build/places.mjs)
 //   docs/a/index.json         id, name and town of every site, for search and lists
 //   docs/a/detail/<xx>.json   everything on record for the sites in one of 1,024 groups
@@ -20,6 +21,7 @@ import {ROOT, loadCorpus, BANDS, programLabel, PROGRAMS, read, exists, isMain} f
 import {rankUse, factsUsed, factorOf, isNum, missingRequirements, tieOrder, TOP_N, MAIN_N, WEIGHTINGS, SEED, VERSION} from "../docs/engine/engine.mjs";
 import {USES, GROUPS, activeUses} from "../docs/engine/uses.mjs";
 import {buildTopics, PAGES} from "./topics.mjs";
+import {buildMapPoints} from "./map_points.mjs";
 import {buildPlace, loadFindings, statesWithPage, trackedSites} from "./places.mjs";
 import {encode, decode, toSites, kindOf, morton, shardOf} from "../docs/engine/columns.mjs";
 
@@ -232,6 +234,7 @@ export function files(b) {
   out.set("geo.bin", gz(b.geo));
   out.set("facts.bin", gz(b.facts));
   out.set("index.json", json(b.index));
+  out.set("points.json", json(buildMapPoints()));
   for (const [k, f] of Object.entries(b.rankFiles)) { out.set(`rank/${k}.json`, json(f.json)); out.set(`rank/${k}.bin`, gz(f.bin)); }
   for (const [k, t] of Object.entries(b.topics)) out.set(`topic/${k}.json`, json(t));
   for (const [k, p] of Object.entries(b.places)) out.set(`place/${k}.json`, json(p));

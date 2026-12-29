@@ -48,3 +48,25 @@ def test_any_other_status_on_the_retry_raises_and_logs(monkeypatch, tmp_path, ca
     with pytest.raises(RuntimeError):
         si.crop_item("item", (0, 0, 1, 1))
     assert f"HTTP {code}" in caplog.text
+
+
+def test_a_listed_site_carries_its_own_area_and_point():
+    got = si.read_ids("A\t12.5\t40.1\t-80.2\nB\t\t41\t-81\n\nC\nD\t7\n")
+    assert got == {"A": {"acres": 12.5, "lat": 40.1, "lon": -80.2}, "B": {"lat": 41.0, "lon": -81.0}, "C": {}, "D": {"acres": 7.0}}
+
+
+@pytest.mark.parametrize("broken, want", [({"2011"}, {"d0": "2013-06-01"}), ({"2011", "2013"}, {}), (set(), {"d0": "2011-06-01"})])
+def test_a_broken_old_capture_does_not_cost_the_site_its_photograph(monkeypatch, tmp_path, broken, want):
+    import numpy as np
+    monkeypatch.setattr(si, "OUT_DIR", tmp_path)
+    monkeypatch.setattr(si, "search_items", lambda bbox: [{"id": y, "date": f"{y}-06-01", "gsd": 1.0} for y in ("2011", "2013", "2024")])
+
+    def crop(item, bbox):
+        if item in broken:
+            raise si.requests.HTTPError("424 Client Error")
+        return np.full((5, si.CHIP_H, si.CHIP_W), 90, dtype=np.uint8)
+
+    monkeypatch.setattr(si, "crop_item", crop)
+    entry = si.build_one({"id": "X", "lat": 40.0, "lon": -80.0, "acres": None}, early=True, force=False)
+    assert entry["d"] == "2024-06-01" and (tmp_path / "X.avif").exists()
+    assert {k: entry[k] for k in ("d0", "e") if k in entry} == want       # no "e": the next run asks again

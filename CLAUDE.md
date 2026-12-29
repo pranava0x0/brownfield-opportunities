@@ -201,16 +201,20 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 | `topic.mjs` | `#/topic/<group>`: reference tables for Nuclear, Data, Industry and Critical materials |
 | `place.mjs` | `#/place/<ST>`: best reuse in a state. `place-pick.mjs` holds order and filters, `place-csv.mjs` the download |
 | `method.mjs` | `#/method`: every rule, read from the manifest |
-| `map.mjs` | MapLibre map with OpenFreeMap streets, state outlines as fallback, NAIP aerial tiles |
+| `map.mjs` | MapLibre map with OpenFreeMap streets, state outlines as fallback, NAIP aerial tiles (USGS in Alaska, Guam and the Northern Marianas) |
+| `layers.mjs` | The Layers panel: power lines, rail, flood zones, protected land, recorded boundaries, plants, nickel, projects |
+| `usmap.mjs`, `projection.mjs` | Maps drawn as SVG: one per reference table, and the state locator on a site page |
 | `worker.mjs` | Re-ranks one state, a filter or a changed first factor off the main thread |
 | `data.mjs`, `ui.mjs` | Cached fetches and image URLs; `h()`, icons and text helpers |
 
 - Old `?site=<id>` links redirect to the site route.
 - `map.mjs` loads only when the map will be seen. A second caller arriving while it loads must await the same `starting` promise.
 - Views check `ctx.stale()` after an await so a slow view never paints over a newer one.
+- A map layer is one entry in `LAYERS` (`layers.mjs`). Agency layers are read live from the public feature service, one map cell at a time, when their switch is on. `where(z)` must keep a dense cell under 2,000 shapes, the service limit; count one with `returnCountOnly` first. FEMA drops an answer now and then, so a failed cell is asked for once more. FEMA's picture tiles are blank until street level; the feature query is not.
+- `docs/a/points.json` (`build/map_points.mjs`) holds the points of the reference tables. `t` must equal the first cell of the table row; a node test checks it.
 - `[hidden]` has a global `display: none !important` rule because any `display` on the element would otherwise override the attribute.
 
-**Imagery.** `docs/img/s/<id>.avif` holds aerial photographs for the top sites of each use, listed in `docs/img/index.json`. Other sites request a frame live from the USDA NAIP image service; Alaska and the Pacific territories have none. Build more with `python3 scripts/build_site_imagery.py --ids-file FILE [--early]`. A headless browser in the sandbox gets 403 from the NAIP service while real browsers do not, so image loading cannot be verified there.
+**Imagery.** `docs/img/s/<id>.avif` holds aerial photographs for the top sites of each use, listed in `docs/img/index.json`. Other sites, and the wide frame of every site, are requested live from the USDA NAIP image service. NAIP has no Alaska or Pacific territories; the USGS basemap covers Alaska, Guam and the Northern Marianas (`aerialSource()`). `node build/photo_sites.mjs --output FILE --lead 30` lists the sites that need a photograph; build them with `python3 scripts/build_site_imagery.py --ids-file FILE [--early]`. Look at a contact sheet before committing: a wrong point gives a photograph of water. A headless browser in the sandbox gets 403 from the NAIP service while real browsers do not, so image loading cannot be verified there.
 
 ## Local gate and CI
 

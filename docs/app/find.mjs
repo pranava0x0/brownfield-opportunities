@@ -43,7 +43,7 @@ function photo(row, chips) {
   img.addEventListener("load", () => img.classList.add("ready"));
   img.addEventListener("error", () => img.remove());
   if (chip && !chip.none) img.src = `${data.chipPath(row.id)}.avif`;
-  else if (row.c && data.naipCovers(row.st)) img.src = data.naipUrl(row.c[0], row.c[1], row.a, 280, 175);
+  else if (row.c && data.aerialSource(row.st)) img.src = data.aerialUrl({lat: row.c[0], lon: row.c[1], state: row.st, acres: row.a}, {w: 280, h: 175});
   else return null;
   return img;
 }

@@ -107,7 +107,7 @@ The robot, turbine and transformer screens survived the rebuild with fewer check
 | `climate-zone.json` | No use reads it, and its source needs replacing |
 | `ai-summary.json` | Repeats fields already on the page |
 | `site-evidence-pilots.json` | One site |
-| Map markers for plants, nickel sites, commitments and deals | The map draws one use at a time. The same rows are in the tables |
+| Map markers for plants, nickel sites, commitments and deals | Restored on 2026-12-29 as map layers, and as a map above each reference table (`planning/aerials-and-maps-2026-12.md`) |
 | Sortable table, filters for NPL status, grid operator and Opportunity Zone | A CSV of the whole list, a site type filter and a smallest size filter are back. A spreadsheet sorts better than a page. NPL status covers 1,908 sites, zone status is on each site page, and the grid operator data is wrong |
 | Site panel details: EPA region, NPL sub-sites, congressional district, informal actions and last inspection dates, record portals, notes on what was not found, open research questions | Low use. All remain in the data files |
 

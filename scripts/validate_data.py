@@ -125,6 +125,11 @@ OVERLAY_FILES = [
     "state-program-sites.json",
 ]
 
+# Listed files that are allowed to be absent, each with the reason.
+AWAITED_FILES = {
+    "power-price.json": "needs a workbook EIA serves only to a person (build_county_context.py --only power)",
+}
+
 STATES = set(
     "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS "
     "MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split()
@@ -414,6 +419,15 @@ def check(check_id: str, family: str):
 # --------------------------------------------------------------------------
 # STRUCT
 # --------------------------------------------------------------------------
+
+
+@check("roster-files", "struct")
+def c_roster_files(c: Corpus):
+    """Every file named in a roster is on disk, or is listed as awaited."""
+    names = list(PROGRAM_FILES.values()) + ENRICHMENT_FILES + OVERLAY_FILES
+    gone = [f for f in names if f not in c.raw and f not in AWAITED_FILES]
+    yield Finding("roster-files", "struct", verdict(len(gone)), len(names), len(gone),
+                  "listed files that are not in docs/data", gone[:8])
 
 
 @check("envelope", "struct")

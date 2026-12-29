@@ -5,7 +5,7 @@ For each requested site this writes ``docs/img/s/<id>.avif`` (the latest NAIP
 capture, framed to the site's size) and, with ``--early``, ``<id>.0.avif``
 (the earliest capture at 1 m or better), then records capture dates, frame
 size, mean colour and the vegetated share of the frame in
-``docs/a/imagery.json``.
+``docs/img/index.json``.
 
 Source: NAIP cloud-optimized GeoTIFFs through Microsoft Planetary Computer
 (STAC search + per-item crop). NAIP is USDA imagery in the public domain; no
@@ -218,19 +218,28 @@ def build_one(site: dict[str, Any], early: bool, force: bool) -> Optional[dict[s
         return {"none": True}
 
     if early:
+        early_failed = False
         for year in sorted(by_year):
             if year >= entry["d"][:4]:
                 break
             usable = [it for it in by_year[year] if (it.get("gsd") or 9) <= EARLY_MAX_GSD]
             if not usable:
                 continue
-            arr = composite(usable, bbox)
+            try:
+                arr = composite(usable, bbox)
+            except (requests.RequestException, RuntimeError) as exc:
+                # One broken old capture must not cost the site its photographs.
+                log.warning("%s: early capture of %s skipped: %s", sid, year, str(exc).split(" for url")[0])
+                early_failed = True
+                continue
             if arr is None or (arr[4] > 0).mean() < MIN_COVERAGE:
                 continue
             if force or not out0.exists():
                 render(arr).save(out0, "AVIF", quality=44, speed=3)
             entry["d0"] = min(it["date"] for it in usable)
             break
+        if "d0" not in entry and not early_failed:
+            entry["e"] = 1                # looked for, none usable; a failed fetch is tried again next run
     return entry
 
 
@@ -268,6 +277,24 @@ def load_sites() -> dict[str, dict[str, Any]]:
     return sites
 
 
+def read_ids(text: str) -> dict[str, dict[str, Any]]:
+    """One site per line: id, then optionally acres, latitude and longitude,
+    separated by tabs. build/photo_sites.mjs writes these. A site with a point
+    does not need to be in the files load_sites() reads."""
+    out: dict[str, dict[str, Any]] = {}
+    for ln in text.splitlines():
+        cells = [c.strip() for c in ln.split("\t")]
+        if not cells[0]:
+            continue
+        given: dict[str, Any] = {}
+        if len(cells) > 1 and cells[1]:
+            given["acres"] = float(cells[1])
+        if len(cells) > 3 and cells[2] and cells[3]:
+            given["lat"], given["lon"] = float(cells[2]), float(cells[3])
+        out[cells[0]] = given
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--ids-file", type=Path, help="one site id per line")
@@ -279,23 +306,18 @@ def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
 
     ids = list(args.id)
-    area: dict[str, float] = {}
+    listed: dict[str, dict[str, Any]] = {}
     if args.ids_file:
-        # One id per line, optionally followed by a tab and the site's area in
-        # acres (the atlas build's figure, which sizes the frame).
-        for ln in args.ids_file.read_text().splitlines():
-            if not ln.strip():
-                continue
-            site_id, _, acres = ln.strip().partition("\t")
-            ids.append(site_id)
-            if acres:
-                area[site_id] = float(acres)
+        listed = read_ids(args.ids_file.read_text())
+        ids.extend(listed)
     if not ids:
         ap.error("give --id or --ids-file")
     sites = load_sites()
-    for site_id, acres in area.items():
-        if site_id in sites:
-            sites[site_id]["acres"] = acres
+    for site_id, given in listed.items():
+        if "lat" in given:                 # the atlas build's own point and area
+            sites[site_id] = {"id": site_id, "acres": None, **given}
+        elif site_id in sites:
+            sites[site_id].update(given)
     unknown = [i for i in ids if i not in sites]
     if unknown:
         log.error("unknown or unlocated ids: %s", ", ".join(unknown[:10]))
@@ -324,8 +346,6 @@ def main() -> int:
             return
         with lock:
             if entry is not None:
-                if args.early and "d0" not in entry and not entry.get("none"):
-                    entry["e"] = 1            # early capture looked for, none usable
                 done[site["id"]] = entry
             if len(done) % 25 == 0:
                 _write(manifest)

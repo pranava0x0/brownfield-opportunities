@@ -2,6 +2,7 @@
 import * as data from "./data.mjs";
 import {h, mount, isWebUrl, num} from "./ui.mjs";
 import {findHash, siteHash} from "./main.mjs";
+import {tableMap} from "./usmap.mjs";
 
 const ext = l => isWebUrl(l.u) ? h("a", {href: l.u, target: "_blank", rel: "noopener"}, l.t) : null;
 function cell(c, first) {
@@ -28,8 +29,10 @@ export async function render(root, route, ctx) {
     h("h1", t.title), h("p.lede", t.lede),
     t.sections.map((s, k) => h("details.use", {open: k === 0, id: `t-${s.id}`},
       h("summary", h("b", s.title), h("span.num", num(s.rows.length))),
-      h("div", h("p", s.intro),
+      h("div", h("p", s.intro), h(".mapslot", {"data-section": s.id}),
         s.rows.length ? h(".tablewrap", {tabindex: "0", role: "region", "aria-label": s.title}, h("table",
           h("thead", h("tr", s.head.map(x => h("th", {scope: "col"}, x)))),
           h("tbody", s.rows.map(r => h("tr", r.map((c, i) => cell(c, i === 0))))))) : h("p.empty", "Nothing on record."))))));
+  // Maps come after the tables, and a page without them still reads whole.
+  for (const s of t.sections) tableMap(group.key, s.id, s.title, s.rows.length).then(map => { if (map && !ctx.stale()) root.querySelector(`[data-section="${s.id}"]`)?.replaceWith(map); }).catch(console.error);
 }
