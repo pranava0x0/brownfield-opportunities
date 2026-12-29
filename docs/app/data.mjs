@@ -36,7 +36,6 @@ export const geo = () => once("geo", async () => {
 
 export const places = () => json("places.json");
 export const states = () => once("states", () => fetchOk("../data/us-states.json").then(r => r.json()));
-export const mapSubstations = () => once("substations", () => fetchOk("../data/map-substations.json").then(r => r.json()));
 
 // Aerial photo for a site: a stored chip when we have one, otherwise a request to a
 // public image service for a frame sized to the site. USDA NAIP covers the lower 48 states,

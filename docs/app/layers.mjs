@@ -1,11 +1,11 @@
-// Reference layers a reader can switch on over the map: power lines, substations, rail, flood
+// Reference layers a reader can switch on over the map: power lines, rail, flood
 // zones, protected land, recorded boundaries, plants and projects.
 //
 // Nothing here is fetched until its switch is on. Agency layers are read live from the public
 // feature service that publishes them, one map cell at a time (the usual web map grid), so a view
 // asks for a handful of small answers and never for a national file. Each source is asked for less
 // detail when the map is zoomed out: `where(z)` narrows it and shapes are simplified to one pixel.
-// Substations and the curated plants have no such service and come from small files of our own.
+// The curated plants and projects come from one small file of our own.
 //
 // The top half is plain data and functions, tested in Node. createLayers() at the end draws.
 import * as data from "./data.mjs";
@@ -29,8 +29,6 @@ export const minKv = z => z < 5 ? 500 : z < 6 ? 345 : z < 7 ? 230 : 0;
 export const LAYERS = [
   {key: "power", label: "Power lines", tone: "--ly-power", draw: "line", from: 0, cap: 9, credit: "Power lines: HIFLD", note: z => z < 7 ? `${minKv(z)} kV and up. Zoom in for the rest` : "Thicker is higher voltage",
     parts: [{url: HIFLD, where: z => z < 7 ? `VOLTAGE>=${minKv(z)}` : "1=1", fields: ["VOLTAGE", "OWNER"], name: p => [`${kv(p)} power line`, clean(p.OWNER)]}]},
-  {key: "substations", label: "Substations, 100 kV and up", tone: "--ly-power", draw: "square", from: 5, credit: "Substations: OpenStreetMap contributors",
-    file: async () => (await data.mapSubstations()).rows.map(([x, y, v]) => point([x, y], {VOLTAGE: v, t: `${num(v)} kV substation`}))},
   {key: "rail", label: "Rail lines", tone: "--ly-rail", draw: "dash", from: 8, cap: 10, credit: "Rail: FRA", note: z => z < 9 ? "Main lines. Zoom in for industrial track" : null,
     parts: [{url: RAIL, where: z => z < 9 ? "COUNTRY='US' AND NET='M'" : "COUNTRY='US' AND NET IN ('M','I')", fields: ["RROWNER1", "NET"], name: p => [p.NET === "I" ? "Industrial track" : "Main rail line", clean(p.RROWNER1) && `Owner ${p.RROWNER1}`]}]},
   {key: "flood", label: "FEMA flood zones", tone: "--ly-flood", draw: "area", from: 11, cap: 13, credit: "Flood zones: FEMA",
@@ -107,10 +105,10 @@ const EMPTY = {type: "FeatureCollection", features: []};
 const src = key => `ref-${key}`;
 
 /** A small filled shape as a map image, so a plant never looks like a site. */
-function shape(kind, fill, edge) {
+function diamond(fill, edge) {
   const n = 28, c = Object.assign(document.createElement("canvas"), {width: n, height: n}), g = c.getContext("2d");
   g.beginPath();
-  if (kind === "square") g.rect(6, 6, n - 12, n - 12); else { g.moveTo(n / 2, 2); g.lineTo(n - 2, n / 2); g.lineTo(n / 2, n - 2); g.lineTo(2, n / 2); g.closePath(); }
+  g.moveTo(n / 2, 2); g.lineTo(n - 2, n / 2); g.lineTo(n / 2, n - 2); g.lineTo(2, n / 2); g.closePath();
   g.fillStyle = fill; g.fill(); g.lineWidth = 3; g.strokeStyle = edge; g.stroke();
   return g.getImageData(0, 0, n, n);
 }
@@ -200,8 +198,8 @@ export function createLayers({map, tone, host}) {
       } else {
         const image = `${id}-icon`;
         if (map.hasImage(image)) map.removeImage(image);
-        map.addImage(image, shape(l.draw, color, paper), {pixelRatio: 2});
-        map.addLayer({id, type: "symbol", source: id, layout: {"icon-image": image, "icon-allow-overlap": true, "icon-size": l.draw === "square" ? z(5, 0.35, 9, 0.7, 14, 1.2) : z(3, 0.8, 8, 1.1)}}, l.draw === "square" ? before : undefined);
+        map.addImage(image, diamond(color, paper), {pixelRatio: 2});
+        map.addLayer({id, type: "symbol", source: id, layout: {"icon-image": image, "icon-allow-overlap": true, "icon-size": z(3, 0.8, 8, 1.1)}});
       }
       visible(l);
     }

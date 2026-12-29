@@ -92,7 +92,7 @@ img { display: block; max-width: 100%; }
 .swatch.dash { background: repeating-linear-gradient(90deg, var(--c) 0 5px, transparent 5px 7px); }
 .swatch.area, .swatch.outline { height: 14px; border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 28%, transparent); }
 .swatch.outline { background: none; }
-.swatch.square { width: 9px; height: 9px; border-radius: 0; } .swatch.diamond { width: 10px; height: 10px; border-radius: 0; transform: rotate(45deg); }
+.swatch.diamond { width: 10px; height: 10px; border-radius: 0; transform: rotate(45deg); }
 
 /* ---- type ----------------------------------------------------------------------- */
 h1 { font-size: 30px; line-height: 1.12; letter-spacing: -0.025em; font-weight: 640; text-wrap: balance; }

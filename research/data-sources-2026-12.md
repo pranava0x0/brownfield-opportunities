@@ -175,4 +175,4 @@ Read by the browser when a reader switches a layer on (`docs/app/layers.mjs`). A
 | Boundaries | EPA Superfund, Army Corps FUDS layer 4, milbases | 381 at zoom 5, 209 at zoom 6; one site by id works | **USE** |
 | Imagery outside NAIP | https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer | Good frames for Alaska, Guam and Saipan; American Samoa mostly blank | **USE** for AK, GU, MP |
 | NAIP wide frames | imagery.geoplatform.gov NAIP_plus | 16 and 32 km frames in 1.6 to 5.6 s. A plain client gets the picture; a headless browser is refused | **USE** live |
-| Substations | Overpass | overpass-api.de reset the connection. overpass.private.coffee and overpass.kumi.systems answer small tiles and return 429 or 504 when busy | **USE** in 5-degree tiles, cached |
+| Substations | Overpass | overpass-api.de reset the connection. overpass.private.coffee and overpass.kumi.systems answer small tiles and return 429 or 504 when busy: 18 of 54 tiles of 5 degrees arrived in about 20 minutes of trying | MAYBE: too slow for this run |

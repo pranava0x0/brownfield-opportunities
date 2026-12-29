@@ -48,7 +48,6 @@ Inputs to the build, one JSON file each, under [data/](https://pranava0x0.github
 - Status and money: `cleanup-status.json` (EPA ready-for-reuse and use-control flags), `opportunity-zone.json`, `opportunity-zone-2.json` (2027 map), `ira-energy-community.json`, `tribal-areas.json`.
 - Nuclear and critical materials: `microreactor-fleet.json`, `janus-nepa.json`, `nickel-anchors.json`, `nickel-anchor-proximity.json`, `manufacturing-facilities.json`, `shipyards.json`, `reference-campuses.json`, `federal-clean-energy.json`, `state-datacenter-policy.json` (state tax programs and limits for data centers), `streamgages.json` (also used to find rivers of 4,150 cfs or more).
 - Records: `epa-superfund-docs.json`, `epa-echo.json`, `site-research.json`.
-- Map only: `map-substations.json` (OpenStreetMap substations of 100 kV and up, ODbL; `rows` are [longitude, latitude, kV]). No use reads it.
 
 ## Limits
 

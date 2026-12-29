@@ -39,7 +39,7 @@ def _press(page, key):
 def test_a_layer_is_fetched_only_when_switched_on(open_page, page):
     asked = _answer(page, r"Electric_Power_Transmission_Lines", [LINE])
     small = []
-    page.on("request", lambda r: small.append(r.url) if r.url.endswith(("map-substations.json", "places.json")) else None)
+    page.on("request", lambda r: small.append(r.url) if r.url.endswith("places.json") else None)
     open_page("/#/find/dc")
     _map_ready(page)
     page.wait_for_timeout(500)

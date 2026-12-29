@@ -193,7 +193,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 | `topic.mjs` | `#/topic/<group>`: reference tables for Nuclear, Data, Industry and Critical materials |
 | `method.mjs` | `#/method`: every rule, read from the manifest |
 | `map.mjs` | MapLibre map with OpenFreeMap streets, state outlines as fallback, NAIP aerial tiles (USGS in Alaska, Guam and the Northern Marianas) |
-| `layers.mjs` | The Layers panel: power lines, substations, rail, flood zones, protected land, recorded boundaries, plants, nickel, projects |
+| `layers.mjs` | The Layers panel: power lines, rail, flood zones, protected land, recorded boundaries, plants, nickel, projects |
 | `usmap.mjs`, `projection.mjs` | Maps drawn as SVG: one per reference table, and the state locator on a site page |
 | `worker.mjs` | Re-ranks one state, a filter or a changed first factor off the main thread |
 | `data.mjs`, `ui.mjs` | Cached fetches and image URLs; `h()`, icons and text helpers |
@@ -257,7 +257,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 **Power and infrastructure**
 - HIFLD moved in August 2025. Transmission lines are on `services1.arcgis.com/Hp6G80Pky0om7QvQ`; gas pipelines and power plants on `services2.arcgis.com/FiaPA4ga0iQKduv3`. Its substation, fiber and utility-territory layers are gone from public view. Its voltage null is `-999999`, and its plant layer has no status field and lists only active plants.
 - Public transmission data misses many lines below 115 kV: a substation closer than any line shows a gap. The layer holds 52,244 lines, every one with a reported voltage of 69 kV or more, so `transmission_unknown_kv_mi` is never set; the rule that reads it stays for a refresh that brings unrated lines. `lineAt()` lets the substation stand in when it is more than 2 miles closer.
-- Substations come from OpenStreetMap through Overpass, with voltage in volts. Overpass often answers 429 or 504, and a continent-sized query times out; fetch in tiles and cache each one. `scripts/build_map_substations.py` writes the points the map draws (`map-substations.json`, 100 kV and up); no use reads it. `OVERPASS_URL` in the environment names another public instance.
+- Substations come from OpenStreetMap through Overpass, with voltage in volts. Overpass often answers 429 or 504, and a continent-sized query times out; fetch in tiles and cache each one. `OVERPASS_URL` in the environment names another public instance.
 - TIGERweb with geometry fails above 1,000 records a page, whatever `maxRecordCount` says.
 - Run `infra-proximity` with no `--infra-skip-*` flag for a real write; a skipped layer loses its fields. Sites with nothing in range still get a row. If a use needs a new voltage, add it to `LINE_KV_THRESHOLDS`; `scripts/add_line_thresholds.py` fills it without a full run.
 - Flood zones are one FEMA query per site, about 20 hours in total. `--infra-flood-budget N` caps new queries, prior answers are carried forward, and the cache survives a stopped run.
