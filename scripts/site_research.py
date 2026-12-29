@@ -169,6 +169,11 @@ def check_entry(entry: dict[str, Any], corpus_ids: Iterable[str], today: dt.date
     if model.next_review != expected:
         raise ResearchError(f"{model.id}: next_review={model.next_review} breaks the cadence rule "
                             f"(expected {expected})")
+    for note in model.validation:
+        # EPA's flag says a federal agency is responsible for the site. It names no owner.
+        if "owner" in note.field and (note.shipped_value or "").strip().lower() == "federal facility":
+            raise ResearchError(f"{model.id}: \"Federal Facility\" is a classification; "
+                                "check it under the field federal_facility, not owner")
     if not model.items and not model.no_new_developments:
         raise ResearchError(f"{model.id}: no developments listed; set no_new_developments=true "
                             "when the search window was searched and nothing was found")
