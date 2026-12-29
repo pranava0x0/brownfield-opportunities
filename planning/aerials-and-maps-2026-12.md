@@ -35,5 +35,5 @@ Started 2026-12-29. The owner asked for more aerials, GIS and maps.
 
 The owner narrowed this run on 2026-12-29 to leading sites, bases and a few cheap layers.
 
-- Done: photographs for the first 30 sites of every use and for the bases, eight map layers, the wide frame, the state locator, the maps on the reference pages.
+- Done: photographs for the first 30 sites of every use and for 10 of the 14 bases (three have a wrong point on record, and NAIP does not cover Fort Wainwright), eight map layers, the wide frame, the state locator, the maps on the reference pages.
 - Open, in `backlog.md`: photographs for the remaining coal plants, nuclear plant sites, Energy Department land and state leaders; a substation layer.

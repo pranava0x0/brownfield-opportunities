@@ -130,5 +130,6 @@ test("the photograph list takes leaders, whole kinds and a few per state, once e
   assert.deepEqual(photoIds(sites, ranks, {lead: 1}), ["D", "A"]);
   assert.deepEqual(photoIds(sites, ranks, {kinds: ["nuclear"], perState: 1, uses: ["dc"]}), ["B", "D", "C"]);
   assert.deepEqual(photoIds(sites, ranks), []);
+  assert.deepEqual(photoLines([{id: "MIL-fort-hood-tx", program: "military", lat: 31, lon: -97.7, land: 1}], ["MIL-fort-hood-tx"], {}), []);      // its point is off the base
   assert.deepEqual(photoLines(sites, ["A", "B", "C", "D", "gone"], {A: {none: true}}), ["B\t500\t1\t2", "D\t0\t3\t4"]);
 });
