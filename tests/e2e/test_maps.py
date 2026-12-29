@@ -95,8 +95,9 @@ def test_plants_and_layers_survive_a_theme_change(open_page, page):
     drawn = "window.__map.getSource('ref-plants') && window.__map.querySourceFeatures('ref-plants').length > 20"
     page.wait_for_function(drawn)
     page.locator("#theme").click()
-    page.wait_for_function(f"document.documentElement.dataset.theme === 'dark' && {drawn}", timeout=15000)
-    assert page.evaluate("window.__map.getPaintProperty('site-outline', 'line-color')") == "#ff8a7a"
+    # The theme flips at once and the new map style arrives later, so wait for the dark color itself.
+    dark = "window.__map.getLayer('site-outline') && window.__map.getPaintProperty('site-outline', 'line-color') === '#ff8a7a'"
+    page.wait_for_function(f"{dark} && {drawn}", timeout=15000)
 
 
 def test_a_click_names_the_line_under_it(open_page, page):
