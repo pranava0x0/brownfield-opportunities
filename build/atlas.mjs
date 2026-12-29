@@ -6,6 +6,7 @@
 //   docs/a/rank/<use>.json    funnel, first rows of the ranked and open lists
 //   docs/a/rank/<use>.bin     one byte per site: verdict and the gate that decided it (gzip)
 //   docs/a/topic/<group>.json  reference tables of a use group (build/topics.mjs)
+//   docs/a/place/<ST>.json    best reuse of every site in one state (build/places.mjs)
 //   docs/a/index.json         id, name and town of every site, for search and lists
 //   docs/a/detail/<xx>.json   everything on record for the sites in one of 1,024 groups
 //
@@ -19,6 +20,7 @@ import {ROOT, loadCorpus, BANDS, programLabel, PROGRAMS, read, exists, isMain} f
 import {rankUse, factsUsed, factorOf, isNum, missingRequirements, tieOrder, TOP_N, MAIN_N, WEIGHTINGS, SEED, VERSION} from "../docs/engine/engine.mjs";
 import {USES, GROUPS, activeUses} from "../docs/engine/uses.mjs";
 import {buildTopics, PAGES} from "./topics.mjs";
+import {buildPlace, loadFindings, statesWithPage, trackedSites} from "./places.mjs";
 import {encode, decode, toSites, kindOf, morton, shardOf} from "../docs/engine/columns.mjs";
 
 const OUT = path.join(ROOT, "docs", "a");
@@ -179,6 +181,12 @@ export function build() {
   }
 
   const count = by => { const c = {}; for (const s of full) c[by(s)] = (c[by(s)] || 0) + 1; return c; };
+  const findings = loadFindings(), places = {}, fitCounts = Object.fromEntries(useMeta.map(u => [u.key, u.counts.fit]));
+  for (const st of statesWithPage(findings)) {
+    const tracked = trackedSites(st);
+    places[`${st}-tracked`] = {state: st, sites: tracked.missing};
+    places[st] = buildPlace(st, full.filter(s => s.state === st).map(s => shards[shardOf(s.id)][s.id]), uses, fitCounts, findings, new Date().toISOString().slice(0, 10), tracked);
+  }
   const states = geoCols.find(c => c.name === "state").values;
   const landKnown = {};
   for (const s of full) { const k = s.state || "--"; (landKnown[k] = landKnown[k] || [0, 0])[1]++; if (s.land !== null) landKnown[k][0]++; }
@@ -186,14 +194,14 @@ export function build() {
     version: VERSION, generated_at: new Date().toISOString().slice(0, 10), sites: n, without_coordinates: dropped,
     engine: {weightings: WEIGHTINGS, top_n: TOP_N, main_n: MAIN_N, seed: SEED},
     programs: PROGRAMS.map(p => ({key: p, label: programLabel(p), sites: count(s => s.program)[p] || 0})),
-    bands: BANDS, states, land_known: landKnown, groups: GROUPS, pages: PAGES, uses: listOrder(useMeta, GROUPS),
+    bands: BANDS, states, land_known: landKnown, groups: GROUPS, pages: PAGES, places: statesWithPage(findings), uses: listOrder(useMeta, GROUPS),
     geo: {columns: geo.columns}, facts: {columns: facts.columns},
     coverage: Object.fromEntries(facts.columns.map(c => [c.name, cover[c.name] || 0])),
     sources: corpus.dates,
   };
   const index = {id: full.map(s => s.id), n: full.map(s => s.name), c: full.map(s => s.city || "")};
   const topics = buildTopics(full.map(s => ({...s, ...sites[s.i]})), uses, GROUPS);
-  return {manifest, topics, geo: geo.bytes, facts: facts.bytes, rankFiles, shards, index, n, ms: Date.now() - t0};
+  return {manifest, topics, places, geo: geo.bytes, facts: facts.bytes, rankFiles, shards, index, n, ms: Date.now() - t0};
 }
 
 function loadExtras() {
@@ -226,6 +234,7 @@ export function files(b) {
   out.set("index.json", json(b.index));
   for (const [k, f] of Object.entries(b.rankFiles)) { out.set(`rank/${k}.json`, json(f.json)); out.set(`rank/${k}.bin`, gz(f.bin)); }
   for (const [k, t] of Object.entries(b.topics)) out.set(`topic/${k}.json`, json(t));
+  for (const [k, p] of Object.entries(b.places)) out.set(`place/${k}.json`, json(p));
   for (const [k, s] of Object.entries(b.shards)) out.set(`detail/${k}.json`, json(s));
   return out;
 }
@@ -247,7 +256,7 @@ if (isMain(import.meta.url)) {
     if (stale) { console.error(`${stale} files differ. Run: node build/atlas.mjs`); process.exit(1); }
     console.log(`docs/a matches the data (${out.size} files)`);
   } else {
-    for (const dir of ["rank", "detail", "topic"]) fs.rmSync(path.join(OUT, dir), {recursive: true, force: true});
+    for (const dir of ["rank", "detail", "topic", "place"]) fs.rmSync(path.join(OUT, dir), {recursive: true, force: true});
     let total = 0;
     for (const [name, buf] of out) {
       const p = path.join(OUT, name);

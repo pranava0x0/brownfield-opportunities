@@ -37,7 +37,7 @@ bash scripts/check.sh --browser   # also opens the site in Chromium
 | Path | What it holds |
 |---|---|
 | `docs/engine/` | The uses, their thresholds and sources (`uses.mjs`, `sources.mjs`), the ranking (`engine.mjs`), the site-page fact rows (`facts.mjs`), the column format (`columns.mjs`). Runs in Node and in the browser. |
-| `build/` | `corpus.mjs` joins the data files into one record per site. `atlas.mjs` ranks every use and writes `docs/a`. `topics.mjs` builds the reference pages of four groups. `join.mjs` and `layers.mjs` compute distance and containment facts from public map layers. |
+| `build/` | `corpus.mjs` joins the data files into one record per site. `atlas.mjs` ranks every use and writes `docs/a`. `topics.mjs` builds the reference pages of four groups. `places.mjs` works out the best reuse of every site in a state (Virginia so far). `join.mjs` and `layers.mjs` compute distance and containment facts from public map layers. |
 | `docs/app/` | The site: finder, site page, reference pages, map, method page, and a worker that re-ranks for one state or a changed weighting. Plain ES modules, no bundler. |
 | `docs/data/` | Source data as JSON, one file per program or join. Inputs to the build and open to anyone. |
 | `docs/img/s/` | Aerial photographs (USDA NAIP) for the top sites of each use. Other sites load theirs live. |
