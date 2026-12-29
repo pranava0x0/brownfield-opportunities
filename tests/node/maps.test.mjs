@@ -114,6 +114,7 @@ test("every point on a reference map is a row of the table it sits above", () =>
     assert.ok(!p.site || ids.has(p.site), `${p.site} is not in the atlas`);
     assert.ok(!p.k || layer(p.k), `no map layer ${p.k}`);
   }
+  assert.equal(places.find(p => p.site === "NPP-calvert-cliffs-md").d, "MD, License application withdrawn");
   for (const l of LAYERS.filter(x => ["plants", "nickel", "projects"].includes(x.key))) assert.ok(places.some(p => p.k === l.key), `${l.key} is empty`);
 });
 

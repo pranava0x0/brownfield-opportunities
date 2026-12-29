@@ -172,7 +172,7 @@ section + section, .block + .block, .pane > section { margin-top: 32px; }
 .back:hover { color: var(--ink); }
 .hero { border-radius: var(--r); overflow: hidden; background: var(--line-2); position: relative; aspect-ratio: 8 / 5; }
 .hero img { width: 100%; height: 100%; object-fit: cover; }
-.hero figcaption { position: absolute; left: 8px; bottom: 8px; background: rgb(15 17 19 / 0.72); color: #f2f0ea; font-size: 12px; padding: 3px 8px; border-radius: 5px; }
+.hero figcaption { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 176px); background: rgb(15 17 19 / 0.72); color: #f2f0ea; font-size: 12px; padding: 3px 8px; border-radius: 5px; }
 .hero .years { position: absolute; right: 8px; bottom: 8px; display: flex; background: rgb(15 17 19 / 0.72); border-radius: 6px; overflow: hidden; }
 .hero .years button { color: #cfcdc7; font: 500 12px/1 var(--mono); padding: 6px 9px; }
 .hero .years button[aria-pressed="true"] { background: #f2f0ea; color: #15171a; }

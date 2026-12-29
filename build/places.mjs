@@ -5,6 +5,7 @@
 // Shape: {places: [{g: page, s: table id in build/topics.mjs, k: map layer or null, t: name, d: detail, at: [lon, lat], site?, u?}]}
 // `t` is the first cell of the table row, so a dot and its row carry the same name.
 import {read, exists} from "./corpus.mjs";
+import {stageText} from "./topics.mjs";
 
 const r4 = v => Math.round(v * 1e4) / 1e4;
 const words = s => s ? String(s).replace(/_/g, " ").replace(/^./, c => c.toUpperCase()) : null;
@@ -21,7 +22,7 @@ const TABLES = [
   {g: "nuclear", s: "commitments", k: "projects", file: "microreactor-fleet.json", rows: d => d.commitments, row: r => ({t: r.name, d: join("Microreactor", r.location), u: r.sources?.[0]?.url})},
   {g: "nuclear", s: "bases", file: "ap1000-sites.json", rows: d => d.sites, row: r => ({t: r.name, d: r.state, site: `MIL-${r.id}`})},
   {g: "nuclear", s: "army", file: "ap1000-sites.json", rows: d => d.sites.filter(r => r.janus_site), row: r => ({t: r.name, d: r.janus_status, site: `MIL-${r.id}`})},
-  {g: "nuclear", s: "licensed", file: "nuclear-civilian-sites.json", rows: d => d.sites, row: r => ({t: r.name, d: join(r.state, words(r.status)), site: `NPP-${r.id}`})},
+  {g: "nuclear", s: "licensed", file: "nuclear-civilian-sites.json", rows: d => d.sites, row: r => ({t: r.name, d: join(r.state, stageText(r.status)), site: `NPP-${r.id}`})},
   ...["hanford", "srs", "portsmouth", "paducah", "wipp"].map(f => ({g: "doe", s: "options", file: `${f}-e2e.json`, rows: d => d.parcels.filter(p => p.opportunities?.length),
     row: (p, d) => ({t: p.name.split(" — ")[0], d: d.site_label, site: `DOE-${p.id}`})})),
 ];
