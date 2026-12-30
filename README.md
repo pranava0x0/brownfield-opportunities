@@ -18,10 +18,18 @@ There are no fixed weights. The atlas ranks the fitting sites 1,000 times under 
 
 Every threshold has a source. The method page distinguishes the published criteria used as written from thresholds chosen or adapted by the atlas. Cleanup status can order sites within a tie. Cleanup status and tax incentives do not affect scores.
 
+## Reuse evidence
+
+Use **Compare national top four** under a project type to see the same four sites across dated aerials, land, cleanup, environmental constraints and power. The [national comparison](https://pranava0x0.github.io/brownfield-opportunities/#/compare/solar) uses the current ranking.
+
+[Replay six Illinois solar awards](https://pranava0x0.github.io/brownfield-opportunities/#/replay) to see which projects entered service by the end of 2025. Both timely projects sit at or near coal hosts that fail today's primary-road check. Check access to the development parcel before ruling out an adjacent project. See the [study and source audit](research/reuse-pilot.md).
+
 ## Run it
 
 ```bash
 node build/atlas.mjs          # writes docs/a from docs/data, about 25 seconds
+node scripts/replay.mjs       # score the frozen awards against later records
+node scripts/reuse_coverage.mjs  # compare inventory coverage and current host verdicts
 python3 scripts/serve.py      # http://127.0.0.1:8765
 ```
 

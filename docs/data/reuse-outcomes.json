@@ -1,0 +1,120 @@
+{
+  "sources": {
+    "ipa": {
+      "title": "Illinois Power Agency, 2024 Policy Study, chapter 5 and table 5-6",
+      "source_url": "https://ipa.illinois.gov/content/dam/soi/en/web/ipa/documents/ipa-policy-study-1-march-2024.pdf#page=113",
+      "published": "2024-03-01",
+      "verified_at": "2026-12-30"
+    },
+    "early": {
+      "title": "U.S. EIA, February 2025 Electric Power Monthly, table 6.3",
+      "source_url": "https://www.eia.gov/electricity/monthly/current_month/february2025.pdf#page=161",
+      "published": "2025-02",
+      "verified_at": "2026-12-30"
+    },
+    "latest": {
+      "title": "U.S. EIA, December 2026 Electric Power Monthly, table 6.3",
+      "source_url": "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_6_03",
+      "published": "2026-12-23",
+      "verified_at": "2026-12-30"
+    },
+    "sec": {
+      "title": "Vistra Q1 2026 Form 10-Q filed with the SEC",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1692819/000169281926000014/vistra-20260331.htm",
+      "published": "2026-05-08",
+      "verified_at": "2026-12-30"
+    },
+    "vistra": {
+      "title": "Vistra 2024 Sustainability Report, project updates",
+      "source_url": "https://vistracorp.com/documents/sustainability/reporting-year/2024/VST-sustainability-report-2024.pdf#page=12",
+      "published": "2025-08-14",
+      "verified_at": "2026-12-30"
+    }
+  },
+  "rows": [
+    {
+      "id": "EIA-889",
+      "event": "solar",
+      "status": "operating",
+      "start": null,
+      "operating": "2024-12",
+      "mw": 68.4,
+      "eiaSolarId": 68148,
+      "note": "EIA records the solar generator entering service in December 2024.",
+      "next": "Check EIA monthly generation for the solar plant.",
+      "grade": "A",
+      "source": "early",
+      "secondary_source": "vistra",
+      "start_source": null
+    },
+    {
+      "id": "EIA-861",
+      "event": "solar",
+      "status": "operating",
+      "start": null,
+      "operating": "2024-12",
+      "mw": 44.2,
+      "eiaSolarId": 68147,
+      "note": "EIA records the solar generator entering service in December 2024 at the retired coal host.",
+      "next": "Check EIA monthly generation for the solar plant.",
+      "grade": "A",
+      "source": "early",
+      "secondary_source": "vistra",
+      "start_source": null
+    },
+    {
+      "id": "EIA-6016",
+      "event": "solar",
+      "status": "terminated",
+      "start": null,
+      "operating": null,
+      "mw": null,
+      "eiaSolarId": null,
+      "note": "The Illinois Power Agency lists this award contract as terminated and says the project would not be built.",
+      "next": "Check Illinois Power Agency procurement results for a new award at the host site.",
+      "grade": "A",
+      "source": "ipa"
+    },
+    {
+      "id": "EIA-892",
+      "event": "solar",
+      "status": "terminated",
+      "start": null,
+      "operating": null,
+      "mw": null,
+      "eiaSolarId": null,
+      "note": "The Illinois Power Agency lists this award contract as terminated and says the project would not be built.",
+      "next": "Check Illinois Power Agency procurement results for a new award at the host site.",
+      "grade": "A",
+      "source": "ipa"
+    },
+    {
+      "id": "EIA-876",
+      "event": "solar",
+      "status": "terminated",
+      "start": null,
+      "operating": null,
+      "mw": null,
+      "eiaSolarId": null,
+      "note": "The Illinois Power Agency lists this award contract as terminated and says the project would not be built.",
+      "next": "Check Illinois Power Agency procurement results for a new award at the host site.",
+      "grade": "A",
+      "source": "ipa"
+    },
+    {
+      "id": "EIA-6017",
+      "event": "solar",
+      "status": "operating",
+      "start": "2025",
+      "operating": "2026-03",
+      "mw": 51.8,
+      "eiaSolarId": 65401,
+      "note": "Construction began in 2025. The solar generator entered service in March 2026, after the 2025 deadline.",
+      "next": "Check EIA monthly generation for the solar plant.",
+      "grade": "A",
+      "source": "latest",
+      "secondary_source": "sec",
+      "start_source": "vistra"
+    }
+  ]
+}

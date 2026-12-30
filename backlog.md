@@ -284,6 +284,8 @@ Grouped by theme. Every still-open idea carried forward from the pre-2026-09-25 
 
 ## 5. Blocked, dead ends, and decided-against
 
+- **Illinois solar follow-up, 2026-12-30.** EIA Electric Power Monthly tables and the SEC filing returned HTTP 403 to direct requests. See the [source audit](research/reuse-pilot.md) for the editions read and independent evidence. Preserve a dated EIA table when the archive permits direct access.
+
 - **EPA ACRES acreage from ACRES itself.** The layer has no acreage and the property pages need a login. Solved another way on 2026-12-27: EPA RE-Powering Mapper data gives sizes for 32,251 of the 36,003 properties (`docs/data/land-size.json`).
 
 - **EIA state power prices by script.** 403 to scripted requests. Needs the manual download in section 2.
