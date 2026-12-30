@@ -23,7 +23,7 @@ The site was rebuilt in December 2026. The plan and its status are in `planning/
 | rail-network, freight-access, internet-exchange, population, protected-land, county-workforce, overlay-facts | 2026-12-27 | ad hoc | Current |
 | opportunity-zone, ira-energy-community, fema-nri, tribal-areas, coord-quality | 2026-10-18 | annual or slower | Current |
 | eia-retired-plants, planned-retirements, coal-plants | 2026-09-25 to 2026-10-19 | monthly source | August 2026 workbook |
-| parcel-owner | 2026-10-19 | ad hoc | 13 states |
+| parcel-owner | 2026-12-30 | ad hoc | 27 states |
 | water-proximity | 2026-10-19 | ad hoc | Source service retires Q1 2027, see Next #6 |
 | port-proximity | 2026-08-28 | ad hoc | Being replaced by distance to docks, see Now #23 |
 | epa-echo | 2026-06-19 | resumable | Stale, and matches need work, see Now #17 |
@@ -92,13 +92,14 @@ The site was rebuilt in December 2026. The plan and its status are in `planning/
 
 ## 3. Next (this quarter)
 
+- **[high]** Test the solar road rule. In `#/audit`, "Primary road within 10 mi" is one of the rules that excluded sites beside new solar plants, and it excludes the Baldwin and Newton coal plants, where solar opened. EPA's criterion is a graded road, and the atlas uses Census primary roads as a proxy. Test a local-road measure before changing it.
+- **[high]** Score `docs/data/screening-snapshot.json` against EIA-860M once plants start opening in January 2027. Report different plants and resample whole counties for any range.
+- **[high]** Turn candidate parcels into recorded sizes. About 2,650 sites without a size show the tax parcel at their point. Start where the house number and street match the grant, then confirm the footprint in the grant or assessment record. A matching address alone does not settle it: 900 East Broad Street in Richmond is City Hall, the address of the grantee.
 - **[med]** Re-check the Energy Department land units (`*-e2e.json`), last checked 2026-08-24 except Paducah's campus (2026-12-29). Watch: the Savannah River and Paducah leases, and the Ohio Power Siting Board decision on the Portsmouth gas plant.
 - **[med]** Give the 1,010 late-joining sites (coal, industrial, bases, nuclear, DOE) a distance to the nearest river gage of 100 cfs or more. `nearBigRiver()` already searches gages for them at 4,150 cfs.
 - **[med]** Ground motion for every site from the USGS design-maps service, so the reactor uses can test it everywhere.
 - **[low]** Aerial photographs for the rest of the coal plants, the nuclear plant sites, the Energy Department land units and the first sites of each state: `node build/photo_sites.mjs --output FILE --kinds coal,nuclear,doe --per-state 2 --uses dc,mfg,solar`. About 25 KB each; they load live until then.
 - **[low]** A substation layer on the map. OpenStreetMap substations of 100 kV and up through Overpass, in tiles of 5 degrees with each one cached; expect an hour or more. Draw it with one entry in `LAYERS`.
-- **[med]** Move the points for Arnold AFB, Fort Campbell and Fort Hood onto the bases (`scripts/build_ap1000_sites.py`) and rerun the overlay joins; distances on those pages are measured from the wrong place. Then take them out of `WRONG_POINT` in `build/photo_sites.mjs`.
-- **[med]** Move three nuclear plant points to their plants: Clinton (1.5 miles off), Grand Gulf (1.3) and Quad Cities (1.3), against the EIA coordinates in the HIFLD plant layer. The Palisades point is in Lake Michigan. Every distance join reads these points, so change `scripts/build_nuclear_civilian_sites.py` and rerun the overlay joins together.
 - Routine source access: Navy BRAC PMO pages (bracpmo.navy.mil) and media.defense.gov PDFs return 403 to WebFetch and curl, but bracpmo pages open in the in-app browser pane (verified 2026-11-22; PDFs still download-only). Give the routine a sanctioned PDF-text path (e.g. pypdf in the venv) so Navy RAB slides and fact sheets can be read for BRAC sites. Priority: medium.
 0. **[high]** Review the Virginia page. `#/place/VA` gives every Virginia site its best reuse for the land and for the community, with checked findings. Method and status: `planning/virginia-best-reuse-2026-12.md`.
 0. **[high]** Refresh the national brownfield list from EPA's current layer. The atlas uses the August 2021 ACRES copy, and about 12,000 properties are missing nationwide, 300 of them in Virginia (`research/data-sources-2026-12.md`; the Virginia ones are in `docs/data/state-program-sites.json`). New sites need every distance join before they can be ranked. This is national work and item 4 below is the same source.
@@ -190,7 +191,7 @@ The site was rebuilt in December 2026. The plan and its status are in `planning/
 25. **[med]** Superfund polygon-fallback acreage can sit far below EPA's stated site size. Alameda NAS ships 840 ac and Travis AFB 5,212.8 ac, while EPA's boundary layer, which reports `GIS_AREA_UNITS="Miles"` for both, states 2,806 ac and 6,368 ac in its own `SITE_FEATURE_DESCRIPTION`. Survey every `Miles`-unit record and compare the polygon area with any acreage in the description, then decide whether to flag or prefer the stated figure in `check_acreage_artifacts.py`. Size: S. Dossiers in `site-research.json` (2026-11-23).
 26. **[high]** Ownership and for-sale status beyond the 13 parcel states. Owner is known only where a state publishes it, and nothing says whether a site is for sale.
 27. **[med]** Grid capacity proxy: interconnection queue by county or substation. A nearby line says nothing about spare capacity.
-28. **[med]** State parcel layers for Michigan, California, Illinois, Pennsylvania and New York. Earlier probes found no statewide layer in Michigan or Illinois and no owner names in New York's public one, so look for county or regional layers there.
+28. **[med]** County parcel layers for California, Michigan, Texas, Illinois and Pennsylvania, the states with the most sites of unknown size that have no usable statewide layer.
 
 ## 4. Later and ideas
 
@@ -292,7 +293,7 @@ Grouped by theme. Every still-open idea carried forward from the pre-2026-09-25 
 
 - **DOD FUDS acreage — 66% missing.** Layers 3/7 have polygons but cover cleanup-zone subsets, not the full property; joining them would systematically understate acreage.
 
-- **Nationwide parcel owner/acreage data.** No public nationwide parcel dataset exists; commercial-only (Regrid/Landgrid, ~$30k+/yr). Per-state cadastral registration (13 states today) is the only viable free path.
+- **Nationwide parcel owner/acreage data.** No public nationwide parcel dataset exists; commercial-only (Regrid/Landgrid, ~$30k+/yr). Per-state cadastral registration (27 states today) is the only viable free path.
 
 - **Electric utility service-territory polygons.** HIFLD's layer went private 2025-08-26; the NASA NCCS mirror 503s, the ArcGIS sharing-API item is inaccessible, and PUDL's GeoParquet alternative needs `pyarrow` (breaks the pure-Python spatial architecture) and is a county-level reconstruction, not true service-area polygons.
 
