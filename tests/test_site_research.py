@@ -302,6 +302,18 @@ def test_validate_rejects_a_hand_edited_cadence_or_window(tmp_path):
                                                  next_review="2026-12-24")), data, TODAY)
 
 
+@pytest.mark.parametrize("field, value, ok", [("owner", "Federal Facility", False), ("current_owner", "FEDERAL FACILITY ", False),
+                                              ("federal_facility", "Federal Facility", True), ("owner", "U.S. Navy", True), ("owner", None, True)])
+def test_a_facility_classification_is_not_an_owner(tmp_path, field, value, ok):
+    note = {"field": field, "finding": "confirmed", "note": "EPA flags the site.", **({"shipped_value": value} if value else {})}
+    data, path = _corpus(tmp_path), tmp_path / "r.json"
+    if ok:
+        sr.add_entries([_entry(validation=[note])], path=path, data_dir=data, today=TODAY)
+    else:
+        with pytest.raises(sr.ResearchError, match="classification"):
+            sr.add_entries([_entry(validation=[note])], path=path, data_dir=data, today=TODAY)
+
+
 def test_shipped_file_validates():
     """Guard for the real artifact once it exists."""
     if not sr.OUTPUT.exists():
