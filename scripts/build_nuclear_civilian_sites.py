@@ -53,7 +53,7 @@ SITES = [
         "id": "palisades-mi",
         "name": "Palisades",
         "state": "MI", "county": "Van Buren", "city": "Covert",
-        "lat": 42.3289, "lon": -86.3217,
+        "lat": 42.3230, "lon": -86.3146,  # EIA-860M, August 2026, read 2026-12-30
         "status": "restarting",
         "inl_category": "blue",
         "reactor_type": "PWR",  # original design, restart of existing
@@ -462,7 +462,7 @@ SITES = [
         "id": "grand-gulf-ms",
         "name": "Grand Gulf",
         "state": "MS", "county": "Claiborne", "city": "Port Gibson",
-        "lat": 32.0267, "lon": -91.0425,
+        "lat": 32.0081, "lon": -91.0478,  # EIA-860M, August 2026, read 2026-12-30
         "status": "col_withdrawn",
         "inl_category": "light_green",
         "reactor_type": "AP1000 (original: ESBWR)",
@@ -891,7 +891,7 @@ SITES = [
     {
         "id": "clinton-il", "name": "Clinton",
         "state": "IL", "county": "DeWitt", "city": "Clinton",
-        "lat": 40.1503, "lon": -88.8303,
+        "lat": 40.1719, "lon": -88.8339,  # EIA-860M, August 2026, read 2026-12-30
         "status": "operating_expansion", "inl_category": "red",
         "reactor_type": "SMR only (IL policy)", "units_planned": None, "mwe_per_unit": None,
         "col_status": "esp_approved",
@@ -951,7 +951,7 @@ SITES = [
     {
         "id": "quad-cities-il", "name": "Quad Cities",
         "state": "IL", "county": "Rock Island", "city": "Cordova",
-        "lat": 41.7267, "lon": -90.3347,
+        "lat": 41.7261, "lon": -90.3103,  # EIA-860M, August 2026, read 2026-12-30
         "status": "operating_expansion", "inl_category": "red",
         "reactor_type": "SMR only (IL policy)", "units_planned": None, "mwe_per_unit": None,
         "col_status": "not_started",

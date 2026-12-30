@@ -31,14 +31,10 @@ export function photoIds(sites, ranks, {lead = 0, kinds = [], perState = 0, uses
 // buildings. With no area on record it gets the frame of a 500-acre site, 2.3 miles across.
 const FRAME_ACRES = {nuclear: 500};
 
-// Recorded points that fall outside the base or away from the plant (issues.md, 2026-12-29). A photograph there
-// shows somewhere else. Take an id out when its point is corrected.
-const WRONG_POINT = new Set(["MIL-arnold-afb-tn", "MIL-fort-campbell-ky", "MIL-fort-hood-tx", "NPP-clinton-il", "NPP-grand-gulf-ms", "NPP-quad-cities-il"]);
-
 /** One line per site that has a point and no entry in the photograph index. */
 export function photoLines(sites, ids, have) {
   const byId = new Map(sites.map(s => [s.id, s]));
-  return ids.filter(id => !Object.hasOwn(have, id) && !WRONG_POINT.has(id)).map(id => byId.get(id)).filter(s => s && Number.isFinite(s.lat) && Number.isFinite(s.lon))
+  return ids.filter(id => !Object.hasOwn(have, id)).map(id => byId.get(id)).filter(s => s && Number.isFinite(s.lat) && Number.isFinite(s.lon))
     .map(s => [s.id, s.land ?? s.acres ?? FRAME_ACRES[s.program] ?? "", s.lat, s.lon].join("\t"));
 }
 

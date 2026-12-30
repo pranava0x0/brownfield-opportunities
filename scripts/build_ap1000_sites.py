@@ -14,6 +14,8 @@ Provenance, by field:
     REAL, joined from docs/data/infra-proximity.json (the project's own
     spatial-index computation) by `infra_source_id` — the best whole-installation
     record in the dataset, or an on-base proxy (Fort Benning uses Lawson AAF).
+    Three bases whose record lies outside the fence use INSTALLATION_POINTS and
+    carry no borrowed distance.
   • retired_plant_*: REAL, from the pinned EIA Form EIA-860M workbook ("Retired" sheet),
     computed by this script at build time by finding the nearest ≥100 MW
     dispatchable plant within RETIRED_PLANT_RADIUS_MI for each installation's
@@ -582,15 +584,26 @@ GRID_OPERATOR = {
 # change. AP1000 SSE threshold = 0.30g PGA — sites above need site-specific
 # seismic analysis. Three of 14 sites exceed it: JBLM (2×), Fort Wainwright,
 # Fort Campbell (marginally). Edwards AFB also above at 0.45g.
+# The reference record's point falls outside these bases. The point the Defense
+# Department publishes for the base is used instead ("DoD Sites - Point", read
+# 2026-12-30). No distance is borrowed for them: overlay-facts.json and
+# overlay-substations.json measure from this point.
+DOD_SITE_POINTS = "https://services7.arcgis.com/n1YM8pTrFmm7L4hs/arcgis/rest/services/mirta/FeatureServer/0"
+INSTALLATION_POINTS = {
+    "arnold-afb-tn": (35.35663, -86.07393),
+    "fort-campbell-ky": (36.59651, -87.59905),
+    "fort-hood-tx": (31.21579, -97.73703),
+}
+
 USGS_SEISMIC = {
     # pgam = design PGA (g), ss = MCE_R 0.2s spectral accel (g), sdc = Seismic Design Category
-    "arnold-afb-tn":        {"pgam": 0.18, "ss": 0.39, "sdc": "C"},
+    "arnold-afb-tn":        {"pgam": 0.18, "ss": 0.38, "sdc": "C"},
     "davis-monthan-afb-az": {"pgam": 0.13, "ss": 0.28, "sdc": "C"},
     "edwards-afb-ca":       {"pgam": 0.45, "ss": 1.00, "sdc": "D"},
     "robins-afb-ga":        {"pgam": 0.11, "ss": 0.23, "sdc": "C"},
     "fort-benning-ga":      {"pgam": 0.07, "ss": 0.17, "sdc": "C"},
     "fort-bragg-nc":        {"pgam": 0.10, "ss": 0.23, "sdc": "C"},
-    "fort-campbell-ky":     {"pgam": 0.37, "ss": 0.79, "sdc": "D"},
+    "fort-campbell-ky":     {"pgam": 0.34, "ss": 0.73, "sdc": "D"},
     "fort-drum-ny":         {"pgam": 0.12, "ss": 0.23, "sdc": "A"},
     "fort-hood-tx":         {"pgam": 0.03, "ss": 0.07, "sdc": "A"},
     "fort-wainwright-ak":   {"pgam": 0.46, "ss": 1.05, "sdc": "D"},
@@ -865,17 +878,19 @@ def main() -> None:
         if not src:
             raise SystemExit(f"infra_source_id not found in infra-proximity.json: {s['infra_source_id']} ({s['id']})")
         # Real, project-computed infrastructure distances.
-        rec["lat"] = _site_latlon(s["infra_source_id"])[0]
-        rec["lon"] = _site_latlon(s["infra_source_id"])[1]
+        own_point = INSTALLATION_POINTS.get(s["id"])
+        rec["lat"], rec["lon"] = own_point or _site_latlon(s["infra_source_id"])
         for k in ("transmission_mi", "transmission_kv", "transmission_69kv_mi", "transmission_115kv_mi",
                   "transmission_230kv_mi", "transmission_unknown_kv_mi", "substation_mi",
                   "substation_kv", "gas_pipeline_mi", "rail_mi", "highway_mi",
                   "power_plant_mi", "power_plant_mw", "power_plant_fuel",
                   "transmission_asset_id", "substation_asset_id", "power_plant_asset_id",
                   "substation_role", "infra_evidence", "infra_assessed_lat", "infra_assessed_lon"):
-            rec[k] = src.get(k)
-        rec["infra_coordinate_basis"] = "borrowed_reference_record"
+            rec[k] = None if own_point else src.get(k)
+        rec["infra_coordinate_basis"] = "installation_point" if own_point else "borrowed_reference_record"
         rec["infra_confidence"] = "low"
+        if own_point:
+            rec["coord_source_url"] = DOD_SITE_POINTS
         # Supply river and its USGS mean flow, from the validated table in
         # ap1000-water-validation.md (None = groundwater or reservoir supply).
         flow, gauge, label = SUPPLY_FLOW[s["id"]]
