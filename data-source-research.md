@@ -743,6 +743,51 @@ road or on an unparceled remainder.
   (known from its interface, not re-probed); computing it would need daily values for
   ~5,600 more gages, one gage at a time. Not attempted.
 
+## §36 — Fourteen more state parcel layers (probed 2026-12-30)
+
+All answer a point query without a token. The URL and field names are in
+`STATE_PARCEL_SOURCES` (`connectors/parcel_owner.py`).
+
+| State | Area from | Owner | Notes |
+|---|---|---|---|
+| WA, DE, ND | field, acres | no | ND `Ownership` is mostly "Unknown" |
+| HI | field, acres | no | A tax map key ending in 999 is a road or other unnumbered land |
+| MD | `POLYACRES` | no | `ACRES` is typed in and covers several polygons for some accounts |
+| NH | field, square feet | no | `Name` is the town |
+| VA, UT, IN | the polygon | no | No area field, or one in degrees. UT `OWN_TYPE` is a category |
+| NY | field, acres | yes | Layer 1. Only the counties that agreed to publish; the others find nothing |
+| AR | field, square meters | yes | |
+| WV | field, acres | yes | |
+| MS | field, acres | yes | Two layers, east and west |
+| TN | the polygon | yes | The large counties that run their own assessor systems are missing |
+
+- **Words where a parcel number belongs.** UT, ND, MD and others label roads,
+  water and parks in the id field. `not_parcel_id` skips them and reads the
+  next feature at the point.
+- **Iowa** has no usable area field and is now measured from its polygon.
+  **Montana** moved to `gisservice.mt.gov`; the old address returns a web page.
+- **Not usable:** Idaho publishes centroids only. New Mexico asks for a token.
+  Texas still refuses anonymous queries (see the note in the connector).
+- **What a parcel can say.** Where a brownfield has a recorded size and a
+  parcel of its own, the two agree within a factor of two at 65% of parcels
+  under 5 acres and 58% of parcels from 5 to 20 acres. Past 20 acres more than
+  half the parcels are over twice the record. At former defense sites the parcel
+  is under half the record three times in five. The atlas therefore shows a
+  parcel as a candidate and sizes no site from one. A grant or assessment record
+  has to tie the site to the parcel first.
+- **Grouping by parcel.** A parcel number belongs to the assessor that issued
+  it, and some layers leave it blank. Records with a blank number, one state and
+  one acreage can be more than ten miles apart. Compare the polygons.
+
+**Defense Department site points and boundaries.**
+`services7.arcgis.com/n1YM8pTrFmm7L4hs/arcgis/rest/services/mirta/FeatureServer`,
+layer 0 points and layer 1 boundaries, field `SITENAME`. No token. Fort Hood is
+filed as Fort Cavazos.
+
+**USGS 3DEP bare-earth relief.** `elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage`
+with `renderingRule={"rasterFunction":"Hillshade Gray"}` returns a JPEG in about
+3 seconds. No token, public domain. Site pages ask for it live.
+
 ## Illinois solar awards and follow-up, 2026-12-30
 
 The [reuse study](research/reuse-pilot.md) records the six awards, terminations, operating dates, access limits and source checks. Dates in the grant file and the EPA redevelopment snapshot answer different questions. Use `node scripts/reuse_coverage.mjs` after the atlas build to reproduce the intersections.

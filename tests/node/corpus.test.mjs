@@ -36,6 +36,7 @@ const FIXTURE = {
     {id: "ACRES-102061", program: "brownfield", name: "Alaska site", state: "AK", lat: 64, lon: -150},
     {id: "ACRES-1", program: "brownfield", name: "Mill", state: "PA", ...near},
     {id: "ACRES-2", program: "brownfield", name: "Shared point", state: "PA", ...near},
+    {id: "ACRES-3", program: "brownfield", name: "Corner lot", state: "PA", ...near},
     {id: "SF1", program: "brownfield", name: "Repeated id", state: "OH", lat: 1, lon: 1},
     {id: "ACRES-9", program: "brownfield", name: "Dry cleaner", state: "PA", ...near, acreage: 13000},
     {id: "ACRES-8", program: "brownfield", name: "Airfield", state: "PA", ...near, acreage: 900}],
@@ -53,7 +54,7 @@ const FIXTURE = {
     {id: "SF5", program: "superfund", in_sfha: true, flood_zone: "AE"},
     {id: "SF6", program: "superfund", infra_evidence: {substation: {status: "unsupported_region"}, rail: {status: "no_mapped_asset_within_radius"}}}],
   "epa-redev.json": [{id: "SF1", program: "superfund", lat: 10, lon: 10, acreage: 11e6, in_reuse: "No"}],
-  "parcel-owner.json": [{id: "ACRES-2", parcel_acreage: 22}, {id: "FUDS-1", parcel_acreage: 40}, {id: "ACRES-1", parcel_acreage: 0}, {id: "ACRES-8", parcel_acreage: 1100}],
+  "parcel-owner.json": [{id: "ACRES-2", parcel_acreage: 22}, {id: "FUDS-1", parcel_acreage: 40}, {id: "ACRES-3", parcel_acreage: 7}, {id: "ACRES-1", parcel_acreage: 0}, {id: "ACRES-8", parcel_acreage: 1100}],
   "coord-quality.json": [{id: "ACRES-2", coord_flags: ["shared_point"]}],
   "nickel-anchor-proximity.json": [{id: "SF1", nickel_feedstock_mi: 98.2, nickel_feedstock_id: "NIA-mine"}, {id: "SF2"}],   // SF2: searched, no feed source in range
   "water-proximity.json": [{id: "SF6", water_evidence_status: "unsupported_region"}, {id: "SF7"}],
@@ -186,8 +187,18 @@ test("a script knows it was started directly when its folder has a space in the 
   assert.equal(isMain(url, undefined), false);
 });
 
+test("the owner of the lot under an approximate point is not the site's owner", () => {
+  const s = {program: "brownfield", current_owner: "A church", current_owner_source: "State parcels", parcel_id: "P1"};
+  assert.equal(toFacts(s).owner, "A church");
+  const rough = toFacts({...s, coord_flags: ["shared_point"]});
+  assert.deepEqual([rough.owner, rough.owner_src, rough.parcel_id], [null, null, null]);
+});
+
 test("area: a flagged boundary and a zero are not areas, and a parcel under a shared point is nobody's parcel", () => {
-  assert.deepEqual([at["FUDS-1"].acres, at["FUDS-1"].acres_src], [40, "county parcel"]);
+  assert.deepEqual([at["ACRES-3"].acres, at["ACRES-3"].land, at["ACRES-3"].acres_parcel], [null, null, 7], "a lot under a grant's point is a candidate until a record ties it to the grant");
+  assert.deepEqual([at["FUDS-1"].acres, at["FUDS-1"].land, at["FUDS-1"].acres_parcel], [null, null, 40],
+    "one lot under a former base's point is shown and is not the base");
+  assert.equal(at["ACRES-2"].acres_parcel, null, "nor is a lot under a point several sites share shown as this site's");
   assert.equal(at["BRAC-1"].acres, null);
   assert.equal(at["ACRES-1"].acres, null);
   assert.equal(at["ACRES-2"].acres, null);

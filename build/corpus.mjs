@@ -114,10 +114,14 @@ const place = s => (typeof s === "string" && s.trim() && !SENTINEL.test(s.trim()
 const FLOOD_UNDETERMINED = /^(D|OPEN WATER|AREA NOT INCLUDED)$/i;
 const BROWNFIELD_ACRES_CHECK = 640;
 const HOMES_IN_BOUNDARY = 300;
+// The tax parcel at a site's point is a candidate. It is shown and never tested, because a record that places a point
+// on a lot does not say the site is that lot: where both sizes are known they differ by more than a factor of two at
+// 35% of brownfields on parcels under 5 acres, and past 20 acres at most of them.
 // Our judgment: under 5% roof cover, the developed pixels are pavement and yards, not buildings.
 const ROOFS_FEW = 0.05;
+const isApprox = s => (s.coord_flags || []).some(f => APPROX_POINT.has(f));
 function landOf(s) {
-  const approx = (s.coord_flags || []).some(f => APPROX_POINT.has(f));
+  const approx = isApprox(s);
   let acres = null, src = null;
   if (num(s.acreage) && s.acreage > 0 && !s.acreage_flag) [acres, src] = [s.acreage, "program record"];
   else if (s.acreage_flag === "water_or_plume") acres = null;      // a plume or waterway: no source's area is a property
@@ -125,11 +129,10 @@ function landOf(s) {
   // that boundary is the property (Edwards, Fort Wainwright); for a mining district it is not.
   else if (num(s.epa_acres) && s.epa_acres > 0 && !s.epa_acres_flag
     && !(s.acreage_flag && num(s.acreage) && s.federal_facility_code !== "Y" && Math.abs(s.epa_acres - s.acreage) <= 0.02 * s.acreage)) [acres, src] = [s.epa_acres, "EPA RE-Powering 2022"];
-  else if (num(s.parcel_acreage) && s.parcel_acreage > 0 && !approx) [acres, src] = [s.parcel_acreage, "county parcel"];
   // EPA's brownfield acreage is typed in by grantees and holds unit errors: a dry cleaner at 13,000 acres,
   // a city's whole boundary. Past one square mile it needs a county parcel that agrees within a factor of two.
   let doubt = null;
-  if (s.program === "brownfield" && acres > BROWNFIELD_ACRES_CHECK && src !== "county parcel") {
+  if (s.program === "brownfield" && acres > BROWNFIELD_ACRES_CHECK) {
     const p = !approx && num(s.parcel_acreage) ? s.parcel_acreage : null;
     if (!(p && p >= acres / 2 && p <= acres * 2)) { doubt = acres; acres = null; src = null; }
   }
@@ -149,7 +152,8 @@ function landOf(s) {
       land = Math.round(acres * (1 - s.water_wetland_share) * 10) / 10; basis = "paved";
     } else { land = Math.min(acres, s.open_acres); basis = "open"; }
   }
-  return {acres, acres_src: src, land, land_basis: basis, acres_doubt: doubt, acres_homes: homes};
+  const parcel = acres == null && num(s.parcel_acreage) && s.parcel_acreage > 0 && !approx ? s.parcel_acreage : null;
+  return {acres, acres_src: src, acres_parcel: parcel, land, land_basis: basis, acres_doubt: doubt, acres_homes: homes};
 }
 
 // ---- cleanup status ---------------------------------------------------------------
@@ -238,7 +242,7 @@ export function toFacts(s) {
   const L = landOf(s);
   const cleanupDate = acresCleanupDate(s);
   const [band, bandLabel] = bandOf(s, cleanupDate);
-  const approx = (s.coord_flags || []).some(f => APPROX_POINT.has(f));
+  const approx = isApprox(s);
   const I = "infra-proximity.json";
   const cleared = field => Boolean(s._cleared && s._cleared.has(field));
   // A point outside the United States is a source error. The site is kept out of
@@ -334,7 +338,8 @@ export function toFacts(s) {
     fed: s.federal_facility_code === "Y" ? true : s.federal_facility_code === "N" ? false : null,
     fuds_elig: s.eligibility || null, fuds_status: s.fuds_status || null, component: s.component || null,
     notes: s.notes && s.notes.length ? s.notes : null,
-    owner: s.current_owner || null, owner_src: s.current_owner_source || null, parcel_id: s.parcel_id || null,
+    // A point that stands for a town or many sites is on someone else's lot.
+    ...(isApprox(s) ? {owner: null, owner_src: null, parcel_id: null} : {owner: s.current_owner || null, owner_src: s.current_owner_source || null, parcel_id: s.parcel_id || null}),
     // plant and industry records
     own_mw: s.coal_mw, plant_status: s.status || null, retire_year: s.retire_year, operator: s.operator || null,
     // Rounded up, so a unit just over the 50 MW limit is never stored as under it.
