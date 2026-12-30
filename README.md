@@ -24,6 +24,8 @@ Use **Compare national top four** under a project type to see the same four site
 
 [Replay six Illinois solar awards](https://pranava0x0.github.io/brownfield-opportunities/#/replay) to see which projects entered service by the end of 2025. Both timely projects sit at or near coal hosts that fail today's primary-road check. Check access to the development parcel before ruling out an adjacent project. See the [study and source audit](research/reuse-pilot.md).
 
+[Where new solar and batteries went](https://pranava0x0.github.io/brownfield-opportunities/#/audit) sets the solar and battery screens beside plants opened since 2022. It describes the past. The same screens are frozen in `docs/data/screening-snapshot.json` for a later test.
+
 ## Run it
 
 ```bash

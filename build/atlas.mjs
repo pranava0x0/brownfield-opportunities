@@ -8,6 +8,7 @@
 //   docs/a/topic/<group>.json  reference tables of a use group (build/topics.mjs)
 //   docs/a/points.json         points for the reference maps and the map's plant layers (build/map_points.mjs)
 //   docs/a/place/<ST>.json    best reuse of every site in one state (build/places.mjs)
+//   docs/a/audit.json         today's verdicts beside plants opened since 2022 (build/outcome_audit.mjs)
 //   docs/a/index.json         id, name and town of every site, for search and lists
 //   docs/a/detail/<xx>.json   everything on record for the sites in one of 1,024 groups
 //
@@ -21,6 +22,7 @@ import {ROOT, loadCorpus, BANDS, programLabel, PROGRAMS, read, exists, isMain} f
 import {rankUse, factsUsed, factorOf, isNum, missingRequirements, tieOrder, TOP_N, MAIN_N, WEIGHTINGS, SEED, VERSION} from "../docs/engine/engine.mjs";
 import {USES, GROUPS, activeUses} from "../docs/engine/uses.mjs";
 import {buildTopics, PAGES} from "./topics.mjs";
+import {outcomeAudit} from "./outcome_audit.mjs";
 import {buildMapPoints} from "./map_points.mjs";
 import {buildPlace, loadFindings, statesWithPage, trackedSites} from "./places.mjs";
 import {encode, decode, toSites, kindOf, morton, shardOf} from "../docs/engine/columns.mjs";
@@ -137,6 +139,7 @@ export function build() {
       bin: bytes};
     useMeta.push({key: u.key, label: u.label, group: u.group, blurb: u.blurb, counts: r.counts, full_acres: u.fullAcres,
       ...(u.mw ? {mw: Math.round(totalMw(r.fit.map(x => full[x.i]), u)), mw_basis: u.mwBasis} : {}), ...(u.listLast ? {list_last: true} : {}),
+      funnel: r.funnel.slice(1).map(g => [g.failed, g.unknown]),
       gates: u.gates.map(g => ({id: g.id, label: g.label, kind: g.kind, fail: g.fail, note: g.note || null, source: g.source})),
       factors: u.factors.map(f => ({id: f.id, label: f.label, combine: f.combine || null, why: f.why || null,
         parts: (f.parts || [f]).map(p => ({id: p.id, label: p.label, zero: p.zero, full: p.full, scale: p.scale || "linear", kind: p.kind, note: p.note || null, source: p.source}))})),
@@ -203,7 +206,12 @@ export function build() {
   };
   const index = {id: full.map(s => s.id), n: full.map(s => s.name), c: full.map(s => s.city || "")};
   const topics = buildTopics(full.map(s => ({...s, ...sites[s.i]})), uses, GROUPS);
-  return {manifest, topics, places, geo: geo.bytes, facts: facts.bytes, rankFiles, shards, index, n, ms: Date.now() - t0};
+  const audit = outcomeAudit(full.map(s => ({...s, ...sites[s.i]})), uses, read("new-generators.json"));
+  if (exists("screening-snapshot.json")) {
+    const f = read("screening-snapshot.json");
+    audit.frozen = {at: f.frozen_at, window: f.window, planned: f.planned_plant_ids.length};
+  }
+  return {manifest, topics, places, audit, geo: geo.bytes, facts: facts.bytes, rankFiles, shards, index, n, ms: Date.now() - t0};
 }
 
 function loadExtras() {
@@ -234,6 +242,7 @@ export function files(b) {
   out.set("geo.bin", gz(b.geo));
   out.set("facts.bin", gz(b.facts));
   out.set("index.json", json(b.index));
+  out.set("audit.json", json(b.audit));
   out.set("points.json", json(buildMapPoints()));
   for (const [k, f] of Object.entries(b.rankFiles)) { out.set(`rank/${k}.json`, json(f.json)); out.set(`rank/${k}.bin`, gz(f.bin)); }
   for (const [k, t] of Object.entries(b.topics)) out.set(`topic/${k}.json`, json(t));

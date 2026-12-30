@@ -106,6 +106,8 @@ OVERLAY_FILES = [
     "paducah-e2e.json",
     "wipp-e2e.json",
     "microreactor-fleet.json",
+    "new-generators.json",
+    "screening-snapshot.json",
     "nuclear-brownfield-proximity.json",
     "nuclear-civilian-sites.json",
     "planned-retirements.json",

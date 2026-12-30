@@ -199,7 +199,7 @@ export async function render(root, route, ctx) {
   }
 
   mount(root, h("article.replay",
-    h("header.replay-header", title(), h("p", "Follow six coal-to-solar awards from 2022.")),
+    h("header.replay-header", title(), h("p", "Follow six coal-to-solar awards from 2022. ", h("a", {href: "#/audit"}, "See every new solar and battery plant"))),
     h("div.replay-timeline", {role: "group", "aria-label": "Replay steps"}, slider, h("div", dots)),
     stageText, body,
     h("p.replay-method", "The rule uses 2022 award data with no fitting. We chose the rule retrospectively. Outcomes apply to these six contracts. An unknown outcome may still have happened."),
