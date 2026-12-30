@@ -48,14 +48,23 @@ export function frameMetres(acres) {
   return Math.max(700, Math.min(8000, side));
 }
 const USGS = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export";
-export function aerialUrl({lat, lon, state, acres}, {w = 560, h = 350, wider = 1} = {}) {
+// Request parameters for a frame of `metres` ground width around a point.
+function frameQuery(lat, lon, metres, w, h) {
   const R = 6378137, rad = Math.PI / 180;
   const x = lon * rad * R, y = Math.log(Math.tan(Math.PI / 4 + lat * rad / 2)) * R;
   const k = 1 / Math.cos(lat * rad);                       // web-mercator metres per ground metre
-  const halfW = frameMetres(acres) * wider * k / 2, halfH = halfW * h / w;
+  const halfW = metres * k / 2, halfH = halfW * h / w;
   const bbox = [x - halfW, y - halfH, x + halfW, y + halfH].map(v => v.toFixed(1)).join(",");
-  const usgs = aerialSource(state) === "usgs";
-  return `${usgs ? USGS : NAIP}?bbox=${bbox}&bboxSR=3857&imageSR=3857&size=${w},${h}&format=${usgs ? "jpg" : "jpgpng"}&f=image`;
+  return `bbox=${bbox}&bboxSR=3857&imageSR=3857&size=${w},${h}&f=image`;
 }
+export function aerialUrl({lat, lon, state, acres}, {w = 560, h = 350, wider = 1} = {}) {
+  const usgs = aerialSource(state) === "usgs";
+  return `${usgs ? USGS : NAIP}?${frameQuery(lat, lon, frameMetres(acres) * wider, w, h)}&format=${usgs ? "jpg" : "jpgpng"}`;
+}
+// Shaded relief of the bare ground, from USGS elevation data with trees and buildings taken off. Pits, ponds,
+// berms, tank dikes and capped landfills show here when a photograph hides them.
+const RELIEF = "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage";
+export const reliefUrl = ({lat, lon}, metres, {w = 560, h = 350} = {}) =>
+  `${RELIEF}?${frameQuery(lat, lon, metres, w, h)}&format=jpg&renderingRule=${encodeURIComponent('{"rasterFunction":"Hillshade Gray"}')}`;
 export const chipPath = id => `img/s/${id.replace(/[^A-Za-z0-9_-]/g, "_")}`;
 export const aerialSource = state => ["AK", "GU", "MP"].includes(state) ? "usgs" : ["AS", "FM", "MH", "PW"].includes(state) ? null : "naip";

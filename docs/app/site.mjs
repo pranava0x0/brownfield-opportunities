@@ -19,33 +19,48 @@ const mark = v => h("span.v", {class: VERDICT[v][1], title: VERDICT[v][2]}, icon
 
 const WIDER = 4;
 const across = metres => { const mi = metres / 1609.34; return `${mi < 10 ? mi.toFixed(1) : Math.round(mi)} mi across`; };
-/** The photographs a site page can show, closest first: {key, button, caption, src}. */
+/** The pictures a site page can show, closest first: {key, button, caption, src}. One marked `over` has the
+ * same frame as the close photograph and is laid over it under a slider. */
 export function frames(s, chip) {
   const place = {lat: s.lat, lon: s.lon, state: s.state, acres: s.land ?? s.acres}, from = data.aerialSource(s.state), out = [];
   const stored = chip && !chip.none, metres = stored ? chip.m : data.frameMetres(place.acres);
   const live = {naip: "USDA aerial, most recent", usgs: "USGS imagery, date varies"}[from];
   if (stored) {
     const file = data.chipPath(s.id);
-    if (chip.d0 && year(chip.d0) !== year(chip.d)) out.push({key: "early", button: year(chip.d0), caption: `USDA aerial, ${year(chip.d0)}, ${across(metres)}`, src: `${file}.0.avif`});
+    if (chip.d0 && year(chip.d0) !== year(chip.d)) out.push({key: "early", over: true, button: year(chip.d0), caption: `USDA aerial, ${year(chip.d0)}, ${across(metres)}`, src: `${file}.0.avif`});
     out.push({key: "close", button: out.length ? year(chip.d) : "Close", caption: `USDA aerial, ${year(chip.d)}, ${across(metres)}`, src: `${file}.avif`});
   } else if (from) out.push({key: "close", button: "Close", caption: `${live}, ${across(metres)}`, src: data.aerialUrl(place)});
+  if (from) out.push({key: "ground", over: true, button: "Ground", caption: "bare ground without trees or buildings (USGS)", src: data.reliefUrl(place, metres)});
   if (from) out.push({key: "wide", button: "Wide", caption: `${live}, ${across(data.frameMetres(place.acres) * WIDER)}`, src: data.aerialUrl(place, {wider: WIDER})});
   return out;
 }
 function hero(s, chip) {
   const fig = h("figure.hero"), cap = h("figcaption"), all = frames(s, chip);
   if (!all.length) { fig.classList.add("empty"); fig.append(h("p.nophoto", "No public aerial survey covers this location.")); return fig; }
-  const img = h("img", {alt: `Aerial photograph of ${s.name}`, width: 560, height: 350, decoding: "async"});
-  const none = h("p.nophoto", {hidden: true}, "This photograph could not be loaded.");
+  const img = h("img.base", {alt: `Aerial photograph of ${s.name}`, width: 560, height: 350, decoding: "async"});
+  const none = h("p.nophoto", {hidden: true}, "This picture could not be loaded.");
+  const close = all.find(f => f.key === "close");
+  const top = h("img.over", {alt: "", hidden: true, width: 560, height: 350, decoding: "async"});
+  const wipe = h("input.wipe", {type: "range", min: 0, max: 100, value: 50, hidden: true, oninput: () => setWipe()});
+  const setWipe = () => fig.style.setProperty("--wipe", `${wipe.value}%`);
   const buttons = all.map(f => h("button", {type: "button", "data-frame": f.key, onclick: () => show(f)}, f.button));
   const show = f => {
     none.hidden = true; img.hidden = false;
-    img.src = f.src; cap.textContent = f.caption;
+    const under = f.over ? close : f;
+    if (img.getAttribute("src") !== under.src) img.src = under.src;
+    top.hidden = wipe.hidden = !f.over;
+    if (f.over) {
+      top.src = f.src; top.dataset.kind = f.key; top.alt = `${f.caption}, at ${s.name}`;
+      wipe.value = 50; setWipe();
+      wipe.setAttribute("aria-label", `Slide between ${f.caption} and ${close.caption}`);
+    }
+    cap.textContent = f.over ? `Left: ${f.caption}. Right: ${close.key === "close" && year(chip?.d) ? year(chip.d) : "photograph"}` : f.caption;
     buttons.forEach((b, k) => b.setAttribute("aria-pressed", String(all[k] === f)));
   };
   img.addEventListener("error", () => { img.hidden = true; none.hidden = false; });
-  show(all.find(f => f.key === "close"));
-  fig.append(img, none, cap, h(".years", {role: "group", "aria-label": "Choose a photograph"}, buttons));
+  top.addEventListener("error", () => { top.hidden = wipe.hidden = true; cap.textContent = "This picture could not be loaded. The photograph is below."; });
+  show(close);
+  fig.append(img, none, top, wipe, cap, h(".years", {role: "group", "aria-label": "Choose a photograph"}, buttons));
   return fig;
 }
 
