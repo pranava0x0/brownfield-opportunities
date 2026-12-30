@@ -6,7 +6,7 @@ Where a tool's "unknowns / imagery / export" behaviour is not listed, I did not 
 ## 0. What to copy, in order
 
 1. **Verdict plus per-check evidence, with "what moved" on preset change** (Mordor DCI).
-2. **Typed unknowns** (`not_covered / not_published / not_found / temporarily_unavailable`) and two dates per fact, read vs. effective (West Kite).
+2. **Typed unknowns** (`not_covered / not_published / not_found / temporarily_unavailable`) and two dates per fact, read vs. effective.
 3. **Rank range under unknowns** (best and worst rank if every unknown passes or fails). I found no tool doing this; it is the clearest novelty on offer. [J]
 4. **Exclusion tiers as a switch** (NLR reV: open / reference / limited).
 5. **Bake aerial chips at build time** from NAIP; never depend on live export at view time.
@@ -102,13 +102,6 @@ Where a tool's "unknowns / imagery / export" behaviour is not listed, I did not 
 - Verdicts: **Go / Conditional / No-go**; 38 layers in five dimensions; presets plus Manual; "Change the preset and the ranking updates. Open any site to see what moved."
 - States the limit: proximity "is a screening signal, not proof of capacity".
 - Bad: demo/trial gated.
-
-**West Kite** [F] https://westkite.com/
-- Sold as a data API with an app; natural language through MCP in ChatGPT/Claude; layer toggles, map, filter, export.
-- Each fact can carry publisher, source URL, `observed_at` and `effective_at`.
-- Missing is never zero: null plus a reason (`not_covered`, `not_published`, `not_found`, `temporarily_unavailable`).
-- Aerial images free; site report $0.02.
-- Bad [J]: first screen sells the data index, not an answer.
 
 **Paces** [F/S] https://www.paces.com/ : developer criteria screening; AI agent; MCP connector for Claude/ChatGPT; expert reports "most delivered in five business days". No published ranking method (bad).
 
@@ -215,7 +208,6 @@ On phones [J]: skip parallel coordinates. One strip per criterion: all matching 
 - Build [J]: per site, a row of check pills (pass, fail, unknown), each opening value, threshold, source, date. Show "Rank 14 (could be 6-210 once unknowns are resolved)". Add "what would change the verdict" (nearest threshold miss) and "how many weight/threshold variants keep it in the top 50".
 
 **(j) Missing data.**
-- West Kite's reason codes.
 - National Zoning Atlas logs unmapped districts.
 - Datawrapper pattern fills for incomplete regions https://www.datawrapper.de/docs/pattern-overlay-in-choropleth-maps
 - Rules [J]: unknown is hatched or hollow, never zero or bottom of a colour ramp; distinguish "not collected", "source doesn't publish", "outside coverage", "not applicable"; every filter shows "+N unknown" with an include toggle.

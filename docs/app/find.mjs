@@ -105,7 +105,8 @@ export async function render(root, route, ctx) {
     h(".uses", {role: "group", "aria-label": "Project"}, m.uses.filter(u => u.group === use.group).map(useBtn)),
     [group.topic && [group.key, group.topic], ...(m.pages || []).filter(p => p.groups.includes(group.key)).map(p => [p.key, p.link])].filter(Boolean)
       .map(([key, text]) => h("p.small.topiclink", h("a", {href: `#/topic/${key}`}, text))),
-    h(".usehead", h("h2", use.label), h("p", use.blurb)),
+    h(".usehead", h("h2", use.label), h("p", use.blurb),
+      h("p.small", h("a", {href: `#/compare/${encodeURIComponent(use.key)}`}, "Compare national top four"))),
     results);
 
   const paint = async () => {

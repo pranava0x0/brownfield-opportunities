@@ -23,9 +23,7 @@ The current site answers the first for a handful of energy megaprojects and does
 - A phone downloads 4 MB gzipped (39 MB decoded) before the first ranking appears: 26 s to ready under throttling.
 - No picture of the site. A reader cannot tell a capped landfill from a rail yard without leaving the page.
 
-## Borrowed from the West Kite oil-screen demo
-
-Source: https://x.com/zxckjp/status/2136913070803030167 (West Kite, a property-data API; the demo is an agent script against that API).
+## What each screen should explain
 
 - A funnel with counts at each stage: national field, candidate areas, parcel verdicts, shortlist.
 - A verdict with a reason on every unit screened (leased, skip, open). Nothing disappears silently.
@@ -63,7 +61,7 @@ Target: first ranked list on a throttled phone in under 3 s; under 300 KB before
 
 ## Stages and checkpoints
 
-1. Research (four agents): West Kite teardown, engine spec, data sources, tool and visual survey.
+1. Document the engine, survey the interface and list the [public records](../research/public-siting-sources.md) behind each check.
 2. Imagery pipeline and first chips.
 3. Engine and tests.
 4. Data build and validators.

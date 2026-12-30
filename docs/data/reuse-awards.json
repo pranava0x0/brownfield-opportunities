@@ -1,0 +1,84 @@
+{
+  "sources": {
+    "icc2022": {
+      "title": "Illinois Commerce Commission, April 2022 Coal-to-Solar procurement results",
+      "source_url": "https://ipa.illinois.gov/content/dam/soi/en/web/ipa/documents/public-notice-of-spring-2022-c2s-procurement-results-2022-4-29.pdf",
+      "published": "2022-04-29",
+      "verified_at": "2026-12-30"
+    }
+  },
+  "rows": [
+    {
+      "id": "EIA-889",
+      "name": "Baldwin",
+      "county": "Randolph",
+      "fips": "17157",
+      "coalMW": 1156,
+      "solarMW": 68.4,
+      "active": true,
+      "announced": "2022-04-29",
+      "source": "icc2022",
+      "acres": null
+    },
+    {
+      "id": "EIA-861",
+      "name": "Coffeen",
+      "county": "Montgomery",
+      "fips": "17135",
+      "coalMW": 888,
+      "solarMW": 44.2,
+      "active": false,
+      "announced": "2022-04-29",
+      "source": "icc2022",
+      "acres": null
+    },
+    {
+      "id": "EIA-6016",
+      "name": "Duck Creek",
+      "county": "Fulton",
+      "fips": "17057",
+      "coalMW": 412,
+      "solarMW": 20,
+      "active": false,
+      "announced": "2022-04-29",
+      "source": "icc2022",
+      "acres": null
+    },
+    {
+      "id": "EIA-892",
+      "name": "Hennepin",
+      "county": "Putnam",
+      "fips": "17155",
+      "coalMW": 282,
+      "solarMW": 24.2,
+      "active": false,
+      "announced": "2022-04-29",
+      "source": "icc2022",
+      "acres": null
+    },
+    {
+      "id": "EIA-876",
+      "name": "Kincaid",
+      "county": "Christian",
+      "fips": "17021",
+      "coalMW": 1112,
+      "solarMW": 20,
+      "active": true,
+      "announced": "2022-04-29",
+      "source": "icc2022",
+      "acres": null
+    },
+    {
+      "id": "EIA-6017",
+      "name": "Newton",
+      "county": "Jasper",
+      "fips": "17079",
+      "coalMW": 618,
+      "solarMW": 51.8,
+      "active": true,
+      "announced": "2022-04-29",
+      "source": "icc2022",
+      "acres": null
+    }
+  ]
+}

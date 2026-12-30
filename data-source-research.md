@@ -742,3 +742,7 @@ road or on an unparceled remainder.
 - NWIS `/stat/` (§34.1) reports daily, monthly and annual statistics, not 7Q10
   (known from its interface, not re-probed); computing it would need daily values for
   ~5,600 more gages, one gage at a time. Not attempted.
+
+## Illinois solar awards and follow-up, 2026-12-30
+
+The [reuse study](research/reuse-pilot.md) records the six awards, terminations, operating dates, access limits and source checks. Dates in the grant file and the EPA redevelopment snapshot answer different questions. Use `node scripts/reuse_coverage.mjs` after the atlas build to reproduce the intersections.
