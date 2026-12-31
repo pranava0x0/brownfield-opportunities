@@ -1209,6 +1209,26 @@ class Streamgage(BaseModel):
     verified_at: Optional[str] = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
 
 
+class DocumentedSize(BaseModel):
+    """The size of one property as a public document states it.
+
+    Hand-checked rows for docs/data/documented-size.json. `quote` is the
+    document's own wording for the number, and `scope` says what land it covers.
+    A tax parcel at the site's point is not a document about the site.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    acres: float = Field(gt=0, lt=100_000)
+    scope: str = Field(min_length=10, max_length=300)
+    quote: str = Field(min_length=5, max_length=300)
+    publisher: str
+    source_url: str = Field(pattern=r"^https://")
+    source_date: Optional[str] = None
+    verified_at: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+
 class NickelAnchor(BaseModel):
     """One node in the US nickel supply chain — a map-overlay catalog row.
 

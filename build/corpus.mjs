@@ -61,6 +61,11 @@ export function loadRaw() {
       }
     }
   }
+  if (exists("documented-size.json")) {
+    const file = read("documented-size.json");
+    dates["documented-size.json"] = file.generated_at;
+    for (const d of file.sites) { const s = byId.get(d.id); if (s) s.documented = d; }
+  }
   const inv = read("evidence-invalidations.json").by_id || {};
   for (const [id, x] of Object.entries(inv)) {
     const s = byId.get(id);
@@ -136,6 +141,10 @@ function landOf(s) {
     const p = !approx && num(s.parcel_acreage) ? s.parcel_acreage : null;
     if (!(p && p >= acres / 2 && p <= acres * 2)) { doubt = acres; acres = null; src = null; }
   }
+  // A grant, cleanup or city document that states the size of this property (docs/data/documented-size.json).
+  // It fills a missing or doubted size and never replaces a program record. It needs no exact point.
+  const doc = acres == null && !s.acreage_flag ? s.documented : null;
+  if (doc) { acres = doc.acres; src = doc.publisher; doubt = null; }
   // An agency boundary that takes in hundreds of homes marks where contamination was found
   // (Omaha Lead: 41,000 homes). It is a neighborhood, and no part of its area is one property.
   let homes = null;
@@ -153,7 +162,7 @@ function landOf(s) {
     } else { land = Math.min(acres, s.open_acres); basis = "open"; }
   }
   const parcel = acres == null && num(s.parcel_acreage) && s.parcel_acreage > 0 && !approx ? s.parcel_acreage : null;
-  return {acres, acres_src: src, acres_parcel: parcel, land, land_basis: basis, acres_doubt: doubt, acres_homes: homes};
+  return {acres, acres_src: src, acres_doc: doc ? {url: doc.source_url, title: doc.publisher, scope: doc.scope} : null, acres_parcel: parcel, land, land_basis: basis, acres_doubt: doubt, acres_homes: homes};
 }
 
 // ---- cleanup status ---------------------------------------------------------------

@@ -39,6 +39,8 @@ const FIXTURE = {
     {id: "ACRES-3", program: "brownfield", name: "Corner lot", state: "PA", ...near},
     {id: "SF1", program: "brownfield", name: "Repeated id", state: "OH", lat: 1, lon: 1},
     {id: "ACRES-9", program: "brownfield", name: "Dry cleaner", state: "PA", ...near, acreage: 13000},
+    {id: "ACRES-20", program: "brownfield", name: "Mill with a fact sheet", state: "PA", ...near},
+    {id: "ACRES-21", program: "brownfield", name: "Dry cleaner with a fact sheet", state: "PA", ...near, acreage: 13000},
     {id: "ACRES-8", program: "brownfield", name: "Airfield", state: "PA", ...near, acreage: 900}],
   "dod-fuds.json": [{id: "FUDS-1", program: "fuds", name: "Range", state: "PA", ...near, acreage: 9e6, acreage_flag: "county_outline"},
     {id: "FUDS-H09HI0004", program: "fuds", name: "Island site", state: "HI", lat: 20, lon: -156},
@@ -74,6 +76,7 @@ put("ap1000-sites.json", {sites: [{id: "fort-x", name: "Fort X", state: "PA", ..
   janus_status: "Selected", janus_status_url: "https://example.org/army", usgs_pgam: 0.37, usgs_sdc: "D", supply_source: "Big River", supply_flow_cfs: 5000},
   {id: "lease-y", name: "Lease Y", state: "PA", ...near, installation_acreage: 9000, developable_acreage: 2000, af_rflp_site: true, af_rflp_acres: 265}]});
 put("janus-nepa.json", {sites: [{id: "fort-x", screening: {ipac: {status: "ok", counts: {listed_species: 13, critical_habitat: 0, wetland_types: 5}}, nrhp: {status: "unavailable"}, tribal: {status: "ok", count: 0}}}]});
+put("documented-size.json", {sites: [["ACRES-20", 31.5], ["ACRES-21", 12], ["SF1", 5], ["FUDS-1", 60], ["GONE", 9]].map(([id, acres]) => ({id, acres, scope: "The whole former mill.", publisher: "City", source_url: "https://example.org/fact-sheet"}))});
 put("nickel-anchors.json", {sites: [{id: "NIA-mine", name: "Feed mine"}]});
 put("streamgages.json", {coverage: {complete_regions: ["PA"]}, sites: [{name: "Creek", lat: 40, lon: -80, mean_flow_cfs: 4149}, {name: "Big River", lat: 40.1, lon: -80, mean_flow_cfs: 4150}]});
 put("nuclear-civilian-sites.json", {sites: [{id: "plant-y", name: "Plant Y", state: "PA", ...near, status: "operating", owner_operator: "Utility", notes: "Two units.", site_acreage: 1600, reactor_type: "AP1000", col_status: "issued", state_policy: "smr_only"}]});
@@ -192,6 +195,14 @@ test("the owner of the lot under an approximate point is not the site's owner", 
   assert.equal(toFacts(s).owner, "A church");
   const rough = toFacts({...s, coord_flags: ["shared_point"]});
   assert.deepEqual([rough.owner, rough.owner_src, rough.parcel_id], [null, null, null]);
+});
+
+test("a document that states a site's size fills a missing or doubted one and replaces no record", () => {
+  assert.deepEqual([at["ACRES-20"].acres, at["ACRES-20"].land, at["ACRES-20"].acres_src], [31.5, 31.5, "City"]);
+  assert.equal(at["ACRES-20"].acres_doc.url, "https://example.org/fact-sheet");
+  assert.deepEqual([at["ACRES-21"].acres, at["ACRES-21"].acres_doubt], [12, null]);
+  assert.deepEqual([at.SF1.acres, at.SF1.acres_doc], [120, null], "the program record stands");
+  assert.equal(at["FUDS-1"].acres, null, "a boundary set aside as a county outline stays aside");
 });
 
 test("area: a flagged boundary and a zero are not areas, and a parcel under a shared point is nobody's parcel", () => {
