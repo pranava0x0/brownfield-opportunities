@@ -177,6 +177,30 @@ Read by the browser when a reader switches a layer on (`docs/app/layers.mjs`). A
 | NAIP wide frames | imagery.geoplatform.gov NAIP_plus | 16 and 32 km frames in 1.6 to 5.6 s. A plain client gets the picture; a headless browser is refused | **USE** live |
 | Substations | Overpass | overpass-api.de reset the connection. overpass.private.coffee and overpass.kumi.systems answer small tiles and return 429 or 504 when busy: 18 of 54 tiles of 5 degrees arrived in about 20 minutes of trying | MAYBE: too slow for this run |
 
+## Historical aerials and satellite, probed 2026-12-30
+
+Asked for a picture of a known site through each service, no key. Used by `scripts/build_photo_history.py`; addresses are in its `ARCHIVES` table.
+
+| Area | Years | Result | Verdict |
+|---|---|---|---|
+| New Jersey | about 1930 | WMS, statewide, 2 m, place names printed on the picture | **USE** |
+| Connecticut | 1934, 1990 | ArcGIS image services, statewide | **USE** |
+| Illinois | 1938 to 1941 by county, 1998 statewide | One service a county, about 50 counties. Kane 1939 answers an error | **USE** |
+| Rhode Island | 1939, 1951-52, 1962, 1972, 1981, 1988, 1997 | Statewide; sheet edges show | **USE** |
+| Maryland | 1957 | Part of the state; blank at most points tried | **USE** where it answers |
+| Pennsylvania | 1980s | High-altitude infrared, statewide | **USE**, labeled false color |
+| Pennsylvania | 1990s (`DOQ99`) | Blank at every point tried | SKIP |
+| Vermont | 1974 to 1992 | Blank at three points tried | SKIP unless a new point answers |
+| Virginia, West Virginia | 2002, 2003 | Color, statewide | **USE** |
+| New York | 1994 to 1998 | Infrared tiles | **USE**, labeled false color |
+| North Carolina, Kentucky, Oregon, Minnesota | 1991 to 1995 | USGS black and white. Minnesota gives JPEG only | **USE** |
+| Florida 1940s | | ags.dep.state.fl.us and ca.dep.state.fl.us time out | Try again later |
+| Iowa, Indiana, Ohio, Maine | | Time out, no answer, or a token is required | Try again later |
+| Forest Service film on imagery.geoplatform.gov | before 2000 | Arizona, New Mexico and Alaska forest land only | SKIP: few sites there |
+| USGS EarthExplorer (NHAP, NAPP, DOQ) | 1980s, 1990s | Needs a login | SKIP |
+| Landsat, Planetary Computer | 1982 on | 30 m. Shows ponds, mines and cleared land in a 5 mile frame, no single building | **USE** for plants, bases and large sites |
+| Sentinel-2, Planetary Computer | 2015 on | 10 m, a clear scene most summers | **USE** for the newest view |
+
 ## Illinois procurement, 2026-12-30
 
 The Illinois Commerce Commission award notice, the Illinois Power Agency policy study and the operator's project report returned readable PDFs. EIA monthly tables and the SEC quarterly filing refused direct requests with HTTP 403. The [study](reuse-pilot.md) separates the dated records from current atlas coverage. The existing USDA NAIP crop service supplied two dated host-area frames for each of six sites.

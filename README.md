@@ -24,6 +24,8 @@ Use **Compare national top four** under a project type to see the same four site
 
 [Replay six Illinois solar awards](https://pranava0x0.github.io/brownfield-opportunities/#/replay) to see which projects entered service by the end of 2025. Both timely projects sit at or near coal hosts that fail today's primary-road check. Check access to the development parcel before ruling out an adjacent project. See the [study and source audit](research/reuse-pilot.md).
 
+[Sites through the years](https://pranava0x0.github.io/brownfield-opportunities/#/years) steps through dated pictures of a site from above, back to the 1930s where a state archive is public.
+
 [Where new solar and batteries went](https://pranava0x0.github.io/brownfield-opportunities/#/audit) sets the solar and battery screens beside plants opened since 2022. It describes the past. The same screens are frozen in `docs/data/screening-snapshot.json` for a later test.
 
 ## Run it
@@ -50,6 +52,7 @@ bash scripts/check.sh --browser   # also opens the site in Chromium
 | `build/` | `corpus.mjs` joins the data files into one record per site. `atlas.mjs` ranks every use and writes `docs/a`. `topics.mjs` builds the reference pages of four groups and `map_points.mjs` the points on their maps. `places.mjs` works out the best reuse of every site in a state (Virginia so far). `join.mjs` and `layers.mjs` compute distance and containment facts from public map layers. |
 | `docs/app/` | The site: finder, site page, reference pages, map, method page, and a worker that re-ranks for one state or a changed weighting. Plain ES modules, no bundler. |
 | `docs/data/` | Source data as JSON, one file per program or join. Inputs to the build and open to anyone. |
+| `docs/img/h/`, `docs/img/t/` | Older aerials from state archives, the years between, and satellite pictures since 1984. Sources are listed in `docs/img/history.json`. |
 | `docs/img/s/` | Aerial photographs (USDA NAIP) for the top sites of each use, most of the bases and part of the coal plants. Other sites load theirs live. |
 | `connectors/`, `refresh.py` | Fetch and normalize the program inventories and the older joins. `schema.py` is the record contract. |
 | `scripts/` | Builders for the newer data files, validators, the imagery builder, the research routine. |
@@ -66,6 +69,7 @@ Refreshing a source:
 python3 refresh.py --source superfund-npl      # a program inventory or an older join
 node build/join.mjs rail-network               # a distance or containment join
 python3 scripts/build_site_imagery.py --ids-file ids.txt   # aerial photographs
+python3 scripts/build_photo_history.py --ids-file ids.txt --archives --naip --sat   # the same sites through the years
 node build/atlas.mjs
 ```
 

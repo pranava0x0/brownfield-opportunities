@@ -9,6 +9,7 @@
 //   docs/a/points.json         points for the reference maps and the map's plant layers (build/map_points.mjs)
 //   docs/a/place/<ST>.json    best reuse of every site in one state (build/places.mjs)
 //   docs/a/audit.json         today's verdicts beside plants opened since 2022 (build/outcome_audit.mjs)
+//   docs/a/years.json         sites with a run of dated pictures (build/photo_years.mjs)
 //   docs/a/index.json         id, name and town of every site, for search and lists
 //   docs/a/detail/<xx>.json   everything on record for the sites in one of 1,024 groups
 //
@@ -24,6 +25,7 @@ import {USES, GROUPS, activeUses} from "../docs/engine/uses.mjs";
 import {buildTopics, PAGES} from "./topics.mjs";
 import {outcomeAudit} from "./outcome_audit.mjs";
 import {buildMapPoints} from "./map_points.mjs";
+import {loadPhotoYears, photoRows} from "./photo_years.mjs";
 import {buildPlace, loadFindings, statesWithPage, trackedSites} from "./places.mjs";
 import {encode, decode, toSites, kindOf, morton, shardOf} from "../docs/engine/columns.mjs";
 
@@ -165,7 +167,7 @@ export function build() {
   })();
 
   // Per-site detail: every fact on record, standings, and the cited extras.
-  const extras = loadExtras();
+  const extras = loadExtras(), photos = loadPhotoYears();
   const columnNames = new Set(factCols.map(c => c.name));
   const shards = {};
   for (const s of full) {
@@ -182,6 +184,7 @@ export function build() {
     const near = nearby(s);
     if (near.length) rec.near = near;
     for (const [k, map] of Object.entries(extras)) if (map.has(s.id)) rec[k] = map.get(s.id);
+    if (photos.years[s.id]) rec.years = photos.years[s.id];
     (shards[shardOf(s.id)] = shards[shardOf(s.id)] || {})[s.id] = rec;
   }
 
@@ -202,7 +205,7 @@ export function build() {
     bands: BANDS, states, land_known: landKnown, groups: GROUPS, pages: PAGES, places: statesWithPage(findings), uses: listOrder(useMeta, GROUPS),
     geo: {columns: geo.columns}, facts: {columns: facts.columns},
     coverage: Object.fromEntries(facts.columns.map(c => [c.name, cover[c.name] || 0])),
-    sources: corpus.dates,
+    sources: corpus.dates, photo_sources: photos.sources,
   };
   const index = {id: full.map(s => s.id), n: full.map(s => s.name), c: full.map(s => s.city || "")};
   const topics = buildTopics(full.map(s => ({...s, ...sites[s.i]})), uses, GROUPS);
@@ -211,7 +214,8 @@ export function build() {
     const f = read("screening-snapshot.json");
     audit.frozen = {at: f.frozen_at, window: f.window, planned: f.planned_plant_ids.length};
   }
-  return {manifest, topics, places, audit, geo: geo.bytes, facts: facts.bytes, rankFiles, shards, index, n, ms: Date.now() - t0};
+  const years = {sources: photos.sources, sites: photoRows(photos.years, full)};
+  return {manifest, topics, places, audit, years, geo: geo.bytes, facts: facts.bytes, rankFiles, shards, index, n, ms: Date.now() - t0};
 }
 
 function loadExtras() {
@@ -243,6 +247,7 @@ export function files(b) {
   out.set("facts.bin", gz(b.facts));
   out.set("index.json", json(b.index));
   out.set("audit.json", json(b.audit));
+  out.set("years.json", json(b.years));
   out.set("points.json", json(buildMapPoints()));
   for (const [k, f] of Object.entries(b.rankFiles)) { out.set(`rank/${k}.json`, json(f.json)); out.set(`rank/${k}.bin`, gz(f.bin)); }
   for (const [k, t] of Object.entries(b.topics)) out.set(`topic/${k}.json`, json(t));

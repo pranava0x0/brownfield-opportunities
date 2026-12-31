@@ -5,6 +5,7 @@ import {h, mount, icon, num, shareText, ordinal, lower, isWebUrl} from "./ui.mjs
 import {findHash, siteHash} from "./main.mjs";
 import {factorBar, STATES} from "./find.mjs";
 import {locator} from "./usmap.mjs";
+import {timeline} from "./timeline.mjs";
 import {usesForSite} from "../engine/engine.mjs";
 import {activeUses} from "../engine/uses.mjs";
 import {FACT_GROUPS, MONEY} from "../engine/facts.mjs";
@@ -174,6 +175,9 @@ export async function render(root, route, ctx) {
       s.cleanup_complete_date ? h("div.small", `EPA ACRES cleanup completion date: ${s.cleanup_complete_date}`) : null,
       s.acres_grant_status ? h("div.small", `EPA ACRES cooperative agreement status: ${s.acres_grant_status}`) : null,
       fl.map(([label, note]) => h("div.small", h("b", label), note ? `. ${note}` : null))),
+
+    s.years ? h("section", h("h2", "Through the years"), timeline(s.years, m.photo_sources, s.name, {lazy: true}),
+      h("p.small", h("a", {href: "#/years"}, "More sites with a run of pictures"))) : null,
 
     h("section", h("h2", "What could go here"),
       h("p.small.muted", `${fit.length} of ${all.length} uses pass the screen${open.length ? `, and ${open.length} need more evidence` : ""}.`),

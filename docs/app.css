@@ -553,3 +553,30 @@ details.use > div { padding-bottom: 18px; }
 .audit > ul { list-style: disc; padding-left: 20px; margin-top: 8px; }
 .audit td.num { text-align: right; }
 .audit th { white-space: normal; }
+
+/* ---- a site through the years -------------------------------------------------- */
+.tl-frame { position: relative; aspect-ratio: 8 / 5; border-radius: var(--r); overflow: hidden; background: var(--line-2); }
+.tl-frame img { width: 100%; height: 100%; object-fit: cover; }
+.tl-frame .nophoto { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-3); font-size: 13.5px; }
+.tl-year { position: absolute; left: 10px; bottom: 10px; padding: 4px 10px; border-radius: 6px; background: rgb(15 17 19 / 0.78); color: #f2f0ea; font: 500 20px/1.2 var(--mono); }
+.tl-sets { position: absolute; right: 10px; bottom: 10px; display: flex; border-radius: 6px; overflow: hidden; background: rgb(15 17 19 / 0.78); }
+.tl-sets button { min-height: 32px; padding: 0 10px; color: #cfcdc7; font-size: 13px; }
+.tl-sets button[aria-pressed="true"] { background: #f2f0ea; color: #15171a; }
+.tl-bar { display: flex; align-items: center; gap: 10px; margin-top: 8px; font: 500 12px/1 var(--mono); color: var(--ink-3); }
+.tl-bar input { flex: 1; min-width: 0; height: 28px; accent-color: var(--ink); cursor: ew-resize; }
+.tl-play { min-width: 64px; min-height: 32px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font: 500 13px/1 var(--sans); }
+.tl figcaption { margin-top: 2px; font-size: 13px; color: var(--ink-2); }
+.tl-filters { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 10px; }
+.tl-filters label { display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
+.tl-filters select { min-height: 36px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); max-width: 100%; }
+.tl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 28px 20px; margin-top: 14px; }
+.tl-card { min-width: 0; }
+.tl-card h2 { margin: 8px 0 0; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+.sitetop ~ section > .tl { margin-top: 10px; }
+@media (max-width: 460px) {
+  .top { gap: 6px; }
+  .top nav { gap: 0; }
+  .top nav a { padding-inline: 6px; white-space: nowrap; font-size: 14px; }
+}
+/* Four links do not fit here. The Find page links to the method as "How this works". */
+@media (max-width: 374px) { .top nav .opt { display: none; } }
