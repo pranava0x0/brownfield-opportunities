@@ -162,6 +162,16 @@ def composite(items: list[dict[str, Any]], bbox: tuple[float, float, float, floa
     return out
 
 
+def fills_frame(arr: Optional[np.ndarray]) -> bool:
+    """A capture that covers the frame. Some are marked as covered and hold only black."""
+    return arr is not None and (arr[4] > 0).mean() >= MIN_COVERAGE and (arr[:3].max(axis=0) > 10).mean() >= 0.5
+
+
+def stored(path: Path) -> bool:
+    """A run stopped in the middle of a save leaves an empty file."""
+    return path.exists() and path.stat().st_size > 0
+
+
 def render(arr: np.ndarray) -> Image.Image:
     """RGB chip with a mild per-image stretch; NAIP mosaics are low-contrast."""
     rgb = arr[:3].astype(np.float32)
@@ -202,10 +212,10 @@ def build_one(site: dict[str, Any], early: bool, force: bool) -> Optional[dict[s
 
     for year in sorted(by_year, reverse=True):
         arr = composite(by_year[year], bbox)
-        if arr is None or (arr[4] > 0).mean() < MIN_COVERAGE:
+        if not fills_frame(arr):
             continue
         img = render(arr)
-        if force or not out.exists():
+        if force or not stored(out):
             img.save(out, "AVIF", quality=46, speed=3)
         entry["d"] = max(it["date"] for it in by_year[year])
         entry["c"] = mean_colour(img)
@@ -232,9 +242,9 @@ def build_one(site: dict[str, Any], early: bool, force: bool) -> Optional[dict[s
                 log.warning("%s: early capture of %s skipped: %s", sid, year, str(exc).split(" for url")[0])
                 early_failed = True
                 continue
-            if arr is None or (arr[4] > 0).mean() < MIN_COVERAGE:
+            if not fills_frame(arr):
                 continue
-            if force or not out0.exists():
+            if force or not stored(out0):
                 render(arr).save(out0, "AVIF", quality=44, speed=3)
             entry["d0"] = min(it["date"] for it in usable)
             break
