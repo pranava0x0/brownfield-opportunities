@@ -13,6 +13,8 @@ one Python test skipped. The top-50 audit covered 993 entries across 20 uses.
 
 | Date | Area | Description | Root cause | Status |
 |------|------|-------------|------------|--------|
+| 2026-12-31 | photos | A photo archive's passing error could stop a picture from ever being fetched. | Code bug: the answer was stored before it was checked, and these services send errors with HTTP 200. | Fixed: a bad answer is not stored. Test added. |
+| 2026-12-31 | photos | On a site page, Play could skip the oldest picture on a slow connection, and Ground could show the old aerial while it loaded. | Code bug: neither waited for its own picture. | Fixed before release. Tests added. |
 | 2026-12-30 | photos | Three aerials on site pages were blank or black: Cumberland (TN), Aberdeen Proving Ground (MD) and one new site. | Code bug: a run stopped during a save left an empty file that later runs kept, and a capture marked as covered but holding only black was accepted. | Fixed: empty files are written again and black captures are refused. Tests added. |
 | 2026-12-30 | owners | Sites filed at one shared point all took the owner of the lot under it: a church in Buffalo would have been named as owner of 54 properties. | Code bug: the parcel size was withheld at an approximate point and the owner was not. | Fixed: the owner and parcel number are withheld too. Test added. |
 | 2026-12-30 | acreage | Sites with no size on record took the size of the one tax lot under their point, which could pass or fail a land requirement. | Code bug: `landOf()` read a point inside a lot as proof that the lot is the site. | Fixed: the lot is shown as a candidate and no use tests it. Test added. |

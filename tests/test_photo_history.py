@@ -117,12 +117,32 @@ def test_a_failed_request_leaves_the_site_open_and_a_blank_one_closes_it(monkeyp
 def test_a_host_error_is_not_cached(monkeypatch, tmp_path):
     monkeypatch.setattr(ph, "CACHE", tmp_path)
     monkeypatch.setattr(ph, "GAP_S", 0)
+    GOOD = png(ground())
     codes = [404, 200]
-    monkeypatch.setattr(ph._session, "request", lambda *a, **k: SimpleNamespace(status_code=codes.pop(0), content=b"ok"))
+    monkeypatch.setattr(ph._session, "request", lambda *a, **k: SimpleNamespace(status_code=codes.pop(0), content=GOOD))
     with pytest.raises(RuntimeError):
         ph.fetch("https://example.org/a")
-    assert ph.fetch("https://example.org/a") == b"ok"
-    assert ph.fetch("https://example.org/a") == b"ok"                   # from disk: no code is left to give
+    assert ph.fetch("https://example.org/a") == GOOD
+    assert ph.fetch("https://example.org/a") == GOOD                    # from disk: no code is left to give
+
+
+def test_an_error_sent_with_status_200_is_not_cached(monkeypatch, tmp_path):
+    monkeypatch.setattr(ph, "CACHE", tmp_path)
+    monkeypatch.setattr(ph, "GAP_S", 0)
+    busy, good, gone = b'{"error":{"code":500,"message":"busy"}}', png(ground()), b'{"error":{"code":404,"message":"no service"}}'
+    answers = [busy, good, busy, b"<html>", b'{"a":1}', gone]
+    monkeypatch.setattr(ph._session, "request", lambda *a, **k: SimpleNamespace(status_code=200, content=answers.pop(0)))
+    with pytest.raises(RuntimeError):
+        ph.fetch("https://example.org/p")
+    assert ph.fetch("https://example.org/p") == good
+    for _ in range(2):
+        with pytest.raises(RuntimeError):
+            ph.fetch_json("https://example.org/j")
+    assert ph.fetch_json("https://example.org/j") == {"a": 1}
+    for _ in range(2):                                                  # a service that does not exist is asked once
+        with pytest.raises(RuntimeError):
+            ph.fetch_json("https://example.org/k")
+    assert not answers
 
 
 def test_every_listed_picture_is_in_the_folder_and_names_a_source():

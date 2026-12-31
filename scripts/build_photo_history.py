@@ -134,8 +134,28 @@ _session = requests.Session()
 _session.headers["User-Agent"] = USER_AGENT
 
 
-def fetch(url: str, params: Optional[dict[str, Any]] = None, body: Optional[dict[str, Any]] = None, tries: int = 3) -> bytes:
-    """One answer, from disk when it was asked before. Raises RuntimeError when the host does not give one."""
+def check_picture(raw: bytes) -> None:
+    """Raise when an answer is no image. ArcGIS sends its errors with HTTP 200."""
+    try:
+        Image.open(io.BytesIO(raw)).load()
+    except (OSError, ValueError):
+        raise RuntimeError(f"not a picture: {raw[:80]!r}")
+
+
+def check_json(raw: bytes) -> None:
+    """Raise on an answer that may differ next time. "Not found" and "not supported" are kept."""
+    try:
+        error = json.loads(raw).get("error")
+    except (ValueError, AttributeError):
+        raise RuntimeError(f"not a JSON object: {raw[:80]!r}")
+    if error and not (isinstance(error, dict) and error.get("code") in (400, 404)):
+        raise RuntimeError(str(error)[:160])
+
+
+def fetch(url: str, params: Optional[dict[str, Any]] = None, body: Optional[dict[str, Any]] = None, tries: int = 3,
+          check: Callable[[bytes], None] = check_picture) -> bytes:
+    """One answer, from disk when it was asked before. Raises RuntimeError when the host does not give one.
+    `check` raises on a bad answer, which is then not stored, so the next run asks again."""
     key = hashlib.sha1(json.dumps([url, params, body], sort_keys=True).encode()).hexdigest()[:20]
     cached = CACHE / key
     if cached.exists():
@@ -145,6 +165,7 @@ def fetch(url: str, params: Optional[dict[str, Any]] = None, body: Optional[dict
         r = _throttled("POST" if body else "GET", url, params=params, json=body)
         if r.status_code != 200:
             raise RuntimeError(f"{host}: HTTP {r.status_code}")
+        check(r.content)
         cached.write_bytes(r.content)
         return r.content
     why = ""
@@ -161,6 +182,7 @@ def fetch(url: str, params: Optional[dict[str, Any]] = None, body: Optional[dict
             finally:
                 _last[host] = time.monotonic()
         if r.status_code == 200:
+            check(r.content)
             cached.write_bytes(r.content)
             return r.content
         why = f"HTTP {r.status_code}"
@@ -171,7 +193,7 @@ def fetch(url: str, params: Optional[dict[str, Any]] = None, body: Optional[dict
 
 
 def fetch_json(url: str, params: Optional[dict[str, Any]] = None, body: Optional[dict[str, Any]] = None) -> dict[str, Any]:
-    data = json.loads(fetch(url, params, body))
+    data = json.loads(fetch(url, params, body, check=check_json))
     if "error" in data:
         raise RuntimeError(f"{urlsplit(url).netloc}: {str(data['error'])[:160]}")
     return data
@@ -189,11 +211,8 @@ def mercator_box(lat: float, lon: float, side_m: float, w: int, h: int) -> tuple
 
 def picture(raw: bytes, satellite: bool = False, zero_is_empty: bool = False) -> Optional[Image.Image]:
     """The photograph in an answer, or None when it is blank or covers under 90% of the frame."""
-    try:
-        img = Image.open(io.BytesIO(raw))
-        img.load()
-    except (OSError, ValueError):
-        raise RuntimeError(f"not a picture: {raw[:80]!r}")
+    check_picture(raw)
+    img = Image.open(io.BytesIO(raw))
     rgba = np.asarray(img.convert("RGBA"))
     rgb = rgba[..., :3].astype(np.int16)
     empty = rgba[..., 3] == 0

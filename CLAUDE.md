@@ -199,12 +199,12 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 | `main.mjs` | Routes, top bar, search, theme, list and map switch on narrow screens |
 | `find.mjs` | `#/find/<use>?state=OH&first=land&only=ready&acres=100&kind=superfund&tab=open`: use picker, funnel, ranked cards |
 | `csv.mjs` | The whole list on screen as a CSV file, ranked by the worker |
-| `site.mjs` | `#/site/<id>?for=<use>`: aerial, cleanup status, what fits and why, facts with sources |
+| `site.mjs` | `#/site/<id>?for=<use>`: pictures (the dated runs lead where a site has them), cleanup status, what fits and why, facts with sources |
 | `topic.mjs` | `#/topic/<group>`: reference tables for Nuclear, Data, Industry and Critical materials |
 | `place.mjs` | `#/place/<ST>`: best reuse in a state. `place-pick.mjs` holds order and filters, `place-csv.mjs` the download |
 | `method.mjs` | `#/method`: every rule, read from the manifest, and what each one removes |
 | `audit.mjs` | `#/audit`: today's screens beside solar and battery plants opened since 2022 |
-| `timeline.mjs` | One site through its dated pictures: slider, Play, aerial or satellite |
+| `timeline.mjs` | One site through its dated pictures: slider, Play, aerial or satellite. Used by the site page and `years.mjs` |
 | `years.mjs` | `#/years?state=NJ&kind=coal&era=1945`: every site with a run of pictures. `years-pick.mjs` holds the filters |
 | `map.mjs` | MapLibre map with OpenFreeMap streets, state outlines as fallback, NAIP aerial tiles (USGS in Alaska, Guam and the Northern Marianas) |
 | `layers.mjs` | The Layers panel: power lines, rail, flood zones, protected land, recorded boundaries, plants, nickel, projects |

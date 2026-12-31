@@ -4,15 +4,15 @@ import {h, isWebUrl} from "./ui.mjs";
 
 const STEP_MS = 1100;
 const across = metres => { const mi = metres / 1609.34; return `${mi < 10 ? mi.toFixed(1) : Math.round(mi)} miles across`; };
-const SETS = [["near", "Aerial", "m"], ["sat", "Satellite", "w"]];
+export const SETS = [["near", "Aerial", "m"], ["sat", "Satellite", "w"]];
 
 /** What a picture shows, in one line. */
 export function describe(shot, source, metres) {
   return [shot.l, metres ? across(metres) : null, source?.infrared ? "false color, growing plants are red" : null].filter(Boolean).join(", ");
 }
 
-/** The viewer, opened on the oldest picture. `lazy` leaves that picture until it is near the screen. */
-export function timeline(entry, sources, name, {lazy = false} = {}) {
+/** The viewer, opened on the oldest picture, or on the newest with `newest`. `lazy` leaves that picture until it is near the screen. */
+export function timeline(entry, sources, name, {lazy = false, newest = false} = {}) {
   const sets = SETS.filter(([key]) => entry[key]?.length);
   let [key, , size] = sets[0], at = 0, timer = null, asked = 0;
   const img = h("img", {width: 560, height: 350, decoding: "async", loading: lazy ? "lazy" : null});
@@ -26,7 +26,13 @@ export function timeline(entry, sources, name, {lazy = false} = {}) {
 
   const label = () => { play.textContent = timer ? "Pause" : "Play"; play.setAttribute("aria-label", `${timer ? "Pause" : "Play"} the years at ${name}`); };
   const stop = () => { clearTimeout(timer); timer = null; label(); };
-  const start = () => { if (at === shots().length - 1) show(0); timer = setTimeout(tick, STEP_MS); label(); };
+  async function start() {
+    if (at === shots().length - 1) show(0);
+    const mine = timer = setTimeout(() => {}, 0);         // marks the run as playing while the first picture loads
+    label();
+    await ready(shots()[at].f);
+    if (timer === mine) timer = setTimeout(tick, STEP_MS);
+  }
   async function tick() {
     if (!box.isConnected) return stop();
     const next = at + 1, mine = timer;
@@ -57,7 +63,7 @@ export function timeline(entry, sources, name, {lazy = false} = {}) {
     range.max = list.length - 1;
     ends[0].textContent = list[0].y; ends[1].textContent = list.at(-1).y;
     tabs.forEach((b, i) => b.setAttribute("aria-pressed", String(sets[i][0] === key)));
-    show(0);
+    show(newest ? list.length - 1 : 0);
   }
   img.addEventListener("error", () => { img.hidden = true; gone.hidden = false; });
   const box = h("figure.tl", h(".tl-frame", img, gone, big, tabs.length ? h(".tl-sets", {role: "group", "aria-label": "Kind of picture"}, tabs) : null),

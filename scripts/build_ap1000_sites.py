@@ -578,12 +578,6 @@ GRID_OPERATOR = {
 }
 
 
-# USGS ASCE 7-22 seismic hazard — prefetched from the USGS Design Maps API
-# (earthquake.usgs.gov/ws/designmaps/asce7-22.json) at Risk Category IV /
-# Site Class C. Values are stable reference data; re-fetch only if coordinates
-# change. AP1000 SSE threshold = 0.30g PGA — sites above need site-specific
-# seismic analysis. Three of 14 sites exceed it: JBLM (2×), Fort Wainwright,
-# Fort Campbell (marginally). Edwards AFB also above at 0.45g.
 # The reference record's point falls outside these bases. The point the Defense
 # Department publishes for the base is used instead ("DoD Sites - Point", read
 # 2026-12-30). No distance is borrowed for them: overlay-facts.json and
@@ -595,6 +589,12 @@ INSTALLATION_POINTS = {
     "fort-hood-tx": (31.21579, -97.73703),
 }
 
+# USGS ASCE 7-22 seismic hazard — prefetched from the USGS Design Maps API
+# (earthquake.usgs.gov/ws/designmaps/asce7-22.json) at Risk Category IV /
+# Site Class C. Values are stable reference data; re-fetch only if coordinates
+# change. AP1000 SSE threshold = 0.30g PGA — sites above need site-specific
+# seismic analysis. Three of 14 sites exceed it: JBLM (2×), Fort Wainwright,
+# Fort Campbell (marginally). Edwards AFB also above at 0.45g.
 USGS_SEISMIC = {
     # pgam = design PGA (g), ss = MCE_R 0.2s spectral accel (g), sdc = Seismic Design Category
     "arnold-afb-tn":        {"pgam": 0.18, "ss": 0.38, "sdc": "C"},

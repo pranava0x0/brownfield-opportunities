@@ -572,7 +572,11 @@ details.use > div { padding-bottom: 18px; }
 .tl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 28px 20px; margin-top: 14px; }
 .tl-card { min-width: 0; }
 .tl-card h2 { margin: 8px 0 0; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
-.sitetop ~ section > .tl { margin-top: 10px; }
+.pictures .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.pictures .tabs button { min-height: 32px; padding: 0 10px; border-radius: 6px; color: var(--ink-2); font-size: 13.5px; }
+.pictures .tabs button:hover { color: var(--ink); }
+.pictures .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.pictures .hero figcaption { max-width: calc(100% - 16px); }
 @media (max-width: 460px) {
   .top { gap: 6px; }
   .top nav { gap: 0; }
