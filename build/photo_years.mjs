@@ -27,12 +27,12 @@ export function photoYears(index, history) {
   return out;
 }
 
-/** Rows of the page of sites seen from above: the longest record of each state, then the second of each. */
+/** Rows of the page of sites seen from above, without sites whose point is rough: the longest record of each state, then the second of each. */
 export function photoRows(years, sites) {
   const rows = [];
   for (const s of sites) {
     const e = years[s.id];
-    if (!e) continue;
+    if (!e || s.approx) continue;                    // the frame around a rough point shows other land
     const all = [...(e.near || []), ...(e.sat || [])].map(x => x.y);
     rows.push({i: s.id, n: s.name, p: [s.city, s.state].filter(Boolean).join(", "), st: s.state, g: s.program, a: Math.min(...all), z: Math.max(...all), k: all.length, ...e});
   }

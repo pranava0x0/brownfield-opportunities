@@ -13,6 +13,7 @@ one Python test skipped. The top-50 audit covered 993 entries across 20 uses.
 
 | Date | Area | Description | Root cause | Status |
 |------|------|-------------|------------|--------|
+| 2026-12-31 | photos | 29 sites with an approximate point showed a run of dated pictures, which may be of other land. Gateway Park in Chicago was one. | Code bug: the picture builder skips such sites, and the atlas build still published pictures already on the list. | Fixed: the build leaves them out of the site page and the Photos page. Test added. |
 | 2026-12-31 | photos | A photo archive's passing error could stop a picture from ever being fetched. | Code bug: the answer was stored before it was checked, and these services send errors with HTTP 200. | Fixed: a bad answer is not stored. Test added. |
 | 2026-12-31 | photos | On a site page, Play could skip the oldest picture on a slow connection, and Ground could show the old aerial while it loaded. | Code bug: neither waited for its own picture. | Fixed before release. Tests added. |
 | 2026-12-30 | photos | Three aerials on site pages were blank or black: Cumberland (TN), Aberdeen Proving Ground (MD) and one new site. | Code bug: a run stopped during a save left an empty file that later runs kept, and a capture marked as covered but holding only black was accepted. | Fixed: empty files are written again and black captures are refused. Tests added. |

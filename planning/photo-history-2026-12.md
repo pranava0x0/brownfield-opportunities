@@ -22,3 +22,4 @@ Started 2026-12-30. The owner asked for more aerials, more sites and satellite p
 - On 2026-12-30: 806 sites with history, 2,269 aerials (37 archive collections in 14 states, and the USDA years between) and 3,662 satellite pictures of 598 sites. `docs/img/` is 193 MB, against a GitHub Pages limit of 1 GB for the site.
 - Every picture was looked at on contact sheets. 64 sites were fetched again for frames cut by the edge of a pass or hidden by cloud, and 13 clouded frames were left out.
 - Open, in `backlog.md`: archives that did not answer, live satellite pictures for sites without stored ones.
+- On 2026-12-31 the build began to leave out 29 of these sites, 26 of them Energy Department land units, because their point is approximate. Their pictures return when the point is confirmed.

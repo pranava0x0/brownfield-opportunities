@@ -2,6 +2,7 @@
 // The run of dated pictures behind a site page and the page of sites through the years.
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import {photoYears, photoRows} from "../../build/photo_years.mjs";
 import {pick, yearsHash} from "../../docs/app/years-pick.mjs";
 import {describe} from "../../docs/app/timeline.mjs";
@@ -33,6 +34,16 @@ test("states take turns, each with its longest record first", () => {
   const rows = photoRows({a: run(1950), b: run(1930), c: run(1990)}, sites);
   assert.deepEqual(rows.map(r => r.i), ["b", "c", "a"]);
   assert.deepEqual([rows[0].a, rows[0].z, rows[0].p], [1930, 2024, "NJ"]);
+});
+
+test("a site with a rough point has no timeline on its page or on the page of sites", () => {
+  const place = {state: "IL", name: "A", city: null, program: "brownfield"}, run = {near: [shot(1938), shot(2000), shot(2024)], m: 900};
+  assert.deepEqual(photoRows({A: run}, [{...place, id: "A", approx: true}]), []);
+  const history = JSON.parse(fs.readFileSync(new URL("../../docs/img/history.json", import.meta.url), "utf8")).sites;
+  const dir = new URL("../../docs/a/detail/", import.meta.url), shown = [];
+  for (const f of fs.readdirSync(dir)) shown.push(...Object.values(JSON.parse(fs.readFileSync(new URL(f, dir), "utf8"))).filter(s => s.years));
+  assert.ok(Object.keys(history).length && shown.length > 500);
+  assert.deepEqual(shown.filter(s => s.approx).map(s => s.id), []);
 });
 
 test("filters keep the rows that match all of them, and the address holds only what is set", () => {
