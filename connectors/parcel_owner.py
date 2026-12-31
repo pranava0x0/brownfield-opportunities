@@ -56,6 +56,7 @@ from typing import Any
 import requests
 
 from connectors.base import Connector
+from connectors.geom import net_polygon_acreage
 from connectors.owner_privacy import publishable_owner
 
 log = logging.getLogger("connector.parcel_owner")
@@ -70,6 +71,13 @@ log = logging.getLogger("connector.parcel_owner")
 #       area in a single non-acre unit with NO per-record units column (FL's
 #       DOR NAL convention is always sq ft). For per-record mixed units use
 #       acreage_units_field/_map instead (the MA pattern).
+#   area_from_geometry — OPTIONAL: compute acres from the returned polygon.
+#       For layers whose only area is Shape__Area in Web Mercator (VA, UT, IA)
+#       or square degrees (IN), and for layers with none (TN).
+#   not_parcel_id — OPTIONAL regex for ids that mark a polygon as something
+#       other than a tax parcel in this state. A missing id is tested as "".
+#   more_layers — OPTIONAL further layer URLs with the same fields, asked in
+#       turn when the first has no parcel at the point (MS is split in two).
 #   source      — provenance label written to current_owner_source
 # ADD A STATE: verify its endpoint + field names with a point query, then drop
 # one entry here. That is the only change needed to extend coverage.
@@ -80,6 +88,10 @@ log = logging.getLogger("connector.parcel_owner")
 NON_PARCEL_ID = re.compile(
     r"(^|[-_ /])(ROW|R/W|ROAD|RAILROAD|WATER|UNKNOWN)$|^[-0 ]*$|^\d{5}-+$", re.I)
 
+# Several states label public land, water and streets with a word in the id
+# field ("BLM", "USFS", "ROW", "NON AG"). A tax parcel id always has a digit.
+NO_DIGIT = r"^\D*$"
+
 STATE_PARCEL_SOURCES: dict[str, dict[str, Any]] = {
     # Verified 2026-06-19. "secure" path needs no token for Query.
     "NC": {
@@ -89,11 +101,13 @@ STATE_PARCEL_SOURCES: dict[str, dict[str, Any]] = {
         "parcel_id_field": "parno",
         "source": "NC OneMap (NC1Map statewide parcels)",
     },
+    # The old host (gisservicemt.gov) answers with a web page; the layer moved to
+    # gisservice.mt.gov, found 2026-12-30.
     # Verified 2026-06-19 — Montana Cadastral (MT Dept. of Revenue ORION). Point
     # query returned owner "ARCO ENVIRONMENTAL REMEDIATION LLC" for the Anaconda
     # Smelter Superfund site (the correct PRP), with GISAcres matching.
     "MT": {
-        "base": "https://gisservicemt.gov/arcgis/rest/services/MSDI_Framework/Parcels/MapServer/0",
+        "base": "https://gisservice.mt.gov/arcgis/rest/services/msdi_cadastral_map_v1/MapServer/1",
         "owner_field": "OwnerName",
         "acreage_field": "GISAcres",
         "parcel_id_field": "PARCELID",
@@ -177,13 +191,13 @@ STATE_PARCEL_SOURCES: dict[str, dict[str, Any]] = {
     },
     # Verified 2026-07-26 — Iowa HSEMD Statewide Parcels, 2017 vintage (9 yr
     # stale; deed ownership will have drifted for some parcels — the source
-    # label carries the vintage so the UI provenance is honest). NO acreage
-    # field: only Shape__Area in Web Mercator, which distorts area ~sec(lat)^2
-    # — unusable without a cos(lat) correction this connector doesn't do.
-    # Owner-only state. DEEDHOLDER casing/whitespace is inconsistent.
+    # label carries the vintage so the UI provenance is honest). No acreage
+    # field, only Shape__Area in Web Mercator, so acres come from the polygon.
+    # DEEDHOLDER casing/whitespace is inconsistent.
     "IA": {
         "base": "https://services3.arcgis.com/kd9gaiUExYqUbnoq/arcgis/rest/services/Iowa_Parcels_2017/FeatureServer/0",
         "owner_field": "DEEDHOLDER",
+        "area_from_geometry": True,
         "parcel_id_field": "STATEPARID",
         "source": "Iowa HSEMD Statewide Parcels (2017 vintage)",
     },
@@ -225,8 +239,124 @@ STATE_PARCEL_SOURCES: dict[str, dict[str, Any]] = {
         "parcel_id_field": "MAP_BK_LOT",
         "source": "MEGIS Maine Parcels, organized towns (area only)",
     },
-    # NY "Tax Parcels Public" layer 0 is municipal boundaries and the public
-    # parcels carry no owner — dropped.
+    # Verified 2026-12-30 by point queries at six atlas sites in each state
+    # (data-source-research.md §36). Area-only unless owner_field is set.
+    "WA": {   # Washington State Plane South, US feet
+        "base": "https://services.arcgis.com/jsIt88o09Q0r1j8h/arcgis/rest/services/Current_Parcels/FeatureServer/0",
+        "owner_field": None,
+        "acreage_field": "Shape__Area",
+        "acreage_multiplier": 1 / 43560,
+        "parcel_id_field": "PARCEL_ID_NR",
+        "not_parcel_id": NO_DIGIT,
+        "source": "Washington State Current Parcels (area only)",
+    },
+    "HI": {   # a tax map key ending in 999 is a road or other unnumbered land
+        "base": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/25",
+        "owner_field": None,
+        "acreage_field": "gisacres",
+        "parcel_id_field": "tmk_txt",
+        "not_parcel_id": r"999$|^\D*$",
+        "source": "Hawaii Statewide GIS Program, tax map keys (area only)",
+    },
+    "VA": {
+        "base": "https://vginmaps.vdem.virginia.gov/arcgis/rest/services/VA_Base_Layers/VA_Parcels/FeatureServer/0",
+        "owner_field": None,
+        "area_from_geometry": True,
+        "parcel_id_field": "PARCELID",
+        "source": "Virginia Geographic Information Network parcels (area only)",
+    },
+    "UT": {   # OWN_TYPE is a category, not a name
+        "base": "https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/UtahStatewideParcels/FeatureServer/0",
+        "owner_field": None,
+        "area_from_geometry": True,
+        "parcel_id_field": "PARCEL_ID",
+        "not_parcel_id": NO_DIGIT,
+        "source": "Utah Geospatial Resource Center parcels (area only)",
+    },
+    "IN": {
+        "base": "https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_Current/FeatureServer/0",
+        "owner_field": None,
+        "area_from_geometry": True,
+        "parcel_id_field": "parcel_id",
+        "source": "Indiana parcel boundaries (area only)",
+    },
+    "NY": {   # only the counties that agreed to publish; the rest find nothing
+        "base": "https://services6.arcgis.com/EbVsqZ18sv1kVJ3k/arcgis/rest/services/NYS_Tax_Parcels_Public/FeatureServer/1",
+        "owner_field": "PRIMARY_OWNER",
+        "acreage_field": "CALC_ACRES",
+        "parcel_id_field": "SWIS_PRINT_KEY_ID",
+        "not_parcel_id": NO_DIGIT,
+        "source": "New York State tax parcels (participating counties)",
+    },
+    "MD": {   # POLYACRES is measured; ACRES is typed in and covers several polygons for some accounts
+        "base": "https://mdgeodata.md.gov/imap/rest/services/PlanningCadastre/MD_ParcelBoundaries/MapServer/0",
+        "owner_field": None,
+        "acreage_field": "POLYACRES",
+        "parcel_id_field": "ACCTID",
+        "not_parcel_id": NO_DIGIT,
+        "source": "Maryland parcel boundaries (area only)",
+    },
+    "AR": {   # square meters, UTM 15N
+        "base": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Planning_Cadastre/FeatureServer/6",
+        "owner_field": "ownername",
+        "acreage_field": "Shape__Area",
+        "acreage_multiplier": 1 / 4046.8564224,
+        "parcel_id_field": "parcelid",
+        "not_parcel_id": NO_DIGIT,
+        "source": "Arkansas GIS Office parcels",
+    },
+    "WV": {
+        "base": "https://services.wvgis.wvu.edu/arcgis/rest/services/Planning_Cadastre/WV_Parcels/MapServer/0",
+        "owner_field": "FullOwnerName",
+        "acreage_field": "CALC_ACRE",
+        "parcel_id_field": "CleanParcelID",
+        "not_parcel_id": NO_DIGIT,
+        "source": "West Virginia GIS Technical Center parcels",
+    },
+    "DE": {
+        "base": "https://enterprise.firstmap.delaware.gov/arcgis/rest/services/PlanningCadastre/DE_StateParcels/FeatureServer/0",
+        "owner_field": None,
+        "acreage_field": "ACRES",
+        "parcel_id_field": "PIN",
+        "not_parcel_id": NO_DIGIT,
+        "source": "Delaware FirstMap parcels (area only)",
+    },
+    "NH": {   # New Hampshire State Plane, US feet. `Name` is the town. One broken polygon reaches eight sites in several towns.
+        "base": "https://nhgeodata.unh.edu/nhgeodata/rest/services/CAD/ParcelMosaic/MapServer/1",
+        "owner_field": None,
+        "acreage_field": "Shape_Area",
+        "acreage_multiplier": 1 / 43560,
+        "parcel_id_field": "NH_GIS_ID",
+        "not_parcel_id": NO_DIGIT + r"|^054213-4020010000000$",
+        "source": "NH GRANIT parcel mosaic (area only)",
+    },
+    "MS": {
+        "base": "https://gis.mississippi.edu/server/rest/services/Cadastral/MS_East_Parcels/MapServer/0",
+        "more_layers": ["https://gis.mississippi.edu/server/rest/services/Cadastral/MS_West_Parcels/MapServer/0"],
+        "owner_field": "OWNNAME",
+        "acreage_field": "GISACRES",
+        "parcel_id_field": "PARNO",
+        "not_parcel_id": NO_DIGIT,
+        "source": "Mississippi MARIS / MDEQ parcels",
+    },
+    "ND": {   # `Ownership` is mostly "Unknown"
+        "base": "https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_Parcels/FeatureServer/0",
+        "owner_field": None,
+        "acreage_field": "CalculatedAcres",
+        "parcel_id_field": "GISID",
+        "not_parcel_id": NO_DIGIT,
+        "source": "North Dakota GIS Hub parcels (area only)",
+    },
+    "TN": {   # the large counties that run their own assessor systems are missing
+        "base": "https://services1.arcgis.com/YuVBSS7Y1of2Qud1/arcgis/rest/services/Tennessee_Property_Boundaries_Public_Use/FeatureServer/0",
+        "owner_field": "OWNER",
+        "area_from_geometry": True,
+        "parcel_id_field": "PARCELID",
+        "not_parcel_id": NO_DIGIT,
+        "source": "Tennessee Comptroller property boundaries",
+    },
+    # NY "Tax Parcels Public" layer 0 is municipal boundaries; layer 1 holds the
+    # parcels.
     # TX StratMap (TxGIO): RE-PROBED 2026-07-26. Old host feature.tnris.org is
     # dead (real retirement); new host feature.geographic.texas.gov is live and
     # the schema is ideal (owner_name / gis_area+gis_area_unit / prop_id at
@@ -279,9 +409,14 @@ class ParcelOwner(Connector):
 
     # ---- cache key (shared by the query + the free acreage-upgrade pass) ---
     @staticmethod
-    def _cache_key(src: dict[str, Any], lat: float, lon: float) -> dict[str, Any]:
+    def _cache_key(src: dict[str, Any], lat: float, lon: float, layer: str | None = None) -> dict[str, Any]:
         # Stable cache key on rounded coords so tiny float drift still hits cache.
-        return {"src": src["source"], "lat": round(lat, 6), "lon": round(lon, 6)}
+        key: dict[str, Any] = {"src": src["source"], "lat": round(lat, 6), "lon": round(lon, 6)}
+        if src.get("area_from_geometry"):   # a response cached without its polygon has no area
+            key["geometry"] = True
+        if layer:
+            key["layer"] = layer
+        return key
 
     def _cache_exists(self, src: dict[str, Any], lat: float, lon: float) -> bool:
         """True when this coord's parcel response is already on disk — the
@@ -297,6 +432,17 @@ class ParcelOwner(Connector):
 
     def _query_owner(self, src: dict[str, Any], lat: float, lon: float,
                      use_cache: bool) -> dict[str, Any] | None:
+        """The first tax parcel at the point, or None. Later layers are asked only when the first has none."""
+        for i, base in enumerate([src["base"], *src.get("more_layers", [])]):
+            key = self._cache_key(src, lat, lon, base if i else None)
+            for feature in self._features_at(src, base, lat, lon, use_cache, key):
+                parcel = self._read_parcel(src, feature)
+                if parcel:
+                    return parcel
+        return None
+
+    def _features_at(self, src: dict[str, Any], base: str, lat: float, lon: float,
+                     use_cache: bool, cache_key: dict[str, Any]) -> list[dict[str, Any]]:
         params = {
             "geometry": f"{lon},{lat}",
             "geometryType": "esriGeometryPoint",
@@ -309,49 +455,45 @@ class ParcelOwner(Connector):
             "returnGeometry": "false",
             "f": "json",
         }
-        data = self.http_get_json(f"{src['base']}/query", params, use_cache=use_cache,
-                                  cache_key=self._cache_key(src, lat, lon))
-        feats = data.get("features") or []
-        if not feats:
+        if src.get("area_from_geometry"):
+            params.update({"returnGeometry": "true", "outSR": "4326", "geometryPrecision": "7"})
+        data = self.http_get_json(f"{base}/query", params, use_cache=use_cache, cache_key=cache_key)
+        return data.get("features") or []
+
+    @staticmethod
+    def _parcel_acres(src: dict[str, Any], feature: dict[str, Any]) -> float | None:
+        if src.get("area_from_geometry"):
+            acres = net_polygon_acreage((feature.get("geometry") or {}).get("rings") or [])
+            return round(acres, 2) or None
+        attrs = feature.get("attributes") or {}
+        field = src.get("acreage_field")
+        if not field or attrs.get(field) is None:
             return None
-        attrs = feats[0].get("attributes") or {}
+        # Some layers report lot size in mixed units per record (MassGIS LOT_SIZE
+        # + LOT_UNITS). An unknown unit code gives None, never a wrong number.
+        multiplier: float | None = src.get("acreage_multiplier", 1.0)
+        if src.get("acreage_units_field"):
+            code = str(attrs.get(src["acreage_units_field"]) or "").strip().upper()
+            multiplier = (src.get("acreage_units_map") or {}).get(code)
+        if multiplier is None:
+            return None
+        try:
+            acres = round(float(attrs[field]) * multiplier, 2)
+        except (TypeError, ValueError):
+            return None
+        return acres if acres > 0 else None
+
+    def _read_parcel(self, src: dict[str, Any], feature: dict[str, Any]) -> dict[str, Any] | None:
+        attrs = feature.get("attributes") or {}
         owner = attrs.get(src["owner_field"]) if src.get("owner_field") else None
         owner = str(owner).strip() if owner and str(owner).strip() else None
-        # Parcel acreage answers "how many acres are actually available for
-        # development" and is the only land-size signal for ACRES sites.
-        acreage: float | None = None
-        af = src.get("acreage_field")
-        if af and attrs.get(af) is not None:
-            try:
-                raw = float(attrs[af])
-                # Some layers report lot size in mixed units per-record (e.g.
-                # MassGIS LOT_SIZE + LOT_UNITS = "Acres" | "Sq. Ft."). When an
-                # acreage_units_field is configured, convert to acres via the
-                # source's multiplier map; an UNKNOWN unit code yields None
-                # rather than a silently-wrong number. A source-level fixed
-                # acreage_multiplier (FL: always sq ft) applies when there is
-                # no per-record units column.
-                mult: float | None = src.get("acreage_multiplier", 1.0)
-                uf = src.get("acreage_units_field")
-                if uf:
-                    umap = src.get("acreage_units_map") or {}
-                    ucode = str(attrs.get(uf) or "").strip().upper()
-                    mult = umap.get(ucode)
-                if mult is None:
-                    acreage = None
-                else:
-                    a = round(raw * mult, 2)
-                    acreage = a if a > 0 else None
-            except (TypeError, ValueError):
-                acreage = None
-        pid: str | None = None
-        pf = src.get("parcel_id_field")
-        if pf and attrs.get(pf) not in (None, ""):
-            pid = str(attrs[pf]).strip() or None
+        pid = attrs.get(src["parcel_id_field"]) if src.get("parcel_id_field") else None
+        pid = str(pid).strip() or None if pid is not None else None
         # A right-of-way or placeholder polygon says nothing about the site
         # (one Columbiana County OH polygon, id "39029-", is 14,383 acres).
-        if self.is_non_parcel(pid):
+        if self.is_non_parcel(pid) or (src.get("not_parcel_id") and re.search(src["not_parcel_id"], pid or "")):
             return None
+        acreage = self._parcel_acres(src, feature)
         # A feature with neither an owner name nor parcel acreage is no signal.
         if owner is None and acreage is None:
             return None

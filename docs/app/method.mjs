@@ -15,7 +15,7 @@ const FILES = {"sites.json": "EPA Superfund sites", "epa-acres.json": "EPA brown
   "water-bodies.json": "Lakes, wide rivers and tidal water", "low-flow.json": "USGS published low flow", "overlay-facts.json": "The same joins for plants, bases and DOE land",
   "overlay-flood.json": "Flood zones for plants, bases and DOE land", "overlay-substations.json": "Substations for plants, bases and DOE land",
   "ap1000-sites.json": "Military installations offering land", "nuclear-civilian-sites.json": "Nuclear plant sites",
-  "parcel-owner.json": "State parcel layers (13 states)", "eia-retired-plants.json": "EIA closed power plants", "planned-retirements-proximity.json": "EIA plants due to close",
+  "parcel-owner.json": "State parcel layers (27 states)", "eia-retired-plants.json": "EIA closed power plants", "planned-retirements-proximity.json": "EIA plants due to close",
   "fema-nri.json": "FEMA National Risk Index", "opportunity-zone.json": "Opportunity Zones, 2018", "opportunity-zone-2.json": "Opportunity Zones, 2027",
   "ira-energy-community.json": "Energy communities", "tribal-areas.json": "Census tribal areas", "coord-quality.json": "Location checks",
   "land-size.json": "EPA RE-Powering site sizes and landfill flags", "cleanup-status.json": "EPA Cleanups in My Community", "county-workforce.json": "BLS county employment and wages",
@@ -23,6 +23,21 @@ const FILES = {"sites.json": "EPA Superfund sites", "epa-acres.json": "EPA brown
   "land-cover.json": "Land cover and building footprints", "rail-network.json": "Rail network and owners", "freight-access.json": "Rail-truck terminals, interstates, cargo airports",
   "internet-exchange.json": "Internet exchanges", "protected-land.json": "Protected areas", "population.json": "Census population", "site-research.json": "Per-site research notes",
   "epa-superfund-docs.json": "EPA Superfund documents", "epa-echo.json": "EPA enforcement records", "acreage-flags.json": "Boundary checks"};
+
+// One bar a use: the sites each requirement removes in the order it is asked, then what is left. A site is
+// counted once, at the first requirement it fails.
+const STEP = {land: "Land", flood: "Flood zone", open: "Conservation land"};
+function eliminated(uses) {
+  return h("table.gone", h("caption", "Each bar is every site asked. Gray blocks are sites removed by one requirement after another, light amber sites that still need evidence, green sites that fit."),
+    h("tbody", uses.map(u => {
+      const part = (n, cls, text) => n ? h("i", {class: cls, style: {"flex-grow": n}, title: `${text}: ${num(n)}`}) : null;
+      const steps = u.gates.map((g, k) => ({label: STEP[g.id] || g.label, n: u.funnel[k][0]})).filter(s => s.n);
+      const top = [...steps].sort((a, b) => b.n - a.n)[0];
+      return h("tr", h("th", {scope: "row"}, h("a", {href: findHash({use: u.key})}, u.label)),
+        h("td", h("span.gonebar", {"aria-hidden": "true"}, steps.map(s => part(s.n, "out", s.label)), part(u.counts.open, "open", "Needs evidence"), part(u.counts.fit, "fit", "Fits")),
+          h("small", top ? `Most removed by: ${top.label} (${num(top.n)}). ` : "No site ruled out. ", `${num(u.counts.fit)} of ${num(u.counts.scope)} fit, ${num(u.counts.open)} need evidence.`)));
+    })));
+}
 
 function useBlock(u) {
   return h("details.use", h("summary", h("b", u.label), h("span.muted", ` ${num(u.counts.fit)} fit · ${num(u.counts.open)} need evidence`)),
@@ -53,6 +68,10 @@ export async function render(root, route, ctx) {
     h("p", "Each use has screening requirements, such as enough land or a grid connection within reach. The atlas lists a site that fails any requirement as ruled out. The ranked list contains sites that pass every requirement. When no requirement fails and evidence is missing, the atlas lists the missing facts separately."),
     h("p", "Sites that fit are then compared on two to five factors, such as distance to a substation. Each factor runs from 0 to 1 between a level that counts for nothing and a level that counts in full. Where a factor needs two things at once, the worse one sets its value."),
 
+    h("h2", "What rules sites out"),
+    eliminated(m.uses),
+    h("p", "The order matters: a small lot in a flood zone is counted under land when land is asked first. The list for each use shows every step. ", h("a", {href: "#/audit"}, "Compare the solar and battery screens with plants built since 2022"), "."),
+
     h("h2", "How sites are ranked"),
     h("p", `There is no single right way to weigh land against power against rail, so the atlas does not pick one. It ranks the sites ${num(e.weightings)} times, each time with a different set of weights, and reports how often a site lands in the top ${e.main_n}. A site in the top ${e.main_n} under 95% of weightings is a strong candidate however you weigh the factors. One at 20% depends on a particular view of what matters.`),
     h("p", "When a site is missing a fact used in a factor, two shares are shown. The lower one assumes the missing fact is as bad as possible, the higher one that it is as good as possible. Sites are ordered by the lower share. Sites that tie on every measure share a rank. Inside a tie, sites further along in cleanup come first, then sites not already in use; neither changes a rank."),
@@ -73,7 +92,7 @@ export async function render(root, route, ctx) {
     h("h2", "What it cannot tell you"),
     h("ul",
       h("li", "Whether the grid has spare capacity or an interconnection can be reused. The atlas marks substation proxies and mapped line distances separately."),
-      h("li", "Who owns the land or whether it is for sale, outside eleven states with public parcel records."),
+      h("li", "Who owns the land or whether it is for sale, outside sixteen states with public parcel records."),
       h("li", "How much of a large site is usable. Where land cover data exists the atlas leaves out water and wetland. It also leaves out built-up ground when roofs cover 5% or more of the site. Below that, pavement counts as land, because a cleared lot is still paved. Former defense sites are the exception: they passed to other owners decades ago, and pavement there is usually a road or a runway in use."),
       h("li", "What contamination remains, what cleanup would cost, or who is liable."),
       h("li", "Fiber routes. No public map of them exists, so distance to an internet exchange stands in."),

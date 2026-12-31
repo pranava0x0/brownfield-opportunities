@@ -6,6 +6,7 @@ import math
 from connectors.geom import (
     ACRES_PER_SQ_METER,
     envelope_center,
+    net_polygon_acreage,
     polygon_acreage,
     polygon_area_sq_meters,
 )
@@ -76,3 +77,16 @@ def test_polygon_acreage_zero_returns_none():
     assert polygon_acreage([]) is None
     # Degenerate-only input → polygon_area_sq_meters returns 0 → None
     assert polygon_acreage([[[0.0, 0.0], [1.0, 1.0]]]) is None
+
+
+def test_net_polygon_acreage_takes_off_holes_and_adds_parts():
+    def ring(lon, lat, side):
+        return [[lon, lat], [lon, lat + side], [lon + side, lat + side], [lon + side, lat], [lon, lat]]
+    outer, hole = ring(-77.0, 38.0, 0.01), ring(-76.996, 38.004, 0.002)[::-1]
+    whole = net_polygon_acreage([outer])
+    # 0.01 degrees at 38 N is 1,110 m by 878 m: about 241 acres.
+    assert abs(whole - 240.8) < 1
+    assert abs(net_polygon_acreage([outer, hole]) - whole * 0.96) < 0.05
+    assert abs(net_polygon_acreage([outer, ring(-76.9, 38.0, 0.01)]) - 2 * whole) < 0.05
+    assert abs(net_polygon_acreage([outer[:-1]]) - whole) < 0.05, "an unclosed ring is closed"
+    assert net_polygon_acreage([]) == 0.0 and net_polygon_acreage([[]]) == 0.0

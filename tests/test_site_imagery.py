@@ -70,3 +70,26 @@ def test_a_broken_old_capture_does_not_cost_the_site_its_photograph(monkeypatch,
     entry = si.build_one({"id": "X", "lat": 40.0, "lon": -80.0, "acres": None}, early=True, force=False)
     assert entry["d"] == "2024-06-01" and (tmp_path / "X.avif").exists()
     assert {k: entry[k] for k in ("d0", "e") if k in entry} == want       # no "e": the next run asks again
+
+
+def test_a_black_capture_does_not_fill_the_frame():
+    np = pytest.importorskip("numpy")
+    arr = np.full((5, 10, 20), 90, dtype="uint8")
+    assert si.fills_frame(arr)
+    assert not si.fills_frame(None)
+    black = arr.copy()
+    for level in (0, 1):                         # marked as covered, holds nothing
+        black[:3] = level
+        assert not si.fills_frame(black)
+    part = arr.copy()
+    part[4, :, :4] = 0
+    assert not si.fills_frame(part)
+
+
+def test_an_empty_file_is_not_a_stored_photograph(tmp_path):
+    path = tmp_path / "a.avif"
+    assert not si.stored(path)
+    path.touch()
+    assert not si.stored(path)
+    path.write_bytes(b"x")
+    assert si.stored(path)

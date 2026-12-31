@@ -51,7 +51,7 @@ def test_an_unknown_reference_page_says_so(open_page):
 
 
 @pytest.mark.parametrize("site,texts", [
-    ("MIL-fort-campbell-ky", ["Army microreactor program", "0.37 g", "Environmental records nearby"]),
+    ("MIL-fort-campbell-ky", ["Army microreactor program", "0.34 g", "Environmental records nearby"]),
     ("NPP-clinton-il", ["State law allows only small modular reactors", "Early site permit approved"]),
     ("EIA-3122", ["What is planned here", "Coal capacity", "Coal plant reuse"]),
     ("GHGRP-1007491", ["Last report to EPA", "Parent company"]),

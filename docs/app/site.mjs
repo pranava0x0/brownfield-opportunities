@@ -5,6 +5,7 @@ import {h, mount, icon, num, shareText, ordinal, lower, isWebUrl} from "./ui.mjs
 import {findHash, siteHash} from "./main.mjs";
 import {factorBar, STATES} from "./find.mjs";
 import {locator} from "./usmap.mjs";
+import {timeline, describe, SETS} from "./timeline.mjs";
 import {usesForSite} from "../engine/engine.mjs";
 import {activeUses} from "../engine/uses.mjs";
 import {FACT_GROUPS, MONEY} from "../engine/facts.mjs";
@@ -19,34 +20,76 @@ const mark = v => h("span.v", {class: VERDICT[v][1], title: VERDICT[v][2]}, icon
 
 const WIDER = 4;
 const across = metres => { const mi = metres / 1609.34; return `${mi < 10 ? mi.toFixed(1) : Math.round(mi)} mi across`; };
-/** The photographs a site page can show, closest first: {key, button, caption, src}. */
-export function frames(s, chip) {
+/** The pictures a site page can show, closest first: {key, button, caption, src}. One marked `over` has the
+ * same frame as the close photograph and is laid over it under a slider. A site with a run of aerials sets its
+ * oldest one against the close photograph. */
+export function frames(s, chip, sources = {}) {
   const place = {lat: s.lat, lon: s.lon, state: s.state, acres: s.land ?? s.acres}, from = data.aerialSource(s.state), out = [];
   const stored = chip && !chip.none, metres = stored ? chip.m : data.frameMetres(place.acres);
   const live = {naip: "USDA aerial, most recent", usgs: "USGS imagery, date varies"}[from];
   if (stored) {
     const file = data.chipPath(s.id);
-    if (chip.d0 && year(chip.d0) !== year(chip.d)) out.push({key: "early", button: year(chip.d0), caption: `USDA aerial, ${year(chip.d0)}, ${across(metres)}`, src: `${file}.0.avif`});
+    const old = s.years?.near?.[0];
+    if (old && String(old.y) !== year(chip.d)) out.push({key: "early", over: true, button: "Compare", caption: [describe(old, sources[old.s], metres), sources[old.s]?.credit].filter(Boolean).join(", "), src: old.f});
+    else if (chip.d0 && year(chip.d0) !== year(chip.d)) out.push({key: "early", over: true, button: year(chip.d0), caption: `USDA aerial, ${year(chip.d0)}, ${across(metres)}`, src: `${file}.0.avif`});
     out.push({key: "close", button: out.length ? year(chip.d) : "Close", caption: `USDA aerial, ${year(chip.d)}, ${across(metres)}`, src: `${file}.avif`});
   } else if (from) out.push({key: "close", button: "Close", caption: `${live}, ${across(metres)}`, src: data.aerialUrl(place)});
+  if (from) out.push({key: "ground", over: true, button: "Ground", caption: "bare ground without trees or buildings (USGS)", src: data.reliefUrl(place, metres)});
   if (from) out.push({key: "wide", button: "Wide", caption: `${live}, ${across(data.frameMetres(place.acres) * WIDER)}`, src: data.aerialUrl(place, {wider: WIDER})});
   return out;
 }
-function hero(s, chip) {
-  const fig = h("figure.hero"), cap = h("figcaption"), all = frames(s, chip);
-  if (!all.length) { fig.classList.add("empty"); fig.append(h("p.nophoto", "No public aerial survey covers this location.")); return fig; }
-  const img = h("img", {alt: `Aerial photograph of ${s.name}`, width: 560, height: 350, decoding: "async"});
-  const none = h("p.nophoto", {hidden: true}, "This photograph could not be loaded.");
+/** One picture at a time: {fig, show, buttons}. The caller places the buttons. */
+function hero(s, chip, all) {
+  const fig = h("figure.hero"), cap = h("figcaption");
+  if (!all.length) { fig.classList.add("empty"); fig.append(h("p.nophoto", "No public aerial survey covers this location.")); return {fig, buttons: []}; }
+  const img = h("img.base", {alt: `Aerial photograph of ${s.name}`, width: 560, height: 350, decoding: "async"});
+  const none = h("p.nophoto", {hidden: true}, "This picture could not be loaded.");
+  const close = all.find(f => f.key === "close");
+  const top = h("img.over", {alt: "", hidden: true, width: 560, height: 350, decoding: "async"});
+  const wipe = h("input.wipe", {type: "range", min: 0, max: 100, value: 50, hidden: true, oninput: () => setWipe()});
+  const setWipe = () => fig.style.setProperty("--wipe", `${wipe.value}%`);
   const buttons = all.map(f => h("button", {type: "button", "data-frame": f.key, onclick: () => show(f)}, f.button));
   const show = f => {
     none.hidden = true; img.hidden = false;
-    img.src = f.src; cap.textContent = f.caption;
+    const under = f.over ? close : f;
+    if (img.getAttribute("src") !== under.src) img.src = under.src;
+    top.hidden = wipe.hidden = !f.over;
+    if (f.over) {
+      if (top.getAttribute("src") !== f.src) top.removeAttribute("src");      // or the last picture stays under this caption until the new one loads
+      top.src = f.src; top.dataset.kind = f.key; top.alt = `${f.caption}, at ${s.name}`;
+      wipe.value = 50; setWipe();
+      wipe.setAttribute("aria-label", `Slide between ${f.caption} and ${close.caption}`);
+    }
+    cap.textContent = f.over ? `Left: ${f.caption}. Right: ${close.key === "close" && year(chip?.d) ? year(chip.d) : "photograph"}` : f.caption;
     buttons.forEach((b, k) => b.setAttribute("aria-pressed", String(all[k] === f)));
   };
   img.addEventListener("error", () => { img.hidden = true; none.hidden = false; });
-  show(all.find(f => f.key === "close"));
-  fig.append(img, none, cap, h(".years", {role: "group", "aria-label": "Choose a photograph"}, buttons));
-  return fig;
+  top.addEventListener("error", () => { top.hidden = wipe.hidden = true; cap.textContent = "This picture could not be loaded. The photograph is below."; });
+  fig.append(img, none, top, wipe, cap);
+  return {fig, show: key => show(all.find(f => f.key === key)), buttons};
+}
+
+const choices = (cls, buttons) => h(cls, {role: "group", "aria-label": "Choose a photograph"}, buttons);
+/** The pictures at the top of a site page. A site with dated runs opens on its newest picture with the years
+ * under it, and its other views are tabs beside them. */
+function pictures(s, chip, sources) {
+  const all = frames(s, chip, sources), still = hero(s, chip, all);
+  if (!s.years) {
+    if (all.length) { still.show("close"); still.fig.append(choices(".years", still.buttons)); }
+    return still.fig;
+  }
+  const runs = SETS.filter(([key]) => s.years[key]).map(([key, label, size]) => ({key, label, size}));
+  const views = [...runs, ...all.filter(f => f.key !== "close" || !s.years.near).map(f => ({key: f.key, label: f.button}))];
+  const made = {}, stage = h(".stage");
+  const open = v => {
+    if (v.size) made[v.key] ||= timeline({[v.key]: s.years[v.key], [v.size]: s.years[v.size]}, sources, s.name, {newest: true});
+    else still.show(v.key);
+    stage.replaceChildren(made[v.key] || still.fig);
+    tabs.forEach((b, k) => b.setAttribute("aria-pressed", String(views[k] === v)));
+  };
+  const tabs = views.map(v => h("button", {type: "button", "data-frame": v.key, onclick: () => open(v)}, v.label));
+  open(views.find(v => v.key === "near" || v.key === "close") || views[0]);
+  return h(".pictures", choices(".tabs", tabs), stage);
 }
 
 function flags(s) {
@@ -149,7 +192,7 @@ export async function render(root, route, ctx) {
     h("a.back", {href: backUse ? findHash({use: backUse}) : "#/"}, icon("back"), backUse ? metaOf[backUse].label : "All sites"),
     h("header.sitetop", h("div", h("h1", s.name),
     h("p.where", [[s.city, s.county && s.county !== s.city ? `${s.county} County` : null, STATES[s.state] || s.state].filter(Boolean).join(", "), program?.label].filter(Boolean).join(" · "))), spot),
-    hero(s, chips.sites?.[s.id]),
+    pictures(s, chips.sites?.[s.id], m.photo_sources || {}),
     h(".status",
       // Band 0 is "not reported"; where the record still says something, that leads.
       s.band === 0 && s.band_label ? h("div", h("strong", s.band_label))

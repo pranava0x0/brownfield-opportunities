@@ -129,12 +129,13 @@ def test_a_site_page_shows_the_close_the_early_and_the_wide_frame(open_page, pag
     assert PHOTOS["OHD980794630"]["d0"]
     page.route(re.compile("NAIP_plus"), lambda r: r.fulfill(path=str(DOCS / "img/s/OHD980794630.avif"), content_type="image/avif"))
     open_page("/#/site/OHD980794630")
-    img = page.locator(".hero img")
-    loaded = "document.querySelector('.hero img').complete && document.querySelector('.hero img').naturalWidth > 0"
+    img = page.locator(".hero img.base")
+    loaded = "document.querySelector('.hero img.base').complete && document.querySelector('.hero img.base').naturalWidth > 0"
     page.wait_for_function(loaded)
     assert img.get_attribute("src").endswith("OHD980794630.avif")
     page.locator("[data-frame=early]").click()
-    assert img.get_attribute("src").endswith("OHD980794630.0.avif")
+    assert page.locator(".hero img.over").get_attribute("src").endswith("OHD980794630.0.avif")
+    assert img.get_attribute("src").endswith("OHD980794630.avif"), "the recent photograph stays underneath"
     page.locator("[data-frame=wide]").click()
     page.wait_for_function(loaded)
     assert "NAIP_plus" in img.get_attribute("src") and "4.1 mi across" in page.locator(".hero figcaption").inner_text()
@@ -147,7 +148,7 @@ def test_a_frame_that_fails_says_so_and_another_still_opens(open_page, page):
     page.locator("[data-frame=wide]").click()
     page.locator(".hero .nophoto").wait_for()
     page.locator("[data-frame=close]").click()
-    page.locator(".hero img").wait_for()
+    page.locator(".hero img.base").wait_for()
     assert not page.locator(".hero .nophoto").is_visible()
 
 

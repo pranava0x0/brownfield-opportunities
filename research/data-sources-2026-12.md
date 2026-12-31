@@ -115,6 +115,16 @@ All probes keyless unless noted. "Edited" is the service's dataLastEditDate. Thi
 | IPEDS colleges | https://services2.arcgis.com/FiaPA4ga0iQKduv3/ArcGIS/rest/services/Colleges_and_Universities_View/FeatureServer/0 ; NCES https://nces.ed.gov/opengis/rest/services/Postsecondary_School_Locations (…_2526 newest) | 5,985; ICLEVEL separates 2-year | USE |
 
 ## Land and environment (per point)
+
+**Richmond City assessor parcels (December 30).** [Polygon service](https://services1.arcgis.com/k3vhq11XkBNeeOfM/arcgis/rest/services/Parcels/FeatureServer/0). Checked five atlas points with `LandSqFt`, `AsrLocationBldgNo`, and `CountOfPIN`. Three single-PIN hits had agreeing street numbers and two points returned no parcel. Use for manual matches and confirm grant footprints separately. The service can stack multiple PINs on one polygon. [City layer record](https://www.arcgis.com/home/item.html?id=fbfce2aab2a44c05bc0abc2d6ea7e54a)
+
+**Richmond assessment pilots (December 30).** Looked up properties 13415, 13416 and 13418 in the [EPA cleanup layer](https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/Cleanups_in_my_Community_Sites/FeatureServer/0) and checked the returned points against the three [city parcel polygons](https://services1.arcgis.com/k3vhq11XkBNeeOfM/arcgis/rest/services/Parcels/FeatureServer/0). All three points fall inside the matched parcels. The polygon and assessor areas agree within two percent. The [city inventory, row 312](https://rva.gov/sites/default/files/2021-11/Website%20Inventory%20of%20City%20owned%20Property.pdf#page=13) confirms the address and lot area for 13415. The EPA layer supplies locations and assessment-pilot status. Original assessment documents are needed for the grant boundaries.
+
+**Richmond address points (December 30).** The [city address layer](https://services1.arcgis.com/k3vhq11XkBNeeOfM/arcgis/rest/services/Addresses/FeatureServer/0) returned one base address for the EPA property 13421. Its point is 44 meters from EPA's and intersects one [assessor polygon](https://services1.arcgis.com/k3vhq11XkBNeeOfM/arcgis/rest/services/Parcels/FeatureServer/0). The geometry measures about 1.80 acres, while `LandSqFt` says 1.81. Treat the acreage field as unresolved for this parcel. The college [lists the address](https://www.reynolds.edu/locations/) as an active teaching location.
+
+**Campbell County parcels in Altavista (December 30).** The [county parcel layer](https://services3.arcgis.com/xfQUUFsoHxzE0NMx/ArcGIS/rest/services/AltavistaParcels/FeatureServer/7) returned one polygon each for the Spark Innovation Center (`ACRES-249322`) and the Vista Theater (`ACRES-249323`). The WGS84 outlines measure about 0.077 and 0.084 acre, respectively, and `LEGALACREA` is zero for both. A combined query for Spark and the Lane Furniture point (`ACRES-246849`) returned only the Spark parcel. Use the layer for manual boundary checks. The grant assessment maps are needed to establish the assessed footprints.
+
+**Army Corps property maps (December 30).** Of 20 Virginia former defense sites selected from the acreage queue, all appear in the [point layer](https://services7.arcgis.com/n1YM8pTrFmm7L4hs/arcgis/rest/services/fuds/FeatureServer/1). An ID query for the same records in the [property polygon layer](https://services7.arcgis.com/n1YM8pTrFmm7L4hs/arcgis/rest/services/fuds/FeatureServer/4) returned zero features. Original property maps or other public land records are needed for this batch.
 | Source | URL | Time | Verdict |
 |---|---|---|---|
 | Annual NLCD (Esri Living Atlas) | https://di-nlcd.img.arcgis.com/arcgis/rest/services/USA_NLCD_Annual_LandCover/ImageServer/identify | 0.58 s (46,759 calls, ~8 h; over 10k) | **USE** |
@@ -176,6 +186,30 @@ Read by the browser when a reader switches a layer on (`docs/app/layers.mjs`). A
 | Imagery outside NAIP | https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer | Good frames for Alaska, Guam and Saipan; American Samoa mostly blank | **USE** for AK, GU, MP |
 | NAIP wide frames | imagery.geoplatform.gov NAIP_plus | 16 and 32 km frames in 1.6 to 5.6 s. A plain client gets the picture; a headless browser is refused | **USE** live |
 | Substations | Overpass | overpass-api.de reset the connection. overpass.private.coffee and overpass.kumi.systems answer small tiles and return 429 or 504 when busy: 18 of 54 tiles of 5 degrees arrived in about 20 minutes of trying | MAYBE: too slow for this run |
+
+## Historical aerials and satellite, probed 2026-12-30
+
+Asked for a picture of a known site through each service, no key. Used by `scripts/build_photo_history.py`; addresses are in its `ARCHIVES` table.
+
+| Area | Years | Result | Verdict |
+|---|---|---|---|
+| New Jersey | about 1930 | WMS, statewide, 2 m, place names printed on the picture | **USE** |
+| Connecticut | 1934, 1990 | ArcGIS image services, statewide | **USE** |
+| Illinois | 1938 to 1941 by county, 1998 statewide | One service a county, about 50 counties. Kane 1939 answers an error | **USE** |
+| Rhode Island | 1939, 1951-52, 1962, 1972, 1981, 1988, 1997 | Statewide; sheet edges show | **USE** |
+| Maryland | 1957 | Part of the state; blank at most points tried | **USE** where it answers |
+| Pennsylvania | 1980s | High-altitude infrared, statewide | **USE**, labeled false color |
+| Pennsylvania | 1990s (`DOQ99`) | Blank at every point tried | SKIP |
+| Vermont | 1974 to 1992 | Blank at three points tried | SKIP unless a new point answers |
+| Virginia, West Virginia | 2002, 2003 | Color, statewide | **USE** |
+| New York | 1994 to 1998 | Infrared tiles | **USE**, labeled false color |
+| North Carolina, Kentucky, Oregon, Minnesota | 1991 to 1995 | USGS black and white. Minnesota gives JPEG only | **USE** |
+| Florida 1940s | | ags.dep.state.fl.us and ca.dep.state.fl.us time out | Try again later |
+| Iowa, Indiana, Ohio, Maine | | Time out, no answer, or a token is required | Try again later |
+| Forest Service film on imagery.geoplatform.gov | before 2000 | Arizona, New Mexico and Alaska forest land only | SKIP: few sites there |
+| USGS EarthExplorer (NHAP, NAPP, DOQ) | 1980s, 1990s | Needs a login | SKIP |
+| Landsat, Planetary Computer | 1982 on | 30 m. Shows ponds, mines and cleared land in a 5 mile frame, no single building | **USE** for plants, bases and large sites |
+| Sentinel-2, Planetary Computer | 2015 on | 10 m, a clear scene most summers | **USE** for the newest view |
 
 ## Illinois procurement, 2026-12-30
 

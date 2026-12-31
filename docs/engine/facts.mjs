@@ -10,7 +10,7 @@ import {SRC} from "./sources.mjs";
 const n0 = v => Math.round(v).toLocaleString("en-US");
 const mi = (k, far) => s => !isNum(s[k]) ? null : s[k] >= FAR ? `none within ${far} mi` : fmt.mi(s[k]);
 const RATING = ["very low", "relatively low", "moderate", "relatively high", "very high"];
-const areaSource = s => s.acres_src === "EPA RE-Powering 2022" ? SRC.repowerData : null;
+const areaSource = s => s.acres_doc ? {title: s.acres_doc.title, url: s.acres_doc.url} : s.acres_src === "EPA RE-Powering 2022" ? SRC.repowerData : null;
 
 const cap = t => t ? String(t).replace(/_/g, " ").replace(/^./, c => c.toUpperCase()) : null;
 const nearest = (key, label) => ({label, source: SRC.mfgCatalog, value: s => isNum(s[`near_${key}_mi`]) ? `${s[`near_${key}_name`] ? `${s[`near_${key}_name`]}, ` : ""}${fmt.mi(s[`near_${key}_mi`])}` : null});
@@ -43,10 +43,12 @@ export const FACT_GROUPS = [
   ]},
   {id: "land", label: "Land", rows: [
     {label: "Recorded area", always: true, source: areaSource,
-      value: s => isNum(s.acres) ? `${fmt.ac(s.acres)}${s.acres_src ? ` (${s.acres_src})` : ""}`
+      value: s => isNum(s.acres) ? `${fmt.ac(s.acres)}${s.acres_src ? ` (${s.acres_src})` : ""}${s.acres_doc ? `. ${s.acres_doc.scope}` : ""}`
         : s.acres_flag ? "The recorded boundary is not a parcel, so its area is set aside"
         : s.acres_homes ? `${n0(s.acres_doubt)} acres inside the agency boundary, which takes in about ${n0(s.acres_homes)} homes; not used`
         : s.acres_doubt ? `${n0(s.acres_doubt)} acres on EPA's record, not used because no parcel confirms it` : "Not on record"},
+    {label: "Tax parcel at the recorded point", source: null,
+      value: s => isNum(s.acres_parcel) ? `${fmt.ac(s.acres_parcel)}${s.owner_src ? ` (${s.owner_src})` : ""}. No record shows that this parcel is the whole site, so it is not used as the site's size` : null},
     {label: "Open land estimate", source: SRC.nlcd,
       value: s => isNum(s.open_share) && isNum(s.land) && s.land_basis === "open"
         ? `${fmt.ac(s.land)} (${Math.round(s.open_share * 100)}% is not built on, water or wetland)`

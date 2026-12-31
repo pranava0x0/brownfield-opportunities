@@ -132,7 +132,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 - `far()` separates "searched, nothing in range" (`FAR` = 9999) from "not on record" (null). It needs to know that a join covered the site, so a join must write a row for every site it checked.
 - The last five kinds are built in `overlaySites()` and have no SiteRecord program. A join that measures them writes their rows under `overlay_sites` (see `county-workforce.json`, `water-bodies.json`); `loadCorpus()` reads that key from every enrichment file. The curated three carry `notes` to the site page.
 - A coal or nuclear plant counts its own switchyard as its substation (`substation_basis`). Other overlay sites need `scripts/build_overlay_substations.py`.
-- `landOf()` picks the area: program record, then EPA RE-Powering, then county parcel. It takes no parcel area when the point is only approximate. It sets a size aside when a brownfield record exceeds 640 acres and no parcel agrees within a factor of two (grantees type these in; one dry cleaner reads 13,000 acres), and when an agency boundary takes in 300 or more homes (`land-cover.json`). Land cover calls pavement developed, so under 5% roof cover only water and wetland come off the size (`ROOFS_FEW`). Former defense sites are left out of that rule: their pavement is usually a road or runway in use.
+- `landOf()` picks the area: program record, then EPA RE-Powering. A tax parcel at the site's point never sets a size, whatever the program: it is a candidate (`acres_parcel`), shown on the site page and tested by no use, until a grant, assessment or property record ties the site to it. A matching address is not enough. `documented-size.json` holds those records: hand-checked rows, each with the document's own words. It fills a missing or doubted size and never replaces a program's. A state inventory row counts only when the site's name and address both match and no other site uses that address or parcel; Connecticut's list gives several sites the parcel of a city hall. Parcel numbers belong to one assessor, so never group records by them alone. It sets a size aside when a brownfield record exceeds 640 acres and no parcel agrees within a factor of two (grantees type these in; one dry cleaner reads 13,000 acres), and when an agency boundary takes in 300 or more homes (`land-cover.json`). Land cover calls pavement developed, so under 5% roof cover only water and wetland come off the size (`ROOFS_FEW`). Former defense sites are left out of that rule: their pavement is usually a road or runway in use.
 - `land-cover.json` (`scripts/build_land_cover.py`) takes its site list from the corpus and the corpus reads it back. A boundary set aside for its homes must stay in the file (`measurable()`), or the next build restores the size and the two flip.
 - A boundary named for a plume, waterway or study area is not a parcel, and no source's acreage for it may be used. `scripts/check_acreage_artifacts.py --write` flags these; rerun it after any inventory refresh.
 - `bandOf()` puts cleanup status on one 0 to 6 scale. An EPA "N" for ready means nobody has reported the property ready.
@@ -189,6 +189,8 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 - `geo.bin`, `facts.bin`: one typed column per fact, gzipped.
 - `rank/<use>.json`: counts, funnel, first 100 fits, first 40 open. `rank/<use>.bin`: one verdict byte per site.
 - `topic/<group>.json`: reference tables for a group that has `topic` text in `GROUPS`, built by `build/topics.mjs`. Curated rows that do not describe one site go here. A page for several groups goes in `PAGES` there (`doe`).
+- `years.json`: sites with three or more dated pictures, states taking turns. Built by `build/photo_years.mjs`.
+- `audit.json`: the outcome audit, from `build/outcome_audit.mjs` and `new-generators.json`. It compares today's verdicts with past plants, so call it an audit and never a prediction. The test of prediction is `docs/data/screening-snapshot.json`, frozen by `build/screening_snapshot.mjs` before its outcome window opens in January 2027. Never edit or rebuild that file; a node test checks its digest. Sites cluster and share plants, so the page gives counts and distinct plants with no range or significance claim; a later range must resample whole counties.
 - `place/<ST>.json`: best reuse of every site in a state, and `<ST>-tracked.json`, sites on state and EPA lists that the atlas lacks. Built by `build/places.mjs`, which is also the command line: `node build/places.mjs VA`.
 - `index.json`: id, name and town for search. `detail/<xxx>.json`: 1,024 groups of full site records, keyed by `shardOf(id)`.
 
@@ -199,10 +201,13 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 | `main.mjs` | Routes, top bar, search, theme, list and map switch on narrow screens |
 | `find.mjs` | `#/find/<use>?state=OH&first=land&only=ready&acres=100&kind=superfund&tab=open`: use picker, funnel, ranked cards |
 | `csv.mjs` | The whole list on screen as a CSV file, ranked by the worker |
-| `site.mjs` | `#/site/<id>?for=<use>`: aerial, cleanup status, what fits and why, facts with sources |
+| `site.mjs` | `#/site/<id>?for=<use>`: pictures (the dated runs lead where a site has them), cleanup status, what fits and why, facts with sources |
 | `topic.mjs` | `#/topic/<group>`: reference tables for Nuclear, Data, Industry and Critical materials |
 | `place.mjs` | `#/place/<ST>`: best reuse in a state. `place-pick.mjs` holds order and filters, `place-csv.mjs` the download |
-| `method.mjs` | `#/method`: every rule, read from the manifest |
+| `method.mjs` | `#/method`: every rule, read from the manifest, and what each one removes |
+| `audit.mjs` | `#/audit`: today's screens beside solar and battery plants opened since 2022 |
+| `timeline.mjs` | One site through its dated pictures: slider, Play, aerial or satellite. Used by the site page and `years.mjs` |
+| `years.mjs` | `#/years?state=NJ&kind=coal&era=1945`: every site with a run of pictures. `years-pick.mjs` holds the filters |
 | `map.mjs` | MapLibre map with OpenFreeMap streets, state outlines as fallback, NAIP aerial tiles (USGS in Alaska, Guam and the Northern Marianas) |
 | `layers.mjs` | The Layers panel: power lines, rail, flood zones, protected land, recorded boundaries, plants, nickel, projects |
 | `usmap.mjs`, `projection.mjs` | Maps drawn as SVG: one per reference table, and the state locator on a site page |
@@ -215,6 +220,8 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 - A map layer is one entry in `LAYERS` (`layers.mjs`). Agency layers are read live from the public feature service, one map cell at a time, when their switch is on. `where(z)` must keep a dense cell under 2,000 shapes, the service limit; count one with `returnCountOnly` first. FEMA drops an answer now and then, so a failed cell is asked for once more. FEMA's picture tiles are blank until street level; the feature query is not.
 - `docs/a/points.json` (`build/map_points.mjs`) holds the points of the reference tables. `t` must equal the first cell of the table row; a node test checks it.
 - `[hidden]` has a global `display: none !important` rule because any `display` on the element would otherwise override the attribute.
+
+**Photo history.** `scripts/build_photo_history.py` adds dated pictures to sites that already have a photograph: `docs/img/h/` holds state archives (from 1930) and the NAIP years between, in the frame of the site's own photograph; `docs/img/t/` holds Landsat and Sentinel-2 in a frame of 5 miles or more. `docs/img/history.json` lists them and `build/photo_years.mjs` joins them for `docs/a/years.json` and the site files. Sites with an approximate point are left out, because the frame would show other land. An archive that is blank at a point is remembered in `data/cache/history/`, a failed request is asked again. Two runs at once overwrite each other's list. Run after `build_site_imagery.py`, never beside it: both use the same host. Put a new archive in `ARCHIVES`, mark false color with `infrared`, and look at a contact sheet. Pictures can be marked as covered and hold only black, and Sentinel-2 paints ground outside its pass black: `fills_frame()` and `zero_is_empty` reject both. Name a frame that cloud hides in `CLOUDED`.
 
 **Imagery.** `docs/img/s/<id>.avif` holds aerial photographs for the top sites of each use, listed in `docs/img/index.json`. Other sites, and the wide frame of every site, are requested live from the USDA NAIP image service. NAIP has no Alaska or Pacific territories; the USGS basemap covers Alaska, Guam and the Northern Marianas (`aerialSource()`). `node build/photo_sites.mjs --output FILE --lead 30` lists the sites that need a photograph; build them with `python3 scripts/build_site_imagery.py --ids-file FILE [--early]`. Look at a contact sheet before committing: a wrong point gives a photograph of water. A headless browser in the sandbox gets 403 from the NAIP service while real browsers do not, so image loading cannot be verified there.
 
@@ -278,7 +285,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 - ISO/RTO regions now need a token. `iso-rto.json` is frozen at its last good pull.
 
 **Land, water, hazards**
-- Parcels: one verified row per state in `STATE_PARCEL_SOURCES` (`connectors/parcel_owner.py`), 13 states. Check the fields with a live point query first. Convert areas with `acreage_multiplier`, or a units map where units vary by record. Ohio and Maine give area without owner. `NON_PARCEL_ID` rejects roads, water and placeholder polygons.
+- Parcels: one verified row per state in `STATE_PARCEL_SOURCES` (`connectors/parcel_owner.py`), 27 states. Check the fields with a live point query first. Convert areas with `acreage_multiplier`, or a units map where units vary by record. Eleven states give area without an owner. `area_from_geometry` measures the polygon where a layer has no area field. `NON_PARCEL_ID` and a state's own `not_parcel_id` reject roads, water and placeholder polygons.
 - No free nationwide parcel, fiber-route or utility-territory layer exists. Do not re-probe without new evidence.
 - FEMA's risk ratings are kept in FEMA's own words. Opportunity Zone flags arrive in several encodings; null differs from "no".
 - Energy communities use the coal-closure and fossil-employment layers. The brownfield category is left out because its legal definition excludes Superfund sites.
@@ -291,6 +298,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 - BLS suppresses small county industry counts. A missing count is unknown and never zero. `county_mfg_wage` is annual pay.
 - `census-workforce` needs `CENSUS_API_KEY`. Without it the connector must fail; it must never write zeros.
 - Port Nickel, Louisiana: the first nickel refinery closed in 1959. AMAX refined nickel and cobalt there from 1974 to 1985, and the plant then processed spent catalysts until 2000 (`research/nickel-anchors-audit-2026-12.md`).
+- Moving a point means measuring it again: `overlay-facts`, `overlay-flood.json`, `overlay-substations.json` and `water-bodies.json` all read it.
 - Curated coordinates come from a source that locates the facility or from the Census Gazetteer, and say which in `coord_precision`.
 - Announced plants change status faster than location. Recheck `manufacturing-facilities.json` for cancellations each quarter.
 

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T21:32:30.240624+00:00",
+  "generated_at": "2026-12-30T19:11:09.363438+00:00",
   "radius_mi": 50,
   "brownfield_dataset": "docs/data/sites.json (EPA Superfund NPL sites)",
   "records": [
@@ -7,8 +7,8 @@
       "nuclear_site_id": "palisades-mi",
       "nuclear_site_name": "Palisades",
       "state": "MI",
-      "lat": 42.3289,
-      "lon": -86.3217,
+      "lat": 42.323,
+      "lon": -86.3146,
       "inl_category": "blue",
       "nearby_brownfields": [
         {
@@ -21,7 +21,7 @@
           "program": "superfund",
           "npl_status": "Deleted from the Final NPL",
           "acreage": 12.8,
-          "distance_mi": 11.4
+          "distance_mi": 10.9
         },
         {
           "id": "MI0001119106",
@@ -33,7 +33,7 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 26.0,
-          "distance_mi": 15.5
+          "distance_mi": 15.3
         },
         {
           "id": "MID005107222",
@@ -45,7 +45,7 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 154.5,
-          "distance_mi": 21.5
+          "distance_mi": 21.3
         },
         {
           "id": "MID006007306",
@@ -57,7 +57,7 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 6916.7,
-          "distance_mi": 25.8
+          "distance_mi": 25.6
         },
         {
           "id": "MID006028062",
@@ -69,7 +69,7 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 32.9,
-          "distance_mi": 27.9
+          "distance_mi": 27.8
         },
         {
           "id": "MID980506463",
@@ -81,19 +81,7 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 2306.9,
-          "distance_mi": 29.4
-        },
-        {
-          "id": "MID060179587",
-          "name": "WASTE MANAGEMENT OF MICHIGAN (HOLLAND LAGOONS)",
-          "city": "HOLLAND",
-          "state": "MI",
-          "lat": 42.817081,
-          "lon": -86.192488,
-          "program": "superfund",
-          "npl_status": "Deleted from the Final NPL",
-          "acreage": 82.5,
-          "distance_mi": 34.4
+          "distance_mi": 29.1
         },
         {
           "id": "MID980794556",
@@ -105,18 +93,18 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 305.6,
-          "distance_mi": 34.5
+          "distance_mi": 34.1
         },
         {
-          "id": "MID980608780",
-          "name": "SOUTHWEST OTTAWA COUNTY LANDFILL",
-          "city": "PARK TOWNSHIP",
+          "id": "MID060179587",
+          "name": "WASTE MANAGEMENT OF MICHIGAN (HOLLAND LAGOONS)",
+          "city": "HOLLAND",
           "state": "MI",
-          "lat": 42.820591,
-          "lon": -86.184742,
+          "lat": 42.817081,
+          "lon": -86.192488,
           "program": "superfund",
-          "npl_status": "Currently on the Final NPL",
-          "acreage": 43.8,
+          "npl_status": "Deleted from the Final NPL",
+          "acreage": 82.5,
           "distance_mi": 34.7
         },
         {
@@ -129,7 +117,19 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 14.1,
-          "distance_mi": 35.2
+          "distance_mi": 34.8
+        },
+        {
+          "id": "MID980608780",
+          "name": "SOUTHWEST OTTAWA COUNTY LANDFILL",
+          "city": "PARK TOWNSHIP",
+          "state": "MI",
+          "lat": 42.820591,
+          "lon": -86.184742,
+          "program": "superfund",
+          "npl_status": "Currently on the Final NPL",
+          "acreage": 43.8,
+          "distance_mi": 35.0
         }
       ],
       "nearby_count": 10
@@ -1904,8 +1904,8 @@
       "nuclear_site_id": "grand-gulf-ms",
       "nuclear_site_name": "Grand Gulf",
       "state": "MS",
-      "lat": 32.0267,
-      "lon": -91.0425,
+      "lat": 32.0081,
+      "lon": -91.0478,
       "inl_category": "light_green",
       "nearby_brownfields": [
         {
@@ -1918,7 +1918,7 @@
           "program": "superfund",
           "npl_status": "Removed from Proposed",
           "acreage": 8.0,
-          "distance_mi": 44.0
+          "distance_mi": 43.6
         }
       ],
       "nearby_count": 1
@@ -5048,24 +5048,11 @@
       "nuclear_site_id": "clinton-il",
       "nuclear_site_name": "Clinton",
       "state": "IL",
-      "lat": 40.1503,
-      "lon": -88.8303,
+      "lat": 40.1719,
+      "lon": -88.8339,
       "inl_category": "red",
-      "nearby_brownfields": [
-        {
-          "id": "ILD981781065",
-          "name": "CENTRAL ILLINOIS PUBLIC SERVICE CO.",
-          "city": "TAYLORVILLE",
-          "state": "IL",
-          "lat": 39.540447,
-          "lon": -89.297646,
-          "program": "superfund",
-          "npl_status": "Currently on the Final NPL",
-          "acreage": 0.8,
-          "distance_mi": 48.9
-        }
-      ],
-      "nearby_count": 1
+      "nearby_brownfields": [],
+      "nearby_count": 0
     },
     {
       "nuclear_site_id": "lasalle-il",
@@ -5595,8 +5582,8 @@
       "nuclear_site_id": "quad-cities-il",
       "nuclear_site_name": "Quad Cities",
       "state": "IL",
-      "lat": 41.7267,
-      "lon": -90.3347,
+      "lat": 41.7261,
+      "lon": -90.3103,
       "inl_category": "red",
       "nearby_brownfields": [
         {
@@ -5609,7 +5596,7 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 12.0,
-          "distance_mi": 4.7
+          "distance_mi": 4.4
         },
         {
           "id": "IL3210020803",
@@ -5621,7 +5608,7 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 14842.7,
-          "distance_mi": 34.5
+          "distance_mi": 34.6
         },
         {
           "id": "ILN000510407",
@@ -5633,7 +5620,7 @@
           "program": "superfund",
           "npl_status": "Currently on the Final NPL",
           "acreage": 46.5,
-          "distance_mi": 43.6
+          "distance_mi": 43.7
         }
       ],
       "nearby_count": 3

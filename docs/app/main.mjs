@@ -14,6 +14,7 @@ const DEFAULT_USE = "dc";
 //   #/topic/<group>          reference tables of a use group
 //   #/place/<state>?sort=community&county=Pulaski   best reuse of every site in a state
 //   #/replay                Illinois coal-to-solar evidence
+//   #/audit                 where new solar and battery plants went
 //   #/compare/<use>         compare national screening results
 //   #/method
 const decode = part => { try { return decodeURIComponent(part); } catch { return part; } };   // a stray % stays as typed
@@ -24,6 +25,8 @@ export function parseRoute(hash = location.hash) {
   if (parts[0] === "site" && parts[1]) return {view: "site", id: parts.slice(1).join("/"), use: q.get("for")};
   if (parts[0] === "compare") return {view: "compare", use: parts[1] || null};
   if (parts[0] === "replay") return {view: "replay"};
+  if (parts[0] === "audit") return {view: "audit"};
+  if (parts[0] === "years") return {view: "years", ...Object.fromEntries(["state", "kind", "era"].map(k => [k, q.get(k)]))};
   if (parts[0] === "method") return {view: "method"};
   if (parts[0] === "place") return {view: "place", state: (parts[1] || "").toUpperCase(), ...Object.fromEntries(["sort", "kind", "use", "county", "idle", "tab"].map(k => [k, q.get(k)]))};
   if (parts[0] === "topic") return {view: "topic", topic: parts[1] || null};
@@ -70,7 +73,7 @@ export const map = {
 matchMedia("(min-width: 1001px)").addEventListener("change", e => { if (e.matches && map.wanted && map.wanted !== map.shown) map.show(map.wanted); });
 
 // ---- views ---------------------------------------------------------------------------
-const views = {find: () => import("./find.mjs"), site: () => import("./site.mjs"), method: () => import("./method.mjs"), topic: () => import("./topic.mjs"), place: () => import("./place.mjs"), replay: () => import("./replay.mjs"), compare: () => import("./compare.mjs")};
+const views = {find: () => import("./find.mjs"), site: () => import("./site.mjs"), method: () => import("./method.mjs"), topic: () => import("./topic.mjs"), place: () => import("./place.mjs"), replay: () => import("./replay.mjs"), compare: () => import("./compare.mjs"), audit: () => import("./audit.mjs"), years: () => import("./years.mjs")};
 let current = 0, moved = false, scrollMemo = new Map();
 
 async function route() {
@@ -85,9 +88,9 @@ async function route() {
     r.use = DEFAULT_USE;
   }
   document.querySelectorAll("[data-nav]").forEach(a => {
-    if (a.dataset.nav === (["method", "replay"].includes(r.view) ? r.view : "find")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    if (a.dataset.nav === (r.view === "audit" ? "replay" : ["method", "replay", "years"].includes(r.view) ? r.view : "find")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
-  shell.toggleAttribute("data-wide", ["method", "topic", "replay", "compare"].includes(r.view));
+  shell.toggleAttribute("data-wide", ["method", "topic", "replay", "compare", "audit", "years"].includes(r.view));
   if (r.view !== "find") setShow("list");
   const mod = await views[r.view]();
   if (turn !== current) return;

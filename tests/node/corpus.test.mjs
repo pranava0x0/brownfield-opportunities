@@ -36,8 +36,11 @@ const FIXTURE = {
     {id: "ACRES-102061", program: "brownfield", name: "Alaska site", state: "AK", lat: 64, lon: -150},
     {id: "ACRES-1", program: "brownfield", name: "Mill", state: "PA", ...near},
     {id: "ACRES-2", program: "brownfield", name: "Shared point", state: "PA", ...near},
+    {id: "ACRES-3", program: "brownfield", name: "Corner lot", state: "PA", ...near},
     {id: "SF1", program: "brownfield", name: "Repeated id", state: "OH", lat: 1, lon: 1},
     {id: "ACRES-9", program: "brownfield", name: "Dry cleaner", state: "PA", ...near, acreage: 13000},
+    {id: "ACRES-20", program: "brownfield", name: "Mill with a fact sheet", state: "PA", ...near},
+    {id: "ACRES-21", program: "brownfield", name: "Dry cleaner with a fact sheet", state: "PA", ...near, acreage: 13000},
     {id: "ACRES-8", program: "brownfield", name: "Airfield", state: "PA", ...near, acreage: 900}],
   "dod-fuds.json": [{id: "FUDS-1", program: "fuds", name: "Range", state: "PA", ...near, acreage: 9e6, acreage_flag: "county_outline"},
     {id: "FUDS-H09HI0004", program: "fuds", name: "Island site", state: "HI", lat: 20, lon: -156},
@@ -53,7 +56,7 @@ const FIXTURE = {
     {id: "SF5", program: "superfund", in_sfha: true, flood_zone: "AE"},
     {id: "SF6", program: "superfund", infra_evidence: {substation: {status: "unsupported_region"}, rail: {status: "no_mapped_asset_within_radius"}}}],
   "epa-redev.json": [{id: "SF1", program: "superfund", lat: 10, lon: 10, acreage: 11e6, in_reuse: "No"}],
-  "parcel-owner.json": [{id: "ACRES-2", parcel_acreage: 22}, {id: "FUDS-1", parcel_acreage: 40}, {id: "ACRES-1", parcel_acreage: 0}, {id: "ACRES-8", parcel_acreage: 1100}],
+  "parcel-owner.json": [{id: "ACRES-2", parcel_acreage: 22}, {id: "FUDS-1", parcel_acreage: 40}, {id: "ACRES-3", parcel_acreage: 7}, {id: "ACRES-1", parcel_acreage: 0}, {id: "ACRES-8", parcel_acreage: 1100}],
   "coord-quality.json": [{id: "ACRES-2", coord_flags: ["shared_point"]}],
   "nickel-anchor-proximity.json": [{id: "SF1", nickel_feedstock_mi: 98.2, nickel_feedstock_id: "NIA-mine"}, {id: "SF2"}],   // SF2: searched, no feed source in range
   "water-proximity.json": [{id: "SF6", water_evidence_status: "unsupported_region"}, {id: "SF7"}],
@@ -73,6 +76,7 @@ put("ap1000-sites.json", {sites: [{id: "fort-x", name: "Fort X", state: "PA", ..
   janus_status: "Selected", janus_status_url: "https://example.org/army", usgs_pgam: 0.37, usgs_sdc: "D", supply_source: "Big River", supply_flow_cfs: 5000},
   {id: "lease-y", name: "Lease Y", state: "PA", ...near, installation_acreage: 9000, developable_acreage: 2000, af_rflp_site: true, af_rflp_acres: 265}]});
 put("janus-nepa.json", {sites: [{id: "fort-x", screening: {ipac: {status: "ok", counts: {listed_species: 13, critical_habitat: 0, wetland_types: 5}}, nrhp: {status: "unavailable"}, tribal: {status: "ok", count: 0}}}]});
+put("documented-size.json", {sites: [["ACRES-20", 31.5], ["ACRES-21", 12], ["SF1", 5], ["FUDS-1", 60], ["GONE", 9]].map(([id, acres]) => ({id, acres, scope: "The whole former mill.", publisher: "City", source_url: "https://example.org/fact-sheet"}))});
 put("nickel-anchors.json", {sites: [{id: "NIA-mine", name: "Feed mine"}]});
 put("streamgages.json", {coverage: {complete_regions: ["PA"]}, sites: [{name: "Creek", lat: 40, lon: -80, mean_flow_cfs: 4149}, {name: "Big River", lat: 40.1, lon: -80, mean_flow_cfs: 4150}]});
 put("nuclear-civilian-sites.json", {sites: [{id: "plant-y", name: "Plant Y", state: "PA", ...near, status: "operating", owner_operator: "Utility", notes: "Two units.", site_acreage: 1600, reactor_type: "AP1000", col_status: "issued", state_policy: "smr_only"}]});
@@ -186,8 +190,26 @@ test("a script knows it was started directly when its folder has a space in the 
   assert.equal(isMain(url, undefined), false);
 });
 
+test("the owner of the lot under an approximate point is not the site's owner", () => {
+  const s = {program: "brownfield", current_owner: "A church", current_owner_source: "State parcels", parcel_id: "P1"};
+  assert.equal(toFacts(s).owner, "A church");
+  const rough = toFacts({...s, coord_flags: ["shared_point"]});
+  assert.deepEqual([rough.owner, rough.owner_src, rough.parcel_id], [null, null, null]);
+});
+
+test("a document that states a site's size fills a missing or doubted one and replaces no record", () => {
+  assert.deepEqual([at["ACRES-20"].acres, at["ACRES-20"].land, at["ACRES-20"].acres_src], [31.5, 31.5, "City"]);
+  assert.equal(at["ACRES-20"].acres_doc.url, "https://example.org/fact-sheet");
+  assert.deepEqual([at["ACRES-21"].acres, at["ACRES-21"].acres_doubt], [12, null]);
+  assert.deepEqual([at.SF1.acres, at.SF1.acres_doc], [120, null], "the program record stands");
+  assert.equal(at["FUDS-1"].acres, null, "a boundary set aside as a county outline stays aside");
+});
+
 test("area: a flagged boundary and a zero are not areas, and a parcel under a shared point is nobody's parcel", () => {
-  assert.deepEqual([at["FUDS-1"].acres, at["FUDS-1"].acres_src], [40, "county parcel"]);
+  assert.deepEqual([at["ACRES-3"].acres, at["ACRES-3"].land, at["ACRES-3"].acres_parcel], [null, null, 7], "a lot under a grant's point is a candidate until a record ties it to the grant");
+  assert.deepEqual([at["FUDS-1"].acres, at["FUDS-1"].land, at["FUDS-1"].acres_parcel], [null, null, 40],
+    "one lot under a former base's point is shown and is not the base");
+  assert.equal(at["ACRES-2"].acres_parcel, null, "nor is a lot under a point several sites share shown as this site's");
   assert.equal(at["BRAC-1"].acres, null);
   assert.equal(at["ACRES-1"].acres, null);
   assert.equal(at["ACRES-2"].acres, null);

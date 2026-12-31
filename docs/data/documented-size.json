@@ -1,0 +1,362 @@
+{
+ "generated_at": "2026-12-30T00:00:00Z",
+ "source": "Public documents that state the size of a named site",
+ "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+ "count": 39,
+ "sites": [
+  {
+   "id": "ACRES-10002",
+   "acres": 6.67,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "ROOSEVELT MILLS, 215 EAST MAIN STREET, 6.66632",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-10007",
+   "acres": 3.77,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "NATIONAL AUTOMATIC PRODUCTS COMPANY, 44 WASHINGTON AVE, 3.77125",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-10014",
+   "acres": 5.72,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "ROTO-PRINT MACHINE CORPORATION SITE, 2 TAFTVILLE-OCCUM ROAD, 5.71706",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-10021",
+   "acres": 5.09,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "U.S. CAP AND JACKET, 214 NEW HAVEN ROAD (ROUTE 69), 5.09084",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-10039",
+   "acres": 6.9,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "BUCKLAND MANUFACTURING, 2 LINDEN STREET, 6.90076",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-10053",
+   "acres": 5.43,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "TURNPIKE AUTO WRECKERS, 88 POND MEADOW ROAD, 5.42915",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-10066",
+   "acres": 1.96,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "AMERICAN TOOL & MACHINE CORPORATION, 115 PIERSON LANE, 1.9621",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-10115",
+   "acres": 1.19,
+   "scope": "The site as entered in the state's brownfield inventory.",
+   "quote": "KRAMER TRENTON COMPANY, 637 N OLDEN AVE, acreage 1.193",
+   "publisher": "New Jersey Department of Environmental Protection",
+   "source_url": "https://mapsdep.nj.gov/arcgis/rest/services/Features/Environmental_mon/MapServer/36",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-10153",
+   "acres": 148.92,
+   "scope": "The former PPG Works No. 7, now the Mexico Farms Industrial Park: 25.92 acres and 123 acres in two state determinations.",
+   "quote": "11601 Pittsburg Plate Glass Road Cumberland 21502 148.92",
+   "publisher": "Maryland Department of the Environment",
+   "source_url": "https://mde.maryland.gov/programs/land/MarylandBrownfieldVCP/SiteAssets/Pages/SPVoluntaryCleanupProgram/BMI_Archived%20tabloid%2010.15.25.pdf",
+   "source_date": "2025-10-15",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-10438",
+   "acres": 11.5,
+   "scope": "The Land Use Compound brownfield site on the Big Cypress Reservation.",
+   "quote": "Land Use Compound ... Area: Approximately 11.5 acres",
+   "publisher": "Seminole Tribe of Florida",
+   "source_url": "https://semtribe.com/services/brownfields/brownfields-locations",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-10440",
+   "acres": 5.5,
+   "scope": "The Blue Top Construction brownfield site on South Boundary Road.",
+   "quote": "Blue Top Construction Location: South Boundary Road, Hendry County, Florida Area: Approximately 5.5 acres",
+   "publisher": "Seminole Tribe of Florida",
+   "source_url": "https://semtribe.com/services/brownfields/brownfields-locations",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-11420",
+   "acres": 17.57,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "SOUTHFIELD HARBOR, 150 SOUTHFIELD AVENUE, 17.5745",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-11491",
+   "acres": 0.34,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "WAUREGAN HOTEL BLOCK, 25 BROADWAY, 0.341738",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-11494",
+   "acres": 5.3,
+   "scope": "The 2 tax parcels the state's brownfield inventory lists for this site.",
+   "quote": "SHETUCKET IRON AND METAL, 70 LAUREL HILL AVENUE, 4.08928 + 1.21202",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-11502",
+   "acres": 3.92,
+   "scope": "The 2 tax parcels the state's brownfield inventory lists for this site.",
+   "quote": "SANDELLI FLORIST, 233 OAK STREET, 0.766576 + 3.15554",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-11509",
+   "acres": 0.53,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "SANDELLI FLORIST II, 2 BANK ST, 0.526651",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-12098",
+   "acres": 5.08,
+   "scope": "The former Frick-Gallagher property at 330 South Ewing Street.",
+   "quote": "Frick-Gallagher Property, Former, 5.08, 330 South Ewing Street, Lancaster",
+   "publisher": "Ohio Environmental Protection Agency",
+   "source_url": "https://epawwwextp01.epa.ohio.gov:8443/ords/epaxp/f?p=109:1",
+   "source_date": "2008-10-21",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-12780",
+   "acres": 16.27,
+   "scope": "The Tampa Bay Scrap Processors brownfield site at 4050 Maritime Boulevard.",
+   "quote": "BF290101003 Tampa Bay Scrap Processors Site 4050 Maritime Blvd Tampa 5/9/2003 16.27",
+   "publisher": "Environmental Protection Commission of Hillsborough County",
+   "source_url": "https://floridadep.gov/sites/default/files/Hillsborough%20EPC_%202025%20Annual%20BF%20Report%20Final.pdf",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-12844",
+   "acres": 1.99,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "PINES BRIDGE, 164 PINESBRIDGE ROAD, 1.9894",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-12991",
+   "acres": 2.3,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "PROPERTY K1 SHELDON CHARTER OAKS, 270 HUYSHOPE STREET, 2.29875",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-12993",
+   "acres": 1.16,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "PROPERTY V1 - 17-35 BARTHOLOMEW AVE, 17-35 BARTHOLOMEW AVENUE, 1.15813",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-12996",
+   "acres": 2.6,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "PROPERTY B COLT PARK SOUTH, 90 LEDYARD STREET, 2.599",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-12998",
+   "acres": 1.78,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "PROPERTY E2 36 & 40 NORWICH STREET / DUTCH POINT, 36 & 40 NORWICH STREET, 1.77897",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-12999",
+   "acres": 0.34,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "PROPERTY E1 17-23 NORWICH ST./ DUTCH POINT, 23 NORWICH STREET, 0.344223",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-13000",
+   "acres": 0.3,
+   "scope": "The 2 tax parcels the state's brownfield inventory lists for this site.",
+   "quote": "PROPERTY E3 - 107-115 WYLLYS /DUTCH POINT, 107-115 WYLLYS STREET, 0.141713 + 0.161786",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-13002",
+   "acres": 0.55,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "PROPERTY K2 SHELDON CHARTER OAKS, 272-282 HUYSHOPE STREET, 0.546372",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-13003",
+   "acres": 1.26,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "PROPERTY K3 SHELDON CHARTER OAKS, 290-294 HUYSHOPE STREET, 1.25666",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-13020",
+   "acres": 5.13,
+   "scope": "The 2 tax parcels the state's brownfield inventory lists for this site.",
+   "quote": "S-1, 17-73 ALBANY AVENUE AND HARTFORD LUMBER YARD, 17-73 ALBANY AVENUE, 4.01584 + 1.10928",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-13101",
+   "acres": 0.474,
+   "scope": "The site as entered in the state's brownfield inventory.",
+   "quote": "ROYAL RECOVERY (FORMER), 43 57 CLIFTON ST, acreage 0.474",
+   "publisher": "New Jersey Department of Environmental Protection",
+   "source_url": "https://mapsdep.nj.gov/arcgis/rest/services/Features/Environmental_mon/MapServer/36",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-13103",
+   "acres": 1.45,
+   "scope": "The site as entered in the state's brownfield inventory.",
+   "quote": "BESSEMER PROCESSING COMPANY INC. (FORMER), 133 135 HAYNES AVE, acreage 1.45",
+   "publisher": "New Jersey Department of Environmental Protection",
+   "source_url": "https://mapsdep.nj.gov/arcgis/rest/services/Features/Environmental_mon/MapServer/36",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-14414",
+   "acres": 92.42,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "HIGGANUM RESERVOIR STATE PARK, 100 HULL AVENUE, 92.4152",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-14459",
+   "acres": 3.1,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "ALTERNATE HIGH SCHOOL, 79 GAY STREET, 3.10352",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-245008",
+   "acres": 0.62,
+   "scope": "The site as entered in the state's brownfield inventory.",
+   "quote": "SUMMIT METALS COMPANY INCORPORATED, 36 TO 44 AETNA ST, acreage 0.62",
+   "publisher": "New Jersey Department of Environmental Protection",
+   "source_url": "https://mapsdep.nj.gov/arcgis/rest/services/Features/Environmental_mon/MapServer/36",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-245009",
+   "acres": 3.3,
+   "scope": "The site as entered in the state's brownfield inventory.",
+   "quote": "DRUM DUMP SOUTH, 52 AETNA ST, acreage 3.3",
+   "publisher": "New Jersey Department of Environmental Protection",
+   "source_url": "https://mapsdep.nj.gov/arcgis/rest/services/Features/Environmental_mon/MapServer/36",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-249310",
+   "acres": 8.3,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "JACKSON CORRUGATED CONTAINER, 225 RIVER ROAD, 8.29571",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-249312",
+   "acres": 0.21,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "ARTWORKS, 49 CHURCH STREET, 0.210481",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-249313",
+   "acres": 0.7,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "TRINACRIA MILL, 556 EAST MAIN STREET, 0.697302",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-249316",
+   "acres": 2.65,
+   "scope": "The tax parcel the state's brownfield inventory lists for this site.",
+   "quote": "TAFTVILLE PLAYGROUND, 134-140 PROVIDENCE STREET, 2.64603",
+   "publisher": "Connecticut Department of Energy and Environmental Protection",
+   "source_url": "https://portal.ct.gov/-/media/deep/site_clean_up/brownfields/connecticutbrownfieldsinventoryxlsx.xlsx",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "id": "ACRES-250089",
+   "acres": 43,
+   "scope": "The former Flexsteel property at 3400 Jackson Street, six tax parcels.",
+   "quote": "The subject Site is a 43-acre property owned by Flexsteel and is located at 3400 Jackson Street",
+   "publisher": "Iowa Department of Natural Resources",
+   "source_url": "https://programs.iowadnr.gov/contaminatedsites/OpenText/DownloadDocument/41609",
+   "source_date": "2024-05-24",
+   "verified_at": "2026-12-30"
+  }
+ ]
+}

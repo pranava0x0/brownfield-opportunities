@@ -21,18 +21,16 @@ def _args(state=None, limit=200, upgrade_acreage=False):
 def test_registry_states_are_well_formed():
     """Every registered state must carry the keys the query relies on so a new
     state can't be half-added. NC/MT/WI/NJ/VT/CT/MA are the 2026-06/07 set;
-    FL/CO/IA/MN were verified 2026-07-26. acreage_field is optional ONLY for
-    owner-only states (IA: the 2017 layer has no usable area field); everywhere
-    else it must be present so acreage keeps flowing."""
+    FL/CO/IA/MN were verified 2026-07-26. Every state measures the parcel
+    one way: from an area field, or from the polygon."""
     required = {"base", "owner_field", "parcel_id_field", "source"}
     assert {"NC", "MT", "WI", "NJ", "VT", "CT", "MA", "FL", "CO", "IA", "MN"} <= set(STATE_PARCEL_SOURCES)
-    owner_only_ok = {"IA"}
     for st, src in STATE_PARCEL_SOURCES.items():
         assert required <= set(src), f"{st} missing keys: {required - set(src)}"
-        if src["owner_field"] is None:   # acreage-only state: area is the whole point
-            assert "acreage_field" in src, f"{st}: acreage-only state without acreage_field"
-        if st not in owner_only_ok:
-            assert "acreage_field" in src, f"{st} must carry acreage_field"
+        assert ("acreage_field" in src) != bool(src.get("area_from_geometry")), \
+            f"{st} needs an area field or area_from_geometry, and not both"
+        for layer in src.get("more_layers", []):
+            assert layer.startswith("https://") and layer[-1].isdigit(), f"{st}: {layer}"
         if "acreage_multiplier" in src:
             assert "acreage_field" in src, f"{st}: multiplier without acreage_field"
             assert "acreage_units_field" not in src, \
@@ -357,3 +355,64 @@ def test_right_of_way_and_placeholder_polygons_are_not_parcels(tmp_path):
         assert recs == [{"id": "OH1", "program": "brownfield", "current_owner": None, "current_owner_source": None}], pid
     from connectors.parcel_owner import ParcelOwner
     assert not ParcelOwner.is_non_parcel("39133-03-027-00-00-002-")  # Portage ids end in a dash
+
+
+def _square(lon, lat, side):
+    return [[lon, lat], [lon, lat + side], [lon + side, lat + side], [lon + side, lat], [lon, lat]]
+
+
+def test_a_state_without_an_area_field_measures_the_polygon(tmp_path):
+    sites = [{"id": "VA1", "program": "brownfield", "state": "VA", "lat": 37.5, "lon": -77.4}]
+    resp = {(37.5, -77.4): {"features": [{"attributes": {"PARCELID": "N1"}, "geometry": {"rings": [_square(-77.4, 37.5, 0.001)]}}]}}
+    c = _conn(tmp_path, sites, response_for=resp)
+    asked = []
+    answer = c.http_get_json
+    c.http_get_json = lambda url, params, **kw: (asked.append((params, kw["cache_key"])), answer(url, params, **kw))[1]
+    [rec] = c.fetch_records(_args(state="VA"), use_cache=True)
+    assert rec["parcel_acreage"] == pytest.approx(2.42, abs=0.02) and rec["parcel_id"] == "N1"
+    params, key = asked[0]
+    assert params["returnGeometry"] == "true" and key["geometry"] is True, \
+        "an answer cached without its polygon must not be read back as one with it"
+
+
+def test_a_polygon_state_without_a_polygon_or_owner_is_no_signal(tmp_path):
+    sites = [{"id": "VA1", "program": "brownfield", "state": "VA", "lat": 37.5, "lon": -77.4}]
+    for i, geometry in enumerate((None, {}, {"rings": []})):
+        resp = {(37.5, -77.4): {"features": [{"attributes": {"PARCELID": "N1"}, "geometry": geometry}]}}
+        [rec] = _conn(tmp_path / str(i), sites, response_for=resp).fetch_records(_args(state="VA"), use_cache=True)
+        assert "parcel_acreage" not in rec
+
+
+def test_words_in_place_of_a_parcel_number_are_skipped_for_the_next_feature(tmp_path):
+    """Maryland, Utah and North Dakota write ROW, WATER or a park name where a
+    parcel number belongs. A real parcel under the same point still counts."""
+    sites = [{"id": "MD1", "program": "brownfield", "state": "MD", "lat": 39.3, "lon": -76.6}]
+    road = {"attributes": {"ACCTID": "ROW", "POLYACRES": 900}}
+    lot = {"attributes": {"ACCTID": "0312345", "POLYACRES": 3.5}}
+    [rec] = _conn(tmp_path / "a", sites, response_for={(39.3, -76.6): {"features": [road, lot]}}).fetch_records(_args(state="MD"), use_cache=True)
+    assert rec["parcel_acreage"] == 3.5
+    [rec] = _conn(tmp_path / "b", sites, response_for={(39.3, -76.6): {"features": [road]}}).fetch_records(_args(state="MD"), use_cache=True)
+    assert "parcel_acreage" not in rec
+
+
+def test_hawaii_unnumbered_land_is_not_a_parcel():
+    import re
+    rule = STATE_PARCEL_SOURCES["HI"]["not_parcel_id"]
+    assert re.search(rule, "110010999") and re.search(rule, "") and not re.search(rule, "110010998")
+
+
+def test_a_second_layer_is_asked_only_when_the_first_has_no_parcel(tmp_path):
+    c = ParcelOwner(tmp_path)
+    src = STATE_PARCEL_SOURCES["MS"]
+    west = src["more_layers"][0]
+    lot = {"features": [{"attributes": {"PARNO": "12", "GISACRES": 8, "OWNNAME": "CITY OF JACKSON"}}]}
+    for holder, expected in ((src["base"], [src["base"]]), (west, [src["base"], west])):
+        asked, keys = [], []
+        def fake(url, params, use_cache=True, cache_key=None):
+            asked.append(url.rsplit("/query", 1)[0])
+            keys.append(str(cache_key))
+            return lot if asked[-1] == holder else {"features": []}
+        c.http_get_json = fake  # type: ignore
+        parcel = c._query_owner(src, 32.3, -90.2, True)
+        assert parcel["parcel_acreage"] == 8 and asked == expected
+        assert len(set(keys)) == len(keys), "two layers must not share one cached answer"
