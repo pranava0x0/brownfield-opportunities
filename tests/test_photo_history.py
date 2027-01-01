@@ -164,7 +164,7 @@ def test_every_page_of_a_scene_search_is_read(monkeypatch):
     def scene(date):
         return {"id": f"LT05_{date}", "properties": {"datetime": f"{date}T00:00:00Z", "eo:cloud_cover": 1}}
     asked = []
-    def answer(url, params=None, body=None):
+    def answer(url, params=None, body=None, check=None):
         asked.append(body)
         if body.get("token"):
             return {"features": [scene("1985-07-01")], "links": [{"rel": "root"}]}
@@ -178,7 +178,7 @@ def test_every_page_of_a_scene_search_is_read(monkeypatch):
 def test_bad_scene_pagination_fails_the_search(monkeypatch, body):
     asked = []
 
-    def answer(url, params=None, body=None):
+    def answer(url, params=None, body=None, check=None):
         asked.append(body)
         assert len(asked) <= 2, "a repeated page must not be fetched again"
         return {"features": [], "links": [link]}
@@ -254,3 +254,27 @@ def test_an_illinois_extent_is_read_in_its_own_coordinates(monkeypatch, caplog):
     [clinton] = ph.illinois_counties()
     assert clinton["key"] == "il_clinton_1938" and clinton["box"] == (-89.7, 38.4, -89.1, 38.8)
     assert "IL_Lost_1939 left out" in caplog.text
+
+
+def test_an_empty_scene_search_is_an_error_and_is_not_stored(monkeypatch, tmp_path):
+    monkeypatch.setattr(ph, "CACHE", tmp_path)
+    monkeypatch.setattr(ph, "_throttled", lambda *a, **k: type("R", (), {"status_code": 200, "content": b'{"type": "FeatureCollection", "features": []}'})())
+    with pytest.raises(RuntimeError, match="empty"):
+        ph.scenes("landsat-c2-l2", 40.0, -80.0, "1984-01-01", "2022-12-31")
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("lost", ["landsat", "sentinel"])
+def test_a_run_that_picks_nothing_keeps_the_stored_pictures(monkeypatch, tmp_path, lost):
+    monkeypatch.setattr(ph, "IMG", tmp_path)
+    img = Image.fromarray(ground().astype("uint8"))
+    b = ph.Build({"sites": {}}, {})
+    for y, key in ((1985, "landsat"), (1995, "landsat"), (2026, "sentinel")):
+        b.add("A", "sat", {"y": y, "s": key}, img)
+    found = {"landsat-c2-l2": [{"id": "L", "date": "1985-07-01", "cloud": 0}], "sentinel-2-l2a": [{"id": "S", "date": f"{ph.datetime.now().year}-07-01", "cloud": 0}]}
+    monkeypatch.setattr(ph, "scenes", lambda c, *a: [] if lost in c else found[c])
+    monkeypatch.setattr(ph, "clearest", lambda near, *a, **k: (near[0], img))
+    b.satellite({"id": "A", "lat": 40.0, "lon": -80.0}, 900)
+    assert {1985, 1995, 2026} <= {s["y"] for s in b.manifest["sites"]["A"]["sat"]}
+    assert len(list((tmp_path / "t").iterdir())) >= 3
+    assert b.count["failed"] == 1 and not b.checked("A", "sat"), "the site is asked again next time"

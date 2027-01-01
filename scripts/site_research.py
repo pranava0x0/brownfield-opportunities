@@ -39,12 +39,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from schema import SiteResearch, SiteResearchPayload  # noqa: E402
+from scripts.shipped_sites import shipped_sites  # noqa: E402
 
 log = logging.getLogger("site_research")
 
 DATA_DIR = ROOT / "docs" / "data"
 OUTPUT = DATA_DIR / "site-research.json"
-PROGRAM_FILES = ("superfund-npl.json", "epa-acres.json", "dod-fuds.json", "dod-brac.json")
 # Enrichment files whose fields help a researcher check what the site shows.
 CONTEXT_FILES = ("infra-proximity.json", "parcel-owner.json", "epa-echo.json",
                  "epa-superfund-docs.json", "ai-summary.json", "coord-quality.json")
@@ -114,14 +114,7 @@ def _schema_check(entry: dict[str, Any]) -> SiteResearch:
 
 
 def load_corpus(data_dir: Path = DATA_DIR) -> dict[str, dict[str, Any]]:
-    corpus: dict[str, dict[str, Any]] = {}
-    for name in PROGRAM_FILES:
-        path = data_dir / name
-        if not path.exists():
-            raise FileNotFoundError(f"program inventory missing: {path}")
-        for rec in json.loads(path.read_text()).get("sites", []):
-            corpus[rec["id"]] = rec
-    return corpus
+    return shipped_sites(data_dir)
 
 
 def load_payload(path: Path = OUTPUT) -> dict[str, Any]:
@@ -134,7 +127,7 @@ def check_entry(entry: dict[str, Any], corpus_ids: Iterable[str], today: dt.date
     """Schema-validate one entry and apply the checks the schema cannot express."""
     model = _schema_check(entry)
     if model.id not in set(corpus_ids):
-        raise ResearchError(f"{model.id}: not a shipped site id (Superfund/ACRES/FUDS/BRAC)")
+        raise ResearchError(f"{model.id}: not a shipped site id")
     researched = _parse_day(model.researched_at)
     dates: list[tuple[str, str]] = [("researched_at", model.researched_at),
                                     ("search_window_start", model.search_window_start)]

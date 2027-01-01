@@ -1353,7 +1353,7 @@ class SiteResearch(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    id: str = Field(min_length=3, description="SiteRecord id (Superfund EPA_ID, ACRES-, FUDS-, BRAC-).")
+    id: str = Field(min_length=3, description="Id of any shipped site: scripts/shipped_sites.py lists the kinds.")
     name: str = Field(min_length=2, description="Site name as shipped, for human review of the file.")
     researched_at: str = Field(pattern=ISO_DAY)
     search_window_start: str = Field(pattern=ISO_DAY, description="Earliest date covered by the news/permit search.")

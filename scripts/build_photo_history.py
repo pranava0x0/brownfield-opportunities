@@ -194,8 +194,9 @@ def fetch(url: str, params: Optional[dict[str, Any]] = None, body: Optional[dict
     raise RuntimeError(f"{host}: {why}")
 
 
-def fetch_json(url: str, params: Optional[dict[str, Any]] = None, body: Optional[dict[str, Any]] = None) -> dict[str, Any]:
-    data = json.loads(fetch(url, params, body, check=check_json))
+def fetch_json(url: str, params: Optional[dict[str, Any]] = None, body: Optional[dict[str, Any]] = None,
+               check: Callable[[bytes], None] = check_json) -> dict[str, Any]:
+    data = json.loads(fetch(url, params, body, check=check))
     if "error" in data:
         raise RuntimeError(f"{urlsplit(url).netloc}: {str(data['error'])[:160]}")
     return data
@@ -339,6 +340,13 @@ def balance(rgb: np.ndarray, valid: np.ndarray) -> Image.Image:
     return Image.fromarray((a * 255).astype(np.uint8))
 
 
+def check_scenes(raw: bytes) -> None:
+    """Raise on a search that found nothing, so it is not stored and is asked again. Every site has scenes."""
+    check_json(raw)
+    if not json.loads(raw).get("features"):
+        raise RuntimeError("the scene search came back empty")
+
+
 def usable_landsat(item_id: str, date: str) -> bool:
     """Landsat 7 has striped gaps after its scan line corrector failed on 2003-05-31."""
     return not (item_id.startswith("LE07") and date >= "2003-05-31")
@@ -356,7 +364,8 @@ def scenes(collection: str, lat: float, lon: float, since: str, until: str) -> l
         if page_key in seen:
             raise RuntimeError("scene search repeated a page")
         seen.add(page_key)
-        page = fetch_json(STAC, body=body)
+        # Only the first answer has to hold scenes: the last of many can be empty.
+        page = fetch_json(STAC, body=body, check=check_json if len(seen) > 1 else check_scenes)
         for f in page.get("features", []):
             date = f["properties"]["datetime"][:10]
             if 5 <= int(date[5:7]) <= 9 and usable_landsat(f["id"], date):      # leaves on, no snow
@@ -507,7 +516,7 @@ class Build:
         kept: set[int] = set()
 
         def series(collection: str, key: str, since: str, until: str, targets: Iterable[int], slack: int) -> None:
-            found = scenes(collection, site["lat"], site["lon"], since, until)
+            found, before = scenes(collection, site["lat"], site["lon"], since, until), len(kept)
             for near in pick_scenes(found, targets, slack).values():
                 got = clearest(near, lambda i: scene_raw(collection, i["id"], site["lat"], site["lon"], wide), zero_is_empty=key == "sentinel")
                 if got is None or (site["id"], int(got[0]["date"][:4])) in CLOUDED:
@@ -515,6 +524,9 @@ class Build:
                 else:
                     kept.add(int(got[0]["date"][:4]))
                     self.add(site["id"], "sat", {"y": int(got[0]["date"][:4]), "d": got[0]["date"], "s": key}, got[1])
+            stored = self.manifest["sites"].get(site["id"], {}).get("sat", [])
+            if len(kept) == before and any(s["s"] == key for s in stored):
+                raise RuntimeError(f"no {key} picture this time; the stored ones stay")
 
         def work() -> None:
             year = datetime.now(timezone.utc).year
