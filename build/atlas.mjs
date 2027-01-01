@@ -184,7 +184,11 @@ export function build() {
     const near = nearby(s);
     if (near.length) rec.near = near;
     for (const [k, map] of Object.entries(extras)) if (map.has(s.id)) rec[k] = map.get(s.id);
-    if (photos.years[s.id] && !s.approx) rec.years = photos.years[s.id];
+    if (photos.years[s.id] && !s.approx) {
+      const {older, ...runs} = photos.years[s.id];
+      if (older) rec.older = older;
+      if (runs.near || runs.sat) rec.years = runs;
+    }
     (shards[shardOf(s.id)] = shards[shardOf(s.id)] || {})[s.id] = rec;
   }
 

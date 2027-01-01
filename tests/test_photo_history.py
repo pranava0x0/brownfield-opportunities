@@ -157,3 +157,47 @@ def test_every_listed_picture_is_in_the_folder_and_names_a_source():
     assert want == have
     for s in listed["sources"].values():
         assert s["url"].startswith("https://") and s["credit"]
+
+
+def test_every_page_of_a_scene_search_is_read(monkeypatch):
+    """The newest scenes come first, so a search that stopped at one page lost the 1980s."""
+    def scene(date):
+        return {"id": f"LT05_{date}", "properties": {"datetime": f"{date}T00:00:00Z", "eo:cloud_cover": 1}}
+    asked = []
+    def answer(url, params=None, body=None):
+        asked.append(body)
+        if body.get("token"):
+            return {"features": [scene("1985-07-01")], "links": [{"rel": "root"}]}
+        return {"features": [scene("2020-07-01")], "links": [{"rel": "next", "body": {**body, "token": "next:1"}}]}
+    monkeypatch.setattr(ph, "fetch_json", answer)
+    assert [s["date"] for s in ph.scenes("landsat-c2-l2", 40.0, -80.0, "1984-01-01", "2022-12-31")] == ["2020-07-01", "1985-07-01"]
+    assert len(asked) == 2
+
+
+def test_a_new_run_drops_the_scene_it_no_longer_picks(monkeypatch, tmp_path):
+    monkeypatch.setattr(ph, "IMG", tmp_path)
+    b = ph.Build({"sites": {}}, {})
+    img = Image.fromarray(ground().astype("uint8"))
+    for y in (1985, 1995):
+        b.add("A 1", "sat", {"y": y}, img)
+    b.keep_only("A 1", "sat", {1985})
+    assert b.manifest["sites"]["A 1"]["sat"] == [{"y": 1985}]
+    assert [p.name for p in (tmp_path / "t").iterdir()] == ["A_1.1985.avif"]
+    b.keep_only("B", "sat", set())                                      # a site with no pictures is no error
+
+
+def test_an_illinois_extent_is_read_in_its_own_coordinates(monkeypatch, caplog):
+    utm, wrong = {"xmin": 261825, "spatialReference": {"wkid": 26916}}, {"xmin": 5, "spatialReference": {"wkid": 3857}}
+    services = {"IL_Clinton_1938": utm, "IL_Lost_1939": wrong}
+    def answer(url, params=None, body=None):
+        if url == ph.ISGS:
+            return {"services": [{"name": f"Imagery/{n}", "type": "ImageServer"} for n in services]}
+        if url == ph.PROJECT:
+            assert params["outSR"] == 4326
+            inside = json.loads(params["inSR"]) == {"wkid": 26916}
+            return {"geometries": [{"xmin": -89.7, "ymin": 38.4, "xmax": -89.1, "ymax": 38.8} if inside else {"xmin": 2.4, "ymin": 38.4, "xmax": 3, "ymax": 38.8}]}
+        return {"fullExtent": {"ymin": 0, "xmax": 1, "ymax": 1, **services[url.split("/")[-2]]}}
+    monkeypatch.setattr(ph, "fetch_json", answer)
+    [clinton] = ph.illinois_counties()
+    assert clinton["key"] == "il_clinton_1938" and clinton["box"] == (-89.7, 38.4, -89.1, 38.8)
+    assert "IL_Lost_1939 left out" in caplog.text

@@ -57,9 +57,9 @@ function frameQuery(lat, lon, metres, w, h) {
   const bbox = [x - halfW, y - halfH, x + halfW, y + halfH].map(v => v.toFixed(1)).join(",");
   return `bbox=${bbox}&bboxSR=3857&imageSR=3857&size=${w},${h}&f=image`;
 }
-export function aerialUrl({lat, lon, state, acres}, {w = 560, h = 350, wider = 1} = {}) {
+export function aerialUrl({lat, lon, state, acres}, {w = 560, h = 350, wider = 1, metres = frameMetres(acres)} = {}) {
   const usgs = aerialSource(state) === "usgs";
-  return `${usgs ? USGS : NAIP}?${frameQuery(lat, lon, frameMetres(acres) * wider, w, h)}&format=${usgs ? "jpg" : "jpgpng"}`;
+  return `${usgs ? USGS : NAIP}?${frameQuery(lat, lon, metres * wider, w, h)}&format=${usgs ? "jpg" : "jpgpng"}`;
 }
 // Shaded relief of the bare ground, from USGS elevation data with trees and buildings taken off. Pits, ponds,
 // berms, tank dikes and capped landfills show here when a photograph hides them.

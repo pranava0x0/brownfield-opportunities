@@ -68,7 +68,7 @@ SCENE_TRIES = 6                    # scenes that fill the frame, looked at befor
 SCENE_REQUESTS = 12                # with those that do not fill it: a site at the edge of a pass gets many
 # Seen by eye: cloud hides most of these frames and no clearer scene is within reach of the year.
 CLOUDED = {("DOE-hanford-300-area", 1999), ("DOE-hanford-energy-northwest", 1999), ("EIA-10071", 1993), ("EIA-3775", 1995),
-           ("EIA-3942", 2009), ("EIA-50976", 2018), ("FL5170022474", 2025), ("FUDS-D01ME0046", 1985), ("FUDS-I04FL0030", 2020),
+           ("EIA-3942", 2009), ("EIA-50976", 2018), ("FL5170022474", 2025), ("FUDS-A04MS0115", 1986), ("FUDS-D01ME0046", 1985), ("FUDS-I04FL0030", 2020),
            ("FUDS-I04FL0098", 2016), ("FUDS-I04FL0852", 1993), ("MED980524078", 1992), ("NPP-columbia-wa", 1999)}
 MIDDLE_YEARS = 3                   # NAIP years to add between the first and the latest photograph
 LARGE_KINDS = ("EIA-", "NPP-", "DOE-", "MIL-", "BRAC-")   # plants and bases: large, though many have no acreage on record
@@ -77,6 +77,7 @@ PC_HOST = "planetarycomputer.microsoft.com"
 STAC = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
 PC_CROP = "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/{bbox}/{w}x{h}.png"
 
+PROJECT = "https://utility.arcgisonline.com/arcgis/rest/services/Geometry/GeometryServer/project"
 ISGS = "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery"
 CTECO = "https://cteco.uconn.edu/ctraster/rest/services/images"
 PASDA = "https://imagery.pasda.psu.edu/arcgis/rest/services/pasda"
@@ -260,6 +261,14 @@ def archive_request(kind: str, url: str, arc: dict[str, Any], box: tuple[float, 
     return f"{url}/export", {**common, "format": "png32", "transparent": "true"}
 
 
+def lonlat_box(extent: dict[str, Any]) -> tuple[float, float, float, float]:
+    """West, south, east, north of a service's extent, which can be in any coordinate system."""
+    data = fetch_json(PROJECT, {"f": "json", "inSR": json.dumps(extent["spatialReference"]), "outSR": 4326, "geometries": json.dumps(
+        {"geometryType": "esriGeometryEnvelope", "geometries": [{k: extent[k] for k in ("xmin", "ymin", "xmax", "ymax")}]})})
+    e = data["geometries"][0]
+    return e["xmin"], e["ymin"], e["xmax"], e["ymax"]
+
+
 def illinois_counties() -> list[dict[str, Any]]:
     """The Illinois Historical Aerial Photographs, one service a county, each with its own extent."""
     out = []
@@ -270,14 +279,15 @@ def illinois_counties() -> list[dict[str, Any]]:
             continue
         url = f"{ISGS}/{name}/ImageServer"
         try:
-            e = fetch_json(url, {"f": "json"})["fullExtent"]
-        except (RuntimeError, KeyError) as exc:
+            box = lonlat_box(fetch_json(url, {"f": "json"})["fullExtent"])
+        except (RuntimeError, KeyError, IndexError) as exc:
             log.warning("%s left out: %s", name, exc)
             continue
-        lon = lambda x: math.degrees(x / 6378137.0)
-        lat = lambda y: math.degrees(2 * math.atan(math.exp(y / 6378137.0)) - math.pi / 2)
+        if not inside(IL_BOX, (box[1] + box[3]) / 2, (box[0] + box[2]) / 2):
+            log.warning("%s left out: its extent %s is outside Illinois", name, box)
+            continue
         out.append({"key": name.lower(), "year": int(m[2]), "label": m[2] + (f"-{m[3]}" if m[3] else ""), "kind": "image", "url": url,
-                    "box": (lon(e["xmin"]), lat(e["ymin"]), lon(e["xmax"]), lat(e["ymax"])), "credit": "Illinois State Geological Survey"})
+                    "box": box, "credit": "Illinois State Geological Survey"})
     return out
 
 
@@ -339,10 +349,13 @@ def scenes(collection: str, lat: float, lon: float, since: str, until: str) -> l
             "datetime": f"{since}/{until}", "query": {"eo:cloud_cover": {"lt": MAX_CLOUD}},
             "fields": {"include": ["id", "properties.datetime", "properties.eo:cloud_cover"], "exclude": ["assets", "links", "geometry"]}}
     out = []
-    for f in fetch_json(STAC, body=body).get("features", []):
-        date = f["properties"]["datetime"][:10]
-        if 5 <= int(date[5:7]) <= 9 and usable_landsat(f["id"], date):      # leaves on, no snow
-            out.append({"id": f["id"], "date": date, "cloud": float(f["properties"].get("eo:cloud_cover") or 0)})
+    while body:                                 # newest first, 500 to an answer: the oldest years are on the last one
+        page = fetch_json(STAC, body=body)
+        for f in page.get("features", []):
+            date = f["properties"]["datetime"][:10]
+            if 5 <= int(date[5:7]) <= 9 and usable_landsat(f["id"], date):      # leaves on, no snow
+                out.append({"id": f["id"], "date": date, "cloud": float(f["properties"].get("eo:cloud_cover") or 0)})
+        body = next((link["body"] for link in page.get("links", []) if link.get("rel") == "next"), None)
     return out
 
 
@@ -450,8 +463,17 @@ class Build:
         if not self.checked(site["id"], "naip") and self.guard(site["id"], "naip", work):
             self.mark(site["id"], "naip")
 
+    def keep_only(self, sid: str, series: str, years: set[int]) -> None:
+        """Drop the pictures of a series that a new run no longer picks."""
+        with self.lock:
+            entry = self.manifest["sites"].get(sid, {})
+            for shot in [s for s in entry.get(series, []) if s["y"] not in years]:
+                entry[series].remove(shot)
+                (IMG / {"near": "h", "sat": "t"}[series] / f"{safe_id(sid)}.{shot['y']}.avif").unlink(missing_ok=True)
+
     def satellite(self, site: dict[str, Any], side: float) -> None:
         wide = max(SAT_SIDE_M, 1.6 * side)
+        kept: set[int] = set()
 
         def series(collection: str, key: str, since: str, until: str, targets: Iterable[int], slack: int) -> None:
             found = scenes(collection, site["lat"], site["lon"], since, until)
@@ -460,12 +482,14 @@ class Build:
                 if got is None or (site["id"], int(got[0]["date"][:4])) in CLOUDED:
                     self.count["blank"] += 1
                 else:
+                    kept.add(int(got[0]["date"][:4]))
                     self.add(site["id"], "sat", {"y": int(got[0]["date"][:4]), "d": got[0]["date"], "s": key}, got[1])
 
         def work() -> None:
             year = datetime.now(timezone.utc).year
             series("landsat-c2-l2", "landsat", "1984-01-01", "2022-12-31", SAT_YEARS, SAT_SLACK)
             series("sentinel-2-l2a", "sentinel", f"{year - 1}-05-01", f"{year}-12-31", (year,), 1)
+            self.keep_only(site["id"], "sat", kept)
             with self.lock:
                 if site["id"] in self.manifest["sites"]:
                     self.manifest["sites"][site["id"]]["w"] = round(wide)

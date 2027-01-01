@@ -22,6 +22,13 @@ test("two pictures are no timeline, and a site without a photograph has none", (
   assert.deepEqual(photoYears({}, {}), {});
 });
 
+test("one archive picture is set against a photograph that has no older one, on the site page only", () => {
+  const sites = {A: {d: "2024-06-01", m: 900}}, got = photoYears({sites}, {sites: {A: {near: [shot(1930)]}}});
+  assert.deepEqual(got.A, {older: {y: 1930, l: "1930", s: "x", f: "img/h/A.1930.avif"}});
+  assert.deepEqual(photoRows(got, [{id: "A", state: "NJ", name: "A", city: null, program: "superfund"}]), []);
+  assert.deepEqual(photoYears({sites: {A: chip}}, {sites: {}}), {}, "the site's own two photographs are a slider already");
+});
+
 test("satellite pictures alone make a timeline with their own frame width", () => {
   const got = photoYears({sites: {A: {d: "2024-06-01", m: 900}}}, {sites: {A: {w: 8000, sat: [{y: 2020, d: "2020-07-01", s: "landsat"}, {y: 1985, d: "1985-07-01", s: "landsat"}, {y: 1999, d: "1999-07-01", s: "landsat"}]}}}).A;
   assert.equal(got.near, undefined);

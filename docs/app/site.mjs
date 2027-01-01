@@ -29,13 +29,13 @@ export function frames(s, chip, sources = {}) {
   const live = {naip: "USDA aerial, most recent", usgs: "USGS imagery, date varies"}[from];
   if (stored) {
     const file = data.chipPath(s.id);
-    const old = s.years?.near?.[0];
+    const old = s.years?.near?.[0] || s.older;
     if (old && String(old.y) !== year(chip.d)) out.push({key: "early", over: true, button: "Compare", caption: [describe(old, sources[old.s], metres), sources[old.s]?.credit].filter(Boolean).join(", "), src: old.f});
     else if (chip.d0 && year(chip.d0) !== year(chip.d)) out.push({key: "early", over: true, button: year(chip.d0), caption: `USDA aerial, ${year(chip.d0)}, ${across(metres)}`, src: `${file}.0.avif`});
     out.push({key: "close", button: out.length ? year(chip.d) : "Close", caption: `USDA aerial, ${year(chip.d)}, ${across(metres)}`, src: `${file}.avif`});
   } else if (from) out.push({key: "close", button: "Close", caption: `${live}, ${across(metres)}`, src: data.aerialUrl(place)});
   if (from) out.push({key: "ground", over: true, button: "Ground", caption: "bare ground without trees or buildings (USGS)", src: data.reliefUrl(place, metres)});
-  if (from) out.push({key: "wide", button: "Wide", caption: `${live}, ${across(data.frameMetres(place.acres) * WIDER)}`, src: data.aerialUrl(place, {wider: WIDER})});
+  if (from) out.push({key: "wide", button: "Wide", caption: `${live}, ${across(metres * WIDER)}`, src: data.aerialUrl(place, {wider: WIDER, metres})});
   return out;
 }
 /** One picture at a time: {fig, show, buttons}. The caller places the buttons. */
@@ -64,7 +64,7 @@ function hero(s, chip, all) {
     buttons.forEach((b, k) => b.setAttribute("aria-pressed", String(all[k] === f)));
   };
   img.addEventListener("error", () => { img.hidden = true; none.hidden = false; });
-  top.addEventListener("error", () => { top.hidden = wipe.hidden = true; cap.textContent = "This picture could not be loaded. The photograph is below."; });
+  top.addEventListener("error", () => { if (top.hidden) return; top.hidden = wipe.hidden = true; cap.textContent = "This picture could not be loaded. The photograph is below."; });
   fig.append(img, none, top, wipe, cap);
   return {fig, show: key => show(all.find(f => f.key === key)), buttons};
 }
