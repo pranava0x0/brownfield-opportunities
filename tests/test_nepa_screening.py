@@ -306,3 +306,10 @@ def test_a_list_of_single_wetlands_is_not_a_count_of_types(screening):
     assert screening.normalize_ipac({"wetlands": []})["counts"]["wetland_types"] == 0
     out = screening.normalize_ipac({"wetlands": [{"code": "24245816", "system": ""}] * 500})
     assert out["counts"]["wetland_types"] is None and out["wetlands"] == []
+
+
+def test_an_incomplete_wetland_list_has_no_type_count(screening):
+    typed = {"code": "L1UBHh", "system": "Lacustrine"}
+    for data in ({}, {"wetlands": None}, {"wetlands": [typed, {"code": "24245816", "system": ""}]}):
+        out = screening.normalize_ipac(data)
+        assert out["counts"]["wetland_types"] is None and out["wetlands"] == []

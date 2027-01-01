@@ -39,6 +39,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Any, Callable, Iterable, Optional
 from urllib.parse import urlsplit
 
@@ -349,14 +350,23 @@ def scenes(collection: str, lat: float, lon: float, since: str, until: str) -> l
             "datetime": f"{since}/{until}", "query": {"eo:cloud_cover": {"lt": MAX_CLOUD}},
             "fields": {"include": ["id", "properties.datetime", "properties.eo:cloud_cover"], "exclude": ["assets", "links", "geometry"]}}
     out = []
-    while body:                                 # newest first, 500 to an answer: the oldest years are on the last one
+    seen = set()
+    while True:                                  # newest first, 500 to an answer: the oldest years are on the last one
+        page_key = json.dumps(body, sort_keys=True)
+        if page_key in seen:
+            raise RuntimeError("scene search repeated a page")
+        seen.add(page_key)
         page = fetch_json(STAC, body=body)
         for f in page.get("features", []):
             date = f["properties"]["datetime"][:10]
             if 5 <= int(date[5:7]) <= 9 and usable_landsat(f["id"], date):      # leaves on, no snow
                 out.append({"id": f["id"], "date": date, "cloud": float(f["properties"].get("eo:cloud_cover") or 0)})
-        body = next((link["body"] for link in page.get("links", []) if link.get("rel") == "next"), None)
-    return out
+        following = next((link for link in page.get("links", []) if link.get("rel") == "next"), None)
+        if following is None:
+            return out
+        body = following.get("body")
+        if not isinstance(body, dict) or not body:
+            raise RuntimeError("scene search returned a next page without a request body")
 
 
 def scene_raw(collection: str, item: str, lat: float, lon: float, side_m: float) -> bytes:
@@ -405,16 +415,23 @@ class Build:
         self.asked = asked
         self.lock = threading.Lock()
         self.count: collections.Counter[str] = collections.Counter()
+        self.rebuilt_satellites: set[str] = set()
 
     def add(self, sid: str, series: str, shot: dict[str, Any], img: Image.Image) -> None:
         folder = {"near": "h", "sat": "t"}[series]
-        name = f"{safe_id(sid)}.{shot['y']}.avif"
-        (IMG / folder).mkdir(parents=True, exist_ok=True)
-        img.save(IMG / folder / name, "AVIF", quality=QUALITY[series], speed=4)
-        with self.lock:
-            entry = self.manifest["sites"].setdefault(sid, {})
-            entry[series] = sorted([s for s in entry.get(series, []) if s["y"] != shot["y"]] + [shot], key=lambda s: s["y"])
-            self.count[series] += 1
+        path = IMG / folder / f"{safe_id(sid)}.{shot['y']}.avif"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with NamedTemporaryFile(dir=path.parent, prefix=".photo-", suffix=".tmp", delete=False) as file:
+            tmp = Path(file.name)
+        try:
+            img.save(tmp, "AVIF", quality=QUALITY[series], speed=4)
+            with self.lock:
+                tmp.replace(path)
+                entry = self.manifest["sites"].setdefault(sid, {})
+                entry[series] = sorted([s for s in entry.get(series, []) if s["y"] != shot["y"]] + [shot], key=lambda s: s["y"])
+                self.count[series] += 1
+        finally:
+            tmp.unlink(missing_ok=True)
 
     def guard(self, sid: str, what: str, work: Callable[[], None]) -> bool:
         """One bad answer must not stop the run. It is counted, and the site is asked again next time."""
@@ -463,13 +480,27 @@ class Build:
         if not self.checked(site["id"], "naip") and self.guard(site["id"], "naip", work):
             self.mark(site["id"], "naip")
 
-    def keep_only(self, sid: str, series: str, years: set[int]) -> None:
-        """Drop the pictures of a series that a new run no longer picks."""
+    def keep_satellite_years(self, sid: str, years: set[int]) -> None:
+        """Keep the selected years in the next index. Delete retired files after saving it."""
         with self.lock:
-            entry = self.manifest["sites"].get(sid, {})
-            for shot in [s for s in entry.get(series, []) if s["y"] not in years]:
-                entry[series].remove(shot)
-                (IMG / {"near": "h", "sat": "t"}[series] / f"{safe_id(sid)}.{shot['y']}.avif").unlink(missing_ok=True)
+            entry = self.manifest["sites"].get(sid)
+            if entry is not None and "sat" in entry:
+                entry["sat"] = [shot for shot in entry["sat"] if shot["y"] in years]
+            self.rebuilt_satellites.add(sid)
+
+    def save(self, archives: list[dict[str, Any]]) -> None:
+        with self.lock:
+            write_manifest(self.manifest, archives)
+            for sid in self.rebuilt_satellites:
+                prefix = safe_id(sid)
+                shots = self.manifest["sites"].get(sid, {}).get("sat", [])
+                kept = {f"{prefix}.{shot['y']}.avif" for shot in shots}
+                for path in (IMG / "t").glob(f"{prefix}.*.avif"):
+                    if path.name not in kept:
+                        path.unlink(missing_ok=True)
+            # A rerun can finish pruning if a save stopped between the index and this receipt.
+            write_json(ASKED, self.asked)
+            self.rebuilt_satellites.clear()
 
     def satellite(self, site: dict[str, Any], side: float) -> None:
         wide = max(SAT_SIDE_M, 1.6 * side)
@@ -489,7 +520,7 @@ class Build:
             year = datetime.now(timezone.utc).year
             series("landsat-c2-l2", "landsat", "1984-01-01", "2022-12-31", SAT_YEARS, SAT_SLACK)
             series("sentinel-2-l2a", "sentinel", f"{year - 1}-05-01", f"{year}-12-31", (year,), 1)
-            self.keep_only(site["id"], "sat", kept)
+            self.keep_satellite_years(site["id"], kept)
             with self.lock:
                 if site["id"] in self.manifest["sites"]:
                     self.manifest["sites"][site["id"]]["w"] = round(wide)
@@ -497,7 +528,13 @@ class Build:
             self.mark(site["id"], "sat")
 
 
-def write(manifest: dict[str, Any], asked: dict[str, list[str]], archives: list[dict[str, Any]]) -> None:
+def write_json(path: Path, data: dict[str, Any]) -> None:
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, separators=(",", ":"), sort_keys=True))
+    tmp.replace(path)
+
+
+def write_manifest(manifest: dict[str, Any], archives: list[dict[str, Any]]) -> None:
     used = {s["s"] for e in manifest["sites"].values() for series in ("near", "sat") for s in e.get(series, [])}
     sources = {a["key"]: {"credit": a["credit"], "url": a["url"], **({"infrared": True} if a.get("infrared") else {})} for a in archives if a["key"] in used}
     sources.update({k: v for k, v in manifest.get("sources", {}).items() if k in used and k not in sources})
@@ -511,10 +548,7 @@ def write(manifest: dict[str, Any], asked: dict[str, list[str]], archives: list[
         "source": "State aerial archives, USDA NAIP, Landsat and Sentinel-2", "sources": sources,
         "fields": {"near": "same frame as the site's photograph", "sat": "satellite frame `w` meters wide", "y": "year in the file name",
                    "l": "date as the archive gives it", "d": "date of the scene", "s": "key in `sources`", "infrared": "false color: growing plants are red"}})
-    for path, data in ((MANIFEST, manifest), (ASKED, asked)):
-        tmp = path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(data, separators=(",", ":"), sort_keys=True))
-        tmp.replace(path)
+    write_json(MANIFEST, manifest)
 
 
 def main(argv: Optional[list[str]] = None) -> int:
@@ -573,12 +607,11 @@ def main(argv: Optional[list[str]] = None) -> int:
             for n, _ in enumerate(host_pool.map(lambda job: job(), jobs[host]), 1):
                 if n % 20 == 0:
                     log.info("%s %d/%d %s", host, n, len(jobs[host]), dict(build.count))
-                    with build.lock:
-                        write(manifest, asked, archives)
+                    build.save(archives)
 
     with ThreadPoolExecutor(max_workers=max(1, len(jobs))) as pool:
         list(pool.map(run, list(jobs)))
-    write(manifest, asked, archives)
+    build.save(archives)
     log.info("done: %s", dict(build.count))
     return 1 if build.count["failed"] else 0
 
