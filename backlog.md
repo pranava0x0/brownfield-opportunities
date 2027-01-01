@@ -2,7 +2,7 @@
 
 This is the single planning doc for the project. `issues.md` stays the bug log (defects only — file new bugs there, not here). Full history through 2026-09-25 is archived verbatim at `planning/archive/backlog-2026-04-to-2026-09-25.md`; four superseded plan docs (JTBD UX, mobile UX, the 2026-07-26 siting review, the unified-rankings/PWR-siting plan) moved to `planning/archive/` alongside it — their still-open ideas are folded into this file.
 
-Priorities: **high** = next, **med** = soon, **low** = nice-to-have. Last updated 2026-12-27.
+Priorities: **high** = next, **med** = soon, **low** = nice-to-have. Last updated 2027-01-01.
 
 ## 1. Where things stand (2026-12-27)
 
@@ -89,6 +89,32 @@ The site was rebuilt in December 2026. The plan and its status are in `planning/
 22. **[med]** Wire `check_upstream_freshness.py --markdown` into CI. (The local gate already runs in CI.)
 23. **[done 2026-12-28]** Substation distance for the late-joining sites: all 1,010 have a row in `overlay-substations.json`. It took nine passes because the public query service refused tiles with 429 and 504; fetched tiles are cached, so a rerun only asks for what is missing.
 - **Local news for the rest of the tab sites (data, medium).** 15 ranked sites were researched (17 facts shipped). The other ~45 queued sites and the overlay rows (coal plants, retired industry) have none yet. Run `local_records.py --work news queue --per-screen 10`, then Haiku researchers and Sonnet verifiers, two at a time.
+
+### Recurring data work
+
+The kinds of data work done between December 18 and 31, 2026, with what starts each one again. The daily routine finds leads for the first five. A session does the builds.
+
+| Work | Done so far | How to run it | Next |
+|---|---|---|---|
+| Site size from a public document | 39 sites in `documented-size.json` | `node scripts/acreage_queue.mjs --state XX`, then a hand-checked row with the document's words | The 236 Virginia sites in `planning/virginia-acreage-burndown.md` |
+| Exact location | 3 bases and 4 nuclear plants moved | Fix the point, then remeasure every file in the "Moving a point" note in `CLAUDE.md` | High-ranked sites with an approximate point, and the 26 Energy Department units without pictures |
+| What runs on a closed site now | 10 coal plants ruled out for a running plant | Nearest running plant from the HIFLD layer, and EIA-860M | Monthly, when the pinned EIA workbook moves |
+| Deal and lease status | Paducah and Cereza corrected to unsigned | Web search for a signed lease, per unit in `*-e2e.json` and `manufacturing-facilities.json` | Quarterly |
+| State siting findings | Virginia, 60 findings | `scripts/build_community_context.py`, `scripts/build_state_program_sites.py`, `scripts/siting_findings.py` | A second state. Recheck Virginia rows by their `until` date |
+| State tax and limit rules for data centers | `state-datacenter-policy.json`, most rows checked May 2026 | Hand check against the statute or agency page | Three dead links: Louisiana, Pennsylvania, Washington |
+| Tax parcels | 27 states | One row in `STATE_PARCEL_SOURCES`, tried on six sites, then `refresh.py --source parcel-owner --parcel-state XX` | States with no layer are listed in `data-source-research.md` |
+| Recent aerials | Leading sites of each use, plants and bases | `build/photo_sites.mjs`, then `scripts/build_site_imagery.py` | After each ranking change |
+| Old aerials and satellite pictures | Archives in 14 states, satellite since 1984 | `scripts/build_photo_history.py --archives --naip --sat` | More state archives: see Next |
+| Map layers read live | Lines, rail, flood, protected land, boundaries | One entry in `LAYERS` in `docs/app/layers.mjs` | Substations |
+| Land cover, homes and buildings | 11,577 sites | `scripts/build_land_cover.py --ids` | Sites that gain a size or move |
+| Checks of the screens against real plants | Solar and battery plants since 2022, six Illinois awards | `scripts/build_new_generators.py`, `build/outcome_audit.mjs` | Score the frozen screens as 2027 plants open |
+
+### Leads from daily research
+
+Facts the routine found that belong in another data file. Remove a row once the file has it.
+
+| Found | Site id | Fact | Source |
+|---|---|---|---|
 
 ## 3. Next (this quarter)
 
@@ -224,7 +250,7 @@ Grouped by theme. Every still-open idea carried forward from the pre-2026-09-25 
 
 - **[med]** GSA FRPP + SAM.gov/disposal.gsa.gov listings as a first-class "actually offered" federal-parcel overlay, instead of the per-row deep-links that exist today.
 
-- **[med]** More `STATE_PARCEL_SOURCES` registry rows. 11 states registered today; Texas's host migrated behind a token wall since the last probe and needs re-checking, and any state GIS portal with a parcels FeatureServer exposing an owner field is a one-row addition.
+- **[med]** More `STATE_PARCEL_SOURCES` registry rows. 27 states registered today; Texas's host migrated behind a token wall since the last probe and needs re-checking, and any state GIS portal with a parcels FeatureServer exposing an owner field is a one-row addition.
 
 - **[low]** Nickel tab: distance to an actual water body, not just to a gage — `water_gage_mi` locates the flow figure, not the shoreline, so a Great Lakes site with no gage nearby reads as nothing in range. NHD small-scale waterbodies (~20k polygons) would fix this cheaply.
 
@@ -322,7 +348,7 @@ The daily 8 am research routine (`brownfield-daily-site-research`: at most 25 mi
 Rules the routine follows:
 - Order: dossiers past `next_review` (`scripts/site_research.py due`) first, then `queued` and `retry` rows top-down.
 - Next review: +30 days when a development dated in the 90 days before the research date was found, otherwise +90 days. `scripts/site_research.py add` sets this; it rejects a development dated before the entry's `search_window_start`, and `validate` enforces both rules.
-- Keep at least 10 `queued` rows. Refill pools, in order: (1) tracked sites named in a permit or article found during research; (2) corpus sites within 1 mile of a curated asset (coal plants, plants retiring by 2028, confirmed data-center deals, DOE sites); (3) DOE and DoD federal-facility NPL sites; (4) Superfund sites whose shipped acreage looks like a boundary artifact; (5) a random sample by state.
+- Keep at least 10 `queued` rows. Refill pools, in order: (1) tracked sites named in a permit or article found during research; (2) corpus sites within 1 mile of a curated asset (coal plants, plants retiring by 2028, confirmed data-center deals, DOE sites); (3) DOE and DoD federal-facility NPL sites; (4) Superfund sites whose shipped acreage looks like a boundary artifact; (5) sites that wait only on acreage (`node scripts/acreage_queue.mjs --state XX --limit 20`), for the states with a Best reuse page first; (6) high-ranked sites with an approximate point; (7) closed plants and bases where something new may be running on the same ground; (8) a random sample by state.
 - Field differences go in the dossier. A difference with one cause across many sites also gets an item in section 3.
 - The routine works in its own worktree (`.claude/worktrees/routine-site-research`, branch `routine/site-research`) and keeps one rolling PR open. Each run first fixes any new review comments on that PR. When the PR has been open 3 days or more, the run closes it out: every review comment fixed or answered, local checks and CI green, then a merge commit to main, and the next run starts the branch fresh from `origin/main`. Accuracy over coverage: a dossier with an unverified claim is corrected or set back to `retry`, never merged as is.
 

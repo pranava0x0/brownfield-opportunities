@@ -34,6 +34,17 @@ cd "$WT"
 "$PY" scripts/site_research.py context <ID> > "$TMP/<ID>.context.json"
 "$PY" scripts/check_acreage_artifacts.py | grep <ID>   # known boundary-artifact acreage needs no research slot
 ```
+Then see what the atlas is missing for each site, and add it to the site's line in SEED.md as a question:
+
+| The context file or the site page shows | Ask |
+|---|---|
+| No acreage, or acreage set aside | Which grant, assessment, deed, sale or reuse document states the size of this property? |
+| An approximate point | Which address, parcel or agency map places the site? |
+| A closed plant or base | What runs or is being built on the same ground now: gas, solar, battery, data center, factory? |
+| A deal, lease or award | Is it signed, or only selected, planned or under negotiation? |
+| A state program id, or a state with a cleanup program | What does the state's own record say about status, use limits and size? |
+| A state with a Best reuse page (`docs/data/siting-findings.json`) | Did a law, moratorium, zoning rule or tax program that shapes siting there change? |
+
 Take a 3rd site only if the first two finished before minute 9. Do 1-2 quick WebSearch queries yourself on each row's "Why queued" question; write leads (title + URL + one line) to `$TMP/SEED.md`.
 
 ## 3. Research, then an independent citation check
@@ -43,6 +54,7 @@ RESEARCHER (model "haiku"), prompt filled in:
 > For EACH site write <TMP>/<ID>.json (one SiteResearch object):
 > 1. search_window_start = prior researched_at in the context file, else 12 months before today. researched_at = today. researcher = "scheduled research routine".
 > 2. Search for developments since search_window_start: redevelopment, sale or lease, data-center or energy projects, cleanup milestones, permits (state agency, county/city zoning, Army Corps 404, NRC/FERC/DOE dockets), lawsuits. Open every page you cite.
+>    Also answer the questions listed for the site in SEED.md. For a size, give the document's own words, the land it describes and its date. A tax parcel at the same address is a lead, not the site's size. Call a deal signed only when a page says it was signed.
 > 3. Check 3-5 shown fields (acreage, location, NPL or cleanup status, owner) against authoritative sources: confirmed / differs / unverifiable, with source_url. A "differs" note states only what the source says. Compare like with like (same boundary, same units, the source's own rounding).
 > 4. summary: 2-4 plain sentences; every fact on one of summary_sources; no recommendations or promotional words. Do not assert a field your own validation marks unverifiable.
 > 5. items: one per dated development, newest first, our own short title and a 1-2 sentence summary; dates within [search_window_start, researched_at]; event date, not publication date. If nothing qualifies and you searched the row's question: empty list and no_new_developments=true; otherwise put the question in open_questions.
@@ -75,6 +87,8 @@ If `add` rejects an entry, fix format only, never facts or URLs; otherwise mark 
 ```
 A field difference with one cause across many sites also gets one bullet under backlog.md "## 3. Next".
 
+Facts that belong in another data file are leads, and this routine does not edit those files. Add one row to the table under backlog.md "### Leads from daily research" for each: a stated size, a better point, a plant now running on the site, a changed deal status, a state rule. Give the site id, the fact, the https URL the checker opened and the date. Skip a lead the checker did not support.
+
 ## 6. Commit and publish
 - `$G -C "$WT" add docs/data/site-research.json backlog.md`; message `research: <Site A>, <Site B> (daily routine YYYY-MM-DD)` or `fix(research): ...`, plus a 2-4 line body.
 - `$G -C "$WT" push -u origin routine/site-research` (do not retry on failure; report).
@@ -84,4 +98,4 @@ A field difference with one cause across many sites also gets one bullet under b
 ## 7. Return the shared folder, then report (≤15 lines)
 Run `"$PY" "$MAIN/scripts/routine_ctl.py" clock status`, then `"$PY" "$MAIN/scripts/routine_ctl.py" finish` after committing all research. `finish` returns to main only when the checkout is clean. If work remains unfinished, leave it in place and report it; never stash or discard it to finish.
 
-Sites researched; developments; field differences; citation-check corrections; review comments fixed; PR number, age, merged or not; `research_queue.py next 3`; check results; commit hash; `routine_ctl.py clock status`.
+Sites researched; developments; field differences; leads added; citation-check corrections; review comments fixed; PR number, age, merged or not; `research_queue.py next 3`; check results; commit hash; `routine_ctl.py clock status`.
