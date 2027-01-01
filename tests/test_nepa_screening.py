@@ -298,3 +298,11 @@ def test_purge_server_src_namespace_isolates_server_packages(screening):
         sys.modules.pop("srcother_keepme", None)
         if fake_other_dir in sys.path:
             sys.path.remove(fake_other_dir)
+
+
+def test_a_list_of_single_wetlands_is_not_a_count_of_types(screening):
+    typed = {"code": "L1UBHh", "system": "Lacustrine"}
+    assert screening.normalize_ipac({"wetlands": [typed]})["counts"]["wetland_types"] == 1
+    assert screening.normalize_ipac({"wetlands": []})["counts"]["wetland_types"] == 0
+    out = screening.normalize_ipac({"wetlands": [{"code": "24245816", "system": ""}] * 500})
+    assert out["counts"]["wetland_types"] is None and out["wetlands"] == []

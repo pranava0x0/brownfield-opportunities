@@ -264,11 +264,16 @@ def normalize_ipac(data: dict) -> dict:
         "coastal_barriers",
     )
     out = {key: data.get(key, []) for key in keep}
+    # Since late 2026 the service lists single wetlands, cut off at 500, with no type
+    # the client reads. Their number is not a number of types, so the count is unknown.
+    untyped = bool(out["wetlands"]) and not any(w.get("system") for w in out["wetlands"])
+    if untyped:
+        out["wetlands"] = []
     out["counts"] = {
         "listed_species": len(out["species"]),
         "critical_habitat": len(out["critical_habitat"]),
         "migratory_birds": len(out["migratory_birds"]),
-        "wetland_types": len(out["wetlands"]),
+        "wetland_types": None if untyped else len(out["wetlands"]),
         "refuges": len(out["refuges"]),
     }
     return out

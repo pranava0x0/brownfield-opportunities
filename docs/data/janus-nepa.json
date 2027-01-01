@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-08-21T22:17:51.749642Z",
+  "generated_at": "2027-01-01T18:15:45.619926Z",
   "nepa_mcp_version": "0.1.1",
   "screening_buffer_miles": 10.0,
   "site_count": 9,
@@ -5010,8 +5010,8 @@
       "name": "Fort Campbell",
       "state": "KY",
       "location": "Fort Campbell, KY/TN",
-      "lat": 36.463333,
-      "lon": -87.750278,
+      "lat": 36.59651,
+      "lon": -87.59905,
       "screening": {
         "ipac": {
           "species": [
@@ -5043,12 +5043,12 @@
               "critical_habitat": "None"
             },
             {
-              "id": "Population$Sid[10838]",
-              "common_name": "Longsolid",
-              "scientific_name": "Fusconaia subrotunda",
-              "short_name": "Longsolid",
-              "listing_status": "Threatened",
-              "listing_code": "T",
+              "id": "Population$Sid[335]",
+              "common_name": "Littlewing pearlymussel",
+              "scientific_name": "Pegias fabula",
+              "short_name": "Littlewing pearlymussel",
+              "listing_status": "Endangered",
+              "listing_code": "E",
               "critical_habitat": "None"
             },
             {
@@ -5306,295 +5306,7 @@
               "breeds_to": "1972-08-31T00:00Z"
             }
           ],
-          "wetlands": [
-            {
-              "code": "L1AB4Hh",
-              "system": "Lacustrine",
-              "class": "Aquatic Bed",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "L1UBH",
-              "system": "Lacustrine",
-              "class": "Unconsolidated Bottom",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "L1UBHh",
-              "system": "Lacustrine",
-              "class": "Unconsolidated Bottom",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "L2UBFh",
-              "system": "Lacustrine",
-              "class": "Unconsolidated Bottom",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "L2UBHh",
-              "system": "Lacustrine",
-              "class": "Unconsolidated Bottom",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "L2USCh",
-              "system": "Lacustrine",
-              "class": "Unconsolidated Shore",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1/FO1F",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1/SS1A",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1/SS1F",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1A",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1Ah",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1Ax",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1C",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1Cd",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1Ch",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1Cx",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1F",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1Fh",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1Fx",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PFO1A",
-              "system": "Palustrine",
-              "class": "Forested",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PFO1Ah",
-              "system": "Palustrine",
-              "class": "Forested",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PFO1C",
-              "system": "Palustrine",
-              "class": "Forested",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PFO1Ch",
-              "system": "Palustrine",
-              "class": "Forested",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PFO1F",
-              "system": "Palustrine",
-              "class": "Forested",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PFO1Fh",
-              "system": "Palustrine",
-              "class": "Forested",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PSS1/EM1Ch",
-              "system": "Palustrine",
-              "class": "Scrub-Shrub",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PSS1/FO1A",
-              "system": "Palustrine",
-              "class": "Scrub-Shrub",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PSS1/FO1Ch",
-              "system": "Palustrine",
-              "class": "Scrub-Shrub",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PSS1A",
-              "system": "Palustrine",
-              "class": "Scrub-Shrub",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PSS1Ah",
-              "system": "Palustrine",
-              "class": "Scrub-Shrub",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PSS1Ax",
-              "system": "Palustrine",
-              "class": "Scrub-Shrub",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PSS1C",
-              "system": "Palustrine",
-              "class": "Scrub-Shrub",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PSS1Ch",
-              "system": "Palustrine",
-              "class": "Scrub-Shrub",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PSS1Cx",
-              "system": "Palustrine",
-              "class": "Scrub-Shrub",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PSS1F",
-              "system": "Palustrine",
-              "class": "Scrub-Shrub",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PSS1Fh",
-              "system": "Palustrine",
-              "class": "Scrub-Shrub",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PSS5Hh",
-              "system": "Palustrine",
-              "class": "Scrub-Shrub",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PUBF",
-              "system": "Palustrine",
-              "class": "Unconsolidated Bottom",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PUBFh",
-              "system": "Palustrine",
-              "class": "Unconsolidated Bottom",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PUBFx",
-              "system": "Palustrine",
-              "class": "Unconsolidated Bottom",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PUBH",
-              "system": "Palustrine",
-              "class": "Unconsolidated Bottom",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            }
-          ],
+          "wetlands": [],
           "refuges": [
             {
               "name": "CROSS CREEKS NATIONAL WILDLIFE REFUGE",
@@ -5606,6 +5318,10 @@
           "field_offices": [
             {
               "name": "Tennessee Ecological Services Field Office",
+              "code": ""
+            },
+            {
+              "name": "Kentucky Ecological Services Field Office",
               "code": ""
             }
           ],
@@ -5620,115 +5336,114 @@
             "listed_species": 11,
             "critical_habitat": 0,
             "migratory_birds": 21,
-            "wetland_types": 41,
+            "wetland_types": null,
             "refuges": 1
           },
           "status": "ok",
-          "retrieved_at": "2026-08-21T21:36:02.210350Z"
+          "retrieved_at": "2027-01-01T18:15:43.445929Z"
         },
         "tribal": {
           "count": 0,
           "tribal_lands": [],
           "warnings": [],
           "status": "ok",
-          "retrieved_at": "2026-08-21T21:37:09.162510Z"
+          "retrieved_at": "2027-01-01T18:06:52.921546Z"
         },
         "nrhp": {
-          "count": 3,
+          "count": 5,
           "national_historic_landmarks": 0,
           "properties": [
             {
-              "name": "Fort Donelson National Battlefield",
-              "resource_type": "district",
-              "address": "1 mi. W of Dover on U.S. 79",
-              "city": "Dover",
-              "county": "Stewart",
-              "state": "TENNESSEE",
-              "cert_date": "10/15/66",
-              "is_nhl": "",
-              "status": "Listed",
-              "is_extant": "Unknown",
-              "nris_refnum": "66000076",
-              "nara_url": "",
-              "geometry_type": "Historic Places (Polygons)"
-            },
-            {
-              "name": "Hollister, Henry, House",
+              "name": "Dawson, Thomas, House",
               "resource_type": "building",
-              "address": "Chapel Ridge Rd.",
-              "city": "Cumberland City",
-              "county": "Stewart",
-              "state": "TENNESSEE",
-              "cert_date": "04/09/88",
+              "address": "S of Cadiz",
+              "city": "Cadiz",
+              "county": "Trigg",
+              "state": "KENTUCKY",
+              "cert_date": "1980-12-",
               "is_nhl": "",
               "status": "Listed",
               "is_extant": "Unknown",
-              "nris_refnum": "88000262",
-              "nara_url": "",
+              "nris_refnum": "80001671",
+              "nara_url": "https://catalog.archives.gov/id/123851993",
               "geometry_type": "Historic Places (Points)"
             },
             {
-              "name": "Stacker, Samuel, House",
+              "name": "Elliott Place",
               "resource_type": "building",
-              "address": "Long Branch Rd.",
-              "city": "Dover",
-              "county": "Stewart",
-              "state": "TENNESSEE",
-              "cert_date": "04/11/88",
+              "address": "N of Lafayette Rd.",
+              "city": "Lafayette",
+              "county": "Christian",
+              "state": "KENTUCKY",
+              "cert_date": "1979-04-",
               "is_nhl": "",
               "status": "Listed",
               "is_extant": "Unknown",
-              "nris_refnum": "88000257",
+              "nris_refnum": "79003617",
+              "nara_url": "https://catalog.archives.gov/id/123846114",
+              "geometry_type": "Historic Places (Points)"
+            },
+            {
+              "name": "Genoa",
+              "resource_type": "building",
+              "address": "Palmyra Rd.",
+              "city": "Howel",
+              "county": "Christian",
+              "state": "KENTUCKY",
+              "cert_date": "1979-04-",
+              "is_nhl": "",
+              "status": "Listed",
+              "is_extant": "Unknown",
+              "nris_refnum": "79003619",
+              "nara_url": "https://catalog.archives.gov/id/123846124",
+              "geometry_type": "Historic Places (Points)"
+            },
+            {
+              "name": "Lafayette Methodist Church",
+              "resource_type": "building",
+              "address": "Off SR 107",
+              "city": "Lafayette",
+              "county": "Christian",
+              "state": "KENTUCKY",
+              "cert_date": "1979-04-",
+              "is_nhl": "",
+              "status": "Listed",
+              "is_extant": "Unknown",
+              "nris_refnum": "79003616",
+              "nara_url": "https://catalog.archives.gov/id/123846143",
+              "geometry_type": "Historic Places (Points)"
+            },
+            {
+              "name": "Old Post House",
+              "resource_type": "building",
+              "address": "N of Clarksville on U.S. 41 A",
+              "city": "Clarksville",
+              "county": "Montgomery",
+              "state": "TENNESSEE",
+              "cert_date": "1978-03-",
+              "is_nhl": "",
+              "status": "Listed",
+              "is_extant": "Unknown",
+              "nris_refnum": "78002621",
               "nara_url": "",
-              "geometry_type": "Historic Places (Polygons)"
+              "geometry_type": "Historic Places (Points)"
             }
           ],
           "warnings": [],
           "data_unavailable": false,
           "status": "ok",
-          "retrieved_at": "2026-08-21T21:38:11.128819Z"
+          "retrieved_at": "2027-01-01T18:07:03.698891Z"
         },
         "padus": {
           "query_buffer_miles": 0.1,
-          "count": 2,
-          "owner_types": {
-            "FED": 2
-          },
-          "designation_types": {
-            "NWR": 2
-          },
-          "largest_records": [
-            {
-              "owner_type": "FED",
-              "owner_name": "FWS",
-              "manager_type": "FED",
-              "manager_name": "FWS",
-              "designation_type": "NWR",
-              "unit_name": "Cross Creeks National Wildlife Refuge",
-              "state": "TN",
-              "gis_acres": 6579.0,
-              "gap_status": "2",
-              "iucn_category": "IV",
-              "date_established": "1962"
-            },
-            {
-              "owner_type": "FED",
-              "owner_name": "FWS",
-              "manager_type": "FED",
-              "manager_name": "FWS",
-              "designation_type": "NWR",
-              "unit_name": "Cross Creeks National Wildlife Refuge",
-              "state": "TN",
-              "gis_acres": 6579.0,
-              "gap_status": "2",
-              "iucn_category": "IV",
-              "date_established": ""
-            }
-          ],
+          "count": 0,
+          "owner_types": {},
+          "designation_types": {},
+          "largest_records": [],
           "records_truncated": 0,
           "warnings": [],
           "status": "ok",
-          "retrieved_at": "2026-08-21T21:47:48.213437Z"
+          "retrieved_at": "2027-01-01T18:07:07.214853Z"
         },
         "usace": {
           "districts": [
@@ -5740,6 +5455,15 @@
               "website_url": "http://www.lrn.usace.army.mil/Missions/Regulatory.aspx",
               "phone": "615-369-7500",
               "address": "Nashville District, 3701 Bell Road, Nashville, Tennessee 37214"
+            },
+            {
+              "district_name": "US Army Engineer District, Louisville",
+              "district_abbreviation": "LRL",
+              "division_name": "Great Lakes and Ohio River Division",
+              "division_abbreviation": "CELRD",
+              "website_url": "http://www.lrl.usace.army.mil/Missions/Regulatory.aspx",
+              "phone": "502-315-6733",
+              "address": "Louisville District, OP-F, Room 752, PO Box 59, Louisville, KY 40201-0059"
             }
           ],
           "wetland_regions": [
@@ -5762,7 +5486,7 @@
           "warnings": [],
           "limitation": "District and delineation-region context only. This does not show wetland presence or make a Clean Water Act jurisdictional determination.",
           "status": "ok",
-          "retrieved_at": "2026-08-21T21:51:55.669563Z"
+          "retrieved_at": "2027-01-01T18:07:13.725456Z"
         },
         "nepa_assist": {
           "summary": {
@@ -5846,17 +5570,17 @@
               "Within 1 mile of a Munitions Response Site?": "no"
             }
           },
-          "report_url": "https://nepassisttool.epa.gov/nepassist/analysis.aspx?ptitle=Army+Janus+%E2%80%94+Fort+Campbell&coords=-87.92980779199996%2C36.60835978500006%2C-87.57074820799994%2C36.60835978500006%2C-87.57074820799994%2C36.31834697200003%2C-87.92980779199996%2C36.31834697200003%2C-87.92980779199996%2C36.60835978500006&type=polygon&radius=1&unit=miles&f=report",
+          "report_url": "https://nepassisttool.epa.gov/nepassist/analysis.aspx?ptitle=Army+Janus+%E2%80%94+Fort+Campbell&coords=-87.77888781399997%2C36.741533537000066%2C-87.41921218599998%2C36.741533537000066%2C-87.41921218599998%2C36.451527214000066%2C-87.77888781399997%2C36.451527214000066%2C-87.77888781399997%2C36.741533537000066&type=polygon&radius=1&unit=miles&f=report",
           "status": "ok",
-          "retrieved_at": "2026-08-21T21:52:52.686394Z"
+          "retrieved_at": "2027-01-01T18:07:24.627440Z"
         }
       },
       "geojson_url": "data/janus-nepa/fort-campbell-ky.geojson",
       "map_summary": {
-        "feature_count": 1703,
-        "layers_ok": 12,
+        "feature_count": 282,
+        "layers_ok": 11,
         "layers_partial": 0,
-        "layers_failed": 0
+        "layers_failed": 1
       }
     },
     {
@@ -6909,38 +6633,11 @@
       "name": "Fort Hood (Fort Cavazos)",
       "state": "TX",
       "location": "Killeen, TX",
-      "lat": 31.001944,
-      "lon": -97.711111,
+      "lat": 31.21579,
+      "lon": -97.73703,
       "screening": {
         "ipac": {
           "species": [
-            {
-              "id": "Population$Sid[465]",
-              "common_name": "Bone Cave harvestman",
-              "scientific_name": "Texella reyesi",
-              "short_name": "Bone Cave harvestman",
-              "listing_status": "Endangered",
-              "listing_code": "E",
-              "critical_habitat": "None"
-            },
-            {
-              "id": "Population$Sid[1678]",
-              "common_name": "Bracted twistflower",
-              "scientific_name": "Streptanthus bracteatus",
-              "short_name": "Bracted twistflower",
-              "listing_status": "Threatened",
-              "listing_code": "T",
-              "critical_habitat": "None"
-            },
-            {
-              "id": "Population$Sid[447]",
-              "common_name": "Coffin Cave mold beetle",
-              "scientific_name": "Batrisodes texanus",
-              "short_name": "Coffin Cave mold beetle",
-              "listing_status": "Endangered",
-              "listing_code": "E",
-              "critical_habitat": "None"
-            },
             {
               "id": "Population$Sid[10710]",
               "common_name": "Monarch butterfly",
@@ -6948,42 +6645,6 @@
               "short_name": "Monarch butterfly",
               "listing_status": "Proposed Threatened",
               "listing_code": "PT",
-              "critical_habitat": "None"
-            },
-            {
-              "id": "Population$Sid[131]",
-              "common_name": "Piping Plover",
-              "scientific_name": "Charadrius melodus",
-              "short_name": "Piping Plover",
-              "listing_status": "Threatened",
-              "listing_code": "T",
-              "critical_habitat": "None"
-            },
-            {
-              "id": "Population$Sid[7610]",
-              "common_name": "Salado Salamander",
-              "scientific_name": "Eurycea chisholmensis",
-              "short_name": "Salado Salamander",
-              "listing_status": "Threatened",
-              "listing_code": "T",
-              "critical_habitat": "None"
-            },
-            {
-              "id": "Population$Sid[449]",
-              "common_name": "Tooth Cave ground beetle",
-              "scientific_name": "Rhadine persephone",
-              "short_name": "Tooth Cave ground beetle",
-              "listing_status": "Endangered",
-              "listing_code": "E",
-              "critical_habitat": "None"
-            },
-            {
-              "id": "Population$Sid[467]",
-              "common_name": "Tooth Cave spider",
-              "scientific_name": "Tayshaneta myopica",
-              "short_name": "Tooth Cave spider",
-              "listing_status": "Endangered",
-              "listing_code": "E",
               "critical_habitat": "None"
             },
             {
@@ -7011,15 +6672,6 @@
               "short_name": "golden-cheeked warbler",
               "listing_status": "Endangered",
               "listing_code": "E",
-              "critical_habitat": "None"
-            },
-            {
-              "id": "Population$Sid[8621]",
-              "common_name": "rufa red knot",
-              "scientific_name": "Calidris canutus rufa",
-              "short_name": "rufa red knot",
-              "listing_status": "Threatened",
-              "listing_code": "T",
               "critical_habitat": "None"
             }
           ],
@@ -7115,15 +6767,6 @@
               "breeds_to": "1972-08-20T00:00Z"
             },
             {
-              "common_name": "Least Tern",
-              "scientific_name": "Sternula antillarum",
-              "code": "LETE",
-              "conservation_level": "BCC_RANGEWIDE_CON",
-              "bcc": false,
-              "breeds_from": "1972-04-25T00:00Z",
-              "breeds_to": "1972-09-05T00:00Z"
-            },
-            {
               "common_name": "Lesser Yellowlegs",
               "scientific_name": "Tringa flavipes",
               "code": "LEYE",
@@ -7178,15 +6821,6 @@
               "breeds_to": null
             },
             {
-              "common_name": "Piping Plover",
-              "scientific_name": "Charadrius melodus",
-              "code": "PIPL",
-              "conservation_level": "NON_BCC_ESA",
-              "bcc": false,
-              "breeds_from": "1972-04-20T00:00Z",
-              "breeds_to": "1972-08-31T00:00Z"
-            },
-            {
               "common_name": "Prothonotary Warbler",
               "scientific_name": "Protonotaria citrea",
               "code": "PROW",
@@ -7194,6 +6828,15 @@
               "bcc": false,
               "breeds_from": "1972-04-01T00:00Z",
               "breeds_to": "1972-07-31T00:00Z"
+            },
+            {
+              "common_name": "Red-headed Woodpecker",
+              "scientific_name": "Melanerpes erythrocephalus",
+              "code": "RHWO",
+              "conservation_level": "BCC_RANGEWIDE_CON",
+              "bcc": false,
+              "breeds_from": "1972-05-10T00:00Z",
+              "breeds_to": "1972-09-10T00:00Z"
             },
             {
               "common_name": "Rufous-crowned Sparrow",
@@ -7214,6 +6857,15 @@
               "breeds_to": null
             },
             {
+              "common_name": "Thick-billed Longspur",
+              "scientific_name": "Rhynchophanes mccownii",
+              "code": "TBLO",
+              "conservation_level": "BCC_RANGEWIDE_CON",
+              "bcc": false,
+              "breeds_from": null,
+              "breeds_to": null
+            },
+            {
               "common_name": "Whooping Crane",
               "scientific_name": "Grus americana",
               "code": "WHCR",
@@ -7223,232 +6875,7 @@
               "breeds_to": "1972-06-20T00:00Z"
             }
           ],
-          "wetlands": [
-            {
-              "code": "L1UBHh",
-              "system": "Lacustrine",
-              "class": "Unconsolidated Bottom",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "L2USAh",
-              "system": "Lacustrine",
-              "class": "Unconsolidated Shore",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "L2USCh",
-              "system": "Lacustrine",
-              "class": "Unconsolidated Shore",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PAB4Fh",
-              "system": "Palustrine",
-              "class": "Aquatic Bed",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1A",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1Ad",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1Ah",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1C",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1Ch",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1Cx",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1F",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1Fh",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PEM1J",
-              "system": "Palustrine",
-              "class": "Emergent",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PFO1A",
-              "system": "Palustrine",
-              "class": "Forested",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PFO1Ah",
-              "system": "Palustrine",
-              "class": "Forested",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PFO1Ax",
-              "system": "Palustrine",
-              "class": "Forested",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PFO1C",
-              "system": "Palustrine",
-              "class": "Forested",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PFO1Ch",
-              "system": "Palustrine",
-              "class": "Forested",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PFO1Cx",
-              "system": "Palustrine",
-              "class": "Forested",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PSS1J",
-              "system": "Palustrine",
-              "class": "Scrub-Shrub",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PFO5Fh",
-              "system": "Palustrine",
-              "class": "Forested",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PFO5Hh",
-              "system": "Palustrine",
-              "class": "Forested",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PSS/EM1C",
-              "system": "Palustrine",
-              "class": "Scrub-Shrub",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PSS1A",
-              "system": "Palustrine",
-              "class": "Scrub-Shrub",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PSS1C",
-              "system": "Palustrine",
-              "class": "Scrub-Shrub",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PSS1Ch",
-              "system": "Palustrine",
-              "class": "Scrub-Shrub",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PSS1Cx",
-              "system": "Palustrine",
-              "class": "Scrub-Shrub",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PSS1Fh",
-              "system": "Palustrine",
-              "class": "Scrub-Shrub",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PUBFh",
-              "system": "Palustrine",
-              "class": "Unconsolidated Bottom",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PUBFx",
-              "system": "Palustrine",
-              "class": "Unconsolidated Bottom",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PUBH",
-              "system": "Palustrine",
-              "class": "Unconsolidated Bottom",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            },
-            {
-              "code": "PUBHh",
-              "system": "Palustrine",
-              "class": "Unconsolidated Bottom",
-              "water_regime": "Nontidal",
-              "shape": "Polygon"
-            }
-          ],
+          "wetlands": [],
           "refuges": [],
           "field_offices": [
             {
@@ -7456,20 +6883,7 @@
               "code": ""
             }
           ],
-          "critical_habitat": [
-            {
-              "species_id": "Population$Sid[7610]",
-              "common_name": "Salado Salamander",
-              "scientific_name": "Eurycea chisholmensis",
-              "listing_status": "Threatened",
-              "critical_habitat_type": "Final",
-              "species_in_footprint": true,
-              "has_geometry": true,
-              "federal_register_date": "2021-08-18T00:00Z",
-              "federal_register_type": "Final",
-              "federal_register_url": "https://www.govinfo.gov/link/fr/86/46536?link-type=pdf"
-            }
-          ],
+          "critical_habitat": [],
           "marine_mammals": [],
           "fish_hatcheries": [],
           "coastal_barriers": {
@@ -7477,26 +6891,41 @@
             "truncated": false
           },
           "counts": {
-            "listed_species": 12,
-            "critical_habitat": 1,
+            "listed_species": 4,
+            "critical_habitat": 0,
             "migratory_birds": 22,
-            "wetland_types": 32,
+            "wetland_types": null,
             "refuges": 0
           },
           "status": "ok",
-          "retrieved_at": "2026-08-21T21:36:15.618816Z"
+          "retrieved_at": "2027-01-01T18:15:45.561383Z"
         },
         "tribal": {
           "count": 0,
           "tribal_lands": [],
           "warnings": [],
           "status": "ok",
-          "retrieved_at": "2026-08-21T21:37:27.243237Z"
+          "retrieved_at": "2027-01-01T18:07:01.982318Z"
         },
         "nrhp": {
-          "count": 2,
+          "count": 3,
           "national_historic_landmarks": 0,
           "properties": [
+            {
+              "name": "High View",
+              "resource_type": "district",
+              "address": "731 Wolf St.",
+              "city": "Killeen",
+              "county": "Bell",
+              "state": "TEXAS",
+              "cert_date": "2020-12-",
+              "is_nhl": "",
+              "status": "Listed",
+              "is_extant": "True",
+              "nris_refnum": "100005990",
+              "nara_url": "",
+              "geometry_type": "Historic Places (Polygons)"
+            },
             {
               "name": "Killeen Downtown Historic District",
               "resource_type": "district",
@@ -7504,7 +6933,7 @@
               "city": "Killeen",
               "county": "Bell",
               "state": "TEXAS",
-              "cert_date": "03/31/14",
+              "cert_date": "2014-03-",
               "is_nhl": "",
               "status": "Listed",
               "is_extant": "Unknown",
@@ -7519,7 +6948,7 @@
               "city": "Killeen",
               "county": "Bell",
               "state": "TEXAS",
-              "cert_date": "05/18/15",
+              "cert_date": "2015-05-",
               "is_nhl": "",
               "status": "Listed",
               "is_extant": "Unknown",
@@ -7531,7 +6960,7 @@
           "warnings": [],
           "data_unavailable": false,
           "status": "ok",
-          "retrieved_at": "2026-08-21T21:38:17.152311Z"
+          "retrieved_at": "2027-01-01T18:07:06.667494Z"
         },
         "padus": {
           "query_buffer_miles": 0.1,
@@ -7542,7 +6971,7 @@
           "records_truncated": 0,
           "warnings": [],
           "status": "ok",
-          "retrieved_at": "2026-08-21T21:47:55.877664Z"
+          "retrieved_at": "2027-01-01T18:07:08.688078Z"
         },
         "usace": {
           "districts": [
@@ -7566,13 +6995,6 @@
           ],
           "wetland_subregions": [
             {
-              "subregion_name": "LRR I, MLRA 81C",
-              "subregion_code": "81C",
-              "parent_region": "Great Plains",
-              "mlra_name": "Edwards Plateau, Eastern Part",
-              "lrr_name": "Southwest Plateaus and Plains Range and Cotton Region"
-            },
-            {
               "subregion_name": "LRR J, MLRA 85A",
               "subregion_code": "85A",
               "parent_region": "Great Plains",
@@ -7583,7 +7005,7 @@
           "warnings": [],
           "limitation": "District and delineation-region context only. This does not show wetland presence or make a Clean Water Act jurisdictional determination.",
           "status": "ok",
-          "retrieved_at": "2026-08-21T21:52:04.736829Z"
+          "retrieved_at": "2027-01-01T18:07:18.086682Z"
         },
         "nepa_assist": {
           "summary": {
@@ -7593,14 +7015,14 @@
             "flagged_issues": []
           },
           "categories": {},
-          "report_url": "https://nepassisttool.epa.gov/nepassist/analysis.aspx?ptitle=Army+Janus+%E2%80%94+Fort+Hood+%28Fort+Cavazos%29&coords=-97.87960875599998%2C31.14709926200004%2C-97.54261324399994%2C31.14709926200004%2C-97.54261324399994%2C30.856829815000026%2C-97.87960875599998%2C30.856829815000026%2C-97.87960875599998%2C31.14709926200004&type=polygon&radius=1&unit=miles&f=report",
+          "report_url": "https://nepassisttool.epa.gov/nepassist/analysis.aspx?ptitle=Army+Janus+%E2%80%94+Fort+Hood+%28Fort+Cavazos%29&coords=-97.90590578699994%2C31.360940434000042%2C-97.56815421299996%2C31.360940434000042%2C-97.56815421299996%2C31.070680629000037%2C-97.90590578699994%2C31.070680629000037%2C-97.90590578699994%2C31.360940434000042&type=polygon&radius=1&unit=miles&f=report",
           "status": "ok",
-          "retrieved_at": "2026-08-21T21:52:57.324484Z"
+          "retrieved_at": "2027-01-01T18:07:24.762687Z"
         }
       },
       "geojson_url": "data/janus-nepa/fort-hood-tx.geojson",
       "map_summary": {
-        "feature_count": 1320,
+        "feature_count": 604,
         "layers_ok": 12,
         "layers_partial": 0,
         "layers_failed": 0
