@@ -27,9 +27,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from scripts.shipped_sites import shipped_sites  # noqa: E402
+
 BACKLOG = ROOT / "backlog.md"
 RESEARCH = ROOT / "docs" / "data" / "site-research.json"
-PROGRAM_FILES = ["superfund-npl.json", "epa-acres.json", "dod-fuds.json", "dod-brac.json"]
 MIN_QUEUED = 10
 COLUMNS = ["#", "Status", "Site id", "Name", "St", "Why queued", "Last researched", "Next due"]
 
@@ -73,18 +75,14 @@ def dossiers() -> dict:
 
 
 def corpus_ids() -> set[str]:
-    ids = set()
-    for name in PROGRAM_FILES:
-        ids |= {s["id"] for s in json.loads((ROOT / "docs" / "data" / name).read_text())["sites"]}
-    return ids
+    return set(shipped_sites(ROOT / "docs" / "data"))
 
 
 def site_name(sid: str) -> tuple[str, str]:
-    for name in PROGRAM_FILES:
-        for s in json.loads((ROOT / "docs" / "data" / name).read_text())["sites"]:
-            if s["id"] == sid:
-                return s.get("name", ""), s.get("state", "")
-    raise SystemExit(f"unknown site id: {sid}")
+    site = shipped_sites(ROOT / "docs" / "data").get(sid)
+    if site is None:
+        raise SystemExit(f"unknown site id: {sid}")
+    return site.get("name", ""), site.get("state", "")
 
 
 def cmd_next(rows: list[dict], n: int) -> list[str]:

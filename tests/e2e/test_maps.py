@@ -143,6 +143,37 @@ def test_a_site_page_shows_the_close_the_early_and_the_wide_frame(open_page, pag
     assert page.locator("svg.locator").get_attribute("aria-label") == "Location in Ohio"
 
 
+def test_the_wide_frame_is_wider_than_a_stored_photograph_of_a_site_without_a_size(open_page, page):
+    assert PHOTOS["FUDS-B08CO0488"]["m"] == 8000
+    open_page("/#/site/FUDS-B08CO0488")
+    page.locator("[data-frame=wide]").click()
+    assert "20 mi across" in page.locator(".hero figcaption").inner_text()
+
+
+def test_one_archive_picture_is_compared_with_the_photograph(open_page, page):
+    open_page("/#/site/NJD049860836")
+    page.locator("[data-frame=early]").click()
+    over = page.locator(".hero img.over")
+    over.wait_for()
+    assert over.get_attribute("src") == "img/h/NJD049860836.1930.avif"
+    assert "about 1930" in page.locator(".hero figcaption").inner_text()
+
+
+def test_a_late_error_leaves_the_caption_of_the_picture_on_screen(open_page, page):
+    held = []
+    page.route(re.compile("3DEPElevation"), lambda r: held.append(r))
+    page.route(re.compile("NAIP_plus"), lambda r: r.fulfill(path=str(DOCS / "img/s/OHD980794630.avif"), content_type="image/avif"))
+    open_page("/#/site/OHD980794630")
+    page.locator("[data-frame=ground]").click()
+    page.wait_for_timeout(200)
+    page.locator("[data-frame=wide]").click()
+    assert held
+    page.evaluate("document.querySelector('.hero img.over').addEventListener('error', () => window.__late = true)")
+    held[0].abort()
+    page.wait_for_function("window.__late")
+    assert "mi across" in page.locator(".hero figcaption").inner_text()
+
+
 def test_a_frame_that_fails_says_so_and_another_still_opens(open_page, page):
     open_page("/#/site/OHD980794630")                           # outside hosts are refused, so the wide frame fails
     page.locator("[data-frame=wide]").click()

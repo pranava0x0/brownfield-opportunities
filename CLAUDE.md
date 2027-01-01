@@ -296,7 +296,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 - BLS suppresses small county industry counts. A missing count is unknown and never zero. `county_mfg_wage` is annual pay.
 - `census-workforce` needs `CENSUS_API_KEY`. Without it the connector must fail; it must never write zeros.
 - Port Nickel, Louisiana: the first nickel refinery closed in 1959. AMAX refined nickel and cobalt there from 1974 to 1985, and the plant then processed spent catalysts until 2000 (`research/nickel-anchors-audit-2026-12.md`).
-- Moving a point means measuring it again: `overlay-facts`, `overlay-flood.json`, `overlay-substations.json` and `water-bodies.json` all read it.
+- Moving a point means measuring it again: `overlay-facts`, `overlay-flood.json`, `overlay-substations.json`, `water-bodies.json`, `land-cover.json` and, for the Army's reactor bases, `janus-nepa.json` all read it.
 - Curated coordinates come from a source that locates the facility or from the Census Gazetteer, and say which in `coord_precision`.
 - Announced plants change status faster than location. Recheck `manufacturing-facilities.json` for cancellations each quarter.
 
@@ -305,6 +305,7 @@ Use the canonical checkout for all work, including scheduled research. Never cre
 - In the DOE files, `anchored` needs a signed lease, an award or a use in operation. A company selected to negotiate is `strong`.
 - A base with an Air Force lease offer uses the offered parcel as its land, never the whole installation.
 - A partial Hanford or DOE rebuild needs `--parcel <id>` for every parcel touched. `--skip-screening` alone wipes the stored screening.
+- Since late 2026 the wildlife service behind the NEPA screens lists single wetlands, cut off at 500, where it used to list types, so a new screen has no wetland type count. It also fails now and then: delete the cached failure and ask again.
 - NEPA screens run through `scripts/nepa_screening.py` with `nepa-mcp` pinned at 0.1.1 in a separate Python 3.12 environment. Run one builder at a time. Each server ships its own `src` package, so `purge_server_src_namespace()` must run between loads. Failed screens are cached; delete them before a retry.
 
 ## Site research

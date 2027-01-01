@@ -50,8 +50,9 @@ function nuclear(site, uses) {
 
   if (exists("janus-nepa.json")) {
     const d = read("janus-nepa.json"), show = v => v == null ? "Source unavailable" : String(v);
+    const days = d.sites.map(x => x.screening.ipac?.retrieved_at?.slice(0, 10)).filter(Boolean).sort(), from = days[0], to = days[days.length - 1];
     sections.push({id: "environment", title: "Environmental records around the Army bases",
-      intro: `Federal records within ${d.screening_buffer_miles} miles of each base's reference point, read in ${String(d.generated_at).slice(0, 10)}. No reactor parcel has been named. The counts describe the area and are not a permit finding.`,
+      intro: `Federal records within ${d.screening_buffer_miles} miles of each base's reference point, read ${!to ? `on ${String(d.generated_at).slice(0, 10)}` : from === to ? `on ${to}` : `between ${from} and ${to}`}. No reactor parcel has been named. The counts describe the area and are not a permit finding.`,
       head: ["Base", "Protected species", "Critical habitat", "Wetland types", "Historic properties", "Tribal areas", "Army Corps district"],
       rows: d.sites.map(x => { const c = nepaCounts(x.screening); return [{t: x.name, site: `MIL-${x.id}`, sub: x.state, links: sources([{label: "EPA report", url: x.screening.nepa_assist?.report_url}])},
         show(c.species), show(c.habitat), show(c.wetlands), show(c.historic), show(c.tribal), c.districts ? list(c.districts, ", ") : "Source unavailable"]; })});

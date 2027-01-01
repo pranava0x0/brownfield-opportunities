@@ -86,7 +86,10 @@ log = logging.getLogger("connector.parcel_owner")
 # "unknown", all zeros, or a county FIPS prefix with no local number
 # ("39029-"). Seen 2026-10-19 in MN, OH and ME; 148 records had matched them.
 NON_PARCEL_ID = re.compile(
-    r"(^|[-_ /])(ROW|R/W|ROAD|RAILROAD|WATER|UNKNOWN)$|^[-0 ]*$|^\d{5}-+$", re.I)
+    r"(^|[-_ /])(ROW|R/W|ROAD|RAILROAD|WATER|UNKNOWN)$|^[-0 ]*$|^\d{5}-+$"
+    # A word for water, a road or a forest, with a running number around it:
+    # "009-Saltwater03", "009-033019road86", "STREET_ROW_12397", "...-0LAKE".
+    r"|(^|[-_ /\d])(ROW|ROAD|STREET|SALTWATER|LAKE|FOREST)[-_\d]*$|^ROW-ALL$", re.I)
 
 # Several states label public land, water and streets with a word in the id
 # field ("BLM", "USFS", "ROW", "NON AG"). A tax parcel id always has a digit.
@@ -247,7 +250,7 @@ STATE_PARCEL_SOURCES: dict[str, dict[str, Any]] = {
         "acreage_field": "Shape__Area",
         "acreage_multiplier": 1 / 43560,
         "parcel_id_field": "PARCEL_ID_NR",
-        "not_parcel_id": NO_DIGIT,
+        "not_parcel_id": NO_DIGIT + r"|^\d+-\D*$",   # "047-TRIBAL", "047-BLM": a county number and a word
         "source": "Washington State Current Parcels (area only)",
     },
     "HI": {   # a tax map key ending in 999 is a road or other unnumbered land
@@ -263,6 +266,7 @@ STATE_PARCEL_SOURCES: dict[str, dict[str, Any]] = {
         "owner_field": None,
         "area_from_geometry": True,
         "parcel_id_field": "PARCELID",
+        "not_parcel_id": NO_DIGIT,
         "source": "Virginia Geographic Information Network parcels (area only)",
     },
     "UT": {   # OWN_TYPE is a category, not a name

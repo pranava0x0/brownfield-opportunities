@@ -53,3 +53,11 @@ def test_check_reports_short_queue_and_date_drift(monkeypatch):
     problems = rq.cmd_check(rows)
     assert any("queued rows" in p for p in problems)
     assert any("B1: Next due" in p for p in problems)
+
+
+def test_a_closed_plant_or_a_base_can_be_queued():
+    for sid in ("EIA-3942", "NPP-palisades-mi", "MIL-arnold-afb-tn", "DOE-hanford-100-area"):
+        rows = [dict(zip(rq.COLUMNS, ["1", "queued", "A1", "Aye", "CA", "reason", "—", "—"]))]
+        rq.cmd_add(rows, sid, "what runs there now")
+        assert rows[1]["Site id"] == sid and rows[1]["Name"] and len(rows[1]["St"]) == 2
+        assert sid in rq.corpus_ids()

@@ -42,7 +42,10 @@ const FIXTURE = {
     {id: "ACRES-20", program: "brownfield", name: "Mill with a fact sheet", state: "PA", ...near},
     {id: "ACRES-21", program: "brownfield", name: "Dry cleaner with a fact sheet", state: "PA", ...near, acreage: 13000},
     {id: "ACRES-8", program: "brownfield", name: "Airfield", state: "PA", ...near, acreage: 900}],
-  "dod-fuds.json": [{id: "FUDS-1", program: "fuds", name: "Range", state: "PA", ...near, acreage: 9e6, acreage_flag: "county_outline"},
+  "dod-fuds.json": [{id: "FUDS-7", program: "fuds", name: "Refuge", state: "AK", ...near, current_owner: "Wildlife refuge", current_owner_source: "USACE FUDS"},
+    {id: "FUDS-8", program: "fuds", name: "Field", state: "ND", ...near, current_owner: "Private", current_owner_source: "USACE FUDS"},
+    {id: "FUDS-9", program: "fuds", name: "Yard", state: "ND", ...near},
+    {id: "FUDS-1", program: "fuds", name: "Range", state: "PA", ...near, acreage: 9e6, acreage_flag: "county_outline"},
     {id: "FUDS-H09HI0004", program: "fuds", name: "Island site", state: "HI", lat: 20, lon: -156},
     {id: "FUDS-2", program: "fuds", name: "Airfield now a highway", state: "PA", ...near, acreage: 100}],
   "dod-brac.json": [{id: "BRAC-1", program: "brac", name: "Moved base", state: "PA", ...near, acreage: 0}],
@@ -56,8 +59,8 @@ const FIXTURE = {
     {id: "SF5", program: "superfund", in_sfha: true, flood_zone: "AE"},
     {id: "SF6", program: "superfund", infra_evidence: {substation: {status: "unsupported_region"}, rail: {status: "no_mapped_asset_within_radius"}}}],
   "epa-redev.json": [{id: "SF1", program: "superfund", lat: 10, lon: 10, acreage: 11e6, in_reuse: "No"}],
-  "parcel-owner.json": [{id: "ACRES-2", parcel_acreage: 22}, {id: "FUDS-1", parcel_acreage: 40}, {id: "ACRES-3", parcel_acreage: 7}, {id: "ACRES-1", parcel_acreage: 0}, {id: "ACRES-8", parcel_acreage: 1100}],
-  "coord-quality.json": [{id: "ACRES-2", coord_flags: ["shared_point"]}],
+  "parcel-owner.json": [...["FUDS-7", "FUDS-8", "FUDS-9"].map(id => ({id, parcel_acreage: 77.6, parcel_id: "P7", current_owner: "City of X", current_owner_source: "State parcels"})), {id: "ACRES-2", parcel_acreage: 22}, {id: "FUDS-1", parcel_acreage: 40}, {id: "ACRES-3", parcel_acreage: 7}, {id: "ACRES-1", parcel_acreage: 0}, {id: "ACRES-8", parcel_acreage: 1100}],
+  "coord-quality.json": [{id: "FUDS-7", coord_flags: ["low_precision"]}, {id: "ACRES-2", coord_flags: ["shared_point"]}],
   "nickel-anchor-proximity.json": [{id: "SF1", nickel_feedstock_mi: 98.2, nickel_feedstock_id: "NIA-mine"}, {id: "SF2"}],   // SF2: searched, no feed source in range
   "water-proximity.json": [{id: "SF6", water_evidence_status: "unsupported_region"}, {id: "SF7"}],
   "retired-industrial.json": [],
@@ -90,6 +93,7 @@ put("evidence-invalidations.json", {by_id: {"BRAC-1": {invalidate: true, clear_f
 const {loadCorpus, titleCase, isMain, toFacts, nearBigRiver} = await import("../../build/corpus.mjs");
 const {pathToFileURL} = await import("node:url");
 const {USES, USE_BY_KEY} = await import("../../docs/engine/uses.mjs");
+const {FACT_GROUPS} = await import("../../docs/engine/facts.mjs");
 const {factsUsed, FAR} = await import("../../docs/engine/engine.mjs");
 const {sites} = loadCorpus();
 const at = Object.fromEntries(sites.map(s => [s.id, s]));
@@ -191,10 +195,18 @@ test("a script knows it was started directly when its folder has a space in the 
 });
 
 test("the owner of the lot under an approximate point is not the site's owner", () => {
-  const s = {program: "brownfield", current_owner: "A church", current_owner_source: "State parcels", parcel_id: "P1"};
+  const s = {program: "brownfield", current_owner: "A church", current_owner_source: "State parcels", owner_of_parcel: true, parcel_source: "State parcels", parcel_id: "P1"};
   assert.equal(toFacts(s).owner, "A church");
   const rough = toFacts({...s, coord_flags: ["shared_point"]});
-  assert.deepEqual([rough.owner, rough.owner_src, rough.parcel_id], [null, null, null]);
+  assert.deepEqual([rough.owner, rough.owner_src, rough.parcel_id, rough.parcel_src], [null, null, null, null]);
+});
+
+test("an owner in the program's own record stays at an approximate point, and a parcel names its own source", () => {
+  assert.deepEqual([at["FUDS-7"].owner, at["FUDS-7"].owner_src, at["FUDS-7"].parcel_id], ["Wildlife refuge", "USACE FUDS", null]);
+  assert.deepEqual([at["FUDS-8"].owner, at["FUDS-8"].owner_src, at["FUDS-8"].parcel_src], ["Private", "USACE FUDS", "State parcels"]);
+  assert.deepEqual([at["FUDS-9"].owner, at["FUDS-9"].owner_src], ["City of X", "State parcels"]);
+  const line = FACT_GROUPS.flatMap(g => g.rows).find(f => f.label === "Tax parcel at the recorded point");
+  assert.match(line.value(at["FUDS-8"]), /\(State parcels\)/);
 });
 
 test("a document that states a site's size fills a missing or doubted one and replaces no record", () => {

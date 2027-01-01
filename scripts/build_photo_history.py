@@ -39,6 +39,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Any, Callable, Iterable, Optional
 from urllib.parse import urlsplit
 
@@ -68,7 +69,7 @@ SCENE_TRIES = 6                    # scenes that fill the frame, looked at befor
 SCENE_REQUESTS = 12                # with those that do not fill it: a site at the edge of a pass gets many
 # Seen by eye: cloud hides most of these frames and no clearer scene is within reach of the year.
 CLOUDED = {("DOE-hanford-300-area", 1999), ("DOE-hanford-energy-northwest", 1999), ("EIA-10071", 1993), ("EIA-3775", 1995),
-           ("EIA-3942", 2009), ("EIA-50976", 2018), ("FL5170022474", 2025), ("FUDS-D01ME0046", 1985), ("FUDS-I04FL0030", 2020),
+           ("EIA-3942", 2009), ("EIA-50976", 2018), ("FL5170022474", 2025), ("FUDS-A04MS0115", 1986), ("FUDS-D01ME0046", 1985), ("FUDS-I04FL0030", 2020),
            ("FUDS-I04FL0098", 2016), ("FUDS-I04FL0852", 1993), ("MED980524078", 1992), ("NPP-columbia-wa", 1999)}
 MIDDLE_YEARS = 3                   # NAIP years to add between the first and the latest photograph
 LARGE_KINDS = ("EIA-", "NPP-", "DOE-", "MIL-", "BRAC-")   # plants and bases: large, though many have no acreage on record
@@ -77,6 +78,7 @@ PC_HOST = "planetarycomputer.microsoft.com"
 STAC = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
 PC_CROP = "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/{bbox}/{w}x{h}.png"
 
+PROJECT = "https://utility.arcgisonline.com/arcgis/rest/services/Geometry/GeometryServer/project"
 ISGS = "https://data.isgs.illinois.edu/arcgis/rest/services/Imagery"
 CTECO = "https://cteco.uconn.edu/ctraster/rest/services/images"
 PASDA = "https://imagery.pasda.psu.edu/arcgis/rest/services/pasda"
@@ -192,8 +194,9 @@ def fetch(url: str, params: Optional[dict[str, Any]] = None, body: Optional[dict
     raise RuntimeError(f"{host}: {why}")
 
 
-def fetch_json(url: str, params: Optional[dict[str, Any]] = None, body: Optional[dict[str, Any]] = None) -> dict[str, Any]:
-    data = json.loads(fetch(url, params, body, check=check_json))
+def fetch_json(url: str, params: Optional[dict[str, Any]] = None, body: Optional[dict[str, Any]] = None,
+               check: Callable[[bytes], None] = check_json) -> dict[str, Any]:
+    data = json.loads(fetch(url, params, body, check=check))
     if "error" in data:
         raise RuntimeError(f"{urlsplit(url).netloc}: {str(data['error'])[:160]}")
     return data
@@ -260,6 +263,14 @@ def archive_request(kind: str, url: str, arc: dict[str, Any], box: tuple[float, 
     return f"{url}/export", {**common, "format": "png32", "transparent": "true"}
 
 
+def lonlat_box(extent: dict[str, Any]) -> tuple[float, float, float, float]:
+    """West, south, east, north of a service's extent, which can be in any coordinate system."""
+    data = fetch_json(PROJECT, {"f": "json", "inSR": json.dumps(extent["spatialReference"]), "outSR": 4326, "geometries": json.dumps(
+        {"geometryType": "esriGeometryEnvelope", "geometries": [{k: extent[k] for k in ("xmin", "ymin", "xmax", "ymax")}]})})
+    e = data["geometries"][0]
+    return e["xmin"], e["ymin"], e["xmax"], e["ymax"]
+
+
 def illinois_counties() -> list[dict[str, Any]]:
     """The Illinois Historical Aerial Photographs, one service a county, each with its own extent."""
     out = []
@@ -270,14 +281,15 @@ def illinois_counties() -> list[dict[str, Any]]:
             continue
         url = f"{ISGS}/{name}/ImageServer"
         try:
-            e = fetch_json(url, {"f": "json"})["fullExtent"]
-        except (RuntimeError, KeyError) as exc:
+            box = lonlat_box(fetch_json(url, {"f": "json"})["fullExtent"])
+        except (RuntimeError, KeyError, IndexError) as exc:
             log.warning("%s left out: %s", name, exc)
             continue
-        lon = lambda x: math.degrees(x / 6378137.0)
-        lat = lambda y: math.degrees(2 * math.atan(math.exp(y / 6378137.0)) - math.pi / 2)
+        if not inside(IL_BOX, (box[1] + box[3]) / 2, (box[0] + box[2]) / 2):
+            log.warning("%s left out: its extent %s is outside Illinois", name, box)
+            continue
         out.append({"key": name.lower(), "year": int(m[2]), "label": m[2] + (f"-{m[3]}" if m[3] else ""), "kind": "image", "url": url,
-                    "box": (lon(e["xmin"]), lat(e["ymin"]), lon(e["xmax"]), lat(e["ymax"])), "credit": "Illinois State Geological Survey"})
+                    "box": box, "credit": "Illinois State Geological Survey"})
     return out
 
 
@@ -328,6 +340,13 @@ def balance(rgb: np.ndarray, valid: np.ndarray) -> Image.Image:
     return Image.fromarray((a * 255).astype(np.uint8))
 
 
+def check_scenes(raw: bytes) -> None:
+    """Raise on a search that found nothing, so it is not stored and is asked again. Every site has scenes."""
+    check_json(raw)
+    if not json.loads(raw).get("features"):
+        raise RuntimeError("the scene search came back empty")
+
+
 def usable_landsat(item_id: str, date: str) -> bool:
     """Landsat 7 has striped gaps after its scan line corrector failed on 2003-05-31."""
     return not (item_id.startswith("LE07") and date >= "2003-05-31")
@@ -339,11 +358,24 @@ def scenes(collection: str, lat: float, lon: float, since: str, until: str) -> l
             "datetime": f"{since}/{until}", "query": {"eo:cloud_cover": {"lt": MAX_CLOUD}},
             "fields": {"include": ["id", "properties.datetime", "properties.eo:cloud_cover"], "exclude": ["assets", "links", "geometry"]}}
     out = []
-    for f in fetch_json(STAC, body=body).get("features", []):
-        date = f["properties"]["datetime"][:10]
-        if 5 <= int(date[5:7]) <= 9 and usable_landsat(f["id"], date):      # leaves on, no snow
-            out.append({"id": f["id"], "date": date, "cloud": float(f["properties"].get("eo:cloud_cover") or 0)})
-    return out
+    seen = set()
+    while True:                                  # newest first, 500 to an answer: the oldest years are on the last one
+        page_key = json.dumps(body, sort_keys=True)
+        if page_key in seen:
+            raise RuntimeError("scene search repeated a page")
+        seen.add(page_key)
+        # Only the first answer has to hold scenes: the last of many can be empty.
+        page = fetch_json(STAC, body=body, check=check_json if len(seen) > 1 else check_scenes)
+        for f in page.get("features", []):
+            date = f["properties"]["datetime"][:10]
+            if 5 <= int(date[5:7]) <= 9 and usable_landsat(f["id"], date):      # leaves on, no snow
+                out.append({"id": f["id"], "date": date, "cloud": float(f["properties"].get("eo:cloud_cover") or 0)})
+        following = next((link for link in page.get("links", []) if link.get("rel") == "next"), None)
+        if following is None:
+            return out
+        body = following.get("body")
+        if not isinstance(body, dict) or not body:
+            raise RuntimeError("scene search returned a next page without a request body")
 
 
 def scene_raw(collection: str, item: str, lat: float, lon: float, side_m: float) -> bytes:
@@ -392,16 +424,23 @@ class Build:
         self.asked = asked
         self.lock = threading.Lock()
         self.count: collections.Counter[str] = collections.Counter()
+        self.rebuilt_satellites: set[str] = set()
 
     def add(self, sid: str, series: str, shot: dict[str, Any], img: Image.Image) -> None:
         folder = {"near": "h", "sat": "t"}[series]
-        name = f"{safe_id(sid)}.{shot['y']}.avif"
-        (IMG / folder).mkdir(parents=True, exist_ok=True)
-        img.save(IMG / folder / name, "AVIF", quality=QUALITY[series], speed=4)
-        with self.lock:
-            entry = self.manifest["sites"].setdefault(sid, {})
-            entry[series] = sorted([s for s in entry.get(series, []) if s["y"] != shot["y"]] + [shot], key=lambda s: s["y"])
-            self.count[series] += 1
+        path = IMG / folder / f"{safe_id(sid)}.{shot['y']}.avif"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with NamedTemporaryFile(dir=path.parent, prefix=".photo-", suffix=".tmp", delete=False) as file:
+            tmp = Path(file.name)
+        try:
+            img.save(tmp, "AVIF", quality=QUALITY[series], speed=4)
+            with self.lock:
+                tmp.replace(path)
+                entry = self.manifest["sites"].setdefault(sid, {})
+                entry[series] = sorted([s for s in entry.get(series, []) if s["y"] != shot["y"]] + [shot], key=lambda s: s["y"])
+                self.count[series] += 1
+        finally:
+            tmp.unlink(missing_ok=True)
 
     def guard(self, sid: str, what: str, work: Callable[[], None]) -> bool:
         """One bad answer must not stop the run. It is counted, and the site is asked again next time."""
@@ -450,22 +489,50 @@ class Build:
         if not self.checked(site["id"], "naip") and self.guard(site["id"], "naip", work):
             self.mark(site["id"], "naip")
 
+    def keep_satellite_years(self, sid: str, years: set[int]) -> None:
+        """Keep the selected years in the next index. Delete retired files after saving it."""
+        with self.lock:
+            entry = self.manifest["sites"].get(sid)
+            if entry is not None and "sat" in entry:
+                entry["sat"] = [shot for shot in entry["sat"] if shot["y"] in years]
+            self.rebuilt_satellites.add(sid)
+
+    def save(self, archives: list[dict[str, Any]]) -> None:
+        with self.lock:
+            write_manifest(self.manifest, archives)
+            for sid in self.rebuilt_satellites:
+                prefix = safe_id(sid)
+                shots = self.manifest["sites"].get(sid, {}).get("sat", [])
+                kept = {f"{prefix}.{shot['y']}.avif" for shot in shots}
+                for path in (IMG / "t").glob(f"{prefix}.*.avif"):
+                    if path.name not in kept:
+                        path.unlink(missing_ok=True)
+            # A rerun can finish pruning if a save stopped between the index and this receipt.
+            write_json(ASKED, self.asked)
+            self.rebuilt_satellites.clear()
+
     def satellite(self, site: dict[str, Any], side: float) -> None:
         wide = max(SAT_SIDE_M, 1.6 * side)
+        kept: set[int] = set()
 
         def series(collection: str, key: str, since: str, until: str, targets: Iterable[int], slack: int) -> None:
-            found = scenes(collection, site["lat"], site["lon"], since, until)
+            found, before = scenes(collection, site["lat"], site["lon"], since, until), len(kept)
             for near in pick_scenes(found, targets, slack).values():
                 got = clearest(near, lambda i: scene_raw(collection, i["id"], site["lat"], site["lon"], wide), zero_is_empty=key == "sentinel")
                 if got is None or (site["id"], int(got[0]["date"][:4])) in CLOUDED:
                     self.count["blank"] += 1
                 else:
+                    kept.add(int(got[0]["date"][:4]))
                     self.add(site["id"], "sat", {"y": int(got[0]["date"][:4]), "d": got[0]["date"], "s": key}, got[1])
+            stored = self.manifest["sites"].get(site["id"], {}).get("sat", [])
+            if len(kept) == before and any(s["s"] == key for s in stored):
+                raise RuntimeError(f"no {key} picture this time; the stored ones stay")
 
         def work() -> None:
             year = datetime.now(timezone.utc).year
             series("landsat-c2-l2", "landsat", "1984-01-01", "2022-12-31", SAT_YEARS, SAT_SLACK)
             series("sentinel-2-l2a", "sentinel", f"{year - 1}-05-01", f"{year}-12-31", (year,), 1)
+            self.keep_satellite_years(site["id"], kept)
             with self.lock:
                 if site["id"] in self.manifest["sites"]:
                     self.manifest["sites"][site["id"]]["w"] = round(wide)
@@ -473,7 +540,13 @@ class Build:
             self.mark(site["id"], "sat")
 
 
-def write(manifest: dict[str, Any], asked: dict[str, list[str]], archives: list[dict[str, Any]]) -> None:
+def write_json(path: Path, data: dict[str, Any]) -> None:
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, separators=(",", ":"), sort_keys=True))
+    tmp.replace(path)
+
+
+def write_manifest(manifest: dict[str, Any], archives: list[dict[str, Any]]) -> None:
     used = {s["s"] for e in manifest["sites"].values() for series in ("near", "sat") for s in e.get(series, [])}
     sources = {a["key"]: {"credit": a["credit"], "url": a["url"], **({"infrared": True} if a.get("infrared") else {})} for a in archives if a["key"] in used}
     sources.update({k: v for k, v in manifest.get("sources", {}).items() if k in used and k not in sources})
@@ -487,10 +560,7 @@ def write(manifest: dict[str, Any], asked: dict[str, list[str]], archives: list[
         "source": "State aerial archives, USDA NAIP, Landsat and Sentinel-2", "sources": sources,
         "fields": {"near": "same frame as the site's photograph", "sat": "satellite frame `w` meters wide", "y": "year in the file name",
                    "l": "date as the archive gives it", "d": "date of the scene", "s": "key in `sources`", "infrared": "false color: growing plants are red"}})
-    for path, data in ((MANIFEST, manifest), (ASKED, asked)):
-        tmp = path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(data, separators=(",", ":"), sort_keys=True))
-        tmp.replace(path)
+    write_json(MANIFEST, manifest)
 
 
 def main(argv: Optional[list[str]] = None) -> int:
@@ -549,12 +619,11 @@ def main(argv: Optional[list[str]] = None) -> int:
             for n, _ in enumerate(host_pool.map(lambda job: job(), jobs[host]), 1):
                 if n % 20 == 0:
                     log.info("%s %d/%d %s", host, n, len(jobs[host]), dict(build.count))
-                    with build.lock:
-                        write(manifest, asked, archives)
+                    build.save(archives)
 
     with ThreadPoolExecutor(max_workers=max(1, len(jobs))) as pool:
         list(pool.map(run, list(jobs)))
-    write(manifest, asked, archives)
+    build.save(archives)
     log.info("done: %s", dict(build.count))
     return 1 if build.count["failed"] else 0
 

@@ -2063,11 +2063,12 @@ def c_site_research_contract(c: Corpus):
         return
     mod = _site_research_module()
     today = datetime.now().date()
+    shipped = mod.load_corpus(DATA)          # plants and bases too, which are in no program file
     bad, examples = 0, []
     entries = payload.get("sites", []) or []
     for entry in entries:
         try:
-            mod.check_entry(entry, c.universe.keys(), today)
+            mod.check_entry(entry, shipped, today)
         except Exception as exc:  # ResearchError or schema error
             bad += 1
             if len(examples) < 50:

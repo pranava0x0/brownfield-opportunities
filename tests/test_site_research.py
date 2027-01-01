@@ -319,3 +319,11 @@ def test_shipped_file_validates():
     if not sr.OUTPUT.exists():
         pytest.skip("site-research.json not generated yet")
     assert sr.validate_file() >= 1
+
+
+def test_a_plant_outside_the_program_files_can_have_a_dossier(tmp_path):
+    data = _corpus(tmp_path)
+    (data / "coal-plants.json").write_text(json.dumps({"plants": [{"id": "EIA-1", "name": "Old plant", "state": "WV"}]}))
+    (data / "ap1000-sites.json").write_text(json.dumps({"sites": [{"id": "a-base", "name": "A base", "state": "TN"}]}))
+    sr.add_entries([_entry(id="EIA-1"), _entry(id="MIL-a-base")], path=data / "site-research.json", data_dir=data, today=TODAY)
+    assert sr.site_context("MIL-a-base", data)["record"]["name"] == "A base"

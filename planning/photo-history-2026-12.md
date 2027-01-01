@@ -23,3 +23,4 @@ Started 2026-12-30. The owner asked for more aerials, more sites and satellite p
 - Every picture was looked at on contact sheets. 64 sites were fetched again for frames cut by the edge of a pass or hidden by cloud, and 13 clouded frames were left out.
 - Open, in `backlog.md`: archives that did not answer, live satellite pictures for sites without stored ones.
 - On 2026-12-31 the build began to leave out 29 of these sites, 26 of them Energy Department land units, because their point is approximate. Their pictures return when the point is confirmed.
+- On 2027-01-01, 176 sites were asked again for the oldest satellite years, which a cut-off search had missed, and 15 Illinois aerials were added. The list now holds 2,282 aerials and 4,045 satellite pictures. `docs/img/` is 198 MB.

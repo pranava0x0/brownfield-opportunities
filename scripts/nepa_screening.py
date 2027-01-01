@@ -264,11 +264,17 @@ def normalize_ipac(data: dict) -> dict:
         "coastal_barriers",
     )
     out = {key: data.get(key, []) for key in keep}
+    # The service can return individual wetlands without a type. A partial list of
+    # types cannot establish a count, even if some rows still have types.
+    wetlands = data.get("wetlands")
+    incomplete = not isinstance(wetlands, list) or any(not isinstance(w, dict) or not w.get("system") for w in wetlands)
+    if incomplete:
+        out["wetlands"] = []
     out["counts"] = {
         "listed_species": len(out["species"]),
         "critical_habitat": len(out["critical_habitat"]),
         "migratory_birds": len(out["migratory_birds"]),
-        "wetland_types": len(out["wetlands"]),
+        "wetland_types": None if incomplete else len(wetlands),
         "refuges": len(out["refuges"]),
     }
     return out
