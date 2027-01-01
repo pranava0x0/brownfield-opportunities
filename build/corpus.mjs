@@ -55,6 +55,10 @@ export function loadRaw() {
       const s = byId.get(rec.id);
       if (!s) continue;
       (s._joined = s._joined || new Set()).add(f);
+      if (f === "parcel-owner.json") {          // a program's own owner keeps its own source
+        s.parcel_source = rec.current_owner_source;
+        s.owner_of_parcel = s.current_owner == null && rec.current_owner != null;
+      }
       for (const [k, v] of Object.entries(rec)) {
         if (k === "id" || k === "program") continue;
         if (s[k] == null && v != null) s[k] = v;
@@ -347,8 +351,9 @@ export function toFacts(s) {
     fed: s.federal_facility_code === "Y" ? true : s.federal_facility_code === "N" ? false : null,
     fuds_elig: s.eligibility || null, fuds_status: s.fuds_status || null, component: s.component || null,
     notes: s.notes && s.notes.length ? s.notes : null,
-    // A point that stands for a town or many sites is on someone else's lot.
-    ...(isApprox(s) ? {owner: null, owner_src: null, parcel_id: null} : {owner: s.current_owner || null, owner_src: s.current_owner_source || null, parcel_id: s.parcel_id || null}),
+    // A point that stands for a town or many sites is on someone else's lot. An owner in the program's own record does not depend on the point.
+    ...(isApprox(s) && s.owner_of_parcel ? {owner: null, owner_src: null} : {owner: s.current_owner || null, owner_src: s.current_owner_source || null}),
+    parcel_id: isApprox(s) ? null : s.parcel_id || null, parcel_src: isApprox(s) ? null : s.parcel_source || null,
     // plant and industry records
     own_mw: s.coal_mw, plant_status: s.status || null, retire_year: s.retire_year, operator: s.operator || null,
     // Rounded up, so a unit just over the 50 MW limit is never stored as under it.

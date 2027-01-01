@@ -48,7 +48,7 @@ export const FACT_GROUPS = [
         : s.acres_homes ? `${n0(s.acres_doubt)} acres inside the agency boundary, which takes in about ${n0(s.acres_homes)} homes; not used`
         : s.acres_doubt ? `${n0(s.acres_doubt)} acres on EPA's record, not used because no parcel confirms it` : "Not on record"},
     {label: "Tax parcel at the recorded point", source: null,
-      value: s => isNum(s.acres_parcel) ? `${fmt.ac(s.acres_parcel)}${s.owner_src ? ` (${s.owner_src})` : ""}. No record shows that this parcel is the whole site, so it is not used as the site's size` : null},
+      value: s => isNum(s.acres_parcel) ? `${fmt.ac(s.acres_parcel)}${s.parcel_src ? ` (${s.parcel_src})` : ""}. No record shows that this parcel is the whole site, so it is not used as the site's size` : null},
     {label: "Open land estimate", source: SRC.nlcd,
       value: s => isNum(s.open_share) && isNum(s.land) && s.land_basis === "open"
         ? `${fmt.ac(s.land)} (${Math.round(s.open_share * 100)}% is not built on, water or wetland)`

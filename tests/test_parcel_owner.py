@@ -416,3 +416,15 @@ def test_a_second_layer_is_asked_only_when_the_first_has_no_parcel(tmp_path):
         parcel = c._query_owner(src, 32.3, -90.2, True)
         assert parcel["parcel_acreage"] == 8 and asked == expected
         assert len(set(keys)) == len(keys), "two layers must not share one cached answer"
+
+
+def test_water_roads_and_public_land_are_not_parcels():
+    c = ParcelOwner.__new__(ParcelOwner)
+    def read(state, pid):
+        src = {**STATE_PARCEL_SOURCES[state], "acreage_field": "A", "area_from_geometry": False}
+        return c._read_parcel(src, {"attributes": {src["parcel_id_field"]: pid, "A": 43560}})
+    for state, pid in (("WA", "009-Saltwater03"), ("WA", "009-033019road86"), ("WA", "047-TRIBAL"), ("WA", "047-BLM"),
+                       ("VA", "NATIONAL FOREST"), ("VA", "COVINGTON"), ("MS", "STREET_ROW_12397"), ("FL", "15-17-27-0003-000-0LAKE"), ("ME", "ROW-ALL")):
+        assert read(state, pid) is None, pid
+    for state, pid in (("WA", "009-033019140050"), ("VA", "14---123---3-"), ("MS", "PARCEL 12"), ("FL", "15-17-27-0003-000-0120"), ("NJ", "0408_12_8_QFARM")):
+        assert read(state, pid), pid
